@@ -138,6 +138,18 @@ BEGIN
   RETURN paid;
 END $$;
 
+-- Finance authority is evaluated at each receipt's own timestamp. A later
+-- revocation must not invalidate an earlier, properly authorized action.
+CREATE FUNCTION subscription_finance_at(person uuid, market uuid, observed timestamptz)
+RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT EXISTS (
+    SELECT FROM role_grants g WHERE g.person_id=person AND g.role='FIN'
+      AND (g.market_id IS NULL OR g.market_id=market)
+      AND g.granted_at<=observed AND (g.expires_at IS NULL OR g.expires_at>observed)
+      AND (g.revoked_at IS NULL OR g.revoked_at>observed)
+  )
+$$;
+
 -- An offset must close the same immutable claim, in the same fake account.
 -- Both journal legs are required even when one paid line has zero cash.
 CREATE FUNCTION subscription_offset_matches(b payout_batches, s payout_settlements, acct text)
@@ -146,16 +158,52 @@ RETURNS boolean LANGUAGE sql AS $$
     SELECT FROM payout_recovery_events claim
     JOIN payment_attempts a ON a.id=claim.payment_attempt_id
     JOIN seller_orders o ON o.id=a.seller_order_id
+    JOIN payout_recovery_events auth ON auth.payment_attempt_id=a.id AND auth.event->>'kind'='authorized'
+      AND auth.event->>'authorizationRef'=claim.event->>'authorizationRef'
+      AND auth.sequence<claim.sequence AND auth.recorded_at<=claim.recorded_at
+    JOIN payout_recovery_events debt ON debt.payment_attempt_id=a.id AND debt.event->>'kind'='receivable'
+      AND debt.event->>'refundId'=claim.event->>'refundId'
+      AND debt.sequence<auth.sequence AND debt.recorded_at<=auth.recorded_at
+    JOIN refunds f ON f.id::text=debt.event->>'refundId' AND f.status='settled'
+      AND f.provider='fake' AND f.environment='test' AND f.provider_account=acct
+    JOIN refund_reservations rr ON rr.id=f.reservation_id AND rr.payment_attempt_id=a.id
+      AND rr.reason='missing_item' AND rr.settled_at=f.settled_at AND rr.settled_at<=debt.recorded_at
+    JOIN maker_adjustments adj ON adj.adjustment_key=rr.remedy_key AND adj.seller_order_id=o.id
+      AND adj.maker_id=b.maker_id AND adj.currency=b.currency AND adj.reason='missing_item'
+    JOIN journals refund ON refund.economic_event_key='refund:'||rr.id AND refund.kind='refund_settled'
+      AND refund.seller_order_id=o.id AND refund.currency=b.currency AND refund.provider_ref=f.provider_object_id
+    JOIN journals receivable ON receivable.id=debt.journal_id AND receivable.kind='seller_receivable'
+      AND receivable.economic_event_key='receivable:'||rr.id AND receivable.provider_ref=f.provider_object_id
+      AND receivable.seller_order_id=o.id AND receivable.currency=b.currency
     JOIN payout_recovery_events r ON r.event->>'claimId'=claim.event_id AND r.payment_attempt_id=a.id
+      AND r.sequence>claim.sequence
     JOIN journals j ON j.id=r.journal_id AND j.seller_order_id=o.id AND j.currency=b.currency
     JOIN postings debit ON debit.journal_id=j.id AND debit.owner_id=b.maker_id
       AND debit.account='liability:payout_offset' AND debit.amount_minor=b.offset_minor
     JOIN postings credit ON credit.journal_id=j.id AND credit.owner_id=b.maker_id
       AND credit.account='asset:maker_receivable' AND credit.amount_minor=-b.offset_minor
-    WHERE claim.event_id=b.offset_ref AND claim.event->>'kind'='offset'
-      AND claim.event->>'batchId'=b.id::text AND claim.recorded_at<=b.scheduled_at
-      AND claim.event->'amountMinor'=to_jsonb(b.offset_minor)
-      AND claim.event->'availableMinor'=to_jsonb(b.net_minor+b.offset_minor)
+    WHERE claim.event_id=b.offset_ref AND claim.recorded_at<=b.scheduled_at
+      AND a.status='succeeded' AND a.amount_minor=o.total_minor
+      AND subscription_finance_at(debt.actor_id,b.market_id,debt.recorded_at)
+      AND subscription_finance_at(auth.actor_id,b.market_id,auth.recorded_at)
+      AND subscription_finance_at(claim.actor_id,b.market_id,claim.recorded_at)
+      AND subscription_finance_at(r.actor_id,b.market_id,r.recorded_at)
+      AND debt.event=jsonb_build_object('id',debt.event_id,'actor',debt.actor_id,'kind','receivable','refundId',f.id)
+      AND debt.proof=jsonb_build_object('correction',jsonb_build_object(
+        'refundId',f.id,'reservationId',rr.id,'refundRef',f.provider_object_id,'amountMinor',rr.amount_minor,
+        'settlementJournalId',refund.id,'principalMinor',-adj.amount_minor::bigint,'adjustmentJournalId',adj.journal_id))
+      AND auth.event->>'authorizationRef' ~ '^[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,199}$'
+      AND auth.event=jsonb_build_object('id',auth.event_id,'actor',auth.actor_id,'kind','authorized',
+        'method','offset','refundId',f.id,'authorizationRef',auth.event->>'authorizationRef',
+        'amountMinor',auth.event->'amountMinor')
+      AND CASE WHEN jsonb_typeof(auth.event->'amountMinor')='number' THEN
+        (auth.event->>'amountMinor')::numeric BETWEEN b.offset_minor AND -adj.amount_minor::bigint
+        AND trunc((auth.event->>'amountMinor')::numeric)=(auth.event->>'amountMinor')::numeric
+        ELSE false END
+      AND auth.proof='{}' AND claim.proof='{}'
+      AND claim.event=jsonb_build_object('id',claim.event_id,'actor',claim.actor_id,'kind','offset',
+        'batchId',b.id,'refundId',f.id,'authorizationRef',auth.event->>'authorizationRef',
+        'amountMinor',b.offset_minor,'availableMinor',b.net_minor+b.offset_minor)
       AND (o.maker_id,o.market_id,o.currency)=(b.maker_id,b.market_id,b.currency)
       AND a.provider='fake' AND a.environment='test' AND a.provider_account=acct
       AND r.event_id='collection:'||b.id AND r.recorded_at>=s.observed_at
@@ -277,12 +325,7 @@ BEGIN
         AND o.status='completed' AND o.payment_status='succeeded' AND a.status='succeeded'
         AND capture.posted_at<=o.completed_at AND a.amount_minor=o.total_minor AND a.currency=b.currency AND a.provider='fake'
         AND a.environment='test' AND a.provider_account=acct
-        AND r.recorded_at>=NEW.observed_at AND EXISTS (
-          SELECT FROM role_grants g WHERE g.person_id=r.actor_id AND g.role='FIN'
-            AND (g.market_id IS NULL OR g.market_id=b.market_id) AND g.granted_at<=r.recorded_at
-            AND (g.expires_at IS NULL OR g.expires_at>r.recorded_at)
-            AND (g.revoked_at IS NULL OR g.revoked_at>r.recorded_at)
-        )
+        AND r.recorded_at>=NEW.observed_at AND subscription_finance_at(r.actor_id,b.market_id,r.recorded_at)
         AND r.event=jsonb_build_object('kind','paid','id',r.event_id,'actor',r.actor_id,
           'payableId',line.id,'allocationRef',b.id||':'||line.id,'payoutRef',NEW.payout_ref,
           'paidAt',to_char(NEW.observed_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),

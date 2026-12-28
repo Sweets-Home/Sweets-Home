@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { withTx, type Pool, type Tx } from '../../src/db/pool';
+import { readFile, readdir } from 'node:fs/promises';
+import { migrate } from '../../src/db/migrate';
+import { createRunDatabase, dropRunDatabase, retainRunDatabase } from '../helpers/run-db';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPool, withTx, type Pool, type Tx } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
-import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
+import { seedWorld, CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { postJournal } from '../../src/modules/ledger/journals';
 import { bindBatch } from '../../src/modules/ledger/payouts/batch';
 import * as store from '../../src/modules/ledger/execution/store';
@@ -20,7 +23,7 @@ import { addStock } from '../../src/modules/inventory/stock';
 import { recordPayoutSignal, recordPayoutCycle } from '../../src/modules/ledger/payouts';
 import { sale } from '../payments/recovery/fixture';
 import { prepare } from '../payments/partial-refunds/fixture';
-import { api, drain, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
+import { createSandbox, api, drain, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
 
 let sb: Sandbox;
 let db: Pool;
@@ -96,7 +99,7 @@ async function sell(amount:number, other=false) {
 
 type Item = {order:string; payableId:string; amount:number; ids?:string[]; adjustment?:{id:string;amount:number}};
 type Change = 'omit check'|'account'|'no send'|'too early'|'paid net'|'refund reference'|
-  'paid actor'|'swapped amount'|'allocation reference'|'wrong journal'|'wrong postings'|'wrong proof'|'wrong kind'|'null kind'|'late return'|'replacement'|'offset order'|'extra command'|'malformed hold';
+  'paid actor'|'swapped amount'|'allocation reference'|'wrong journal'|'wrong postings'|'wrong proof'|'wrong kind'|'null kind'|'late return'|'replacement'|'offset order'|'extra command'|'malformed hold'|'wrong collector';
 
 async function debit() {
   const f=await sale(sb);
@@ -110,14 +113,25 @@ async function debit() {
   return {claim,scope:f.scope};
 }
 
-async function reserve(items:Item[],debt?:Awaited<ReturnType<typeof debit>>) {
+type OffsetCase = 'valid'|'missing terms'|'other terms'|'other refund'|'wrong requester';
+async function reserve(items:Item[],debt?:Awaited<ReturnType<typeof debit>>,receipt?:OffsetCase) {
   const batchId=randomUUID();
   const gross=items.reduce((n,i)=>n+i.amount+(i.adjustment?.amount??0),0);
   const offset=debt?.claim.amountMinor??0;
   const total=gross-offset;
   const count=items.length+items.filter(i=>i.adjustment).length;
   await withTx(db,async tx=>{
-    if (debt) await reserveOffset(tx,debt.scope,debt.claim,{...scope,batchId,availableMinor:gross},()=>clock.now());
+    if (debt && receipt) {
+      // Exercise the deferred database check with otherwise identical receipts.
+      const actor=receipt==='wrong requester'?makerA:founderA;
+      const event={...debt.claim,actor,kind:'offset',batchId,availableMinor:gross,
+        refundId:receipt==='other refund'?randomUUID():debt.claim.refundId,
+        authorizationRef:receipt==='missing terms'?undefined:receipt==='other terms'?'other':debt.claim.authorizationRef};
+      await tx.query(`INSERT INTO payout_recovery_events
+        (event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof)
+        VALUES($1,$2,$3,'USD',$4,$5,$6,'{}')`,
+        [event.id,debt.scope.paymentAttemptId,debt.scope.sellerOrderId,actor,clock.now(),event]);
+    } else if (debt) await reserveOffset(tx,debt.scope,debt.claim,{...scope,batchId,availableMinor:gross},()=>clock.now());
     await tx.query(`INSERT INTO payout_batches
       (id,maker_id,market_id,currency,version,run_date,cutoff_at,scheduled_at,run_at,item_count,offset_minor,net_minor,offset_ref)
       VALUES($1,$2,$3,'USD','weekly1',$4,$5,$5,$5,$6,$7,$8,$9)`,
@@ -133,13 +147,14 @@ async function reserve(items:Item[],debt?:Awaited<ReturnType<typeof debit>>) {
     }
     await bindBatch(tx,batchId);
   });
-  return {batchId,items,total,debt,offset};
+  return {batchId,items,total,debt,offset,receipt};
 }
 
 // Construct synthetic immutable observations directly. The live scheduler
 // and dispatch path still require Plan 3's remainder integration.
-async function settle(tx:Tx,batch:Awaited<ReturnType<typeof reserve>>,change?:Change) {
-  const {batchId,items,total,debt,offset}=batch;
+type Batch = Awaited<ReturnType<typeof reserve>>;
+async function send(tx:Tx,batch:Batch,change?:Change) {
+  const {batchId,total}=batch;
   const at=clock.now();
   const attemptId=randomUUID();
   const payoutRef=fakeRef(attemptId);
@@ -171,15 +186,24 @@ async function settle(tx:Tx,batch:Awaited<ReturnType<typeof reserve>>,change?:Ch
         id:'hold:'+kind,actor:'not-finance',kind,holdId:'hold_1',amountMinor:3},at]);
   }
   if (change!=='no send') await log.append(store.sent({...cmd,replaces},exec),at);
+  return {attemptId,cmd,at,payoutRef,exec};
+}
+
+async function settle(tx:Tx,batch:Batch,change?:Change,sent?:Awaited<ReturnType<typeof send>>) {
+  const {batchId,items,total,debt,offset}=batch;
+  const {attemptId,cmd,at,payoutRef,exec}=sent??await send(tx,batch,change);
   const paidAt=change==='too early'?new Date(+at-1):at;
   const paid={...store.identity(exec),attemptId,kind:'paid' as const,actor:'fake:test:'+account,id:'provider:'+randomUUID()};
-  if (change==='paid net'||change==='paid actor'||change==='no send'||change==='refund reference') {
+  // Insert synthetic observations directly when replay would reject the input
+  // before the database check, or when racing on a separate connection.
+  if (sent||change==='malformed hold'||change==='paid net'||change==='paid actor'||
+    change==='no send'||change==='refund reference') {
     if (change==='paid net') paid.amountMinor++;
     if (change==='paid actor') paid.actor='fake:test:other';
     if (change==='refund reference') paid.id='refund:'+randomUUID();
     await tx.query(`INSERT INTO payout_execution_events(allocation_id,attempt_id,payout_ref,event,recorded_at)
       VALUES($1,$2,$3,$4,$5)`,[batchId,attemptId,payoutRef,paid,paidAt]);
-  } else await log.append(paid,paidAt);
+  } else await (await store.locked(tx,batchId)).append(paid,paidAt);
   if (change==='extra command') {
     const next=randomUUID();
     await store.reserve(tx,{...cmd,attemptId:next,replaces:attemptId,operationKey:'payout.send:'+next},at);
@@ -226,7 +250,22 @@ async function settle(tx:Tx,batch:Awaited<ReturnType<typeof reserve>>,change?:Ch
       expect((await applyRecovery(tx,sale,event,()=>at)).created).toBe(false);
     }
   }
-  if (debt) await applyRecovery(tx,debt.scope,{kind:'collected',id:'collection:'+batchId,actor:founderA,
+  if (debt && (change==='wrong collector'||batch.receipt)) {
+    const actor=change==='wrong collector'?makerA:founderA;
+    const id='collection:'+batchId;
+    const balanceRef='offset:'+payoutRef;
+    const entry=await postJournal(tx,{economicEventKey:'recovered:'+debt.claim.id,kind:'recovery_offset',
+      sellerOrderId:debt.scope.sellerOrderId,currency:'USD',providerRef:balanceRef,now:at,postings:[
+        {account:'liability:payout_offset',ownerId:makerId,amountMinor:offset},
+        {account:'asset:maker_receivable',ownerId:makerId,amountMinor:-offset},
+      ]});
+    const event={id,kind:'collected',claimId:debt.claim.id,balanceRef,amountMinor:offset,actor};
+    await tx.query(`INSERT INTO payout_recovery_events
+      (event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof,journal_id)
+      VALUES($1,$2,$3,'USD',$4,$5,$6,$7,$8)`,
+      [id,debt.scope.paymentAttemptId,debt.scope.sellerOrderId,actor,at,event,
+        {settlement:{batchId,offsetMinor:offset}},entry.journalId]);
+  } else if (debt) await applyRecovery(tx,debt.scope,{kind:'collected',id:'collection:'+batchId,actor:founderA,
     amountMinor:offset,claimId:debt.claim.id,balanceRef:'offset:'+payoutRef},()=>at);
 }
 
@@ -241,15 +280,19 @@ async function cost(amount=2200) {
   return {...sale,agreement,ids:await idsFor(sale.payableId),amount:amount-1999};
 }
 
+async function setup() {
+  clock=new FakeClock(jan);
+  await setupPayment(sb,SANDBOX_IDS.people.buyer1);
+  await db.query("INSERT INTO role_grants(person_id,role,granted_at) VALUES ($1,'ADM',$2)",[founderA,jan]);
+  await withTx(db,tx=>recordPayoutCycle(tx,scope,{version:'weekly1',plan:'premium',cadence:'weekly',anchor:runDate,
+    effectiveAt:new Date(jan),cutoffDaysBefore:1,cutoffTime:'00:00',runTime:'09:00',minimumMinor:1}));
+}
+
 describe('P06-12F · exact residual settlement evidence in 043',()=>{
   beforeEach(async()=>{
     ({sb}=await freshWorld());
     db=sb.deps.pool;
-    clock=new FakeClock(jan);
-    await setupPayment(sb,SANDBOX_IDS.people.buyer1);
-    await db.query("INSERT INTO role_grants(person_id,role,granted_at) VALUES ($1,'ADM',$2)",[founderA,jan]);
-    await withTx(db,tx=>recordPayoutCycle(tx,scope,{version:'weekly1',plan:'premium',cadence:'weekly',anchor:runDate,
-      effectiveAt:new Date(jan),cutoffDaysBefore:1,cutoffTime:'00:00',runTime:'09:00',minimumMinor:1}));
+    await setup();
   });
   afterEach(async()=>{await sb.app.close();});
 
@@ -294,6 +337,36 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
     expect(await query('SELECT amount_minor FROM payout_items')).toEqual([{amount_minor:201}]);
   });
 
+  it.each([true,false])('serializes competing paid and failed observations, paid first=%s',async paidFirst=>{
+    const batch=await reserve([await cost()]);
+    const sent=await withTx(db,tx=>send(tx,batch));
+    const pay=(tx:Tx)=>settle(tx,batch,undefined,sent);
+    const fail=(tx:Tx)=>tx.query(`INSERT INTO payout_execution_events
+      (allocation_id,attempt_id,payout_ref,event,recorded_at) VALUES($1,$2,$3,$4,$5)`,
+      [batch.batchId,sent.attemptId,sent.payoutRef,{...store.identity(sent.exec),attemptId:sent.attemptId,
+        id:'provider:failed',kind:'failed',actor:'fake:test:'+account},sent.at]);
+    const held=await db.connect();
+    let pending:Promise<unknown>|undefined;
+    try {
+      await held.query('BEGIN');
+      await (paidFirst?pay(held):fail(held));
+      const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() AS pid');
+      pending=withTx(db,async tx=>{if (paidFirst) await fail(tx); else await pay(tx);}).catch(error=>error);
+      await vi.waitFor(async()=>expect(await query(
+        'SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))',[pid])).toHaveLength(1),{timeout:5000});
+      await held.query('COMMIT');
+      expect(await pending).toMatchObject({code:'23514',message:paidFirst?
+        'subscription payout already settled':'unverified subscription payout execution'});
+      expect(await query('SELECT 1 FROM payout_settlements')).toHaveLength(paidFirst?1:0);
+      expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toHaveLength(paidFirst?1:0);
+      expect(await query("SELECT 1 FROM payout_execution_events WHERE event->>'kind'='failed'")).toHaveLength(paidFirst?0:1);
+    } finally {
+      await held.query('ROLLBACK');
+      held.release();
+      await pending;
+    }
+  });
+
   it('settles a replacement only after failed, returned and reviewed evidence',async()=>{
     const batch=await reserve([await cost()]);
     await withTx(db,tx=>settle(tx,batch,'replacement'));
@@ -327,9 +400,24 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
     expect(await query('SELECT proceeds_minor FROM payout_settlement_lines')).toEqual([{proceeds_minor:1321}]);
   });
 
+  it.each<OffsetCase>(['valid','missing terms','other terms','other refund','wrong requester'])(
+    'matches the offset to the authorized refund and Finance actor (%s)',async receipt=>{
+      const batch=await reserve([await cost(),{...await sell(900),amount:900}],await debit(),receipt);
+      const result=withTx(db,tx=>settle(tx,batch));
+      if (receipt==='valid') {
+        await result;
+        expect(await query('SELECT 1 FROM payout_settlements')).toHaveLength(1);
+      } else {
+        await expect(result).rejects.toMatchObject({code:'23514',message:'unverified subscription payout correction'});
+        expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+        expect(await query("SELECT 1 FROM journals WHERE kind='recovery_offset'")).toEqual([]);
+      }
+    });
+
   it('distributes one recovery offset in sealed order, including a zero cash line',async()=>{
     const item=await cost();
     const batch=await reserve([item,{...await sell(900),amount:900}],await debit());
+    await expect(withTx(db,tx=>settle(tx,batch,'wrong collector'))).rejects.toMatchObject({code:'23514'});
     await expect(withTx(db,tx=>settle(tx,batch,'offset order'))).rejects.toMatchObject({code:'23514'});
     await withTx(db,tx=>settle(tx,batch));
     expect(await query('SELECT proceeds_minor,offset_minor FROM payout_settlement_lines ORDER BY proceeds_minor'))
@@ -370,3 +458,43 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
     expect(await query('SELECT 1 FROM payout_recovery_groups')).toEqual([]);
   });
 });
+
+it('preserves a populated 042 reservation through rollback and upgrade, then settles it once',async()=>{
+  const owner=await createRunDatabase();
+  db=createPool(owner.url);
+  const dir=new URL('../../src/db/migrations/',import.meta.url);
+  const file='043_subscription_payout_settlements.sql';
+  try {
+    await db.query('CREATE TABLE schema_migrations(id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
+    for (const name of (await readdir(dir)).filter(n=>n.endsWith('.sql')&&n<file).sort()) {
+      const sql=await readFile(new URL(name,dir),'utf8');
+      await withTx(db,async tx=>{
+        await tx.query(sql);
+        await tx.query('INSERT INTO schema_migrations(id) VALUES ($1)',[name]);
+      });
+    }
+    await withTx(db,seedWorld);
+    sb=await createSandbox({pool:db,clock:new FakeClock('2026-12-07T15:00:00Z')});
+    try {
+      await setup();
+      const batch=await reserve([await cost()]);
+      const original=await query('SELECT * FROM payout_items');
+      const sql=await readFile(new URL(file,dir),'utf8');
+      await expect(withTx(db,async tx=>{
+        await tx.query(sql);
+        throw Error('synthetic interruption');
+      })).rejects.toThrow('synthetic interruption');
+      await expect(withTx(db,tx=>settle(tx,batch))).rejects.toThrow('payable already allocated to subscription');
+      expect(await query('SELECT * FROM payout_items')).toEqual(original);
+      expect((await migrate(db))[0]).toBe(file);
+      expect(await migrate(db)).toEqual([]);
+      await withTx(db,tx=>settle(tx,batch));
+      expect(await query('SELECT * FROM payout_items')).toEqual(original);
+      expect(await query('SELECT proceeds_minor FROM payout_settlement_lines')).toEqual([{proceeds_minor:201}]);
+    } finally {await sb.app.close();}
+  } finally {
+    await db.end();
+    if (process.env.KEEP_TEST_DB==='1') await retainRunDatabase(owner.dbName,owner);
+    else await dropRunDatabase(owner.dbName,owner);
+  }
+},120_000);
