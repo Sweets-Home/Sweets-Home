@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T05:20:17.900Z",
+  "updatedAt": "2026-12-28T05:20:48.553Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -151,8 +151,8 @@
       "branch": "codex/P06-12F",
       "employeeId": "noor",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/noor26za",
       "parentReservationId": "atlas-p06-qa26y-01a2bad0",
       "exclusiveWritePaths": [
         "apps/api/src/db/migrations/043_subscription_payout_settlements.sql",
@@ -161,8 +161,8 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-28T05:20:07.122Z",
       "task": "P0 CX3 #310 after #308 correct QA 6526266260. Test first post-payout refund, actual principal and offset on isolated PG16. No activation. Independent Lina review exact head and base. Atlas publishes.",
       "reason": "D5 financial data integrity for two review findings.",
