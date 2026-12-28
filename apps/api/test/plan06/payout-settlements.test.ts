@@ -101,12 +101,43 @@ type Item = {order:string; payableId:string; amount:number; ids?:string[]; adjus
 type Change = 'omit check'|'account'|'no send'|'too early'|'paid net'|'refund reference'|
   'paid actor'|'swapped amount'|'allocation reference'|'wrong journal'|'wrong postings'|'wrong proof'|'wrong kind'|'null kind'|'late return'|'replacement'|'offset order'|'extra command'|'malformed hold'|'wrong collector';
 
-async function debit() {
+type DebtChange = 'unpaid'|'already deducted'|'one cent'|'wrong asset owner'|'wrong payable account';
+
+// Direct receipts exercise the database independently of the recovery writer.
+// The proof always asserts the real $8.40 principal, even for a one-cent pair.
+async function syntheticDebt(order:string, change:DebtChange) {
+  const [row]=await query(`SELECT a.id,a.provider_object_id AS charge,f.id AS refund,f.provider_object_id AS ref,
+    rr.id AS reservation,rr.amount_minor,j.id AS settlement,adj.journal_id AS adjustment
+    FROM refund_reservations rr JOIN refunds f ON f.reservation_id=rr.id AND f.status='settled'
+    JOIN payment_attempts a ON a.id=rr.payment_attempt_id
+    JOIN journals j ON j.economic_event_key='refund:'||rr.id
+    JOIN maker_adjustments adj ON adj.adjustment_key=rr.remedy_key WHERE rr.seller_order_id=$1`,[order]);
+  const correction={refundId:row.refund,reservationId:row.reservation,refundRef:row.ref,amountMinor:row.amount_minor,
+    settlementJournalId:row.settlement,principalMinor:840,adjustmentJournalId:row.adjustment};
+  const claim={id:'reserve',actor:founderA,refundId:row.refund,authorizationRef:'terms',amountMinor:840};
+  const amount=change==='one cent'?1:840;
+  await withTx(db,async tx=>{
+    const entry=await postJournal(tx,{economicEventKey:'receivable:'+row.reservation,kind:'seller_receivable',
+      sellerOrderId:order,currency:'USD',providerRef:row.ref,now:clock.now(),postings:[
+        {account:'asset:maker_receivable',ownerId:change==='wrong asset owner'?CATALOG_IDS.makers.b:makerId,amountMinor:amount},
+        {account:change==='wrong payable account'?'liability:payout_offset':'liability:maker_payable',ownerId:makerId,amountMinor:-amount},
+      ]});
+    await tx.query(`INSERT INTO payout_recovery_events
+      (event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof,journal_id)
+      VALUES('debt',$1,$2,'USD',$3,$4,$5,$6,$7),('auth',$1,$2,'USD',$3,$4,$8,'{}',NULL)`,
+      [row.id,order,founderA,clock.now(),{id:'debt',actor:founderA,kind:'receivable',refundId:row.refund},
+        {correction},entry.journalId,{...claim,kind:'authorized',method:'offset',id:'auth'}]);
+  });
+  return {claim,scope:{...scope,sellerOrderId:order,paymentAttemptId:row.id,account,chargeRef:row.charge}};
+}
+
+async function debit(change?:DebtChange) {
   const f=await sale(sb);
   const apply=(e:Parameters<typeof applyRecovery>[2])=>withTx(db,tx=>applyRecovery(tx,f.scope,e,()=>clock.now()));
-  await apply({id:'old',actor:founderA,kind:'paid',payableId:f.payableId,payoutMinor:4160,amountMinor:4160,
+  if (change!=='unpaid') await apply({id:'old',actor:founderA,kind:'paid',payableId:f.payableId,payoutMinor:4160,amountMinor:4160,
     payoutRef:'old_group',allocationRef:'old_alloc',paidAt:'2026-12-03T15:00:00Z'});
   await f.settle();
+  if (change) return syntheticDebt(f.scope.sellerOrderId,change);
   await apply({id:'debt',actor:founderA,kind:'receivable',refundId:f.refundId});
   const claim={id:'reserve',actor:founderA,refundId:f.refundId,authorizationRef:'terms',amountMinor:840};
   await apply({...claim,kind:'authorized',method:'offset',id:'auth'});
@@ -114,7 +145,7 @@ async function debit() {
 }
 
 type OffsetCase = 'valid'|'missing terms'|'other terms'|'other refund'|'wrong requester';
-async function reserve(items:Item[],debt?:Awaited<ReturnType<typeof debit>>,receipt?:OffsetCase) {
+async function reserve(items:Item[],debt?:Awaited<ReturnType<typeof debit>>,receipt?:OffsetCase,day=runDate) {
   const batchId=randomUUID();
   const gross=items.reduce((n,i)=>n+i.amount+(i.adjustment?.amount??0),0);
   const offset=debt?.claim.amountMinor??0;
@@ -135,7 +166,7 @@ async function reserve(items:Item[],debt?:Awaited<ReturnType<typeof debit>>,rece
     await tx.query(`INSERT INTO payout_batches
       (id,maker_id,market_id,currency,version,run_date,cutoff_at,scheduled_at,run_at,item_count,offset_minor,net_minor,offset_ref)
       VALUES($1,$2,$3,'USD','weekly1',$4,$5,$5,$5,$6,$7,$8,$9)`,
-      [batchId,makerId,marketId,runDate,clock.now(),count,offset,total,debt?.claim.id]);
+      [batchId,makerId,marketId,day,clock.now(),count,offset,total,debt?.claim.id]);
     let position=0;
     for (const i of items) {
       await tx.query(`INSERT INTO payout_items
@@ -413,6 +444,50 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
         expect(await query("SELECT 1 FROM journals WHERE kind='recovery_offset'")).toEqual([]);
       }
     });
+
+  it.each<DebtChange>(['unpaid','one cent','wrong asset owner','wrong payable account'])(
+    'rejects an offset lacking the paid sale or full maker receivable (%s)',async change=>{
+      const batch=await reserve([await cost(3000)],await debit(change),'valid');
+      await expect(withTx(db,tx=>settle(tx,batch))).rejects.toMatchObject({
+        code:'23514',message:'unverified subscription payout correction'});
+      expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+      expect(await query("SELECT 1 FROM journals WHERE kind='recovery_offset'")).toEqual([]);
+    });
+
+  it('does not offset a refund already deducted from payout proceeds',async()=>{
+    const item=await cost(3000);
+    const f=await prepare(sb,[{unitPriceMinor:1000,quantity:1},{unitPriceMinor:1000,quantity:3}]);
+    await f.complete();
+    const [p]=await query('SELECT id FROM payables WHERE seller_order_id=$1',[f.orderId]);
+    await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'available',reference:p.id,
+      payableId:p.id,observedAt:sb.clock.now(),amountMinor:4160}));
+    const result=await api(sb,makerA,'POST','/v1/orders/'+f.orderId+'/missing-items',{lineId:f.lineId});
+    expect(result.body.amountMinor).toBe(1060);
+    await drain(sb);
+    const [adj]=await query('SELECT id,amount_minor FROM maker_adjustments WHERE seller_order_id=$1',[f.orderId]);
+    const first=await reserve([{order:f.orderId,payableId:p.id,amount:4160,adjustment:{id:adj.id,amount:adj.amount_minor}}]);
+    await withTx(db,tx=>settle(tx,first));
+    expect(await query('SELECT proceeds_minor FROM payout_settlement_lines')).toEqual([{proceeds_minor:3320}]);
+
+    clock.advance(7*86400_000);
+    const batch=await reserve([item],await syntheticDebt(f.orderId,'already deducted'),'valid','2027-02-08');
+    await expect(withTx(db,tx=>settle(tx,batch))).rejects.toMatchObject({
+      code:'23514',message:'unverified subscription payout correction'});
+    expect(await query('SELECT batch_id FROM payout_settlements')).toEqual([{batch_id:first.batchId}]);
+    expect(await query("SELECT 1 FROM journals WHERE kind='recovery_offset'")).toEqual([]);
+  });
+
+  it('allows an authorized partial offset against the full receivable',async()=>{
+    const item=await cost(3000);
+    const debt=await debit();
+    debt.claim.amountMinor=420;
+    const batch=await reserve([item],debt);
+    await withTx(db,tx=>settle(tx,batch));
+    expect(await query("SELECT sum(amount_minor)::int AS due FROM postings WHERE account='asset:maker_receivable'"))
+      .toEqual([{due:420}]);
+    expect(await query('SELECT proceeds_minor,offset_minor FROM payout_settlement_lines'))
+      .toEqual([{proceeds_minor:1001,offset_minor:420}]);
+  });
 
   it('distributes one recovery offset in sealed order, including a zero cash line',async()=>{
     const item=await cost();

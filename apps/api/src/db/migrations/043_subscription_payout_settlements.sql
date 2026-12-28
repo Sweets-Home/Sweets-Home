@@ -150,6 +150,44 @@ RETURNS boolean LANGUAGE sql STABLE AS $$
   )
 $$;
 
+-- A missing item becomes a receivable only when the refund follows the
+-- original payout. Finance may import that payout later, so compare its
+-- effective time with the refund and its receipt sequence with the debt.
+CREATE FUNCTION subscription_post_payout_debt_matches(
+  debt payout_recovery_events, rr refund_reservations, adj maker_adjustments, acct text
+) RETURNS boolean LANGUAGE sql AS $$
+  SELECT EXISTS (
+    SELECT FROM payout_recovery_events paid
+    JOIN payables p ON p.seller_order_id=debt.seller_order_id AND p.id::text=paid.event->>'payableId'
+      AND p.maker_id=adj.maker_id AND p.currency=debt.currency AND p.status='earned'
+    JOIN payout_recovery_groups g ON g.payout_ref=paid.event->>'payoutRef'
+      AND g.maker_id=p.maker_id AND g.currency=p.currency AND g.account=acct
+    JOIN seller_orders o ON o.id=p.seller_order_id AND o.market_id=g.market_id
+    JOIN journals j ON j.id=paid.journal_id AND j.seller_order_id=o.id AND j.currency=g.currency
+      AND j.kind='payout_paid' AND j.economic_event_key='payout-paid:'||p.id AND j.provider_ref=g.payout_ref
+    JOIN postings proceeds ON proceeds.journal_id=j.id AND proceeds.owner_id=p.maker_id
+      AND proceeds.account='liability:maker_payable' AND proceeds.amount_minor>=-adj.amount_minor::bigint
+    WHERE paid.payment_attempt_id=debt.payment_attempt_id AND paid.event->>'kind'='paid'
+      AND paid.sequence<debt.sequence AND paid.recorded_at<=debt.recorded_at
+      AND paid.event->'amountMinor'=to_jsonb(proceeds.amount_minor)
+      AND paid.event->'payoutMinor'=to_jsonb(g.amount_minor)
+      AND g.paid_at BETWEEN p.eligible_at AND paid.recorded_at
+      AND g.paid_at<rr.created_at AND g.paid_at<rr.settled_at
+      AND CASE WHEN pg_input_is_valid(paid.event->>'paidAt','timestamptz')
+        THEN (paid.event->>'paidAt')::timestamptz=g.paid_at ELSE false END
+  ) AND EXISTS (
+    SELECT FROM owed_remedies remedy
+    JOIN item_snapshots item ON item.id=remedy.line_id AND item.seller_order_id=remedy.seller_order_id
+    JOIN journals j ON j.id=adj.journal_id AND j.kind='missing_item_refund'
+      AND j.economic_event_key=remedy.remedy_key AND j.seller_order_id=remedy.seller_order_id AND j.currency=rr.currency
+    WHERE remedy.reservation_id=rr.id AND remedy.seller_order_id=rr.seller_order_id
+      AND remedy.remedy_key=rr.remedy_key AND remedy.kind='missing_item' AND remedy.amount_minor=rr.amount_minor
+      AND item.net_minor::bigint+item.service_fee_minor=rr.amount_minor
+      AND item.net_minor::bigint-item.commission_minor=-adj.amount_minor::bigint
+      AND -adj.amount_minor::bigint BETWEEN 1 AND rr.amount_minor
+  )
+$$;
+
 -- An offset must close the same immutable claim, in the same fake account.
 -- Both journal legs are required even when one paid line has zero cash.
 CREATE FUNCTION subscription_offset_matches(b payout_batches, s payout_settlements, acct text)
@@ -175,6 +213,12 @@ RETURNS boolean LANGUAGE sql AS $$
     JOIN journals receivable ON receivable.id=debt.journal_id AND receivable.kind='seller_receivable'
       AND receivable.economic_event_key='receivable:'||rr.id AND receivable.provider_ref=f.provider_object_id
       AND receivable.seller_order_id=o.id AND receivable.currency=b.currency
+      AND receivable.posted_at=debt.recorded_at AND receivable.posting_count=2
+    -- The original journal books the entire principal even for a partial collection.
+    JOIN postings principal ON principal.journal_id=receivable.id AND principal.owner_id=b.maker_id
+      AND principal.account='asset:maker_receivable' AND principal.amount_minor=-adj.amount_minor::bigint
+    JOIN postings payable ON payable.journal_id=receivable.id AND payable.owner_id=b.maker_id
+      AND payable.account='liability:maker_payable' AND payable.amount_minor=adj.amount_minor
     JOIN payout_recovery_events r ON r.event->>'claimId'=claim.event_id AND r.payment_attempt_id=a.id
       AND r.sequence>claim.sequence
     JOIN journals j ON j.id=r.journal_id AND j.seller_order_id=o.id AND j.currency=b.currency
@@ -184,6 +228,7 @@ RETURNS boolean LANGUAGE sql AS $$
       AND credit.account='asset:maker_receivable' AND credit.amount_minor=-b.offset_minor
     WHERE claim.event_id=b.offset_ref AND claim.recorded_at<=b.scheduled_at
       AND a.status='succeeded' AND a.amount_minor=o.total_minor
+      AND subscription_post_payout_debt_matches(debt,rr,adj,acct)
       AND subscription_finance_at(debt.actor_id,b.market_id,debt.recorded_at)
       AND subscription_finance_at(auth.actor_id,b.market_id,auth.recorded_at)
       AND subscription_finance_at(claim.actor_id,b.market_id,claim.recorded_at)
