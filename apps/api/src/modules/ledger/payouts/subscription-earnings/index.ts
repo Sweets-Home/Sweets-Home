@@ -1,6 +1,7 @@
 import type { Tx } from '../../../../db/pool';
 import type { Clock } from '../../../../platform/clock';
 import { allocationEvidence } from './evidence';
+import { frozenPayables } from '../../recovery/evidence';
 import { safeMinor } from '../../journals';
 import { classify, isSaleAdjustment, payoutCaptures, sources } from '../eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from '../inputs';
@@ -45,6 +46,74 @@ interface Residual {
   adjustmentIds:string[];
 }
 
+// A subscription and a payout may share a sale only through the exact 042
+// remainder. Validate every sale in that batch, including whole companions.
+// 043 verifies and seals paid lines at commit. Until then only a reservation
+// without an execution is supported. Never infer payment from a journal alone.
+async function sealedRemainders(tx:Tx,scope:PayoutScope,account:string,now:Date,claims:string[]) {
+  const verified=new Map<string,{amount:bigint;ids:string[]}>();
+  const recovered=new Set<string>();
+  if (!claims.length) return {verified,recovered};
+  const {rows}=await tx.query<{id:string;valid:boolean;debit:string;ids:string[];recovery:string|null}>(`
+    WITH batches AS MATERIALIZED (
+      SELECT b.id,s.payout_ref,paid.id AS recovery
+      FROM payout_batches b
+      JOIN payout_batch_bindings binding ON binding.batch_id=b.id
+      JOIN payout_subscription_checks k ON k.batch_id=b.id AND k.account=$4
+      LEFT JOIN payout_executions x ON x.allocation_id=b.id
+      LEFT JOIN payout_settlements s ON s.batch_id=b.id
+      -- 043 checks the original payout, refund, permission, principal and
+      -- both collection postings. Exempt only that exact, fully repaid debit.
+      LEFT JOIN LATERAL (
+        SELECT a.id FROM payout_recovery_events claim
+        JOIN refunds f ON f.id::text=claim.event->>'refundId'
+        JOIN refund_reservations rr ON rr.id=f.reservation_id
+        JOIN maker_adjustments a ON a.adjustment_key=rr.remedy_key
+        JOIN payout_recovery_events r ON r.event_id='collection:'||b.id
+        WHERE claim.event_id=b.offset_ref AND r.recorded_at<=$5
+          AND b.offset_minor=-a.amount_minor::bigint AND s.batch_id IS NOT NULL
+          AND subscription_offset_matches(b,s,k.account)
+      ) paid ON true
+      WHERE (b.maker_id,b.market_id,b.currency)=($1,$2,$3) AND b.scheduled_at<=$5
+        AND b.id IN (SELECT batch_id FROM payout_items WHERE payable_id=ANY($6::uuid[]))
+        AND (b.offset_minor=0 OR paid.id IS NOT NULL) AND subscription_adjustments_match(b,k.account)
+        AND EXISTS (SELECT FROM payout_items i WHERE i.batch_id=b.id
+          HAVING count(*)=b.item_count AND sum(i.amount_minor)=b.net_minor+b.offset_minor)
+        AND NOT EXISTS (SELECT FROM payout_items i JOIN maker_adjustments a ON a.id=i.adjustment_id
+          WHERE i.batch_id=b.id AND a.reason<>'missing_item')
+        AND ((x.allocation_id IS NULL AND s.batch_id IS NULL)
+          OR (x.account=k.account AND s.observed_at<=$5))
+    )
+    SELECT i.payable_id AS id,d.debit::text,d.ids,b.recovery,
+      (f.payable_id IS NOT NULL AND f.amount_minor>d.debit
+        AND NOT EXISTS (SELECT FROM maker_adjustments a WHERE a.seller_order_id=f.seller_order_id
+          AND a.amount_minor<0 AND NOT (a.id=ANY(d.ids))
+          -- A later batch can fully recover this specific post-payout debit.
+          -- Keep the original proceeds intact and check every other debit.
+          AND NOT EXISTS (SELECT FROM batches later WHERE later.id<>b.id AND later.recovery=a.id))
+        AND CASE WHEN b.payout_ref IS NULL THEN j.id IS NULL
+          ELSE l.event_id='settlement:'||i.payable_id AND r.event->>'kind'='paid' AND r.journal_id=j.id
+            AND l.proceeds_minor=f.amount_minor-d.debit AND j.provider_ref=b.payout_ref
+            AND j.kind='payout_paid' AND j.posted_at<=$5 END) AS valid
+    FROM batches b JOIN payout_items i ON i.batch_id=b.id
+    LEFT JOIN ${frozenPayables} f ON f.batch_id=b.id AND f.payable_id=i.payable_id
+    LEFT JOIN payout_settlement_lines l ON l.batch_id=b.id AND l.payable_id=i.payable_id
+    LEFT JOIN payout_recovery_events r ON r.event_id=l.event_id
+    LEFT JOIN journals j ON j.economic_event_key='payout-paid:'||i.payable_id
+    CROSS JOIN LATERAL (
+      SELECT coalesce(-sum(adj.amount_minor),0) AS debit,coalesce(array_agg(a.id ORDER BY a.id),'{}') AS ids
+      FROM payout_items adj JOIN maker_adjustments a ON a.id=adj.adjustment_id
+      WHERE adj.batch_id=b.id AND a.seller_order_id=f.seller_order_id
+    ) d
+    WHERE i.payable_id IS NOT NULL`,[...scopeArgs(scope),account,now,claims]);
+  for (const row of rows) {
+    if (!row.valid) return null;
+    if (row.recovery) recovered.add(row.recovery);
+    verified.set(row.id,{amount:BigInt(row.debit),ids:row.ids});
+  }
+  return claims.every(id=>verified.has(id)) ? {verified,recovered} : null;
+}
+
 /** Compute released value at observation time, independently of bank calendar or minimum.
  * Locks match the scheduler's sale, capture, payable ordering. All evidence reads follow waits. */
 export async function subscriptionResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:string) {
@@ -67,6 +136,9 @@ export async function subscriptionResiduals(tx:Tx, scope:PayoutScope, clock:Cloc
   const evidence=await allocationEvidence(tx,scope,now);
   if (!evidence) return null;
   const {used,fences}=evidence;
+  const frozen=await sealedRemainders(tx,scope,account,now,[...used.keys()].filter(id=>sealed.has(id)));
+  if (!frozen) return null;
+  const {verified,recovered}=frozen;
   const cutoff=new Date(now.getTime()+1);
   const {payables,holds,adjustments}=await sources(tx,scope,ids,now,cutoff);
   const captures=await payoutCaptures(tx,scope,ids,account);
@@ -76,7 +148,11 @@ export async function subscriptionResiduals(tx:Tx, scope:PayoutScope, clock:Cloc
     // reduction may be netted here. Unverified and cross-sale offsets require review.
     if (a.amountMinor>=0) continue;
     const sale=payables.find(p=>p.orderId===a.orderId);
-    if (!sale || sealed.has(sale.payableId) || !isSaleAdjustment(a,now)) return null;
+    if (!sale || !isSaleAdjustment(a,now)) return null;
+    if (sealed.has(sale.payableId)) {
+      if (a.settledMissingItem && recovered.delete(a.adjustmentId)) continue;
+      return null;
+    }
     // A verified price-only discount can also belong to a cancelled delivery.
     // Without an earned sale to absorb it, keep the whole scope in review.
     if (a.settledOrderChange) {
@@ -87,26 +163,26 @@ export async function subscriptionResiduals(tx:Tx, scope:PayoutScope, clock:Cloc
     debit.ids.push(a.adjustmentId);
     deductions.set(sale.payableId,debit);
   }
+  if (recovered.size) return null;
   const portions:Portion[]=[];
   const residuals:Residual[]=[];
   for (const p of payables.sort((a,b)=>(a.eligibleAt?.getTime() ?? 0)-(b.eligibleAt?.getTime() ?? 0)
       || a.payableId.localeCompare(b.payableId))) {
     const payableId=p.payableId;
     const prior=used.get(payableId);
-    if (sealed.has(payableId)) {
-      // 017 and 041 permit only full payouts. Two claims on a payable need review.
-      if (prior) return null;
-      continue;
-    }
-    const debit=deductions.get(payableId);
+    const receipt=verified.get(payableId);
+    const refs=captures.filter(c=>c.orderId===p.orderId);
+    if (receipt && (refs.length!==1 || refs[0].blocked || !p.captured || !p.handoff ||
+        p.status!=='earned' || p.exception)) return null;
+    if (sealed.has(payableId) && !prior) continue;
+    const debit=receipt ?? deductions.get(payableId);
     const offsetMinor=prior?.amount ?? 0;
     const remaining=BigInt(p.amountMinor)-BigInt(offsetMinor)-(debit?.amount ?? 0n);
     if (remaining<0n) return null;
     const amountMinor=safeMinor(remaining);
     const held=holds.some(h=>!h.payableId || (h.payableId===payableId && fences.get(h.reference)!==payableId));
-    const refs=captures.filter(c=>c.orderId===p.orderId);
     if (prior && refs.length!==1) return null;
-    const available=refs.length===1 && !refs[0].blocked && classify(p,held,market.enabled,cutoff,now).state==='available';
+    const available=!receipt && refs.length===1 && !refs[0].blocked && classify(p,held,market.enabled,cutoff,now).state==='available';
     if (prior) residuals.push({
       payableId,grossMinor:p.amountMinor,deductedMinor:safeMinor(debit?.amount ?? 0n),allocatedMinor:offsetMinor,
       residualMinor:amountMinor,eligibleMinor:available?amountMinor:0,allocationIds:prior.ids,adjustmentIds:debit?.ids ?? [],
