@@ -4,45 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T07:20:06.804Z",
+  "updatedAt": "2026-12-28T07:25:15.942Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "maya-p03-fix-6-my2edzvj",
-      "ownerToken": "maya-p03-fix-6-my2edzvj",
-      "ticketId": "P03-FIX-6",
-      "branch": "cx3/P03-FIX-6-change-economics",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "maya",
-      "task": "Plan 05 compatibility for changed orders: money trail, sale trace, statements, payouts, recovery, cases, economics contract; stop missing-item refunds on changed orders until their own ticket. Excludes P05-07D and P05-11D files",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_9c7950c6-3e46-4527-bdf1-e49052191111",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/reconciliation/money-trail.ts",
-        "apps/api/src/modules/ledger/tiers/trace.ts",
-        "apps/api/src/modules/ledger/statement.ts",
-        "apps/api/src/modules/ledger/payouts/eligibility.ts",
-        "apps/api/src/modules/ledger/payouts/batch.ts",
-        "apps/api/src/modules/ledger/payouts/inputs.ts",
-        "apps/api/src/modules/ledger/recovery/evidence.ts",
-        "apps/api/src/modules/operations/cases/execution.ts",
-        "apps/api/src/modules/operations/cases/decisions.ts",
-        "apps/api/src/modules/operations/remedies.ts",
-        "packages/contracts/src/economics.ts",
-        "packages/contracts/CHANGELOG.md",
-        "packages/contracts/test/plan05.test.ts",
-        "apps/api/test/payments/order-change-economics.test.ts",
-        "docs/delivery/handoffs/P03-FIX-6.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T02:55:25.514Z",
-      "evidence": "Founder Ahmed Salah asked for it on 2026-12-25; same session continues with operations/remedies.ts added"
-    },
     {
       "id": "maya-p03-fix-8-my2p4k2q",
       "ownerToken": "maya-p03-fix-8-my2p4k2q",
@@ -30009,6 +29973,52 @@
       "releaseKind": "surrendered",
       "releaseReason": "Explicit surrender of independent #310 integrated QA",
       "releaseEvidence": "Post-merge only: accepted bounded D5 at d7e584b5213b7a0e540e00619b95d4ed0c3bdda5 after #309 135fd6eb3ac8e2336712ce127bf4ad98f59567f2. 38/38 passed 174.58s, matching 13+5 files. No activation. P06-12G needed."
+    },
+    {
+      "id": "maya-p03-fix-6-my2edzvj",
+      "ownerToken": "maya-p03-fix-6-my2edzvj",
+      "ticketId": "P03-FIX-6",
+      "branch": "cx3/P03-FIX-6-change-economics",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "Plan 05 compatibility for changed orders: money trail, sale trace, statements, payouts, recovery, cases, economics contract; stop missing-item refunds on changed orders until their own ticket. Excludes P05-07D and P05-11D files",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_9c7950c6-3e46-4527-bdf1-e49052191111",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/reconciliation/money-trail.ts",
+        "apps/api/src/modules/ledger/tiers/trace.ts",
+        "apps/api/src/modules/ledger/statement.ts",
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/batch.ts",
+        "apps/api/src/modules/ledger/payouts/inputs.ts",
+        "apps/api/src/modules/ledger/recovery/evidence.ts",
+        "apps/api/src/modules/operations/cases/execution.ts",
+        "apps/api/src/modules/operations/cases/decisions.ts",
+        "apps/api/src/modules/operations/remedies.ts",
+        "packages/contracts/src/economics.ts",
+        "packages/contracts/CHANGELOG.md",
+        "packages/contracts/test/plan05.test.ts",
+        "apps/api/test/payments/order-change-economics.test.ts",
+        "docs/delivery/handoffs/P03-FIX-6.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T02:55:25.514Z",
+      "evidence": "Founder Ahmed Salah asked for it on 2026-12-25; same session continues with operations/remedies.ts added",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-28T07:25:15.942Z",
+      "releaseReason": "PR 309 opened and merged by the named engineering owner on 2026-12-28",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/309 head 2518fe6ba50f78de211ca3c3b6097ee51115a034: CI passed; merged as 135fd6eb",
+      "submission": {
+        "sessionId": "local_9c7950c6-3e46-4527-bdf1-e49052191111",
+        "sourceCommit": "2518fe6ba50f78de211ca3c3b6097ee51115a034",
+        "observedAt": "2026-12-28T07:25:15.942Z",
+        "branch": "cx3/P03-FIX-6-change-economics"
+      }
     }
   ],
   "ticketOwners": {
@@ -31658,7 +31668,7 @@
       "ownerToken": "maya-p03-fix-6-my2edzvj",
       "branch": "cx3/P03-FIX-6-change-economics",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P05-20R": {
       "epoch": 1,
