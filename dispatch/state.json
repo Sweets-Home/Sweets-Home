@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T14:02:20.979Z",
+  "updatedAt": "2026-12-28T14:07:40.934Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,28 +76,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T14:02:14.269Z",
-      "evidence": "Reviews head 0a5e87dfd9440d59ef46e37f770ede9e007c2ed1 on base c0264c09d9b0e4fb2500522f17acb02c3b2e781c"
-    },
-    {
-      "id": "nabil-p03-08-sec1-my7cihgi",
-      "ownerToken": "nabil-p03-08-sec1-my7cihgi",
-      "ticketId": "P03-08-SEC1",
-      "branch": "cl1/P03-08-SEC1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Independent review of P03-08",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-08-sec-1/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-28T14:02:20.979Z",
       "evidence": "Reviews head 0a5e87dfd9440d59ef46e37f770ede9e007c2ed1 on base c0264c09d9b0e4fb2500522f17acb02c3b2e781c"
     }
   ],
@@ -30986,6 +30964,32 @@
       "releasedAt": "2026-12-28T13:52:45.925Z",
       "releaseReason": "Surrendered to re-reserve the same ticket and branch with two more test files",
       "releaseEvidence": "PR none yet head cabd2bb824ae0c3f87a16342ded8153c7df00724: Coordinator checked clean tree at this head; the session is idle and continues under the new row"
+    },
+    {
+      "id": "nabil-p03-08-sec1-my7cihgi",
+      "ownerToken": "nabil-p03-08-sec1-my7cihgi",
+      "ticketId": "P03-08-SEC1",
+      "branch": "cl1/P03-08-SEC1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Independent review of P03-08",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-08-sec-1/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T14:02:20.979Z",
+      "evidence": "Reviews head 0a5e87dfd9440d59ef46e37f770ede9e007c2ed1 on base c0264c09d9b0e4fb2500522f17acb02c3b2e781c",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-28T14:07:40.934Z",
+      "releaseReason": "Review finished: CHANGES NEEDED",
+      "releaseEvidence": "PR none yet head 0a5e87dfd9440d59ef46e37f770ede9e007c2ed1: Final report received; two items before merge (order version at activation, release steps), no critical or high finding"
     }
   ],
   "ticketOwners": {
