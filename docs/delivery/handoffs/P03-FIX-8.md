@@ -1,6 +1,6 @@
 # P03-FIX-8 · The payout pages understand a changed price
 
-Maya, lane CX-4 work, reservation `maya-p03-fix-8-my2p4k2q`, on top of the corrected P03-FIX-6 (`fd27017a`). It must be merged after that ticket and before P03-08 goes live. Independent review still has to happen.
+Maya, lane CX-4 work, reservation `maya-p03-fix-8-my2p4k2q`, on top of the corrected P03-FIX-6 (`2518fe6b`). It must be merged after that ticket and before P03-08 goes live. Independent review still has to happen.
 
 ## Done
 
@@ -16,7 +16,7 @@ An agreed price change can add to or take from the maker's pay. P03-FIX-6 lets t
 
 ## Tests run (commands and results)
 
-Local PC, real PostgreSQL, fake payments. One database run at a time. All results in the table are on top of `fd27017a`. The deliberate faults ran before the move; this ticket's code did not change.
+Local PC, real PostgreSQL, fake payments. One database run at a time. All results in the table are on top of `2518fe6b`. The deliberate faults ran before the move; this ticket's code did not change.
 
 | Folder and command | Result |
 |---|---|
