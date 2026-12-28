@@ -4,43 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T11:47:47.658Z",
+  "updatedAt": "2026-12-28T11:53:24.330Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "maya-p03-fix-8-my6yd5o4",
-      "ownerToken": "maya-p03-fix-8-my6yd5o4",
-      "ticketId": "P03-FIX-8",
-      "branch": "cx4/P03-FIX-8-payout-pages",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "maya",
-      "task": "Payout pages accept the maker's share of a changed price",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_9c7950c6-3e46-4527-bdf1-e49052191111",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "packages/contracts/src/payouts.ts",
-        "packages/contracts/test/payout-client.test.ts",
-        "apps/api/src/modules/ledger/desk/statement.ts",
-        "apps/api/test/payments/desk/desk.test.ts",
-        "apps/web/src/components/finance-money/run/review.ts",
-        "apps/web/src/components/finance-money/run/run.test.tsx",
-        "apps/web/src/components/finance-money/PayoutReview.tsx",
-        "apps/web/src/components/order-money/payouts.tsx",
-        "apps/mobile/src/order-money/MakerPayouts.tsx",
-        "docs/delivery/handoffs/P03-FIX-8.md",
-        "apps/web/src/components/order-money/money.test.tsx",
-        "apps/mobile/__tests__/order-money.test.tsx",
-        "packages/contracts/CHANGELOG.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-28T07:25:40.773Z",
-      "evidence": "Re-reserved with packages/contracts/CHANGELOG.md after PR 309 merged"
-    },
     {
       "id": "omar-p03-08-my6ydp2q",
       "ownerToken": "omar-p03-08-my6ydp2q",
@@ -30824,6 +30790,50 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas clean surrender. All Plan 06 children surrendered. Waiting for native GitHub review and founder merge of #317, plus Plan 03 statement.ts release.",
       "releaseEvidence": "Main c0264c09d9b0e4fb2500522f17acb02c3b2e781c contains #312 through #316. All five main CI checks passed. #315 and #316 exact merged trees verified. #317 f22c82c0b0dab281c1e6cf47de7a43f127530470 on c0264c09d9b0e4fb2500522f17acb02c3b2e781c ready, both tests green, QA 6529769064 and rule 6 8148609696. 444 synthetic API tests passed on combined tree a24e685cb451bf56af091b8cb25baf1cd584e5a6. Recheck base/head and owner before integration. P03-FIX-8 still holds statement.ts. Fix post-lock snapshot and $22 line vs $2.01 partial payout before activation. Integrate cutoff evidence, reservation, dispatch, retry, E2 and E7 before P06-13. P03-08 command pending. Founder allows five shared, two Plan 06 roles through P06-12 only. No activation or sweep."
+    },
+    {
+      "id": "maya-p03-fix-8-my6yd5o4",
+      "ownerToken": "maya-p03-fix-8-my6yd5o4",
+      "ticketId": "P03-FIX-8",
+      "branch": "cx4/P03-FIX-8-payout-pages",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "Payout pages accept the maker's share of a changed price",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_9c7950c6-3e46-4527-bdf1-e49052191111",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/payout-client.test.ts",
+        "apps/api/src/modules/ledger/desk/statement.ts",
+        "apps/api/test/payments/desk/desk.test.ts",
+        "apps/web/src/components/finance-money/run/review.ts",
+        "apps/web/src/components/finance-money/run/run.test.tsx",
+        "apps/web/src/components/finance-money/PayoutReview.tsx",
+        "apps/web/src/components/order-money/payouts.tsx",
+        "apps/mobile/src/order-money/MakerPayouts.tsx",
+        "docs/delivery/handoffs/P03-FIX-8.md",
+        "apps/web/src/components/order-money/money.test.tsx",
+        "apps/mobile/__tests__/order-money.test.tsx",
+        "packages/contracts/CHANGELOG.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T07:25:40.773Z",
+      "evidence": "Re-reserved with packages/contracts/CHANGELOG.md after PR 309 merged",
+      "releaseKind": "submitted",
+      "releasedAt": "2026-12-28T11:53:24.330Z",
+      "releaseReason": "PR 314 opened and merged by the named engineering owner on 2026-12-28",
+      "releaseEvidence": "PR https://github.com/Sweets-Home/Sweets-Home/pull/314 head c36abf537f6e58b9efdd6c8b703a48cbe1e68919: CI passed; merged as 67854cba",
+      "submission": {
+        "sessionId": "local_9c7950c6-3e46-4527-bdf1-e49052191111",
+        "sourceCommit": "c36abf537f6e58b9efdd6c8b703a48cbe1e68919",
+        "observedAt": "2026-12-28T11:53:24.330Z",
+        "branch": "cx4/P03-FIX-8-payout-pages"
+      }
     }
   ],
   "ticketOwners": {
@@ -32505,7 +32515,7 @@
       "ownerToken": "maya-p03-fix-8-my6yd5o4",
       "branch": "cx4/P03-FIX-8-payout-pages",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P05-20C": {
       "epoch": 1,
