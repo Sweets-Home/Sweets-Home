@@ -2,13 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { created, ok } from '../../../http/command';
+import type { Clock } from '../../../platform/clock';
 import { recordAudit } from '../../../platform/audit';
 import { err } from '../../../platform/errors';
 import { digest } from '../../../platform/idempotency';
 import { notify } from '../../../platform/notifications';
 import { SANDBOX_IDS } from '../../../sandbox/seed';
 import { uuid } from '../../orders/validation';
-import { recordPayoutCycle, recordPayoutSignal, type PayoutScope } from '../payouts';
+import { recordPayoutCycle, recordPayoutSignal, recordSubscriptionCycle, type PayoutScope } from '../payouts';
 import { lockPayoutScope, scopeArgs } from '../payouts/inputs';
 
 const instant = z.iso.datetime({ offset: true, precision: 3 }).transform(value => new Date(value));
@@ -71,14 +72,20 @@ export async function review(tx: Tx, scope: Target, holdId: string, personId: st
   return hold;
 }
 
-export async function setCycle(tx: Tx, scope: Target, body: z.infer<typeof cycle>, auth: Authority) {
+export async function setCycle(tx: Tx, scope: Target, body: z.infer<typeof cycle>, auth: Authority, clock: Clock) {
   const { actorId, grantId, now } = auth;
   if (body.effectiveAt < now) throw err.invalid('payout_backdated_cycle');
   if ((await tx.query(
     'SELECT 1 FROM payout_cycles WHERE maker_id=$1 AND market_id=$2 AND currency=$3 AND version=$4',
     [...scopeArgs(scope), body.version])).rowCount) throw err.conflict('payout_cycle_conflict');
   try {
-    await recordPayoutCycle(tx, scope, body);
+    // lockTarget already holds the maker's payout lock. Inspect history under that
+    // lock so an expired agreement still requires the subscription-aware calendar.
+    // Preserve explicit sandbox calendars for makers who have never enrolled.
+    const history = await tx.query(
+      'SELECT 1 FROM subscription_agreements WHERE maker_id=$1 LIMIT 1', [scope.makerId]);
+    if (history.rowCount) await recordSubscriptionCycle(tx, scope, body, clock);
+    else await recordPayoutCycle(tx, scope, body);
   } catch (error) {
     if (error instanceof RangeError) throw err.invalid('payout_invalid_cycle');
     throw error;
