@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T10:16:14.658Z",
+  "updatedAt": "2026-12-28T10:23:01.084Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,30 +132,27 @@
       "evidence": "Founder permits five shared for remaining P06-12 only, at most two Plan 06 roles. Local limit four."
     },
     {
-      "id": "noor-p06-12j-28b-01a2bad0",
-      "ownerToken": "noor-p06-12j-28b-01a2bad0-owner",
-      "ticketId": "P06-12J",
+      "id": "lina-p06-12j-28d-01a2bad0",
+      "ownerToken": "lina-p06-12j-28d-01a2bad0-owner",
+      "ticketId": "P06-12J-QA28D",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12J",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor28a",
+      "branch": "codex/P06-12J-QA28D",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify28a-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/eligibility.ts",
-        "apps/api/src/modules/ledger/payouts/index.ts",
-        "apps/api/test/plan06/payout-races.test.ts",
-        "docs/delivery/handoffs/P06-12J.md"
+        "docs/delivery/qa/p06-12j-28d/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-28T10:15:44.674Z",
-      "task": "P0 D5 PR 316 correct failed maker and Finance client schema checks at 5336892080a4e3988badf6520b9e1cd5f184e0b2. Verify real GETs and distinguish renewal review from explicit holds. Test-first isolated PG16, API tsc, handoff. Fresh Lina QA, CI and rule 6.",
-      "reason": "Correct superseded submission after independent review. No activation, founders approve and merge.",
-      "evidence": "Founder allows five shared for P06-12 and two Plan 06. New token and epoch after explicit clean surrender."
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T10:23:01.084Z",
+      "task": "P0 D5 independent review d32815efeb87e08c7891a72f2caf57e1cdd98920 on 67854cba30d18325569e2f7fd5926e08ac17c732. Schema roundtrip for actual maker and Finance responses, held vs renewal review, guarded statement, due renewal priority, changed holds and preview side effects, no activation, PG16 fake. Report to Atlas.",
+      "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
+      "evidence": "Founder allows five shared for P06-12, at most two Plan 06 roles. Plan 03 paths stay reserved."
     }
   ],
   "releases": [
@@ -30667,6 +30664,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after fresh #316 review. Changes required.",
       "releaseEvidence": "Rejected 5336892080a4e3988badf6520b9e1cd5f184e0b2 on 67854cba30d18325569e2f7fd5926e08ac17c732. Race tests 35 passed but MakerPayouts and FinancePayouts rejected renewal due held reason/action. Timing probe confirmed separate snapshot issue with schedule safe."
+    },
+    {
+      "id": "noor-p06-12j-28b-01a2bad0",
+      "ownerToken": "noor-p06-12j-28b-01a2bad0-owner",
+      "ticketId": "P06-12J",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12J",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor28a",
+      "parentReservationId": "atlas-p06-verify28a-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/index.ts",
+        "apps/api/test/plan06/payout-races.test.ts",
+        "docs/delivery/handoffs/P06-12J.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-28T10:15:44.674Z",
+      "task": "P0 D5 PR 316 correct failed maker and Finance client schema checks at 5336892080a4e3988badf6520b9e1cd5f184e0b2. Verify real GETs and distinguish renewal review from explicit holds. Test-first isolated PG16, API tsc, handoff. Fresh Lina QA, CI and rule 6.",
+      "reason": "Correct superseded submission after independent review. No activation, founders approve and merge.",
+      "evidence": "Founder allows five shared for P06-12 and two Plan 06. New token and epoch after explicit clean surrender.",
+      "submission": {
+        "sessionId": "/root/noor28a",
+        "sourceCommit": "d32815efeb87e08c7891a72f2caf57e1cdd98920",
+        "observedAt": "2026-12-28T10:23:01.084Z",
+        "branch": "codex/P06-12J"
+      },
+      "releasedAt": "2026-12-28T10:23:01.084Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Noor submitted and explicitly surrendered. Atlas verified the clean scoped diff and published the exact commit.",
+      "releaseEvidence": "d32815efeb87e08c7891a72f2caf57e1cdd98920 child of 5336892080a4e3988badf6520b9e1cd5f184e0b2 for review against 67854cba30d18325569e2f7fd5926e08ac17c732 /root/noor28a, isolated PG16 validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -32556,7 +32589,7 @@
       "ownerToken": "noor-p06-12j-28b-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12J",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
