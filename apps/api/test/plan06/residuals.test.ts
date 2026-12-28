@@ -282,4 +282,31 @@ describe('P06-12C · residual evidence under the payout lock',()=>{
       payableId,observedAt:clock.now(),amountMinor:0}));
     expect(await proof()).toMatchObject({eligibleMinor:0,residuals:[{payableId,residualMinor:201,eligibleMinor:0}]});
   });
+
+  it.each([
+    {offset:-1,readDelay:1000,expected:null},
+    {offset:99,readDelay:1000,expected:null,investigate:true},
+    {offset:-2000,readDelay:1000,expected:null},
+    {offset:-1,readDelay:-1,expected:null},
+    {offset:1,readDelay:0,expected:null},
+    {offset:0,readDelay:0,expected:201},
+  ])('requires a dated resolution after review, offset $offset and read delay $readDelay',async test=>{
+    const bill=await issue(await enroll());
+    const {order}=await sell(2200);
+    await collect(bill);
+    const reservation=await refund(order);
+    clock.advance(1000);
+    const at=clock.now().getTime();
+    expect(await withTx(db,tx=>reviewSubscriptionRefund(tx,reservation,clock))).toEqual([bill]);
+    if ('investigate' in test) await db.query(`INSERT INTO subscription_exceptions(event_id,actor_id,reason,state,version,recorded_at)
+      SELECT event_id,$1,reason,'investigating',2,$2 FROM subscription_exceptions WHERE version=1`,
+      [founderA,new Date(at+100)]);
+    await db.query(`INSERT INTO subscription_exceptions(event_id,actor_id,reason,state,version,recorded_at)
+      SELECT event_id,$1,reason,'resolved',version+1,$2 FROM subscription_exceptions ORDER BY version DESC LIMIT 1`,
+      [founderA,new Date(at+test.offset)]);
+    clock.set(new Date(at+test.readDelay).toISOString());
+    const read=await proof();
+    if (test.expected===null) expect(read).toBeNull();
+    else expect(read).toMatchObject({eligibleMinor:test.expected});
+  });
 });

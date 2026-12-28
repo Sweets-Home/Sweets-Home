@@ -41,9 +41,17 @@ export async function allocationEvidence(tx:Tx,scope:PayoutScope,now:Date) {
                 AND review.event_ref='refund:'||f.id::text||':'||r.invoice_id::text
                 AND review.invoice_id=r.invoice_id AND review.agreement_id=t.agreement_id
                 AND review.payload->>'settlementId'=r.id::text AND review.payload->>'reservationId'=f.id::text
+                AND review.occurred_at>=r.decided_at AND review.recorded_at>=review.occurred_at
+                AND review.payload->>'allocatedMinor'=x.amount_minor::text
                 AND a.reason='post_settlement_refund' AND a.state='resolved' AND a.recorded_at<=$4
-                AND NOT EXISTS(SELECT FROM subscription_exceptions newer
-                  WHERE newer.event_id=a.event_id AND newer.version>a.version)))
+                -- 039 ensures contiguous versions. A resolution cannot
+                -- predate any preceding review step, even by a millisecond.
+                AND NOT EXISTS(SELECT FROM subscription_exceptions step
+                  LEFT JOIN subscription_exceptions prior ON prior.event_id=step.event_id
+                    AND prior.version=step.previous_version
+                  WHERE step.event_id=a.event_id AND (step.version>a.version OR step.reason<>a.reason
+                    OR step.recorded_at<coalesce(prior.recorded_at,review.recorded_at)
+                    OR (step.version=1 AND step.state<>'open')))))
       ) AS verified
     FROM subscription_allocations x JOIN payables p ON p.id=x.payable_id
     JOIN subscription_results r ON r.id=x.settlement_id
