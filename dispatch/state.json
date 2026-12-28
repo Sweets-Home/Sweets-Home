@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T05:15:10.407Z",
+  "updatedAt": "2026-12-28T05:20:07.122Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -144,27 +144,29 @@
       "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4."
     },
     {
-      "id": "qa-p06-12f-26z-01a2bad0",
-      "ownerToken": "qa-p06-12f-26z-01a2bad0-owner",
-      "ticketId": "P06-12F-QA26Z",
+      "id": "noor-p06-12f-26za-01a2bad0",
+      "ownerToken": "noor-p06-12f-26za-01a2bad0-owner",
+      "ticketId": "P06-12F",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12F-QA26Z",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa26z",
+      "branch": "codex/P06-12F",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-qa26y-01a2bad0",
       "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12f-26z/"
+        "apps/api/src/db/migrations/043_subscription_payout_settlements.sql",
+        "apps/api/test/plan06/payout-settlements.test.ts",
+        "docs/delivery/handoffs/P06-12F.md"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-28T05:14:35.923Z",
-      "task": "Independent P0 financial regression review #310 on a0432a286ee98a71d6d9b00be13efd26844289dd base 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b after #308. Review actual diff against D5 accounting, reproduce synthetic settlement and legacy tests and submit verdict and limitations to Atlas.",
-      "reason": "D5 settlement integrity and concurrency on #310. No activation or merge.",
-      "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4."
+      "observedAt": "2026-12-28T05:20:07.122Z",
+      "task": "P0 CX3 #310 after #308 correct QA 6526266260. Test first post-payout refund, actual principal and offset on isolated PG16. No activation. Independent Lina review exact head and base. Atlas publishes.",
+      "reason": "D5 financial data integrity for two review findings.",
+      "evidence": "Founder authorizes five shared for #310 only. Reuse positively submitted canonical branch from a0432a28 under fresh epoch."
     }
   ],
   "releases": [
@@ -29808,6 +29810,33 @@
       "releaseKind": "terminal",
       "releaseReason": "Observed /root/lina26y errored. No QA verdict.",
       "releaseEvidence": "Codex thread 01a2bb0e-93bb-7502-aa49-868be2b50a30 confirmed gpt-6.3-astra xhigh, failed via automated safety flag. Observed agent errored and test process ended. Do not treat as acceptance."
+    },
+    {
+      "id": "qa-p06-12f-26z-01a2bad0",
+      "ownerToken": "qa-p06-12f-26z-01a2bad0-owner",
+      "ticketId": "P06-12F-QA26Z",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12F-QA26Z",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa26z",
+      "parentReservationId": "atlas-p06-qa26y-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12f-26z/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T05:14:35.923Z",
+      "task": "Independent P0 financial regression review #310 on a0432a286ee98a71d6d9b00be13efd26844289dd base 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b after #308. Review actual diff against D5 accounting, reproduce synthetic settlement and legacy tests and submit verdict and limitations to Atlas.",
+      "reason": "D5 settlement integrity and concurrency on #310. No activation or merge.",
+      "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4.",
+      "releasedAt": "2026-12-28T05:20:07.122Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Explicit engineering surrender by /root/qa26z",
+      "releaseEvidence": "Observed gpt-6.3-astra xhigh thread 01a2bb12-daf9-7f23-814c-0be13f46c4db. Request changes review 6526266260, isolated 32 passed, require post-payout and actual receivable posting evidence."
     }
   ],
   "ticketOwners": {
@@ -31652,10 +31681,10 @@
       "status": "active"
     },
     "P06-12F": {
-      "epoch": 3,
-      "status": "released",
-      "reservationId": "atlas-p06-12f-26w-01a2bad0",
-      "ownerToken": "atlas-p06-12f-26w-01a2bad0-owner",
+      "epoch": 4,
+      "status": "active",
+      "reservationId": "noor-p06-12f-26za-01a2bad0",
+      "ownerToken": "noor-p06-12f-26za-01a2bad0-owner",
       "branch": "codex/P06-12F",
       "repository": "Sweets-Home/Sweets-Home"
     }
