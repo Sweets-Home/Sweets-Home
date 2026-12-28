@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T05:20:48.553Z",
+  "updatedAt": "2026-12-28T05:25:39.553Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -142,31 +142,6 @@
       "task": "P0 Atlas coordinate #310 after #308. Obtain independent Lina QA on exact head/base, handle findings through separate CX3 admission, check CI and Plan 03 releases. Founders merge.",
       "reason": "D5 settlement integrity and concurrency on #310. No activation or merge.",
       "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4."
-    },
-    {
-      "id": "noor-p06-12f-26za-01a2bad0",
-      "ownerToken": "noor-p06-12f-26za-01a2bad0-owner",
-      "ticketId": "P06-12F",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12F",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor26za",
-      "parentReservationId": "atlas-p06-qa26y-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/043_subscription_payout_settlements.sql",
-        "apps/api/test/plan06/payout-settlements.test.ts",
-        "docs/delivery/handoffs/P06-12F.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-28T05:20:07.122Z",
-      "task": "P0 CX3 #310 after #308 correct QA 6526266260. Test first post-payout refund, actual principal and offset on isolated PG16. No activation. Independent Lina review exact head and base. Atlas publishes.",
-      "reason": "D5 financial data integrity for two review findings.",
-      "evidence": "Founder authorizes five shared for #310 only. Reuse positively submitted canonical branch from a0432a28 under fresh epoch."
     }
   ],
   "releases": [
@@ -29837,6 +29812,35 @@
       "releaseKind": "surrendered",
       "releaseReason": "Explicit engineering surrender by /root/qa26z",
       "releaseEvidence": "Observed gpt-6.3-astra xhigh thread 01a2bb12-daf9-7f23-814c-0be13f46c4db. Request changes review 6526266260, isolated 32 passed, require post-payout and actual receivable posting evidence."
+    },
+    {
+      "id": "noor-p06-12f-26za-01a2bad0",
+      "ownerToken": "noor-p06-12f-26za-01a2bad0-owner",
+      "ticketId": "P06-12F",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12F",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor26za",
+      "parentReservationId": "atlas-p06-qa26y-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/043_subscription_payout_settlements.sql",
+        "apps/api/test/plan06/payout-settlements.test.ts",
+        "docs/delivery/handoffs/P06-12F.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-28T05:20:07.122Z",
+      "task": "P0 CX3 #310 after #308 correct QA 6526266260. Test first post-payout refund, actual principal and offset on isolated PG16. No activation. Independent Lina review exact head and base. Atlas publishes.",
+      "reason": "D5 financial data integrity for two review findings.",
+      "evidence": "Founder authorizes five shared for #310 only. Reuse positively submitted canonical branch from a0432a28 under fresh epoch.",
+      "releasedAt": "2026-12-28T05:25:39.553Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Observed /root/noor26za terminal error",
+      "releaseEvidence": "Thread 01a2bb17-e8ba-7fb1-bb77-d21070108e69 ended on automated flag. New local test cases preserved. Five expected failures on old migration, 7 passed in offset subset. No SQL edit or submission."
     }
   ],
   "ticketOwners": {
@@ -31682,7 +31686,7 @@
     },
     "P06-12F": {
       "epoch": 4,
-      "status": "active",
+      "status": "released",
       "reservationId": "noor-p06-12f-26za-01a2bad0",
       "ownerToken": "noor-p06-12f-26za-01a2bad0-owner",
       "branch": "codex/P06-12F",
