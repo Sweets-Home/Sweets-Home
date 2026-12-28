@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T08:14:50.091Z",
+  "updatedAt": "2026-12-28T08:15:14.530Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -139,16 +139,16 @@
       "branch": "codex/P06-12H-QA27C",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/qa26z",
       "parentReservationId": "atlas-p06-verify27b-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-12h-27c/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-28T08:14:41.079Z",
       "task": "P0 D5 fresh accounting review #312 89fbae3025080c910f01a4eed353a5255935e66c on new main 1da235d5c149a1242bea2b9511536ddd73551eae after #311. Verify actual combined tree 21ed134a9e05682987979fe410bc4f0fc5daef56 and isolated PG16 settlement plus discount suites. Review only, report to Atlas.",
       "reason": "Changed base after #311 invalidated prior review. No activation. Founders merge.",
