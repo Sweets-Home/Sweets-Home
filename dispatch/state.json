@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T05:32:36.739Z",
+  "updatedAt": "2026-12-28T05:36:15.333Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -140,29 +140,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-28T05:09:28.892Z",
       "task": "P0 Atlas coordinate #310 after #308. Obtain independent Lina QA on exact head/base, handle findings through separate CX3 admission, check CI and Plan 03 releases. Founders merge.",
-      "reason": "D5 settlement integrity and concurrency on #310. No activation or merge.",
-      "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4."
-    },
-    {
-      "id": "qa-p06-12f-26zc-01a2bad0",
-      "ownerToken": "qa-p06-12f-26zc-01a2bad0-owner",
-      "ticketId": "P06-12F-QA26ZC",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12F-QA26ZC",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa26z",
-      "parentReservationId": "atlas-p06-qa26y-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12f-26zc/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-28T05:32:07.622Z",
-      "task": "Re-review P0 D5 #310 on f123662a7a39c8ab8502270b36224a261a09ebb5 against 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b after review 6526266260. Verify both accounting corrections, partial collections, isolated PG16 38 tests, full head and base verdict.",
       "reason": "D5 settlement integrity and concurrency on #310. No activation or merge.",
       "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4."
     }
@@ -29899,6 +29876,33 @@
       "releaseKind": "submitted",
       "releaseReason": "Clean surrender of epoch 5 implementation. Atlas continues only under coordinator reservation.",
       "releaseEvidence": "PR #310 now at f123662a7a39c8ab8502270b36224a261a09ebb5 against 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b. 38 settlement and 91 regression tests passed. tsc and diff clean. Fresh independent QA and CI required."
+    },
+    {
+      "id": "qa-p06-12f-26zc-01a2bad0",
+      "ownerToken": "qa-p06-12f-26zc-01a2bad0-owner",
+      "ticketId": "P06-12F-QA26ZC",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12F-QA26ZC",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa26z",
+      "parentReservationId": "atlas-p06-qa26y-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12f-26zc/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-28T05:32:07.622Z",
+      "task": "Re-review P0 D5 #310 on f123662a7a39c8ab8502270b36224a261a09ebb5 against 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b after review 6526266260. Verify both accounting corrections, partial collections, isolated PG16 38 tests, full head and base verdict.",
+      "reason": "D5 settlement integrity and concurrency on #310. No activation or merge.",
+      "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4.",
+      "releasedAt": "2026-12-28T05:36:15.333Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Explicit engineering surrender following fresh independent QA acceptance",
+      "releaseEvidence": "Lina verified epoch 5 f123662a7a39c8ab8502270b36224a261a09ebb5 on 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b for PR #310. Independent PG16 38 passed in 123.80s, both prior findings resolved. Review 6526367857. No formal acceptance, human sign-off or merge."
     }
   ],
   "ticketOwners": {
