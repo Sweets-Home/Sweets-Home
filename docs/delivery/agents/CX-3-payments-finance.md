@@ -185,3 +185,7 @@ After #305 on d637feb9 Atlas (/root) assigns Noor (/root/noor26s) only `apps/api
 ## P06-12D · Evidence at dispatch and retry
 
 After #306 on fe89777e Atlas (/root) assigns Noor (/root/noor26t) only `apps/api/src/modules/ledger/payouts/subscription-earnings/`, `apps/api/src/modules/ledger/payouts/subscription-cycle/`, `apps/api/src/modules/ledger/execution/`, `apps/api/src/modules/ledger/payout-retry.ts`, `apps/api/test/plan06/dispatch-evidence.test.ts`, `docs/delivery/handoffs/P06-12D.md`. P0 D5 requires rechecking subscription deductions and later refund review at dispatch and authorized replacement after scheduling. Test first in isolated PG16, preserve original reservation, unknown send reconciliation, Finance approval and lock order. Independent QA (/root/qa26t) verifies both race orders, receipt and provider reference, on exact head and base. Both request inherited model with xhigh reasoning for financial concurrency. Runtime confirmation unavailable. Six shared slots authorized. Plan 03 retains its assigned files. No partial dispatch, billing activation or shared migration. Founders handle merges.
+
+### P06-12E · Legacy snapshot verification
+
+Atlas assigns Noor (/root/noor26u) only `apps/api/test/plan05/upgrade.test.ts` and `docs/delivery/handoffs/P06-12E.md` for a P0 correction on c04649a0. Require exact old payout values plus the sole nullable UUID array column from 042, null on every legacy item. Independent /root/qa26u verifies strict negative controls and final head/base. Same xhigh request, isolated PG16 and no activation.

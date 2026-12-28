@@ -150,3 +150,7 @@ After #294 on f658f43c, Atlas (/root) assigns Zain (/root/zain26h) only `apps/ap
 ## P06-11 · Temporary quote eligibility delegation
 
 Atlas delegates only `apps/api/src/modules/markets/subscription-quotes/index.ts` from CX-1 to Noor (/root/noor26p) for the P06-11 cancellation and reactivation eligibility change on ee09dd36. The CX-3 assignment records the rest of the scope and independent review. CX-1 retains ownership after this ticket.
+
+### P06-12E · Legacy snapshot verification
+
+Atlas assigns Noor (/root/noor26u) only `apps/api/test/plan05/upgrade.test.ts` and `docs/delivery/handoffs/P06-12E.md` for a P0 correction on c04649a0. Require exact old payout values plus the sole nullable UUID array column from 042, null on every legacy item. Independent /root/qa26u verifies strict negative controls and final head/base. Same xhigh request, isolated PG16 and no activation.
