@@ -824,7 +824,7 @@ describe('payouts and recovery of a sale whose price was changed', () => {
     expect(await owed()).toBe(0);
   });
 
-  it.each<[string, number, (p: Posting) => void]>([
+  const wrongPostings: [string, number, (p: Posting) => void][] = [
     ['an increase with another amount', 300, (p) => { p.adjusted += 1; }],
     ['a discount with another amount', -300, (p) => { p.adjusted += 1; }],
     ['an increase with another key', 300, (p) => { p.key = `revision-applied:${randomUUID()}`; }],
@@ -833,7 +833,8 @@ describe('payouts and recovery of a sale whose price was changed', () => {
       p.lines.find(l => l.account === ACCOUNTS.commissionRevenue)!.amountMinor += 1;
       p.adjusted += 1;
     }],
-  ])('does not pay %s before Finance looked at it', async (_name, deltaMinor, spoil) => {
+  ];
+  it.each(wrongPostings)('does not pay %s before Finance looked at it', async (_name, deltaMinor, spoil) => {
     const { orderId } = await changedSale(deltaMinor, { spoil });
     await complete(orderId);
     await fund(orderId, 1750);
@@ -841,6 +842,17 @@ describe('payouts and recovery of a sale whose price was changed', () => {
       expect(await inspect(first, account)).toMatchObject({ requiresReview: true, adjustments: [], reviewAdjustments: [{ reason: 'order_change' }] });
     }
     expect(await schedule(first)).toBeNull();
+  });
+
+  it.each(wrongPostings)('does not carry %s to the next payout when it arrives after the weekly one', async (_name, deltaMinor, spoil) => {
+    const { orderId } = await changedSale(deltaMinor, { unposted: true });
+    await complete(orderId);
+    await fund(orderId, 1750);
+    await pay((await schedule(first))!.batchId, first);
+    await applyChange(orderId, { late: true, spoil });
+    await other(1750);
+    expect(await inspect(second)).toMatchObject({ requiresReview: true, adjustments: [], reviewAdjustments: [{ orderId, reason: 'order_change' }] });
+    expect(await schedule(second)).toBeNull();
   });
 
   it('pays the other sales while a discounted one waits for its handover', async () => {
