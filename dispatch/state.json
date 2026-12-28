@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T08:20:30.713Z",
+  "updatedAt": "2026-12-28T08:29:12.426Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -130,6 +130,30 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T07:56:48.811Z",
       "evidence": "Independent QA before the pull request; branch committed locally, main CI green on d7e584b5"
+    },
+    {
+      "id": "atlas-p06-12ci-27c-01a2bad0",
+      "ownerToken": "atlas-p06-12ci-27c-01a2bad0-owner",
+      "ticketId": "P06-12CI",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12CI",
+      "employeeId": "atlas",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify27b-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/test/plan06/offers.test.ts",
+        "docs/delivery/handoffs/P06-12CI.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T08:29:12.426Z",
+      "task": "Atlas CX-1 test-first repair, independent Lina QA P0 P06-12 CI failure on #312. Capture expected offer rejections before unlocking PG16. Preserve codes, outcomes and lock waits, no app edits. Full offers suite, tsc and handoff.",
+      "reason": "CI 52251032195 3777 passed plus unhandled retired offer rejection. Concurrency in test only.",
+      "evidence": "Founder allows five shared and at most two Plan 06 roles for remaining P06-12. Founders merge."
     }
   ],
   "releases": [
@@ -32151,6 +32175,14 @@
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12H",
       "status": "released"
+    },
+    "P06-12CI": {
+      "epoch": 1,
+      "reservationId": "atlas-p06-12ci-27c-01a2bad0",
+      "ownerToken": "atlas-p06-12ci-27c-01a2bad0-owner",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12CI",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
