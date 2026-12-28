@@ -151,9 +151,8 @@ describe('P05-01 upgrade', () => {
         expect(planned(applied)).toEqual(PLAN05); // each exactly once, in order
         expect([...applied].sort()).toEqual((await migrationFiles()).filter((f) => f >= '031')); // everything after 030
         expect(await migrate(pool)).toEqual([]);
-        // A later file may change an old table on purpose. There are three such changes: P03-03's 034 lets a dated order line omit
-        // its stock item, P03-FIX-2's 036 adds retired_at to capacity_slots, and P03-07's 037 adds the two columns below. Everything else,
-        // definitions and rows, must be exactly as before.
+        // 034 permits a dated order line without stock. 036 adds retired_at, 037 adds payment and retry fields,
+        // and 042 records subscription allocations. Every other definition and value must be exactly as before.
         const stockColumn = (tables: typeof before) =>
           (tables.item_snapshots as unknown as { columns: Row[] }).columns.find((c) => c.column_name === 'stock_item_id')!;
         expect(stockColumn(before).is_nullable).toBe('NO');
@@ -171,6 +170,19 @@ describe('P05-01 upgrade', () => {
         expect(settlements.columns.map((c) => c.column_name)).not.toContain('retry_deadline_at');
         settlements.columns.push({ column_name: 'retry_deadline_at', data_type: 'timestamp with time zone', is_nullable: 'YES', column_default: null });
         expect(settlements.rows).toEqual([]);
+        // Keep the full legacy snapshot comparison, using PostgreSQL's JSONB representation and ordering.
+        const items = expected.payout_items as unknown as { columns: Row[]; rows: string[] };
+        expect(applied).toContain('042_subscription_payout_items.sql');
+        expect(items.columns.map((c) => c.column_name)).not.toContain('subscription_allocation_ids');
+        items.columns.push({ column_name: 'subscription_allocation_ids', data_type: 'ARRAY', is_nullable: 'YES', column_default: null });
+        expect((await pool.query(
+          `SELECT udt_schema, udt_name FROM information_schema.columns WHERE table_schema='public'
+           AND table_name='payout_items' AND column_name='subscription_allocation_ids'`,
+        )).rows).toStrictEqual([{ udt_schema: 'pg_catalog', udt_name: '_uuid' }]);
+        items.rows = (await pool.query<{ row: string }>(
+          `SELECT (value::jsonb || '{"subscription_allocation_ids":null}'::jsonb)::text AS row
+           FROM unnest($1::text[]) AS saved(value) ORDER BY 1`, [before.payout_items.rows],
+        )).rows.map((item) => item.row);
         const after = await snapshot(pool, legacy) as typeof before;
         const values = (rows: string[]) => rows.map((row) => JSON.parse(row) as Row);
         expect(values(after.payment_attempts.rows)).toEqual(values(before.payment_attempts.rows).map((row) => ({ ...row, revision_settlement_id: null })));
