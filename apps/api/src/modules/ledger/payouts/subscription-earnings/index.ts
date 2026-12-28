@@ -114,9 +114,10 @@ async function sealedRemainders(tx:Tx,scope:PayoutScope,account:string,now:Date,
   return claims.every(id=>verified.has(id)) ? {verified,recovered} : null;
 }
 
-/** Compute released value at observation time, independently of bank calendar or minimum.
- * Locks match the scheduler's sale, capture, payable ordering. All evidence reads follow waits. */
-export async function subscriptionResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:string) {
+/** Both readers use the scheduler's sale, capture, payable lock order. Only
+ * the provider backing and sale eligibility use a calendar cutoff. Deductions,
+ * commitments, holds and refund reviews are always read after the waits. */
+async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:string, cutoffAt?:Date) {
   const market=await lockPayoutScope(tx,scope);
   const orders=await tx.query<{id:string}>(
     `SELECT o.id FROM seller_orders o WHERE o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3
@@ -139,7 +140,7 @@ export async function subscriptionResiduals(tx:Tx, scope:PayoutScope, clock:Cloc
   const frozen=await sealedRemainders(tx,scope,account,now,[...used.keys()].filter(id=>sealed.has(id)));
   if (!frozen) return null;
   const {verified,recovered}=frozen;
-  const cutoff=new Date(now.getTime()+1);
+  const cutoff=cutoffAt ?? new Date(now.getTime()+1);
   const {payables,holds,adjustments}=await sources(tx,scope,ids,now,cutoff);
   const captures=await payoutCaptures(tx,scope,ids,account);
   const deductions=new Map<string,{amount:bigint;ids:string[]}>();
@@ -192,7 +193,63 @@ export async function subscriptionResiduals(tx:Tx, scope:PayoutScope, clock:Cloc
     }
   }
   if (used.size!==residuals.length) return null;
-  return {portions,eligibleMinor:safeMinor(portions.reduce((sum,p)=>sum+BigInt(p.amountMinor),0n)),residuals};
+  const eligibleMinor=safeMinor(portions.reduce((sum,p)=>sum+BigInt(p.amountMinor),0n));
+  return {balance:{portions,eligibleMinor,residuals},now,payables,adjustments};
+}
+
+/** Renewal funding uses current availability, independently of any bank calendar or minimum. */
+export async function subscriptionResiduals(tx:Tx,scope:PayoutScope,clock:Clock,account:string) {
+  const result=await lockedResiduals(tx,scope,clock,account);
+  return result?.balance ?? null;
+}
+
+/** Internal evidence for partial payout positions only. The caller owns the calendar,
+ * due-renewal decision, minimum and reservation. This read never authorizes a send. */
+export async function subscriptionPayoutResiduals(
+  tx:Tx,scope:PayoutScope,clock:Clock,account:string,cutoffAt:Date,
+) {
+  if (!account?.trim() || !Number.isFinite(cutoffAt?.getTime())) return null;
+  const result=await lockedResiduals(tx,scope,clock,account,cutoffAt);
+  if (!result) return null;
+  const {balance,now,payables,adjustments}=result;
+  const eligible=balance.residuals.filter(r=>r.eligibleMinor>0);
+
+  // 042 needs the original backing signal and a result recorded no earlier
+  // than its decision. Check for corrections missing from sources too, including
+  // those another batch claimed. Support only 043's settled missing-item debit.
+  const items=[];
+  for (const r of eligible) {
+    const p=payables.find(p=>p.payableId===r.payableId);
+    if (!p?.availabilityRef) return null;
+    const debits=adjustments.filter(a=>a.orderId===p.orderId);
+    if (debits.some(a=>!a.settledMissingItem || !r.adjustmentIds.includes(a.adjustmentId))) return null;
+    items.push({payableId:r.payableId,orderId:p.orderId,availabilityRef:p.availabilityRef,
+      amountMinor:r.grossMinor-r.allocatedMinor,subscriptionAllocationIds:r.allocationIds,
+      adjustments:debits.map(({adjustmentId,amountMinor})=>({adjustmentId,amountMinor})),proceedsMinor:r.eligibleMinor});
+  }
+  if (items.length) {
+    const invalid=await tx.query(`
+      SELECT FROM unnest($1::uuid[],$2::text[]) item(id,ref)
+      JOIN payables p ON p.id=item.id
+      WHERE NOT EXISTS (SELECT FROM payout_signals s WHERE s.payable_id=p.id AND s.reference=item.ref
+        AND s.observed_at>=p.created_at)
+      OR EXISTS (SELECT FROM subscription_allocations x JOIN subscription_results r ON r.id=x.settlement_id
+        WHERE x.payable_id=p.id AND r.recorded_at<r.decided_at)
+      OR EXISTS (
+        SELECT FROM maker_adjustments a WHERE a.seller_order_id=p.seller_order_id AND a.amount_minor<>0
+          AND (NOT (a.id=ANY($3::uuid[])) OR a.reason<>'missing_item' OR NOT EXISTS (
+            SELECT FROM owed_remedies m JOIN refund_reservations rr ON rr.id=m.reservation_id
+            JOIN refunds f ON f.reservation_id=rr.id AND f.status='settled' AND f.settled_at=rr.settled_at
+            WHERE m.remedy_key=a.adjustment_key AND m.seller_order_id=p.seller_order_id AND m.kind='missing_item'
+              AND m.product_minor-m.commission_minor=-a.amount_minor::bigint
+              AND rr.seller_order_id=p.seller_order_id AND rr.reason='missing_item' AND rr.amount_minor=m.amount_minor
+              AND rr.settled_at<=$4 AND f.provider='fake' AND f.environment='test' AND f.provider_account=$5
+          ))) LIMIT 1`,[items.map(i=>i.payableId),items.map(i=>i.availabilityRef),
+        eligible.flatMap(r=>r.adjustmentIds),now,account]);
+    if (invalid.rowCount) return null;
+  }
+  const eligibleMinor=safeMinor(items.reduce((sum,item)=>sum+BigInt(item.proceedsMinor),0n));
+  return {eligibleMinor,items};
 }
 
 /** Preserve the collector's internal response. The proof is for reconciliation,
