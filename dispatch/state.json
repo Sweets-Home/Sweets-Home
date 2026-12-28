@@ -4,42 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T07:25:15.942Z",
+  "updatedAt": "2026-12-28T07:25:22.545Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "maya-p03-fix-8-my2p4k2q",
-      "ownerToken": "maya-p03-fix-8-my2p4k2q",
-      "ticketId": "P03-FIX-8",
-      "branch": "cx4/P03-FIX-8-payout-pages",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "maya",
-      "task": "Payout pages accept and show an agreed price change (reason order_change); no money moves; builds on P03-FIX-6",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_9c7950c6-3e46-4527-bdf1-e49052191111",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "packages/contracts/src/payouts.ts",
-        "packages/contracts/test/payout-client.test.ts",
-        "apps/api/src/modules/ledger/desk/statement.ts",
-        "apps/api/test/payments/desk/desk.test.ts",
-        "apps/web/src/components/finance-money/run/review.ts",
-        "apps/web/src/components/finance-money/run/run.test.tsx",
-        "apps/web/src/components/finance-money/PayoutReview.tsx",
-        "apps/web/src/components/order-money/payouts.tsx",
-        "apps/mobile/src/order-money/MakerPayouts.tsx",
-        "docs/delivery/handoffs/P03-FIX-8.md",
-        "apps/web/src/components/order-money/money.test.tsx",
-        "apps/mobile/__tests__/order-money.test.tsx"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-25T07:56:03.046Z",
-      "evidence": "Founder Ahmed Salah said 'do it' in the P03-FIX-6 session on 2026-12-25; two test files added at the builder's request"
-    },
     {
       "id": "omar-p03-08-my6p6al0",
       "ownerToken": "omar-p03-08-my6p6al0",
@@ -30019,6 +29986,43 @@
         "observedAt": "2026-12-28T07:25:15.942Z",
         "branch": "cx3/P03-FIX-6-change-economics"
       }
+    },
+    {
+      "id": "maya-p03-fix-8-my2p4k2q",
+      "ownerToken": "maya-p03-fix-8-my2p4k2q",
+      "ticketId": "P03-FIX-8",
+      "branch": "cx4/P03-FIX-8-payout-pages",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "Payout pages accept and show an agreed price change (reason order_change); no money moves; builds on P03-FIX-6",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_9c7950c6-3e46-4527-bdf1-e49052191111",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/payout-client.test.ts",
+        "apps/api/src/modules/ledger/desk/statement.ts",
+        "apps/api/test/payments/desk/desk.test.ts",
+        "apps/web/src/components/finance-money/run/review.ts",
+        "apps/web/src/components/finance-money/run/run.test.tsx",
+        "apps/web/src/components/finance-money/PayoutReview.tsx",
+        "apps/web/src/components/order-money/payouts.tsx",
+        "apps/mobile/src/order-money/MakerPayouts.tsx",
+        "docs/delivery/handoffs/P03-FIX-8.md",
+        "apps/web/src/components/order-money/money.test.tsx",
+        "apps/mobile/__tests__/order-money.test.tsx"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-25T07:56:03.046Z",
+      "evidence": "Founder Ahmed Salah said 'do it' in the P03-FIX-6 session on 2026-12-25; two test files added at the builder's request",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-28T07:25:22.545Z",
+      "releaseReason": "Surrendered only to re-reserve with packages/contracts/CHANGELOG.md, freed by PR 309",
+      "releaseEvidence": "PR (none yet) head a84218388e83c50e4c2adfece5e4cdca2582515a: same session and branch continue"
     }
   ],
   "ticketOwners": {
@@ -31700,7 +31704,7 @@
       "ownerToken": "maya-p03-fix-8-my2p4k2q",
       "branch": "cx4/P03-FIX-8-payout-pages",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P05-20C": {
       "epoch": 1,
