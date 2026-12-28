@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T10:10:53.258Z",
+  "updatedAt": "2026-12-28T10:15:37.710Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -130,29 +130,6 @@
       "task": "P0 verify merges 312 and 313 on new main, tests, Plan 3 releases and P06-12 delivery. Independent QA on exact revisions, founders approve and merge.",
       "reason": "Changed base and resumed P06-12 after submission.",
       "evidence": "Founder permits five shared for remaining P06-12 only, at most two Plan 06 roles. Local limit four."
-    },
-    {
-      "id": "lina-p06-12j-28c-01a2bad0",
-      "ownerToken": "lina-p06-12j-28c-01a2bad0-owner",
-      "ticketId": "P06-12J-QA28C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12J-QA28C",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa26z",
-      "parentReservationId": "atlas-p06-verify28a-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12j-28c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-28T10:10:16.844Z",
-      "task": "P0 D5 fresh independent QA 5336892080a4e3988badf6520b9e1cd5f184e0b2 on 67854cba30d18325569e2f7fd5926e08ac17c732 merge tree 20a943ebc5e4a1ec43f696771421e3060876fe05 after Plan 03 #314. Verify actual diff, PG16 focused tests and integration, limitations, report and surrender.",
-      "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
-      "evidence": "Founder allows five shared for P06-12, at most two Plan 06 roles. Plan 03 paths stay reserved."
     }
   ],
   "releases": [
@@ -30637,6 +30614,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after fresh #315 review.",
       "releaseEvidence": "Accepted 5c96545d62027793daf8e7fa0c31402c084f5f72 on 67854cba30d18325569e2f7fd5926e08ac17c732 epoch 2, merge tree 0cf9758985124b5c4eb089b167027ee5f56a5c61. PG16 16 focused earnings + 10 price-change and discount + 32 contracts, API tsc passed. No activation or E2/E7 closure."
+    },
+    {
+      "id": "lina-p06-12j-28c-01a2bad0",
+      "ownerToken": "lina-p06-12j-28c-01a2bad0-owner",
+      "ticketId": "P06-12J-QA28C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12J-QA28C",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa26z",
+      "parentReservationId": "atlas-p06-verify28a-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12j-28c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-28T10:10:16.844Z",
+      "task": "P0 D5 fresh independent QA 5336892080a4e3988badf6520b9e1cd5f184e0b2 on 67854cba30d18325569e2f7fd5926e08ac17c732 merge tree 20a943ebc5e4a1ec43f696771421e3060876fe05 after Plan 03 #314. Verify actual diff, PG16 focused tests and integration, limitations, report and surrender.",
+      "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
+      "evidence": "Founder allows five shared for P06-12, at most two Plan 06 roles. Plan 03 paths stay reserved.",
+      "releasedAt": "2026-12-28T10:15:37.710Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after fresh #316 review. Changes required.",
+      "releaseEvidence": "Rejected 5336892080a4e3988badf6520b9e1cd5f184e0b2 on 67854cba30d18325569e2f7fd5926e08ac17c732. Race tests 35 passed but MakerPayouts and FinancePayouts rejected renewal due held reason/action. Timing probe confirmed separate snapshot issue with schedule safe."
     }
   ],
   "ticketOwners": {
