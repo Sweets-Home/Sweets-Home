@@ -158,3 +158,7 @@ After #307 on 6ac728f7 Atlas (/root) assigns Noor (/root/noor26u) only `apps/api
 ### P06-12E · Legacy snapshot verification
 
 Atlas assigns Noor (/root/noor26u) only `apps/api/test/plan05/upgrade.test.ts` and `docs/delivery/handoffs/P06-12E.md` for a P0 correction on c04649a0. Require exact old payout values plus the sole nullable UUID array column from 042, null on every legacy item. Independent /root/qa26u verifies strict negative controls and final head/base. Same xhigh request, isolated PG16 and no activation.
+
+## P06-12F · Verify residual subscription payout settlements
+
+After #308 on 8433fd03, Atlas continues the CX-3 assignment from Noor and Atlas (26V) in the same local worktree under epoch 3. CX-1 delegates only `apps/api/src/db/migrations/043_subscription_payout_settlements.sql` to CX-3 together with `apps/api/test/plan06/payout-settlements.test.ts` and `docs/delivery/handoffs/P06-12F.md`. P0 D5 requires the exact synthetic settlement, adjustment, authorized collection, provider reference and postings for every sealed remainder. Prove both lock orders and upgrade compatibility in isolated PG16. No caller or activation. Plan 03 retains its files. Foreground 01a2bad0-6299-7ed0-8555-edaaf1316bb9 runs GPT-6.3-astra high for bounded corrections to the prior xhigh assignment within available capacity. Lina's separate xhigh review must verify the exact head and base. Founders approve and merge.
