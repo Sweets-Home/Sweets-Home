@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T05:26:14.590Z",
+  "updatedAt": "2026-12-28T05:32:07.622Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -144,29 +144,27 @@
       "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4."
     },
     {
-      "id": "atlas-p06-12f-26zb-01a2bad0",
-      "ownerToken": "atlas-p06-12f-26zb-01a2bad0-owner",
-      "ticketId": "P06-12F",
+      "id": "qa-p06-12f-26zc-01a2bad0",
+      "ownerToken": "qa-p06-12f-26zc-01a2bad0-owner",
+      "ticketId": "P06-12F-QA26ZC",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12F",
-      "employeeId": "atlas",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "branch": "codex/P06-12F-QA26ZC",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-qa26y-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/043_subscription_payout_settlements.sql",
-        "apps/api/test/plan06/payout-settlements.test.ts",
-        "docs/delivery/handoffs/P06-12F.md"
+        "docs/delivery/qa/p06-12f-26zc/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-28T05:25:59.299Z",
-      "task": "P0 CX3 Atlas direct #310 after #308 complete QA 6526266260. Match existing recovery evidence and ledger principal. Validate isolated PG16, tsc, independent xhigh review.",
-      "reason": "Prior xhigh implementer stopped after red. Foreground high for bounded SQL correction to existing recovery rules. No activation.",
-      "evidence": "Founder approves 5 shared for #310. Resume local test cases after positively observed terminal 26ZA."
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T05:32:07.622Z",
+      "task": "Re-review P0 D5 #310 on f123662a7a39c8ab8502270b36224a261a09ebb5 against 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b after review 6526266260. Verify both accounting corrections, partial collections, isolated PG16 38 tests, full head and base verdict.",
+      "reason": "D5 settlement integrity and concurrency on #310. No activation or merge.",
+      "evidence": "Founder expressly approved five shared reservations for #310 on Dec 28. Three external Plan 03 reservations preserved. Local runtime max 4."
     }
   ],
   "releases": [
@@ -29866,6 +29864,41 @@
       "releaseKind": "terminal",
       "releaseReason": "Observed /root/noor26za terminal error",
       "releaseEvidence": "Thread 01a2bb17-e8ba-7fb1-bb77-d21070108e69 ended on automated flag. New local test cases preserved. Five expected failures on old migration, 7 passed in offset subset. No SQL edit or submission."
+    },
+    {
+      "id": "atlas-p06-12f-26zb-01a2bad0",
+      "ownerToken": "atlas-p06-12f-26zb-01a2bad0-owner",
+      "ticketId": "P06-12F",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12F",
+      "employeeId": "atlas",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": "atlas-p06-qa26y-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/043_subscription_payout_settlements.sql",
+        "apps/api/test/plan06/payout-settlements.test.ts",
+        "docs/delivery/handoffs/P06-12F.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-28T05:25:59.299Z",
+      "task": "P0 CX3 Atlas direct #310 after #308 complete QA 6526266260. Match existing recovery evidence and ledger principal. Validate isolated PG16, tsc, independent xhigh review.",
+      "reason": "Prior xhigh implementer stopped after red. Foreground high for bounded SQL correction to existing recovery rules. No activation.",
+      "evidence": "Founder approves 5 shared for #310. Resume local test cases after positively observed terminal 26ZA.",
+      "submission": {
+        "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+        "sourceCommit": "f123662a7a39c8ab8502270b36224a261a09ebb5",
+        "observedAt": "2026-12-28T05:32:07.622Z",
+        "branch": "codex/P06-12F"
+      },
+      "releasedAt": "2026-12-28T05:32:07.622Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Clean surrender of epoch 5 implementation. Atlas continues only under coordinator reservation.",
+      "releaseEvidence": "PR #310 now at f123662a7a39c8ab8502270b36224a261a09ebb5 against 8433fd03bf3bdb6a4e6b573fd45a3cc92e112d4b. 38 settlement and 91 regression tests passed. tsc and diff clean. Fresh independent QA and CI required."
     }
   ],
   "ticketOwners": {
@@ -31711,7 +31744,7 @@
     },
     "P06-12F": {
       "epoch": 5,
-      "status": "active",
+      "status": "released",
       "reservationId": "atlas-p06-12f-26zb-01a2bad0",
       "ownerToken": "atlas-p06-12f-26zb-01a2bad0-owner",
       "branch": "codex/P06-12F",
