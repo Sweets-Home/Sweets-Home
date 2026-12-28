@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T06:35:21.825Z",
+  "updatedAt": "2026-12-28T06:35:29.244Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -128,16 +128,16 @@
       "branch": "codex/P06-VERIFY27A",
       "employeeId": "atlas",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-verify27a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
       "observedAt": "2026-12-28T06:35:10.317Z",
       "task": "P0 verify #310 merge and current-main CI, reconcile P03 file owners and plan dependencies. Independent QA on changes. Founders merge.",
       "reason": "Verify #310 integration and available P06-12 scope. No activation or merge.",
