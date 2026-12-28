@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T11:25:36.635Z",
+  "updatedAt": "2026-12-28T11:28:52.429Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -130,29 +130,6 @@
       "task": "P0 verify merges 312 and 313 on new main, tests, Plan 3 releases and P06-12 delivery. Independent QA on exact revisions, founders approve and merge.",
       "reason": "Changed base and resumed P06-12 after submission.",
       "evidence": "Founder permits five shared for remaining P06-12 only, at most two Plan 06 roles. Local limit four."
-    },
-    {
-      "id": "lina-p06-12k-28b-01a2bad0",
-      "ownerToken": "lina-p06-12k-28b-01a2bad0-owner",
-      "ticketId": "P06-12K-QA28B",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12K-QA28B",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa26z",
-      "parentReservationId": "atlas-p06-verify28a-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12k-28b/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-28T11:25:12.764Z",
-      "task": "P0 D5 fresh independent QA f22c82c0b0dab281c1e6cf47de7a43f127530470 on actual main c0264c09d9b0e4fb2500522f17acb02c3b2e781c tree a24e685cb451bf56af091b8cb25baf1cd584e5a6 after #316. Verify integration, cutoff residual eligibility, preview interaction in isolated fake PG16. Report to Atlas and surrender.",
-      "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
-      "evidence": "Founder allows five shared for P06-12, at most two Plan 06 roles. Plan 03 paths stay reserved."
     }
   ],
   "releases": [
@@ -30816,6 +30793,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after accepting #317.",
       "releaseEvidence": "Accepted f22c82c0b0dab281c1e6cf47de7a43f127530470 on 05e0040cfc047eaf6298ed3fb3192d95c1ae3540 epoch 1, 29 residuals tests, two probes (hold and 042/043 signed positions with replay), API tsc. No activation or integrated acceptance."
+    },
+    {
+      "id": "lina-p06-12k-28b-01a2bad0",
+      "ownerToken": "lina-p06-12k-28b-01a2bad0-owner",
+      "ticketId": "P06-12K-QA28B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12K-QA28B",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa26z",
+      "parentReservationId": "atlas-p06-verify28a-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12k-28b/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-28T11:25:12.764Z",
+      "task": "P0 D5 fresh independent QA f22c82c0b0dab281c1e6cf47de7a43f127530470 on actual main c0264c09d9b0e4fb2500522f17acb02c3b2e781c tree a24e685cb451bf56af091b8cb25baf1cd584e5a6 after #316. Verify integration, cutoff residual eligibility, preview interaction in isolated fake PG16. Report to Atlas and surrender.",
+      "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
+      "evidence": "Founder allows five shared for P06-12, at most two Plan 06 roles. Plan 03 paths stay reserved.",
+      "releasedAt": "2026-12-28T11:28:52.429Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after accepting #317 on merged #316.",
+      "releaseEvidence": "Accepted f22c82c0b0dab281c1e6cf47de7a43f127530470 on c0264c09d9b0e4fb2500522f17acb02c3b2e781c epoch 1, 21 focused tests and two additional renewal/cutoff and client controls, API tsc passed. No sends or activation."
     }
   ],
   "ticketOwners": {
