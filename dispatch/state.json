@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T06:19:05.404Z",
+  "updatedAt": "2026-12-28T06:35:10.317Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -119,6 +119,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T03:08:57.601Z",
       "evidence": "Founder Ahmed Salah chose 'Let Sara decide' on 2026-12-28; same session, ticket and branch continue"
+    },
+    {
+      "id": "atlas-p06-verify27a-01a2bad0",
+      "ownerToken": "atlas-p06-verify27a-01a2bad0-owner",
+      "ticketId": "P06-VERIFY27A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY27A",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify27a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T06:35:10.317Z",
+      "task": "P0 verify #310 merge and current-main CI, reconcile P03 file owners and plan dependencies. Independent QA on changes. Founders merge.",
+      "reason": "Verify #310 integration and available P06-12 scope. No activation or merge.",
+      "evidence": "Founder requests merge verification and continuation from P06-12. Normal four total retained."
     }
   ],
   "releases": [
