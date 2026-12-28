@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T08:29:39.998Z",
+  "updatedAt": "2026-12-28T08:32:41.963Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -132,26 +132,25 @@
       "evidence": "Independent QA before the pull request; branch committed locally, main CI green on d7e584b5"
     },
     {
-      "id": "atlas-p06-12ci-27c-01a2bad0",
-      "ownerToken": "atlas-p06-12ci-27c-01a2bad0-owner",
-      "ticketId": "P06-12CI",
+      "id": "qa-p06-12ci-27c-01a2bad0",
+      "ownerToken": "qa-p06-12ci-27c-01a2bad0-owner",
+      "ticketId": "P06-12CI-QA27C",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12CI",
-      "employeeId": "atlas",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "branch": "codex/P06-12CI-QA27C",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify27b-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/test/plan06/offers.test.ts",
-        "docs/delivery/handoffs/P06-12CI.md"
+        "docs/delivery/qa/p06-12ci-27c/"
       ],
       "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-28T08:29:12.426Z",
-      "task": "Atlas CX-1 test-first repair, independent Lina QA P0 P06-12 CI failure on #312. Capture expected offer rejections before unlocking PG16. Preserve codes, outcomes and lock waits, no app edits. Full offers suite, tsc and handoff.",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T08:32:41.963Z",
+      "task": "Independent review c156c0f52601654a8112a590335ce19a38d6be44 P0 P06-12 CI failure on #312. Capture expected offer rejections before unlocking PG16. Preserve codes, outcomes and lock waits, no app edits. Full offers suite, tsc and handoff.",
       "reason": "CI 52251032195 3777 passed plus unhandled retired offer rejection. Concurrency in test only.",
       "evidence": "Founder allows five shared and at most two Plan 06 roles for remaining P06-12. Founders merge."
     }
@@ -30309,6 +30308,40 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after new base #312 independent QA.",
       "releaseEvidence": "Accepted 89fbae3025080c910f01a4eed353a5255935e66c against 1da235d5c149a1242bea2b9511536ddd73551eae at 21ed134a9e05682987979fe410bc4f0fc5daef56 after 52/52 PG16 tests, tsc and diff, 229.17s. No activation."
+    },
+    {
+      "id": "atlas-p06-12ci-27c-01a2bad0",
+      "ownerToken": "atlas-p06-12ci-27c-01a2bad0-owner",
+      "ticketId": "P06-12CI",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12CI",
+      "employeeId": "atlas",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": "atlas-p06-verify27b-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/test/plan06/offers.test.ts",
+        "docs/delivery/handoffs/P06-12CI.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-28T08:29:12.426Z",
+      "task": "Atlas CX-1 test-first repair, independent Lina QA P0 P06-12 CI failure on #312. Capture expected offer rejections before unlocking PG16. Preserve codes, outcomes and lock waits, no app edits. Full offers suite, tsc and handoff.",
+      "reason": "CI 52251032195 3777 passed plus unhandled retired offer rejection. Concurrency in test only.",
+      "evidence": "Founder allows five shared and at most two Plan 06 roles for remaining P06-12. Founders merge.",
+      "submission": {
+        "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+        "sourceCommit": "c156c0f52601654a8112a590335ce19a38d6be44",
+        "observedAt": "2026-12-28T08:32:41.963Z",
+        "branch": "codex/P06-12CI"
+      },
+      "releasedAt": "2026-12-28T08:32:41.963Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Atlas surrenders implementation only after verifying scoped diff and publishing exact CI test fix.",
+      "releaseEvidence": "c156c0f52601654a8112a590335ce19a38d6be44 on 1da235d5c149a1242bea2b9511536ddd73551eae 3 errors reproduced then 0, 12/12 tests, tsc and diff passed."
     }
   ],
   "ticketOwners": {
@@ -32182,7 +32215,7 @@
       "ownerToken": "atlas-p06-12ci-27c-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12CI",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
