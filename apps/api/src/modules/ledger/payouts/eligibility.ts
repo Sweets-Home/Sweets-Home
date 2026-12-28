@@ -186,7 +186,38 @@ export async function inspectPayout(
   return inspectLockedPayout(tx, scope, runDate, clock, await lockPayoutScope(tx, scope), account);
 }
 
+type Preview = Awaited<ReturnType<typeof payoutCandidates>>;
+
+/** Evaluate the subscription guard once per proposal. Previews finish here.
+ * The scheduler checks the returned window after offset work and again at commit. */
+export async function payoutDecision(
+  tx: Tx, scope: PayoutScope, clock: () => Date, account: string | null, view: Preview,
+  purpose: 'preview' | 'reservation',
+) {
+  // The earnings reader uses the sale helpers in this module. Load its caller
+  // only when evaluating a proposal so module initialization stays acyclic.
+  const { allocationWindow, checkWindow, unallocated } = await import('./subscription-cycle');
+  if (!await unallocated(tx, view.available.map(p => p.payableId))) return null;
+  const window = await allocationWindow(tx, scope, view.cycle, { now: clock }, account);
+  if (window && purpose === 'preview') checkWindow(window, clock());
+  return window;
+}
+
+/** For statement callers that already hold the maker payout lock. */
 export async function inspectLockedPayout(
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
+  account: string | null = null,
+): Promise<Preview> {
+  const view = await payoutCandidates(tx, scope, runDate, clock, market, account);
+  if (await payoutDecision(tx, scope, clock, account, view, 'preview')) return view;
+  // Renewal priority needs Finance review. Only a real hold has a release action.
+  return { ...view, requiresReview: true, available: [], adjustments: [], availableMinor: 0,
+    lines: view.lines.map(line => line.state === 'available' ? { ...line, state: 'held', reason: 'reconciliation' } : line) };
+}
+
+/** Unapproved sources for the scheduler's window, minimum and review checks.
+ * Never expose them as a preview or reserve them without payoutDecision. */
+export async function payoutCandidates(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
   account: string | null = null,
 ) {
