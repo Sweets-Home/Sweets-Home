@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T09:06:51.183Z",
+  "updatedAt": "2026-12-28T09:07:14.782Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -139,16 +139,16 @@
       "branch": "codex/P06-12CI-QA28A",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/qa26z",
       "parentReservationId": "atlas-p06-verify28a-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-12ci-28a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-28T09:06:39.898Z",
       "task": "Post-merge QA of #313 at c156c0f52601654a8112a590335ce19a38d6be44 on actual c95e5091fbc8543a73f6b09b975d5d9a114660b9 after #312. Verify both trees and offers test on 22c4cc8484ad75c6df7b0222527a7cd7617d0c8b. PG16 fake. Report to Atlas.",
       "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
