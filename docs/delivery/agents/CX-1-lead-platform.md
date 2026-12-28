@@ -151,6 +151,10 @@ After #294 on f658f43c, Atlas (/root) assigns Zain (/root/zain26h) only `apps/ap
 
 Atlas delegates only `apps/api/src/modules/markets/subscription-quotes/index.ts` from CX-1 to Noor (/root/noor26p) for the P06-11 cancellation and reactivation eligibility change on ee09dd36. The CX-3 assignment records the rest of the scope and independent review. CX-1 retains ownership after this ticket.
 
+## P06-12E · Preserve exact subscription allocations on payout items
+
+After #307 on 6ac728f7 Atlas (/root) assigns Noor (/root/noor26u) only `apps/api/src/db/migrations/042_subscription_payout_items.sql`, `apps/api/test/plan06/payout-items.test.ts`, `docs/delivery/handoffs/P06-12E.md`. P0 D5 test-first additive database change. Bind a residual payout item to the exact settled allocation references, scope and amount. Preserve all existing rows, complete batch and source checks, no double use in either commit order. No application caller, activation, paid imports or shared migration. Independent QA (/root/qa26u) verifies current head/base with isolated PG16, upgrade, rollback and concurrency. Both request inherited model with xhigh reasoning for financial migration risk. Runtime confirmation unavailable. Six shared slots authorized. Plan 03 retains its files. Founders handle merges.
+
 ### P06-12E · Legacy snapshot verification
 
 Atlas assigns Noor (/root/noor26u) only `apps/api/test/plan05/upgrade.test.ts` and `docs/delivery/handoffs/P06-12E.md` for a P0 correction on c04649a0. Require exact old payout values plus the sole nullable UUID array column from 042, null on every legacy item. Independent /root/qa26u verifies strict negative controls and final head/base. Same xhigh request, isolated PG16 and no activation.
