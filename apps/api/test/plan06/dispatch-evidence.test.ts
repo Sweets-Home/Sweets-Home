@@ -19,7 +19,7 @@ import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscrip
 import { runDueJobs } from '../../src/platform/jobs';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
 import { sandboxBatchPayouts, recordPayoutDestination } from '../../src/modules/ledger/execution/bridge';
-import { api, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
+import { api, drain, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
 import { handoffCodeFor } from '../../src/modules/handoff/code';
 
 let sb: Sandbox;
@@ -127,6 +127,15 @@ async function replacement(command:Awaited<ReturnType<typeof freeze>>['command']
   return {...command,replaces:command.attemptId,attemptId:randomUUID()};
 }
 
+async function blockedBy(pid:number,pattern:string) {
+  return vi.waitFor(async()=>{
+    const rows=await query('SELECT pid FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)) AND query ILIKE $2',
+      [pid,pattern]);
+    expect(rows).toHaveLength(1);
+    return rows[0].pid as number;
+  },{timeout:5000});
+}
+
 describe('P06-12D · refund evidence between a frozen batch and a new provider send',()=>{
   beforeEach(async()=>{
     ({sb}=await freshWorld());
@@ -177,5 +186,65 @@ describe('P06-12D · refund evidence between a frozen batch and a new provider s
     expect(await query('SELECT attempt_id,payout_ref FROM payout_settlements')).toEqual([{
       attempt_id:command.attemptId,payout_ref:sent.payoutRef}]);
     expect(await query("SELECT 1 FROM payout_execution_events WHERE event->>'kind'='sent'")).toHaveLength(1);
+  });
+
+  it.each([false,true])('honors a committed refund and releases a rolled-back lock, rollback=%s',async rollback=>{
+    const {command,reserve}=await freeze();
+    const key=await bridge().queue(founderA,command);
+    const first=await db.connect();
+    try {
+      await first.query('BEGIN');
+      await reserve(first);
+      const {rows:[{pid}]}=await first.query('SELECT pg_backend_pid() pid');
+      const send=tick();
+      await blockedBy(pid,'%payment_attempts%');
+      await first.query(rollback?'ROLLBACK':'COMMIT');
+      await send;
+      expect(!!fake.lookup(key)).toBe(rollback);
+      expect(await query("SELECT 1 FROM payout_execution_events WHERE event->>'kind'='sent'")).toHaveLength(rollback?1:0);
+    } finally {await first.query('ROLLBACK');first.release();}
+  });
+
+  it.each([false,true])('serializes a later refund behind the send marker, replacement=%s',async retry=>{
+    const {command,reserve}=await freeze();
+    const send=retry?await replacement(command):command;
+    const key=await bridge().queue(founderA,send);
+    const block=await db.connect();
+    try {
+      await block.query('BEGIN');
+      await block.query('LOCK TABLE payout_execution_events IN SHARE MODE');
+      const {rows:[{pid}]}=await block.query('SELECT pg_backend_pid() pid');
+      const pending=tick();
+      const writer=await blockedBy(pid,'%INSERT INTO payout_execution_events%');
+      const refund=withTx(db,reserve);
+      await blockedBy(writer,'%payment_attempts%');
+      await block.query('COMMIT');
+      await Promise.all([pending,refund]);
+      expect(fake.lookup(key)?.instruction).toMatchObject({...send,amountMinor:900});
+      expect(await proof()).toBeNull();
+      fake.report(key,{kind:'paid',id:'settled'});
+      await bridge().reconcile(founderA,send.attemptId);
+      expect(await query('SELECT attempt_id,payout_ref FROM payout_settlements')).toEqual([{
+        attempt_id:send.attemptId,payout_ref:fake.lookup(key)?.payoutRef}]);
+    } finally {await block.query('ROLLBACK');block.release();}
+  });
+
+  it('resumes the unchanged batch only after a settled refund is reviewed and resolved',async()=>{
+    const {command,reserve,order,invoiceId}=await freeze();
+    await withTx(db,reserve);
+    await drain(sb);
+    const [{id}]=await query('SELECT id FROM refund_reservations WHERE seller_order_id=$1 AND settled_at IS NOT NULL',[order]);
+    await expect(bridge().queue(founderA,command)).rejects.toThrow('payout_subscription_changed');
+    expect(await withTx(db,tx=>reviewSubscriptionRefund(tx,id,sb.clock))).toEqual([invoiceId]);
+    await expect(bridge().queue(founderA,command)).rejects.toThrow('payout_subscription_changed');
+    // Isolated decision fixture. No staff resolution endpoint or worker is activated.
+    await db.query(`INSERT INTO subscription_exceptions(event_id,actor_id,reason,state,version,recorded_at)
+      SELECT event_id,$1,reason,'resolved',version+1,$2 FROM subscription_exceptions WHERE version=1`,
+      [founderA,sb.clock.now()]);
+    const key=await bridge().queue(founderA,command);
+    expect(await bridge().queue(founderA,command)).toBe(key);
+    await tick();
+    expect(fake.lookup(key)?.instruction).toMatchObject({...command,amountMinor:900});
+    expect(await query('SELECT 1 FROM payout_execution_commands')).toHaveLength(1);
   });
 });
