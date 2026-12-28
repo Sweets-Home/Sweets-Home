@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T09:54:51.702Z",
+  "updatedAt": "2026-12-28T09:57:56.247Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -130,29 +130,6 @@
       "task": "P0 verify merges 312 and 313 on new main, tests, Plan 3 releases and P06-12 delivery. Independent QA on exact revisions, founders approve and merge.",
       "reason": "Changed base and resumed P06-12 after submission.",
       "evidence": "Founder permits five shared for remaining P06-12 only, at most two Plan 06 roles. Local limit four."
-    },
-    {
-      "id": "lina-p06-12j-28a-01a2bad0",
-      "ownerToken": "lina-p06-12j-28a-01a2bad0-owner",
-      "ticketId": "P06-12J-QA28A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12J-QA28A",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/qa26z",
-      "parentReservationId": "atlas-p06-verify28a-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12j-28a/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-28T09:53:58.467Z",
-      "task": "P0 D5 independent review 5336892080a4e3988badf6520b9e1cd5f184e0b2 on 22c4cc8484ad75c6df7b0222527a7cd7617d0c8b. Shared statement/inspection guard, due renewal priority, changed holds and preview side effects, no activation, PG16 fake. Report to Atlas.",
-      "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
-      "evidence": "Founder allows five shared for P06-12, at most two Plan 06 roles. Plan 03 paths stay reserved."
     }
   ],
   "releases": [
@@ -30583,6 +30560,33 @@
       "releaseKind": "submitted",
       "releaseReason": "Noor submitted and explicitly surrendered. Atlas verified the clean scoped diff and published the exact commit.",
       "releaseEvidence": "5336892080a4e3988badf6520b9e1cd5f184e0b2 on 22c4cc8484ad75c6df7b0222527a7cd7617d0c8b /root/noor28a, isolated PG16 validation per handoff."
+    },
+    {
+      "id": "lina-p06-12j-28a-01a2bad0",
+      "ownerToken": "lina-p06-12j-28a-01a2bad0-owner",
+      "ticketId": "P06-12J-QA28A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12J-QA28A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/qa26z",
+      "parentReservationId": "atlas-p06-verify28a-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12j-28a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-28T09:53:58.467Z",
+      "task": "P0 D5 independent review 5336892080a4e3988badf6520b9e1cd5f184e0b2 on 22c4cc8484ad75c6df7b0222527a7cd7617d0c8b. Shared statement/inspection guard, due renewal priority, changed holds and preview side effects, no activation, PG16 fake. Report to Atlas.",
+      "reason": "P0 D5 subscription and payout accounting. No activation, founders approve and merge.",
+      "evidence": "Founder allows five shared for P06-12, at most two Plan 06 roles. Plan 03 paths stay reserved.",
+      "releasedAt": "2026-12-28T09:57:56.247Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after accepting 316 within preview scope.",
+      "releaseEvidence": "Accepted 5336892080a4e3988badf6520b9e1cd5f184e0b2 on 22c4cc8484ad75c6df7b0222527a7cd7617d0c8b, 35/35 isolated tests 120.40s and tsc passed. Desk snapshot timing follow-up after statement release."
     }
   ],
   "ticketOwners": {
