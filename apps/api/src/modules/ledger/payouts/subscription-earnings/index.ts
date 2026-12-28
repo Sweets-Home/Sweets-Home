@@ -87,7 +87,10 @@ async function sealedRemainders(tx:Tx,scope:PayoutScope,account:string,now:Date,
     SELECT i.payable_id AS id,d.debit::text,d.ids,b.recovery,
       (f.payable_id IS NOT NULL AND f.amount_minor>d.debit
         AND NOT EXISTS (SELECT FROM maker_adjustments a WHERE a.seller_order_id=f.seller_order_id
-          AND a.amount_minor<0 AND NOT (a.id=ANY(d.ids)))
+          AND a.amount_minor<0 AND NOT (a.id=ANY(d.ids))
+          -- A later batch can fully recover this specific post-payout debit.
+          -- Keep the original proceeds intact and check every other debit.
+          AND NOT EXISTS (SELECT FROM batches later WHERE later.id<>b.id AND later.recovery=a.id))
         AND CASE WHEN b.payout_ref IS NULL THEN j.id IS NULL
           ELSE l.event_id='settlement:'||i.payable_id AND r.event->>'kind'='paid' AND r.journal_id=j.id
             AND l.proceeds_minor=f.amount_minor-d.debit AND j.provider_ref=b.payout_ref

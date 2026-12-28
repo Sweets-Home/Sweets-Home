@@ -376,7 +376,7 @@ async function observed(batch:Batch, itemsDigest:string) {
   const fake=new FakePayoutProvider(account);
   const {instruction,dispatched}=await withTx(db,tx=>store.loadAttempt(tx,attemptId));
   await fake.dispatch(instruction,async()=>{expect(dispatched).toBe(true);},()=>true);
-  fake.report(instruction.operationKey,{id:'observed',kind:'paid'});
+  fake.report(instruction.operationKey,{id:'observed:'+attemptId,kind:'paid'});
   const service=sandboxBatchPayouts({...sb.deps,clock},fake);
   return {attemptId,payoutRef,reconcile:()=>service.reconcile(founderA,attemptId)};
 }
@@ -501,6 +501,62 @@ describe('P06-12I · renewal after a sealed remainder',()=>{
       expect(await idsFor(item.payableId)).toEqual(item.ids);
       clock.advance(1000);
       await unsupportedDebit(item);
+      expect(await proof()).toBeNull();
+    }
+  });
+
+  it.each([840,839])('tracks a later recovery across two residual batches, offset=%i',async amountMinor=>{
+    const item=await cost();
+    const f=await prepare(sb,[{unitPriceMinor:1000,quantity:1},{unitPriceMinor:1000,quantity:3}]);
+    await f.complete();
+    const [p]=await query('SELECT id,amount_minor FROM payables WHERE seller_order_id=$1',[f.orderId]);
+    expect(p.amount_minor).toBe(4160);
+    await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'available',reference:p.id,
+      payableId:p.id,observedAt:sb.clock.now(),amountMinor:p.amount_minor}));
+    const whole={order:f.orderId,payableId:p.id,amount:4160};
+    const first=await reserve([item,whole]);
+    await freezeAccount(first);
+    await (await observed(first,await expectedDigest(first))).reconcile();
+
+    sb.clock.set('2027-02-08T15:00:00Z');
+    const sale=await sell(3000);
+    expect(await collect(await issue(item.agreement,march))).toMatchObject({status:'settled',remainingMinor:1001});
+    sb.clock.set('2027-03-02T15:00:00Z');
+    const refund=await api(sb,makerA,'POST','/v1/orders/'+f.orderId+'/missing-items',
+      {eventId:randomUUID(),quantity:1,lineId:f.lineId});
+    expect(refund.body.amountMinor).toBe(1060);
+    await drain(sb);
+    clock.set(sb.clock.now().toISOString());
+    const [charge]=await query("SELECT id,provider_object_id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[f.orderId]);
+    const original={...scope,sellerOrderId:f.orderId,paymentAttemptId:charge.id,account,chargeRef:charge.provider_object_id};
+    const claim={id:'reserve',actor:founderA,refundId:refund.body.refundId,authorizationRef:'terms',amountMinor};
+    await withTx(db,tx=>applyRecovery(tx,original,{kind:'receivable',id:'debt',actor:founderA,refundId:claim.refundId},()=>clock.now()));
+    await withTx(db,tx=>applyRecovery(tx,original,{...claim,kind:'authorized',method:'offset',id:'auth'},()=>clock.now()));
+
+    clock.set('2027-03-08T15:00:00Z');
+    const second=await reserve([{...sale,amount:1001,ids:await idsFor(sale.payableId)}],
+      {scope:original,claim},undefined,'2027-03-08');
+    await freezeAccount(second);
+    const receipt=await observed(second,await expectedDigest(second));
+    await receipt.reconcile();
+    await receipt.reconcile();
+    expect(await query('SELECT 1 FROM payout_settlements')).toHaveLength(2);
+    expect(await query("SELECT sum(amount_minor)::int AS due FROM postings WHERE account='asset:maker_receivable'"))
+      .toEqual([{due:840-amountMinor}]);
+    expect(await query("SELECT 1 FROM subscription_exceptions")).toEqual([]);
+    sb.clock.set('2027-03-09T15:00:00Z');
+    const fresh=await sell(3600);
+    const invoice=await issue(item.agreement,'2027-04-01T04:00:00Z');
+    const result=await collect(invoice);
+    if (amountMinor===839) {
+      expect(result).toEqual({status:'review',invoiceId:invoice});
+      expect(await idsFor(fresh.payableId)).toEqual([]);
+    } else {
+      expect(result).toMatchObject({status:'settled',eligibleMinor:3600,remainingMinor:601,
+        portions:[{payableId:fresh.payableId,amountMinor:2999}]});
+      expect(await collect(invoice)).toEqual(result);
+      expect(await proof()).toMatchObject({eligibleMinor:601,portions:[{payableId:fresh.payableId,amountMinor:601}]});
+      await unsupportedDebit(whole);
       expect(await proof()).toBeNull();
     }
   });
