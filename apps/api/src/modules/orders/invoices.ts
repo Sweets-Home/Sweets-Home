@@ -111,6 +111,8 @@ export async function activateChange(tx: Tx, order: OrderRow, change: PaidChange
   const invoiceId = await insertInvoice(tx, order, { id: null, version, revisionId, operationId: null, currency: order.currency, issuedAt: now, lines: invoiceLines(proposed),
     netProductMinor: productMinor, ...rest, oldTotalMinor: previous.totalMinor, deltaMinor: change.amountMinor }, { previousId: previous.id, originalId: original.id, ...approved }, now);
   await tx.query(`UPDATE order_agreements SET active_invoice_version = $2, version = version + 1, updated_at = $3 WHERE seller_order_id = $1`, [order.id, version, now]);
+  // A command sent from a screen that still shows the old terms is refused: 409 stale_version.
+  await tx.query('UPDATE seller_orders SET version = version + 1 WHERE id = $1', [order.id]);
   await redirect(tx, order, change, agreement.windowId, now);
 
   const posted = await postRevisionApplied(tx, { order, revisionId, base: base.totals, proposed: proposed.totals, now });
@@ -133,7 +135,10 @@ async function isRecognised(tx: Tx, revisionId: string): Promise<boolean> {
   return (await tx.query(`SELECT 1 FROM ${appliedChanges} x WHERE x.revision_id = $1`, [revisionId])).rowCount === 1;
 }
 
-/** A lower price for food that was handed over or sent as it was: only the money is split, and extras still held are free again. Null, or why it could not be. */
+/**
+ * A lower price for food that was handed over or sent as it was: only the money is split, and extras still held are free again. Null, or why it
+ * could not be. The order has ended and makes no new terms, so its version stays: no command that reads the version can still act on its price.
+ */
 export async function applyPriceOnly(tx: Tx, order: OrderRow, change: PaidChange, now: Date): Promise<string | null> {
   const done = await tx.query('SELECT 1 FROM journals WHERE economic_event_key = $1', [`revision-applied:${change.revisionId}`]);
   if (done.rowCount) return null;

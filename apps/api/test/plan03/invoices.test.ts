@@ -833,7 +833,9 @@ describe('P03-08 binding agreement and invoices', () => {
       const orderId = await readyOrder();
       const revision = await settledOnly(orderId, { deltaMinor: -300 });
       await handOver(orderId);
+      const { version } = await orderRow(orderId);
       await drain(sb);
+      expect((await orderRow(orderId)).version).toBe(version); // no command on an order that has ended reads its price
       await withTx(db, async (tx) => queueSettlement(tx, { id: await settlementId(revision), orderId }, 'asked again', sb.clock.now(), sb.clock.now()));
       await drain(sb);
       expect(await rows('SELECT status FROM jobs WHERE operation_key = $1', `revision.settle:${await settlementId(revision)}:asked again`)).toEqual([{ status: 'done' }]);
@@ -995,6 +997,84 @@ describe('P03-08 binding agreement and invoices', () => {
     });
   });
 
+  describe('a screen from before the change took effect', () => {
+    const cheaperDelivery = { deltaMinor: -450, deliveryMinor: 0, lines: [{ ...boxes(1).lines[0], unitPriceMinor: 1800 }] };
+    const old = async (orderId: string, person: string, verb: string, body: Row, revised: Row) => {
+      const seen = await orderOf(orderId, person);
+      await activated(orderId, revised);
+      const send = (expectedVersion: number) => call(person, 'POST', `/v1/orders/${orderId}/${verb}`, { expectedVersion, ...body });
+      const refused = await expectStatus(send(seen.version), 409);
+      const now = (await orderOf(orderId, person)).version;
+      expect(refused).toMatchObject({ error: { code: 'stale_version', version: now } });
+      return () => expectStatus(send(now), 200);
+    };
+
+    it('does not let the maker leave with one box when two were agreed', async () => {
+      const orderId = await readyDelivery(1);
+      const again = await old(orderId, P.makerA, 'start-delivery', {}, { ...boxes(2), deltaMinor: 1908 });
+      expect((await orderRow(orderId)).dispatched_at).toBeNull();
+      expect((await again()).items).toMatchObject([{ quantity: 2 }]);
+    });
+
+    it('does not let the customer cancel for a delivery fee that is no longer there', async () => {
+      const orderId = await readyDelivery(1);
+      const again = await old(orderId, P.buyer1, 'cancel', {}, cheaperDelivery);
+      expect(await orderRow(orderId)).toMatchObject({ status: 'confirmed' });
+      expect(await again()).toMatchObject({ status: 'canceled' });
+      expect(await returned(orderId)).toBe(450);
+    });
+
+    it('does not let the maker cancel on the old terms', async () => {
+      const orderId = await readyOrder(1);
+      const again = await old(orderId, P.makerA, 'maker-cancel', { reason: 'Oven broken', disposition: 'waste' }, { deltaMinor: -300 });
+      expect(await again()).toMatchObject({ status: 'canceled' });
+    });
+
+    it('does not turn a yes for the old door into a yes for the new one', async () => {
+      const orderId = await readyDelivery(1);
+      const { destinationVersion } = await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/handoffs`), 200);
+      const again = await old(orderId, P.buyer1, 'door-permission', { allow: true, destinationVersion }, { deltaMinor: 0, address: elsewhere });
+      const doors = () => rows('SELECT 1 FROM door_permissions WHERE seller_order_id = $1', orderId);
+      expect(await doors()).toEqual([]);
+      // A ready order has no delivery terms, so the number of its door stays the same: only the version of the order tells the two apart.
+      expect((await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/handoffs`), 200)).destinationVersion).toBe(destinationVersion);
+      expect(await again()).toMatchObject({ allowed: true });
+      expect(await doors()).toHaveLength(1);
+    });
+
+    it('still repeats the reply of a command that was sent before', async () => {
+      const orderId = await readyDelivery(1);
+      const { version } = await orderOf(orderId);
+      const allow = () => api(sb, P.buyer1, 'POST', `/v1/orders/${orderId}/door-permission`, { expectedVersion: version, allow: true, destinationVersion: 1 }, { idempotencyKey: `door-${orderId}` });
+      const first = await expectStatus(allow(), 200);
+      await activated(orderId, { deltaMinor: -300 });
+      expect(await expectStatus(allow(), 200)).toEqual(first);
+      expect((await rows('SELECT revoked_at FROM door_permissions WHERE seller_order_id = $1', orderId))).toEqual([{ revoked_at: null }]);
+    });
+
+    it('raises the version once for each change in force, and not for one that is refused', async () => {
+      const orderId = await readyOrder(1);
+      const { version } = await orderRow(orderId);
+      await activated(orderId, { deltaMinor: -100 });
+      await activated(orderId, { deltaMinor: 100 });
+      expect((await orderRow(orderId)).version).toBe(version + 2);
+      await settledOnly(orderId, { deltaMinor: 100 });
+      await makerIs('restricted');
+      await drain(sb);
+      expect(await states(orderId)).toEqual(['activated', 'activated', 'failed']);
+      expect((await orderRow(orderId)).version).toBe(version + 2);
+    });
+  });
+
+  it('shows the maker the same first payment again when a request is repeated after a change', async () => {
+    const orderId = await readyOrder(2);
+    const revision = await activated(orderId, { ...boxes(1), deltaMinor: -1908 });
+    const answer = () => api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/revisions/${revision.revisionId}/leftover`, { disposition: 'waste' }, { idempotencyKey: `answer-${orderId}` });
+    const first = await expectStatus(answer(), 200);
+    expect(first).toMatchObject({ totals: { totalMinor: 1908 }, payment: { attempts: [{ amountMinor: 3816 }] } });
+    expect((await expectStatus(answer(), 200)).payment).toEqual(first.payment);
+  });
+
   describe('a cancellation after the change took effect', () => {
     it.each<[string, Row[], number[]]>([
       ['an increase', [{ deltaMinor: 300 }], [1908, 300]],
@@ -1147,7 +1227,10 @@ describe('P03-08 binding agreement and invoices', () => {
       const { version } = await orderRow(orderId);
       const cancel = () => call(P.makerA, 'POST', `/v1/orders/${orderId}/maker-cancel`, { expectedVersion: version, reason: 'Oven broken', disposition: 'waste' });
       const work = () => drain(sb);
-      await behind(orderId, cancelFirst ? [cancel, work] : [work, cancel]);
+      const [reply] = (await behind(orderId, cancelFirst ? [cancel, work] : [work, cancel])).slice(cancelFirst ? 0 : 1) as Reply[];
+      // The maker asked on the old terms. If the change is first, the maker sees the new ones and asks again.
+      expect(reply.status).toBe(cancelFirst ? 200 : 409);
+      if (!cancelFirst) await expectStatus(makerCancel(orderId, 'waste'), 200);
       await deliverEvent(sb, 'charge.updated', paid.provider_object_id, randomUUID()); // a duplicate, late success
       await later(MIN);
       expect(await orderRow(orderId)).toMatchObject({ status: 'canceled', cancel_reason: 'maker_canceled' });
@@ -1157,6 +1240,46 @@ describe('P03-08 binding agreement and invoices', () => {
       for (const account of [ACCOUNTS.revisionUnapplied, ACCOUNTS.refundObligation, ACCOUNTS.commissionRevenue, ACCOUNTS.serviceFeeRevenue]) expect(left).not.toHaveProperty(account);
       // The settlement keeps its operation and its journal either way.
       expect(await rows('SELECT operation_id IS NOT NULL AS o, journal_id IS NOT NULL AS j FROM revision_settlements WHERE revision_id = $1', revision.revisionId)).toEqual([{ o: true, j: true }]);
+    });
+
+    // Found by Lina's review. Each order holds one of the two foods the other one needs next, unless the cancellation also locks what a change has sold, in the sorted step.
+    it('a maker cancellation and the change of another order over the same two foods do not wait in a circle', async () => {
+      const { listingId } = await expectStatus(call(P.makerA, 'POST', '/v1/listings', { title: 'Date biscuits', description: 'Synthetic', priceMinor: 1000, portion: '6 pieces', ingredients: ['flour', 'dates'],
+        allergensDeclared: ['wheat'], crossContact: [], allergenInfoComplete: true, storage: 'Synthetic' }), 201);
+      await expectStatus(call(P.makerA, 'POST', `/v1/listings/${listingId}/publish`, {}), 200);
+      await expectStatus(call(P.makerA, 'POST', `/v1/listings/${listingId}/stock`, { quantity: 50, reason: 'Synthetic batch' }), 200);
+      const [{ version: listingVersionId, item }] = await rows(`SELECT v.id AS version, s.id AS item FROM listings l
+        JOIN listing_versions v ON v.listing_id = l.id AND v.version = l.published_version JOIN stock_items s ON s.listing_id = l.id WHERE l.id = $1`, listingId);
+      expect(item > STOCK_IDS.maamoul).toBe(true); // the sorted step takes the maamoul first
+      const [biscuits, box] = [{ listingVersionId, quantity: 1, unitPriceMinor: 1000 }, { ...boxes(1).lines[0], unitPriceMinor: 1800 }];
+      const canceled = await placeConfirmedOrder(sb, P.buyer1, { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId, expectedTotalMinor: 1060, quantity: 1 });
+      await activated(canceled, { lines: [biscuits, box], deltaMinor: 1908 });
+      const changed = await readyOrder();
+      await settledOnly(changed, { lines: [box, biscuits], deltaMinor: 1060 });
+      const deadlocks = async () => Number((await rows('SELECT deadlocks FROM pg_stat_database WHERE datname = current_database()'))[0].deadlocks);
+      const [before, { version }] = [await deadlocks(), await orderRow(canceled)];
+      const holder = await db.connect();
+      let cancel: Promise<Reply>;
+      let work: Promise<unknown>;
+      try {
+        await holder.query('BEGIN');
+        await holder.query('SELECT 1 FROM stock_items WHERE id = $1 FOR UPDATE', [item]);
+        cancel = call(P.makerA, 'POST', `/v1/orders/${canceled}/maker-cancel`, { expectedVersion: version, reason: 'Oven broken', disposition: 'return_to_stock' });
+        void cancel.catch(() => undefined);
+        await blocked(1);
+        work = drain(sb);
+        void work.catch(() => undefined);
+        await blocked(2);
+      } finally {
+        await holder.query('ROLLBACK');
+        holder.release();
+      }
+      expect((await cancel).status).toBe(200);
+      await work;
+      await new Promise((resolve) => setTimeout(resolve, 1500)); // PostgreSQL publishes its count with a delay
+      expect(await deadlocks()).toBe(before);
+      await later(MIN);
+      expect(await states(changed)).toEqual(['activated']);
     });
 
     it('activates while the payouts and the subscription of the same maker are worked out', async () => {

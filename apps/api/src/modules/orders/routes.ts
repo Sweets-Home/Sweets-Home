@@ -20,7 +20,7 @@ import { acceptOrder, answerLeftover, declineOrder, listMakerQueue, makerOrderVi
 import { cancelByMaker } from './maker-cancel';
 import { PreviewBody, previewCheckout } from './offers';
 import { registerCheckout, SubmitBody, type RegisteredCheckout } from './registration';
-import { getOrder, lockOrder } from './repo';
+import { getOrder, lockOrder, type OrderRow } from './repo';
 import { hexDigest, uuid } from './validation';
 import { startDelivery } from './delivery';
 import { registerAmendmentRoutes } from './amendments';
@@ -64,7 +64,7 @@ const savedMakerOrder = z.looseObject({
 });
 const savedAcceptance = z.object({ operationId: z.string(), operationUrl: z.string(), order: savedMakerOrder });
 
-async function makerReplay(tx: Tx, orderId: string, verb: string, body: unknown) {
+async function makerReplay(tx: Tx, { id: orderId, totalMinor }: OrderRow, verb: string, body: unknown) {
   const envelope = verb === 'order.accept' ? savedAcceptance.parse(body) : null;
   const order = envelope?.order ?? savedMakerOrder.parse(body);
   if (order.id !== orderId) throw err.notFound('order_not_found');
@@ -89,7 +89,8 @@ async function makerReplay(tx: Tx, orderId: string, verb: string, body: unknown)
   }
   const payment = {
     attempts: attempts.filter(a => !returns.some(r => r.attemptNo === a.attemptNo))
-      .map(a => ({ ...a, providerRef: null, amountMinor: order.totals.totalMinor })),
+      // The price as it was bought, which is what these attempts were for. The saved totals may be those of a later change.
+      .map(a => ({ ...a, providerRef: null, amountMinor: totalMinor })),
     refunds: visibleRefunds,
   };
   const receipt = { ...order, payment };
@@ -109,8 +110,9 @@ function makerCommand<S extends z.ZodTypeAny>(
       const orderId = uuid.parse((req.params as { orderId: string }).orderId);
       const personId = requirePerson(req);
       response = await withTx(deps.pool, async (tx) => {
-        await requireMakerOrderAccess(tx, personId, await lockOrder(tx, orderId), 'share');
-        return makerReplay(tx, orderId, verb, result.body);
+        const order = await lockOrder(tx, orderId);
+        await requireMakerOrderAccess(tx, personId, order, 'share');
+        return makerReplay(tx, order, verb, result.body);
       });
     }
     return reply.code(result.statusCode).header('idempotent-replayed', String(result.replayed))
