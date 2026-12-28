@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T03:08:57.601Z",
+  "updatedAt": "2026-12-28T03:22:11.570Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -75,32 +75,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-25T07:56:03.046Z",
       "evidence": "Founder Ahmed Salah said 'do it' in the P03-FIX-6 session on 2026-12-25; two test files added at the builder's request"
-    },
-    {
-      "id": "atlas-p06-slices26u-01a25dc5",
-      "ownerToken": "atlas-p06-slices26u-01a25dc5-owner",
-      "ticketId": "P06-SLICES26U",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-SLICES26U",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "/root",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/agents/CX-3-payments-finance.md",
-        "docs/delivery/agents/CX-1-lead-platform.md",
-        "docs/delivery/handoffs/P06-SLICES26U.md",
-        "docs/delivery/qa/p06-slices26u/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-28T02:22:51.622Z",
-      "task": "P0 Atlas high verify #307, P06-12 residual allocation integrity, checks and independent review. No activation, founders merge.",
-      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
-      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only."
     },
     {
       "id": "omar-p03-08-my6p6al0",
@@ -29552,6 +29526,36 @@
       "releasedAt": "2026-12-28T03:08:05.406Z",
       "releaseReason": "Re-reserve with orders/routes.ts and maker-actions.ts for the maker's stock choice",
       "releaseEvidence": "PR  head dde496e6bed671b14e3400fd180877d24c1bc081: Founder Ahmed Salah chose 'Let Sara decide' on 2026-12-28; same session, ticket and branch continue"
+    },
+    {
+      "id": "atlas-p06-slices26u-01a25dc5",
+      "ownerToken": "atlas-p06-slices26u-01a25dc5-owner",
+      "ticketId": "P06-SLICES26U",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-SLICES26U",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "/root",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/agents/CX-3-payments-finance.md",
+        "docs/delivery/agents/CX-1-lead-platform.md",
+        "docs/delivery/handoffs/P06-SLICES26U.md",
+        "docs/delivery/qa/p06-slices26u/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T02:22:51.622Z",
+      "task": "P0 Atlas high verify #307, P06-12 residual allocation integrity, checks and independent review. No activation, founders merge.",
+      "reason": "Financial and governance coordination. Settings inherited, unconfirmed.",
+      "evidence": "Abdulrahman authorizes temporary 7 shared, Atlas + 2 Codex for Plan 05 only. Synthetic only.",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-28T03:22:11.570Z",
+      "releaseReason": "Explicit clean surrender",
+      "releaseEvidence": "Explicit surrender. #307 verified 6ac728f7 main CI passed, bypass observed. #308 732a59d8 ready with scoped QA, founder signoff and 173 regressions plus CI. P06-12 pending Plan 3 protected integration and E2/E7. Founders merge. No activation."
     }
   ],
   "ticketOwners": {
