@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T06:35:29.244Z",
+  "updatedAt": "2026-12-28T06:37:17.738Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -119,29 +119,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T03:08:57.601Z",
       "evidence": "Founder Ahmed Salah chose 'Let Sara decide' on 2026-12-28; same session, ticket and branch continue"
-    },
-    {
-      "id": "atlas-p06-verify27a-01a2bad0",
-      "ownerToken": "atlas-p06-verify27a-01a2bad0-owner",
-      "ticketId": "P06-VERIFY27A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY27A",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify27a/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-28T06:35:10.317Z",
-      "task": "P0 verify #310 merge and current-main CI, reconcile P03 file owners and plan dependencies. Independent QA on changes. Founders merge.",
-      "reason": "Verify #310 integration and available P06-12 scope. No activation or merge.",
-      "evidence": "Founder requests merge verification and continuation from P06-12. Normal four total retained."
     }
   ],
   "releases": [
@@ -29930,6 +29907,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas clean surrender. Temporary shared five-reservation scope ended for this run.",
       "releaseEvidence": "P06-12F #310 ready f123662a on 8433fd03. Both review 6526266260 corrections verified, QA acceptance 6526367857, Abdulrahman exact rule 6 approval 8140449604, local 38+91 and tsc, CI 52232279323 and 52232287888 passed. GitHub REVIEW_REQUIRED, founders merge. P03-FIX-6, P03-FIX-8 still hold five needed files, P03-08 preserved. Verify integrated main and reservations before resuming P06-12 E2/E7; P06-13 waits. No further engineering actions under this owner."
+    },
+    {
+      "id": "atlas-p06-verify27a-01a2bad0",
+      "ownerToken": "atlas-p06-verify27a-01a2bad0-owner",
+      "ticketId": "P06-VERIFY27A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY27A",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify27a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-28T06:35:10.317Z",
+      "task": "P0 verify #310 merge and current-main CI, reconcile P03 file owners and plan dependencies. Independent QA on changes. Founders merge.",
+      "reason": "Verify #310 integration and available P06-12 scope. No activation or merge.",
+      "evidence": "Founder requests merge verification and continuation from P06-12. Normal four total retained.",
+      "releasedAt": "2026-12-28T06:37:17.738Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Clean surrender of 27A. No merge observed.",
+      "releaseEvidence": "GitHub GraphQL #310 OPEN merged false, no merge commit, REVIEW_REQUIRED. Remote main 8433fd03 remains #308 with passing CI. 63c70aa8 is refs/pull/310/merge preview only, identical tree to approved f123662a. Both required CI checks passed. Founders retain merge. P03-FIX-6 and P03-FIX-8 still own all five integration paths. Verify actual merge, base and releases before P06-12 E2/E7. No changes to source or further work by this owner."
     }
   ],
   "ticketOwners": {
