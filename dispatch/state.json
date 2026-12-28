@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T09:34:10.111Z",
+  "updatedAt": "2026-12-28T09:34:26.708Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -139,8 +139,8 @@
       "branch": "codex/P06-12I",
       "employeeId": "noor",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/noor28a",
       "parentReservationId": "atlas-p06-verify28a-01a2bad0",
       "exclusiveWritePaths": [
         "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
@@ -149,8 +149,8 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-28T09:34:03.108Z",
       "task": "P0 D5 #315 QA correction at b6c8a8690c8a3e1e505535acc78281b7be51cf00. Test previously sealed companion paid out and fully recovered later under 043 without hiding other debits. Keep existing review checks. Test first PG16, tsc and handoff. Fresh Lina review and rule 6.",
       "reason": "Correct superseded submission after independent review. No activation, founders approve and merge.",
