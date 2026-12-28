@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-28T07:26:05.980Z",
+  "updatedAt": "2026-12-28T07:30:14.478Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -29,31 +29,6 @@
       "task": "P0 verify #310 integrated on changed base #309. Check main CI and exact merged changes, independent QA, P03 releases and P06-12 continuation.",
       "reason": "Verify #310 integration and available P06-12 scope. No activation or merge.",
       "evidence": "Founder approved five shared for #310 only. New actual merge base requires fresh #310 verification. Local runtime max four."
-    },
-    {
-      "id": "noor-p06-12g-27b-01a2bad0",
-      "ownerToken": "noor-p06-12g-27b-01a2bad0-owner",
-      "ticketId": "P06-12G",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12G",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor27b",
-      "parentReservationId": "atlas-p06-verify27b-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
-        "apps/api/test/payments/subscription-discounts.test.ts",
-        "docs/delivery/handoffs/P06-12G.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-28T07:19:07.867Z",
-      "task": "P06-12G CX3 test first verified posted discount only on corresponding sale for subscription earnings, protect unverified and cancelled cases, no increased proceeds or activation. Typecheck, isolated tests. Lina independent QA.",
-      "reason": "P0 D5 accounting correctness and availability. #309 request 10 and #310 merged. Isolated PG16 fake. Founders merge.",
-      "evidence": "Founder approved five shared reservations specifically for P06-12G. Plan 03 keeps its reserved paths."
     },
     {
       "id": "maya-p03-fix-8-my6yd5o4",
@@ -133,6 +108,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-28T07:26:05.980Z",
       "evidence": "Re-reserved with apps/api/test/payments/order-change-economics.test.ts after PR 309 merged"
+    },
+    {
+      "id": "qa-p06-12g-27b-01a2bad0",
+      "ownerToken": "qa-p06-12g-27b-01a2bad0-owner",
+      "ticketId": "P06-12G-QA27B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12G-QA27B",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify27b-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12g-27b/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-28T07:30:14.478Z",
+      "task": "P0 D5 review codex/P06-12G at eca01e91490fbe8896531b76c24c40c807d32099 on d7e584b5213b7a0e540e00619b95d4ed0c3bdda5 for maker share, exclusion of increases, held and historical adjustments, replay and accounting. Independently test synthetic PG16 discount suite and review handoff and diff. Report to Atlas, no writes or merge, rule 6.",
+      "reason": "P0 D5 accounting correctness and availability. #309 request 10 and #310 merged. Isolated PG16 fake. Founders merge.",
+      "evidence": "Founder approved five shared reservations specifically for P06-12G. Plan 03 keeps its reserved paths."
     }
   ],
   "releases": [
@@ -30106,6 +30104,41 @@
       "releasedAt": "2026-12-28T07:25:47.854Z",
       "releaseReason": "Surrendered only to re-reserve with apps/api/test/payments/order-change-economics.test.ts, freed by PR 309",
       "releaseEvidence": "PR (none yet) head c7ae1596198eb9d1d783251a2bf4f220db79cf77: same session and branch continue"
+    },
+    {
+      "id": "noor-p06-12g-27b-01a2bad0",
+      "ownerToken": "noor-p06-12g-27b-01a2bad0-owner",
+      "ticketId": "P06-12G",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12G",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor27b",
+      "parentReservationId": "atlas-p06-verify27b-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
+        "apps/api/test/payments/subscription-discounts.test.ts",
+        "docs/delivery/handoffs/P06-12G.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-28T07:19:07.867Z",
+      "task": "P06-12G CX3 test first verified posted discount only on corresponding sale for subscription earnings, protect unverified and cancelled cases, no increased proceeds or activation. Typecheck, isolated tests. Lina independent QA.",
+      "reason": "P0 D5 accounting correctness and availability. #309 request 10 and #310 merged. Isolated PG16 fake. Founders merge.",
+      "evidence": "Founder approved five shared reservations specifically for P06-12G. Plan 03 keeps its reserved paths.",
+      "submission": {
+        "sessionId": "/root/noor27b",
+        "sourceCommit": "eca01e91490fbe8896531b76c24c40c807d32099",
+        "observedAt": "2026-12-28T07:30:14.478Z",
+        "branch": "codex/P06-12G"
+      },
+      "releasedAt": "2026-12-28T07:30:14.478Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Noor submitted and explicitly surrendered. Atlas verified the clean three-file diff and published the exact commit.",
+      "releaseEvidence": "eca01e91490fbe8896531b76c24c40c807d32099 on d7e584b5213b7a0e540e00619b95d4ed0c3bdda5 /root/noor27b, 7/7 synthetic discount tests, tsc and diff check passed."
     }
   ],
   "ticketOwners": {
@@ -31963,7 +31996,7 @@
       "ownerToken": "noor-p06-12g-27b-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12G",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
