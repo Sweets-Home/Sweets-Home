@@ -557,4 +557,130 @@ describe('P06-12V · disputes on extra payments', () => {
       .toEqual([{ payment_attempt_id: changed.original.id }]);
     expect((await db.query("SELECT 1 FROM payout_execution_events WHERE event->>'kind'='sent'")).rows).toHaveLength(1);
   });
+
+  describe('P06-12Y · current recovery evidence', () => {
+    // Synthetic append-only observations on real sandbox charges. The clock
+    // can be earlier than the latest provider observation at read time.
+    const preview = () => tx(c => inspectPayout(c, scope, runDate, () => sb.clock.now(), sb.fake.account));
+    async function futureWin(attemptId: string) {
+      const record = dispute(attemptId);
+      await record('dispute');
+      sb.clock.advance(1);
+      await record('won');
+      sb.clock.advance(-1);
+    }
+
+    it.each(['original', 'first extra', 'second extra'])('holds the %s until the win is due', async which => {
+      const changed = await sale(2);
+      sb.clock.set(feb);
+      const charge = which === 'original' ? changed.original : changed.extra[which === 'first extra' ? 0 : 1];
+      await futureWin(charge.id);
+      expect(await preview()).toMatchObject({ availableMinor: 0, adjustments: [],
+        lines: [{ orderId: changed.orderId, state: 'held' }] });
+      expect(await earnings()).toMatchObject({ eligibleMinor: 0, portions: [] });
+      expect(await reserve()).toBeNull();
+      sb.clock.advance(1);
+      expect(await preview()).toMatchObject({ availableMinor: changed.amount, requiresReview: false });
+      expect(await earnings()).toMatchObject({ eligibleMinor: 1512 });
+      expect(await reserve()).toMatchObject({ netMinor: changed.amount });
+    });
+
+    it.each(['original', 'extra'])('collects renewal earnings only after a due win on the %s', async which => {
+      const agreement = await enroll();
+      const changed = await sale(1);
+      const other = await sale();
+      sb.clock.set(feb);
+      const bill = await tx(c => materializeRenewal(c, agreement, new Date(feb), sb.clock, policy));
+      if (bill.status !== 'issued') throw Error(bill.status);
+      const collect = () => tx(c => collectRenewalEarnings(c, bill.invoiceId, sb.clock, policy, sb.fake.account));
+      await futureWin((which === 'original' ? changed.original : changed.extra[0]).id);
+      expect(await collect()).toMatchObject({ status: 'short', eligibleMinor: other.amount, shortfallMinor: 487 });
+      expect((await sb.deps.pool.query('SELECT 1 FROM subscription_allocations')).rows).toEqual([]);
+      sb.clock.advance(1);
+      const receipt = await collect();
+      expect(receipt).toMatchObject({ status: 'settled', eligibleMinor: 3024, remainingMinor: 1025 });
+      expect(await collect()).toEqual(receipt);
+    });
+
+    it.each(['original', 'extra'])('holds an inverted %s decision and keeps the other sale available', async which => {
+      const changed = await sale(1);
+      const other = await sale();
+      sb.clock.set(feb);
+      const record = dispute((which === 'original' ? changed.original : changed.extra[0]).id);
+      sb.clock.advance(1);
+      await record('dispute');
+      sb.clock.advance(-1);
+      await record('won');
+      sb.clock.advance(2);
+      expect(await earnings()).toMatchObject({ eligibleMinor: other.amount, portions: [{ payableId: other.payableId }] });
+      expect(await reserve()).toMatchObject({ netMinor: other.amount });
+      expect((await sb.deps.pool.query('SELECT payable_id FROM payout_items')).rows)
+        .toEqual([{ payable_id: other.payableId }]);
+    });
+
+    it('rechecks the time of a return committed during a reservation wait', async () => {
+      const changed = await sale(1);
+      sb.clock.set(feb);
+      const record = dispute(changed.extra[0].id);
+      await record('dispute');
+      await record('debit');
+      await record('won');
+      const db = sb.deps.pool;
+      const writer = await db.connect();
+      try {
+        await writer.query('BEGIN');
+        sb.clock.advance(1);
+        await record('credit', writer);
+        sb.clock.advance(-1);
+        const { rows: [{ pid }] } = await writer.query('SELECT pg_backend_pid() AS pid');
+        const pending = reserve();
+        // The balance journal holds a reference to the sale. Scheduling
+        // waits on seller_orders before it can lock the payment attempts.
+        await vi.waitFor(async () => {
+          expect((await db.query(`SELECT FROM pg_stat_activity
+            WHERE $1=ANY(pg_blocking_pids(pid)) AND query ILIKE '%seller_orders%'`, [pid])).rowCount).toBe(1);
+        }, { timeout: 5000 });
+        await writer.query('COMMIT');
+        expect(await pending).toBeNull();
+        sb.clock.advance(1);
+        expect(await reserve()).toMatchObject({ netMinor: changed.amount });
+      } finally { await writer.query('ROLLBACK'); writer.release(); }
+    });
+
+    it.each(['original', 'extra'])('blocks queue until the %s win is due without resizing a batch', async which => {
+      const { changed, batch, command } = await freeze();
+      await futureWin((which === 'original' ? changed.original : changed.extra[0]).id);
+      expect(await reserve()).toEqual(batch);
+      await expect(finance().queue(founderA, command)).rejects.toThrow('Payout source held or unavailable');
+      expect((await sb.deps.pool.query('SELECT 1 FROM payout_execution_commands')).rows).toEqual([]);
+      sb.clock.advance(1);
+      const key = await finance().queue(founderA, command);
+      expect(fake.lookup(key)).toBeUndefined();
+      expect(await reserve()).toEqual(batch);
+    });
+
+    it('checks again before the fake send when an extra win is still in the future', async () => {
+      const { changed, command } = await freeze();
+      const key = await finance().queue(founderA, command);
+      fake.beforeDispatch = vi.fn(() => futureWin(changed.extra[0].id));
+      await tick();
+      expect(fake.beforeDispatch).toHaveBeenCalledOnce();
+      expect(fake.lookup(key)).toBeUndefined();
+      expect((await sb.deps.pool.query('SELECT 1 FROM payout_execution_events')).rows).toEqual([]);
+    });
+
+    it('still reconciles an already sent batch once during a future-dated win', async () => {
+      const { changed, command } = await freeze();
+      const key = await finance().queue(founderA, command);
+      fake.loseNextResponse = true;
+      await tick();
+      const sent = fake.lookup(key)!;
+      await futureWin(changed.extra[0].id);
+      fake.report(key, { id: 'settled', kind: 'paid' });
+      await finance().reconcile(founderA, command.attemptId);
+      await finance().reconcile(founderA, command.attemptId);
+      expect((await sb.deps.pool.query('SELECT attempt_id,payout_ref FROM payout_settlements')).rows)
+        .toEqual([{ attempt_id: command.attemptId, payout_ref: sent.payoutRef }]);
+    });
+  });
 });
