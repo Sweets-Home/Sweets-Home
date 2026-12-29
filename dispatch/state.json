@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T21:45:41.658Z",
+  "updatedAt": "2026-12-29T21:52:59.443Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -103,29 +103,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T21:44:08.671Z",
       "task": "P0 verify integrated #335 main and synthetic PG16 E2 E7 with fresh Dana QA. Coordinate P06-12 fixes or P06-13 after verification, independent reviewer and founder signoff and merge.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "dana-p06-12-e27-29k-01a2bad0",
-      "ownerToken": "dana-p06-12-e27-29k-01a2bad0-owner",
-      "ticketId": "P06-12-E27-QA29K",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12-E27-QA29K",
-      "employeeId": "dana",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/dana29k",
-      "parentReservationId": "atlas-p06-verify29k-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12-e27-29k/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T21:45:00.178Z",
-      "task": "P0 CL-1 integrated independent financial QA after #335 at 09e556451307881efef9417ca0da7582c7909f79. Verify E2 held, tax and B, grace and exact shortfall then $2.01 once. E7 both commit orders, hold, refund, scheduled and uncertain worker. Synthetic PG16 and independent extra probes. Report to Atlas with gaps.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
@@ -34014,6 +33991,33 @@
       "releasedAt": "2026-12-29T21:39:07.136Z",
       "releaseReason": "Review finished",
       "releaseEvidence": "PR none (not opened) head e4b3a20fbd52aad17bc3f408dcde0a5e8de5c985: ACCEPT WITH NOTES by reading; M1 on ready orders, five low notes"
+    },
+    {
+      "id": "dana-p06-12-e27-29k-01a2bad0",
+      "ownerToken": "dana-p06-12-e27-29k-01a2bad0-owner",
+      "ticketId": "P06-12-E27-QA29K",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12-E27-QA29K",
+      "employeeId": "dana",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/dana29k",
+      "parentReservationId": "atlas-p06-verify29k-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12-e27-29k/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T21:45:00.178Z",
+      "task": "P0 CL-1 integrated independent financial QA after #335 at 09e556451307881efef9417ca0da7582c7909f79. Verify E2 held, tax and B, grace and exact shortfall then $2.01 once. E7 both commit orders, hold, refund, scheduled and uncertain worker. Synthetic PG16 and independent extra probes. Report to Atlas with gaps.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "releasedAt": "2026-12-29T21:52:59.443Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Dana completed fresh integrated E2 E7 QA and explicitly surrendered.",
+      "releaseEvidence": "09e556451307881efef9417ca0da7582c7909f79 E2 backend PASS and E7 PASS. 51/51 incl three external PG16 cases. $10.99 short then $19.99 once and $2.01 paid once after lost reply. $25 hold, tax and other maker stayed intact. Both tie orders, reserved $22, refunds, holds and uncertainty. UI remains P06-15+."
     }
   ],
   "ticketOwners": {
