@@ -2,12 +2,15 @@ import { FinancePayouts, MakerPayouts } from '@sah/contracts';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Tx } from '../../src/db/pool';
+import { FakePayoutProvider } from '../../src/modules/ledger/execution';
+import { sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import * as ledger from '../../src/modules/ledger/journals';
-import { inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
+import { inspectPayout, inspectSubscriptionPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
 import { verifyDispatchEvidence } from '../../src/modules/ledger/payouts/subscription-cycle';
 import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
 import { subscriptionOfferCommand } from '../../src/modules/markets/subscription-offers';
 import { subscriptionQuote } from '../../src/modules/markets/subscription-quotes';
+import * as invoices from '../../src/modules/orders/invoices';
 import { lockOrder } from '../../src/modules/orders/repo';
 import {
   acceptSubscriptionQuote, collectRenewalEarnings, confirmSubscriptionFunding, enrollSubscription,
@@ -17,7 +20,7 @@ import { api, drain, placeConfirmedOrder, setupPayment, type Sandbox } from '../
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
-const { ACCOUNTS, postJournal } = ledger;
+const { ACCOUNTS } = ledger;
 const { makerA, buyer1, founderA, founderB } = SANDBOX_IDS.people;
 const marketId = SANDBOX_IDS.markets.pilot;
 const makerId = C.makers.a;
@@ -69,9 +72,10 @@ async function sale() {
   });
   const { rows: [{ id: payableId }] } = await sb.deps.pool.query('SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
   // Deliberately report provider availability even before handover.
-  await tx(c => recordPayoutSignal(c, scope, { kind: 'available', payableId, reference: randomUUID(),
+  const availabilityRef = randomUUID();
+  await tx(c => recordPayoutSignal(c, scope, { kind: 'available', payableId, reference: availabilityRef,
     observedAt: sb.clock.now(), amountMinor: 1512 }));
-  return { payableId, orderId };
+  return { payableId, orderId, availabilityRef };
 }
 
 async function earn(order: Awaited<ReturnType<typeof sale>>) {
@@ -81,8 +85,7 @@ async function earn(order: Awaited<ReturnType<typeof sale>>) {
   return order.payableId;
 }
 
-// P03-FIX-6 fixture for the invoice and posting only, until P03-08 supplies the writer.
-// The actual agreement, settlement and fake refund already run through the sandbox.
+// Only the sandbox worker may activate the paid change and post its split.
 async function discount(orderId: string) {
   const base = '/v1/orders/' + orderId;
   const { body: { changeId } } = await api(sb, buyer1, 'POST', base + '/changes', { expectedVersion: 1, note: 'Synthetic' });
@@ -97,31 +100,33 @@ async function discount(orderId: string) {
     const { rows: [revision] } = await c.query(`SELECT r.state,s.state AS settlement FROM order_revisions r
       JOIN revision_settlements s ON s.revision_id=r.id WHERE r.id=$1`, [revisionId]);
     expect(revision.settlement).toBe('succeeded');
-    if (revision.state === 'activated') return;
-    expect(revision.state).toBe('settling');
-    const now = sb.clock.now();
-    const { rows: [original] } = await c.query(`INSERT INTO order_invoices(seller_order_id,maker_id,market_id,
-      customer_id,version,lines,currency,net_product_minor,service_fee_minor,delivery_minor,tax_minor,total_minor,
-      delta_minor,issued_at,created_at) VALUES($1,$2,$3,$4,1,'[]','USD',1800,108,0,0,1908,0,$5,$5) RETURNING id`,
-    [orderId, makerId, marketId, buyer1, now]);
-    await c.query(`INSERT INTO order_invoices(seller_order_id,maker_id,market_id,customer_id,version,revision_id,
-      previous_invoice_id,original_invoice_id,lines,currency,net_product_minor,service_fee_minor,delivery_minor,
-      tax_minor,total_minor,old_total_minor,delta_minor,issued_at,created_at)
-      VALUES($1,$2,$3,$4,2,$5,$6,$6,'[]','USD',1517,91,0,0,1608,1908,-300,$7,$7)`,
-    [orderId, makerId, marketId, buyer1, revisionId, original.id, now]);
-    await c.query(`INSERT INTO order_agreements(seller_order_id,maker_id,market_id,customer_id,active_invoice_version,created_at,updated_at)
-      VALUES($1,$2,$3,$4,2,$5,$5)`, [orderId, makerId, marketId, buyer1, now]);
-    await c.query("UPDATE order_revisions SET state='activated',resolved_at=$2 WHERE id=$1", [revisionId, now]);
-    const economicEventKey = 'revision-applied:' + revisionId;
-    const { journalId } = await postJournal(c, { economicEventKey, kind: 'revision_applied', sellerOrderId: orderId,
-      currency: 'USD', now, postings: [
-        { account: ACCOUNTS.revisionUnapplied, amountMinor: -300 },
-        { account: ACCOUNTS.makerPayable, ownerId: makerId, amountMinor: 238 },
-        { account: ACCOUNTS.commissionRevenue, amountMinor: 45 },
-        { account: ACCOUNTS.serviceFeeRevenue, amountMinor: 17 },
-      ] });
-    await c.query(`INSERT INTO maker_adjustments(adjustment_key,maker_id,seller_order_id,currency,amount_minor,reason,journal_id,created_at)
-      VALUES($1,$2,$3,'USD',-238,'order_change',$4,$5)`, [economicEventKey, makerId, orderId, journalId, now]);
+    expect(revision.state, 'discount activation missing').toBe('activated');
+    const { rows: history } = await c.query(`
+      SELECT i.version, i.revision_id, i.net_product_minor, i.service_fee_minor, i.total_minor, i.old_total_minor, i.delta_minor,
+        i.version=g.active_invoice_version AS active
+      FROM order_invoices i JOIN order_agreements g USING (seller_order_id)
+      WHERE i.seller_order_id=$1 AND i.currency='USD' ORDER BY i.version`, [orderId]);
+    expect(history).toEqual([
+      { version: 1, revision_id: null, net_product_minor: 1800, service_fee_minor: 108,
+        total_minor: 1908, old_total_minor: null, delta_minor: 0, active: false },
+      { version: 2, revision_id: revisionId, net_product_minor: 1517, service_fee_minor: 91,
+        total_minor: 1608, old_total_minor: 1908, delta_minor: -300, active: true },
+    ]);
+    const { rows: changes } = await c.query(`
+      SELECT a.amount_minor, j.id AS journal_id FROM maker_adjustments a
+      JOIN journals j ON j.id=a.journal_id AND j.economic_event_key=a.adjustment_key AND j.seller_order_id=a.seller_order_id
+      WHERE a.seller_order_id=$1 AND a.maker_id=$2 AND a.currency='USD' AND a.reason='order_change'
+        AND j.economic_event_key=$3 AND j.kind='revision_applied' AND j.posted_at=a.created_at`,
+    [orderId, makerId, 'revision-applied:' + revisionId]);
+    expect(changes).toEqual([{ amount_minor: -238, journal_id: expect.any(String) }]);
+    const { rows: lines } = await c.query(`SELECT account, owner_id, amount_minor FROM postings
+      WHERE journal_id=$1 ORDER BY account`, [changes[0].journal_id]);
+    expect(lines).toEqual([
+      { account: ACCOUNTS.makerPayable, owner_id: makerId, amount_minor: 238 },
+      { account: ACCOUNTS.revisionUnapplied, owner_id: null, amount_minor: -300 },
+      { account: ACCOUNTS.commissionRevenue, owner_id: null, amount_minor: 45 },
+      { account: ACCOUNTS.serviceFeeRevenue, owner_id: null, amount_minor: 17 },
+    ]);
   });
 }
 
@@ -131,6 +136,22 @@ describe('P06-12O · a paid discount before handover', () => {
     await setupPayment(sb, buyer1);
   });
   afterEach(async () => { await sb.app.close(); });
+
+  it('P06-12R · reports a missing activation and leaves the paid change for the worker', async () => {
+    const { orderId } = await sale();
+    const blocked = vi.spyOn(invoices, 'activateChange').mockResolvedValue('agreement_changed');
+    try {
+      await expect(discount(orderId)).rejects.toThrow('discount activation missing');
+      expect(blocked).toHaveBeenCalledOnce();
+    } finally { blocked.mockRestore(); }
+    const { rows } = await sb.deps.pool.query(`
+      SELECT r.state, s.state AS settlement,
+        (SELECT count(*) FROM order_invoices WHERE seller_order_id=$1) AS invoices,
+        (SELECT count(*) FROM maker_adjustments WHERE seller_order_id=$1) AS adjustments,
+        (SELECT count(*) FROM journals WHERE seller_order_id=$1 AND kind='revision_applied') AS postings
+      FROM order_revisions r JOIN revision_settlements s ON s.revision_id=r.id WHERE r.seller_order_id=$1`, [orderId]);
+    expect(rows).toEqual([{ state: 'settling', settlement: 'succeeded', invoices: 0, adjustments: 0, postings: 0 }]);
+  });
 
   it('funds renewal from other sales and releases only the discounted net after handover and 48 hours', async () => {
     const issue = await enroll();
@@ -151,6 +172,55 @@ describe('P06-12O · a paid discount before handover', () => {
     expect(await proof()).toMatchObject({ eligibleMinor: 2299, portions: [
       { payableId: second, amountMinor: 1025 }, { payableId: waiting.payableId, amountMinor: 1274 },
     ] });
+  });
+
+  it('P06-12R · Finance reserves only the 1025-cent remainder once while the discount waits for handover', async () => {
+    const issue = await enroll();
+    const first = await earn(await sale());
+    const second = await sale();
+    await earn(second);
+    const waiting = await sale();
+    await discount(waiting.orderId);
+    const collect = await issue();
+    const fake = new FakePayoutProvider(sb.fake.account);
+    fake.beforeDispatch = vi.fn(async () => {});
+    const finance = sandboxBatchPayouts(sb.deps, fake);
+    const reserve = () => finance.scheduleWithResiduals(founderA, scope, runDate);
+    expect(await reserve()).toBeNull();
+    const receipt = await collect();
+    expect(receipt).toMatchObject({ status: 'settled', eligibleMinor: 3024, remainingMinor: 1025,
+      portions: [{ payableId: first, amountMinor: 1512 }, { payableId: second.payableId, amountMinor: 487 }] });
+    if (receipt.status !== 'settled') throw Error(receipt.status);
+
+    const db = sb.deps.pool;
+    const { rows: allocations } = await db.query(`SELECT id, settlement_id, payable_id, offset_minor, amount_minor
+      FROM subscription_allocations ORDER BY amount_minor DESC`);
+    expect(allocations).toEqual([
+      { id: expect.any(String), settlement_id: receipt.settlementId, payable_id: first, offset_minor: 0, amount_minor: 1512 },
+      { id: expect.any(String), settlement_id: receipt.settlementId, payable_id: second.payableId, offset_minor: 0, amount_minor: 487 },
+    ]);
+    const ids = [allocations[1].id];
+    const view = await tx(c => inspectSubscriptionPayout(c, scope, runDate, () => sb.clock.now(), sb.fake.account));
+    expect(view).toMatchObject({ availableMinor: 1025, requiresReview: false, adjustments: [],
+      available: [{ payableId: second.payableId, amountMinor: 1025, availabilityRef: second.availabilityRef, subscriptionAllocationIds: ids }] });
+    expect(view.lines).toContainEqual(expect.objectContaining({ payableId: waiting.payableId, state: 'pending' }));
+
+    const [batch, replay] = await Promise.all([reserve(), reserve()]);
+    expect(batch).toMatchObject({ state: 'scheduled', runDate, version: 'weekly1', netMinor: 1025, offsetMinor: 0 });
+    expect(replay).toEqual(batch);
+    expect(await reserve()).toEqual(batch);
+    expect(await collect()).toEqual(receipt);
+    expect((await db.query(`SELECT b.id, b.item_count, b.net_minor, c.account FROM payout_batches b
+      LEFT JOIN payout_batch_bindings k ON k.batch_id=b.id LEFT JOIN payout_subscription_checks c ON c.batch_id=k.batch_id`)).rows)
+      .toEqual([{ id: batch!.batchId, item_count: 1, net_minor: 1025, account: sb.fake.account }]);
+    expect((await db.query(`SELECT batch_id, position, payable_id, availability_ref, adjustment_id,
+      amount_minor, subscription_allocation_ids FROM payout_items`)).rows).toEqual([{
+      batch_id: batch!.batchId, position: 1, payable_id: second.payableId, availability_ref: second.availabilityRef,
+      adjustment_id: null, amount_minor: 1025, subscription_allocation_ids: ids,
+    }]);
+    expect(await proof()).toMatchObject({ eligibleMinor: 0, portions: [] });
+    expect((await db.query('SELECT 1 FROM payout_execution_commands')).rows).toEqual([]);
+    expect(fake.beforeDispatch).not.toHaveBeenCalled();
   });
 
   it('leaves an underfunded renewal short and schedules the independent whole sale', async () => {
