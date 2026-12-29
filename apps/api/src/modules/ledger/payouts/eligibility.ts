@@ -296,14 +296,48 @@ async function residualCandidates(tx: Tx, scope: PayoutScope, account: string | 
   return { used: new Set(rows.map(r => r.id)), fences, items: new Map(proof.items.map(i => [i.payableId, i])) };
 }
 
-async function validCombination(
-  tx: Tx, available: Payable[], adjustments: Adjustment[],
-  proof: NonNullable<Awaited<ReturnType<typeof residualCandidates>>>, account: string, now: Date,
+// Before a batch exists, project only the scope, dates and sale reference
+// needed by 045. Its payout_items sum is empty here, so both callers must
+// classify the full original payable with its net price changes first.
+export async function validResidualSales(
+  tx: Tx, scope: PayoutScope, sales: Pick<Payable, 'payableId' | 'orderId' | 'availabilityRef'>[],
+  adjustments: Adjustment[], account: string, now: Date, cutoff: Date,
 ) {
-  const sales = new Set(available.map(p => p.orderId));
-  if (adjustments.some(a => !a.orderId || !sales.has(a.orderId) || !a.settledMissingItem || a.reason !== 'missing_item')) {
-    return false;
-  }
+  const orders = new Set(sales.map(p => p.orderId));
+  if (adjustments.some(a => !a.orderId || !orders.has(a.orderId) || !isSaleAdjustment(a, now) ||
+      (a.reason !== orderChangeReason && !a.settledMissingItem))) return false;
+  // Check every correction, including a prior claim omitted by sources().
+  const invalid = await tx.query(`
+    SELECT FROM unnest($1::uuid[],$2::text[]) item(payable_id,availability_ref)
+    JOIN payables p ON p.id=item.payable_id
+    CROSS JOIN jsonb_populate_record(NULL::payout_batches,$3::jsonb) b
+    WHERE NOT EXISTS (SELECT FROM payout_signals s WHERE s.payable_id=p.id AND s.reference=item.availability_ref
+      AND s.observed_at>=p.created_at)
+    OR EXISTS (SELECT FROM subscription_allocations x JOIN subscription_results r ON r.id=x.settlement_id
+      WHERE x.payable_id=p.id AND r.recorded_at<r.decided_at)
+    OR EXISTS (
+      SELECT FROM maker_adjustments a WHERE a.seller_order_id=p.seller_order_id AND a.amount_minor<>0
+        AND (NOT (a.id=ANY($4::uuid[])) OR a.created_at>b.scheduled_at OR NOT (
+          (a.reason='order_change' AND subscription_order_change_matches(b,$5,a,
+            jsonb_populate_record(NULL::payout_items,to_jsonb(item)))) OR
+          (a.reason='missing_item' AND EXISTS (
+            SELECT FROM owed_remedies m JOIN refund_reservations rr ON rr.id=m.reservation_id
+            JOIN refunds f ON f.reservation_id=rr.id AND f.status='settled' AND f.settled_at=rr.settled_at
+            WHERE m.remedy_key=a.adjustment_key AND m.seller_order_id=p.seller_order_id AND m.kind='missing_item'
+              AND m.product_minor-m.commission_minor=-a.amount_minor::bigint
+              AND rr.seller_order_id=p.seller_order_id AND rr.reason='missing_item' AND rr.amount_minor=m.amount_minor
+              AND rr.settled_at<=b.scheduled_at AND f.provider='fake' AND f.environment='test' AND f.provider_account=$5
+          ))
+        ))) LIMIT 1`, [sales.map(p => p.payableId), sales.map(p => p.availabilityRef),
+    { maker_id: scope.makerId, market_id: scope.marketId, currency: scope.currency, scheduled_at: now, cutoff_at: cutoff },
+    adjustments.map(a => a.adjustmentId), account]);
+  return !invalid.rowCount;
+}
+
+async function validCombination(
+  tx: Tx, scope: PayoutScope, available: Payable[], adjustments: Adjustment[],
+  proof: NonNullable<Awaited<ReturnType<typeof residualCandidates>>>, account: string, now: Date, cutoff: Date,
+) {
   const byId = new Map(available.map(p => [p.payableId, p]));
   for (const item of proof.items.values()) {
     const p = byId.get(item.payableId);
@@ -312,17 +346,7 @@ async function validCombination(
     if (own.length !== item.adjustments.length || own.some((a, i) =>
       a.adjustmentId !== item.adjustments[i].adjustmentId || a.amountMinor !== item.adjustments[i].amountMinor)) return false;
   }
-  // Check the whole companions as well, including prior claims omitted by
-  // sources(). Migration 043 checks the sealed journal and refund again.
-  const invalid = await tx.query(`
-    SELECT FROM maker_adjustments a WHERE a.seller_order_id=ANY($1::uuid[]) AND a.amount_minor<>0
-      AND (NOT (a.id=ANY($2::uuid[])) OR NOT EXISTS (
-        SELECT FROM owed_remedies m JOIN refund_reservations r ON r.id=m.reservation_id JOIN refunds f ON f.reservation_id=r.id
-        WHERE r.seller_order_id=a.seller_order_id AND m.remedy_key=a.adjustment_key
-          AND r.reason='missing_item' AND r.settled_at<=$3 AND f.settled_at=r.settled_at
-          AND f.status='settled' AND f.provider='fake' AND f.environment='test' AND f.provider_account=$4
-      )) LIMIT 1`, [[...sales], adjustments.map(a => a.adjustmentId), now, account]);
-  return !invalid.rowCount;
+  return validResidualSales(tx, scope, available, adjustments, account, now, cutoff);
 }
 
 /** Unapproved sources for the scheduler's window, minimum and review checks.
@@ -467,10 +491,10 @@ export async function payoutCandidates(
   const available = lines.filter(line => line.state === 'available');
   const included = account === null ? candidates : candidates.filter(a => a.orderId &&
     byOrder.get(a.orderId)?.state === 'available' && (!historical.has(a.orderId) || available.length > 0));
-  // A partial batch supports only same-sale missing-item deductions. No
+  // Partial batches support same-sale missing items and funded price changes. No
   // cross-sale carry, tier correction or unsigned companion may join it.
   const unsupported = remainders === null || (!!remainders?.items.size &&
-    !await validCombination(tx, available, included, remainders, account!, now));
+    !await validCombination(tx, scope, available, included, remainders, account!, now, window.cutoffAt));
   const total = [...available, ...included].reduce((sum, item) => sum + BigInt(item.amountMinor), 0n);
   const backed = available.reduce((sum, p) => sum + BigInt(p.fundsMinor!), 0n);
   return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total),
