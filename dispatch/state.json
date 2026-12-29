@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T05:46:28.630Z",
+  "updatedAt": "2026-12-29T05:50:51.335Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,27 +74,25 @@
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     },
     {
-      "id": "rami-p06-12p-29a-01a2bad0",
-      "ownerToken": "rami-p06-12p-29a-01a2bad0-owner",
-      "ticketId": "P06-12P",
+      "id": "lina-p06-12p-29a-01a2bad0",
+      "ownerToken": "lina-p06-12p-29a-01a2bad0-owner",
+      "ticketId": "P06-12P-QA29A",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12P",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami29c",
+      "branch": "codex/P06-12P-QA29A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
-        "packages/contracts/src/payouts.ts",
-        "packages/contracts/test/payout-client.test.ts",
-        "docs/delivery/handoffs/P06-12P.md"
+        "docs/delivery/qa/p06-12p-29a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T05:45:36.349Z",
-      "task": "CX-4 P0 D5 #322 prerequisite. Test-first Maker/Finance schemas for a reversed sale with original unbatched order_change(s) and exactly one matching order_change_reversed that cancel on that order. Never counted as available. Preserve unmatched debit, fee, cross-order, batch and hold controls and historical statements. No new wire fields, no payment, grant, API implementation or policy decisions. Contracts tests and typecheck. Lina independent QA, founder review.",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T05:50:51.335Z",
+      "task": "P0 independent QA 9b6bfeb461e089843a10a36dffb440122bd7c031 on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5. Test both clients on real wire shapes and adversarial amounts, reversed sale must not impact unrelated sale, fees, batch, omitted reversal and existing holds. Full contracts tests and tsc, diff. Report issues or verdict.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -31947,6 +31945,41 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after independent QA.",
       "releaseEvidence": "6d2eeaa4c05911b8c14cc41569eaa306b6f4dbf9 on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 Accepted corrected signed postings on both refund journals. 14/14 isolated PG16 fake tests including all three malformed cases and valid unrelated 1512. API tsc and diff passed. Main uses activation fixture. No dispatch or acceptance."
+    },
+    {
+      "id": "rami-p06-12p-29a-01a2bad0",
+      "ownerToken": "rami-p06-12p-29a-01a2bad0-owner",
+      "ticketId": "P06-12P",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12P",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami29c",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/payout-client.test.ts",
+        "docs/delivery/handoffs/P06-12P.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T05:45:36.349Z",
+      "task": "CX-4 P0 D5 #322 prerequisite. Test-first Maker/Finance schemas for a reversed sale with original unbatched order_change(s) and exactly one matching order_change_reversed that cancel on that order. Never counted as available. Preserve unmatched debit, fee, cross-order, batch and hold controls and historical statements. No new wire fields, no payment, grant, API implementation or policy decisions. Contracts tests and typecheck. Lina independent QA, founder review.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "submission": {
+        "sessionId": "/root/rami29c",
+        "sourceCommit": "9b6bfeb461e089843a10a36dffb440122bd7c031",
+        "observedAt": "2026-12-29T05:50:51.335Z",
+        "branch": "codex/P06-12P"
+      },
+      "releasedAt": "2026-12-29T05:50:51.335Z",
+      "releaseKind": "submitted",
+      "releaseReason": "rami submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
+      "releaseEvidence": "9b6bfeb461e089843a10a36dffb440122bd7c031 on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 /root/rami29c validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -33900,7 +33933,7 @@
       "ownerToken": "rami-p06-12p-29a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12P",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
