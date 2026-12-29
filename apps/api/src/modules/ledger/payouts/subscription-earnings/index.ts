@@ -4,7 +4,7 @@ import { allocationEvidence } from './evidence';
 import { frozenPayables } from '../../recovery/evidence';
 import { ACCOUNTS, safeMinor } from '../../journals';
 import { orderChangeReason } from '../../../reconciliation/money-trail';
-import { allocationSources, classify, isSaleAdjustment } from '../eligibility';
+import { allocationSources, changeMinor, classify, isSaleAdjustment, validResidualSales } from '../eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from '../inputs';
 
 export interface Portion {
@@ -39,7 +39,7 @@ async function blocked(tx:Tx, scope:PayoutScope) {
 interface Residual {
   payableId:string;
   grossMinor:number;
-  deductedMinor:number;
+  deductedMinor:number; // Signed net deduction. A sealed price increase is a credit.
   allocatedMinor:number;
   residualMinor:number;
   eligibleMinor:number;
@@ -81,7 +81,7 @@ async function sealedRemainders(tx:Tx,scope:PayoutScope,account:string,now:Date,
         AND EXISTS (SELECT FROM payout_items i WHERE i.batch_id=b.id
           HAVING count(*)=b.item_count AND sum(i.amount_minor)=b.net_minor+b.offset_minor)
         AND NOT EXISTS (SELECT FROM payout_items i JOIN maker_adjustments a ON a.id=i.adjustment_id
-          WHERE i.batch_id=b.id AND a.reason<>'missing_item')
+          WHERE i.batch_id=b.id AND a.reason NOT IN ('missing_item','order_change'))
         AND ((x.allocation_id IS NULL AND s.batch_id IS NULL)
           OR (x.account=k.account AND s.observed_at<=$5))
     )
@@ -244,7 +244,10 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
     const amountMinor=safeMinor(remaining);
     const held=holds.some(h=>!h.payableId || (h.payableId===payableId && fences.get(h.reference)!==payableId));
     if (prior && refs.length!==1) return null;
-    const available=!receipt && refs.length===1 && !refs[0].blocked && classify(p,held,market.enabled,cutoff,now).state==='available';
+    // Renewals never consume an increase. Payouts must cover it on the
+    // original sale, before reducing that sale by any subscription slices.
+    const available=!receipt && refs.length===1 && !refs[0].blocked && classify(p,held,market.enabled,cutoff,now,
+      cutoffAt ? changeMinor(p.orderId,adjustments,now) : 0).state==='available';
     if (prior) residuals.push({
       payableId,grossMinor:p.amountMinor,deductedMinor:safeMinor(debit?.amount ?? 0n),allocatedMinor:offsetMinor,
       residualMinor:amountMinor,eligibleMinor:available?amountMinor:0,allocationIds:prior.ids,adjustmentIds:debit?.ids ?? [],
@@ -275,40 +278,23 @@ export async function subscriptionPayoutResiduals(
   const {balance,now,payables,adjustments}=result;
   const eligible=balance.residuals.filter(r=>r.eligibleMinor>0);
 
-  // 042 needs the original backing signal and a result recorded no earlier
-  // than its decision. Check for corrections missing from sources too, including
-  // those another batch claimed. Support only 043's settled missing-item debit.
+  // Renewal eligibility already subtracts each debit. Rebuild payout proceeds
+  // from the original remainder so every signed position is counted once.
   const items=[];
+  const corrections:typeof adjustments=[];
   for (const r of eligible) {
     const p=payables.find(p=>p.payableId===r.payableId);
     if (!p?.availabilityRef) return null;
-    const debits=adjustments.filter(a=>a.orderId===p.orderId);
-    if (debits.some(a=>!a.settledMissingItem || !r.adjustmentIds.includes(a.adjustmentId))) return null;
+    const own=adjustments.filter(a=>a.orderId===p.orderId);
+    if (own.some(a=>a.amountMinor<0 && !r.adjustmentIds.includes(a.adjustmentId))) return null;
+    corrections.push(...own);
+    const amountMinor=r.grossMinor-r.allocatedMinor;
+    const proceedsMinor=safeMinor(own.reduce((sum,a)=>sum+BigInt(a.amountMinor),BigInt(amountMinor)));
     items.push({payableId:r.payableId,orderId:p.orderId,availabilityRef:p.availabilityRef,
-      amountMinor:r.grossMinor-r.allocatedMinor,subscriptionAllocationIds:r.allocationIds,
-      adjustments:debits.map(({adjustmentId,amountMinor})=>({adjustmentId,amountMinor})),proceedsMinor:r.eligibleMinor});
+      amountMinor,subscriptionAllocationIds:r.allocationIds,proceedsMinor,
+      adjustments:own.map(({adjustmentId,amountMinor})=>({adjustmentId,amountMinor}))});
   }
-  if (items.length) {
-    const invalid=await tx.query(`
-      SELECT FROM unnest($1::uuid[],$2::text[]) item(id,ref)
-      JOIN payables p ON p.id=item.id
-      WHERE NOT EXISTS (SELECT FROM payout_signals s WHERE s.payable_id=p.id AND s.reference=item.ref
-        AND s.observed_at>=p.created_at)
-      OR EXISTS (SELECT FROM subscription_allocations x JOIN subscription_results r ON r.id=x.settlement_id
-        WHERE x.payable_id=p.id AND r.recorded_at<r.decided_at)
-      OR EXISTS (
-        SELECT FROM maker_adjustments a WHERE a.seller_order_id=p.seller_order_id AND a.amount_minor<>0
-          AND (NOT (a.id=ANY($3::uuid[])) OR a.reason<>'missing_item' OR NOT EXISTS (
-            SELECT FROM owed_remedies m JOIN refund_reservations rr ON rr.id=m.reservation_id
-            JOIN refunds f ON f.reservation_id=rr.id AND f.status='settled' AND f.settled_at=rr.settled_at
-            WHERE m.remedy_key=a.adjustment_key AND m.seller_order_id=p.seller_order_id AND m.kind='missing_item'
-              AND m.product_minor-m.commission_minor=-a.amount_minor::bigint
-              AND rr.seller_order_id=p.seller_order_id AND rr.reason='missing_item' AND rr.amount_minor=m.amount_minor
-              AND rr.settled_at<=$4 AND f.provider='fake' AND f.environment='test' AND f.provider_account=$5
-          ))) LIMIT 1`,[items.map(i=>i.payableId),items.map(i=>i.availabilityRef),
-        eligible.flatMap(r=>r.adjustmentIds),now,account]);
-    if (invalid.rowCount) return null;
-  }
+  if (items.length && !await validResidualSales(tx,scope,items,corrections,account,now,cutoffAt)) return null;
   const eligibleMinor=safeMinor(items.reduce((sum,item)=>sum+BigInt(item.proceedsMinor),0n));
   return {eligibleMinor,items};
 }

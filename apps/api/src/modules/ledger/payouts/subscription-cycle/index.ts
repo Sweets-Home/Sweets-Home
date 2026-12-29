@@ -154,7 +154,7 @@ export async function verifyResidualReservation(tx:Tx,batchId:string,account:str
         SELECT FROM payout_items i LEFT JOIN ${frozenPayables} f ON f.batch_id=b.id AND f.payable_id=i.payable_id
         LEFT JOIN maker_adjustments a ON a.id=i.adjustment_id
         WHERE i.batch_id=b.id AND (
-          (i.adjustment_id IS NOT NULL AND a.reason IS DISTINCT FROM 'missing_item')
+          (i.adjustment_id IS NOT NULL AND (a.reason IS NULL OR a.reason NOT IN ('missing_item','order_change')))
           OR (i.payable_id IS NOT NULL AND (
             f.payable_id IS NULL OR f.amount_minor+coalesce((
               SELECT sum(adj.amount_minor) FROM payout_items adj JOIN maker_adjustments m ON m.id=adj.adjustment_id

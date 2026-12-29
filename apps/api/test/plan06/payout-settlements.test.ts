@@ -11,7 +11,7 @@ import { postJournal } from '../../src/modules/ledger/journals';
 import * as ledger from '../../src/modules/ledger/journals';
 import { digest } from '../../src/platform/idempotency';
 import { sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
-import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
+import { subscriptionPayoutResiduals, subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
 import { requestRefund } from '../../src/modules/payments/refunds';
 import { bindBatch, lockSources } from '../../src/modules/ledger/payouts/batch';
 import * as store from '../../src/modules/ledger/execution/store';
@@ -26,7 +26,7 @@ import {
 } from '../../src/modules/payments/subscriptions';
 import { reviseListing, publishListing } from '../../src/modules/catalog/listings';
 import { addStock } from '../../src/modules/inventory/stock';
-import { recordPayoutSignal, recordPayoutCycle } from '../../src/modules/ledger/payouts';
+import { inspectSubscriptionPayout, recordPayoutSignal, recordPayoutCycle } from '../../src/modules/ledger/payouts';
 import { sale } from '../payments/recovery/fixture';
 import { prepare } from '../payments/partial-refunds/fixture';
 import { createSandbox, api, drain, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
@@ -77,7 +77,7 @@ async function issue(agreementId:string, due=feb) {
   return bill.invoiceId;
 }
 
-async function sell(amount:number, other=false, deltaMinor=0) {
+async function sell(amount:number, other=false, ...deltas:number[]) {
   sb.clock.advance(3600_000);
   const { buyer1, makerB } = SANDBOX_IDS.people;
   const personId = other ? makerB : makerA;
@@ -93,10 +93,12 @@ async function sell(amount:number, other=false, deltaMinor=0) {
   const saleScope = {...scope,makerId:other ? CATALOG_IDS.makers.b : makerId};
   const order = await placeConfirmedOrder(sb,buyer1,{makerId:saleScope.makerId,makerPersonId:personId,
     listingVersionId:version,expectedTotalMinor:priceMinor+Math.round(priceMinor*0.06)});
-  if (deltaMinor) {
+  for (const [index,deltaMinor] of deltas.entries()) {
+    if (index) sb.clock.advance(1);
+    const expectedVersion=index+1;
     const base='/v1/orders/'+order;
-    const {body:{changeId}}=await api(sb,buyer1,'POST',base+'/changes',{expectedVersion:1,note:'Synthetic'});
-    const {body:{revisionId,version}}=await api(sb,personId,'POST',base+'/revisions',{expectedVersion:1,changeId,deltaMinor});
+    const {body:{changeId}}=await api(sb,buyer1,'POST',base+'/changes',{expectedVersion,note:'Synthetic'});
+    const {body:{revisionId,version}}=await api(sb,personId,'POST',base+'/revisions',{expectedVersion,changeId,deltaMinor});
     for (const actor of [buyer1,personId]) {
       expect((await api(sb,actor,'POST',base+'/revisions/'+revisionId+'/votes',
         {expectedVersion:version,decision:'approve'})).status).toBe(200);
@@ -112,7 +114,7 @@ async function sell(amount:number, other=false, deltaMinor=0) {
   expect(row.amount_minor).toBe(amount);
   const payableId:string = row.id;
   await withTx(db,tx=>recordPayoutSignal(tx,saleScope,{kind:'available',reference:payableId,
-    payableId,observedAt:sb.clock.now(),amountMinor:amount+Math.max(0,deltaMinor)}));
+    payableId,observedAt:sb.clock.now(),amountMinor:amount+Math.max(0,deltas.reduce((sum,n)=>sum+n,0))}));
   return {order,payableId};
 }
 
@@ -482,6 +484,150 @@ describe('P06-12L · maker and Finance statements for frozen remainders',()=>{
       expect(body).not.toHaveProperty('lines');
     }
   }
+
+  describe('P06-12W · signed changes on partial payouts',()=>{
+    const earnings=()=>withTx(db,tx=>subscriptionResiduals(tx,scope,clock,account));
+    const payout=(tx:Tx)=>subscriptionPayoutResiduals(tx,scope,clock,account,cutoff);
+    const preview=(tx:Tx)=>inspectSubscriptionPayout(tx,scope,runDate,()=>clock.now(),account);
+    const schedule=()=>sandboxBatchPayouts({...sb.deps,clock},new FakePayoutProvider(account))
+      .scheduleWithResiduals(founderA,scope,runDate);
+    const run=()=>{
+      clock.set('2027-02-01T14:00:00Z');
+      sb.clock.set(clock.now().toISOString());
+    };
+
+    it.each([[300,521,759],[-300,283,283]])('reserves and replays the exact %i change',async(delta,free,netMinor)=>{
+      const item=await changedSale(delta);
+      run();
+      const {payableId,order,ids,adjustment}=item;
+      const price={adjustmentId:adjustment.id,amountMinor:adjustment.amount};
+      const sale={payableId,orderId:order,availabilityRef:payableId,amountMinor:521,subscriptionAllocationIds:ids};
+      expect(await earnings()).toMatchObject({eligibleMinor:free,portions:[{payableId,amountMinor:free,offsetMinor:1999}]});
+      await withTx(db,async tx=>{
+        await tx.query('SAVEPOINT missing');
+        expect((await tx.query("UPDATE revision_settlements SET evidence='{}' WHERE seller_order_id=$1",[order])).rowCount).toBe(1);
+        expect(await payout(tx)).toBeNull();
+        expect(await preview(tx)).toMatchObject({requiresReview:true,availableMinor:0});
+        await tx.query('ROLLBACK TO SAVEPOINT missing');
+      });
+      expect.soft(await withTx(db,payout)).toEqual({eligibleMinor:netMinor,
+        items:[{...sale,adjustments:[price],proceedsMinor:netMinor}]});
+      expect.soft(await withTx(db,preview)).toMatchObject({requiresReview:false,availableMinor:netMinor,
+        available:[sale],adjustments:[price]});
+      const saved=await schedule();
+      expect(saved).toMatchObject({state:'scheduled',netMinor,offsetMinor:0});
+      const batchId=saved!.batchId;
+      expect(await schedule()).toEqual(saved);
+      expect(await query(`SELECT payable_id,amount_minor,adjustment_id,subscription_allocation_ids FROM payout_items
+        ORDER BY position`)).toEqual([
+        {payable_id:payableId,amount_minor:521,adjustment_id:null,subscription_allocation_ids:ids},
+        {payable_id:null,amount_minor:adjustment.amount,adjustment_id:adjustment.id,subscription_allocation_ids:null},
+      ]);
+      await expect(withTx(db,tx=>lockSources(tx,batchId,account,()=>clock.now(),true)))
+        .rejects.toThrow('Subscription remainder dispatch disabled');
+      expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+      for (const view of await views()) expect(view).toMatchObject({availableMinor:0,scheduleReason:'below_minimum',
+        lines:[{payableId,amountMinor:521,state:'scheduled',batchId,reason:null}],
+        adjustments:[{...price,orderId:order,reason:'order_change',batchId,includedInPreview:false}],
+        batches:[{batchId,state:'scheduled',netMinor,items:[{payableId,amountMinor:521},price]}]});
+    });
+
+    it.each([[300,759],[-300,283]])('keeps the %i change sealed before and after a paid receipt',async(delta,total)=>{
+      const item=await changedSale(delta);
+      const batch=await reservation([item]);
+      await freezeAccount(batch);
+      const {payableId,adjustment}=item;
+      const {batchId}=batch;
+      for (const state of ['scheduled','paid']) {
+        if (state==='paid') {
+          // Synthetic receipts only. Exercise the actual recovery and paid reader without dispatch.
+          const frozen=await readFrozen(batch);
+          await withTx(db,async tx=>settle(tx,batch,undefined,await send(tx,batch,undefined,frozen.itemsDigest)));
+        }
+        expect.soft(await earnings()).toMatchObject({eligibleMinor:0,portions:[],residuals:[{
+          payableId,grossMinor:2520,allocatedMinor:1999,allocationIds:item.ids,adjustmentIds:[adjustment.id],
+          eligibleMinor:0,residualMinor:total,
+        }]});
+        expect.soft(await withTx(db,payout)).toEqual({eligibleMinor:0,items:[]});
+        for (const view of await views()) expect.soft(view).toMatchObject({scheduleReason:'below_minimum',availableMinor:0,
+          lines:[{payableId,amountMinor:521,state,batchId,reason:null}],
+          adjustments:[{adjustmentId:adjustment.id,amountMinor:adjustment.amount,reason:'order_change',batchId,includedInPreview:false}],
+          batches:[{batchId,state,netMinor:total,items:[{payableId,amountMinor:521},
+            {adjustmentId:adjustment.id,amountMinor:adjustment.amount}]}]});
+        await expect.soft(schedule()).resolves.toMatchObject({batchId,netMinor:total});
+      }
+      expect(await idsFor(payableId)).toEqual(item.ids);
+      expect(await query('SELECT 1 FROM payout_batches')).toHaveLength(1);
+      expect(await query('SELECT 1 FROM payout_execution_commands')).toHaveLength(1);
+      expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toHaveLength(1);
+    });
+
+    it('cannot make a new payout position out of the increase alone after using the full original',async()=>{
+      const invoice=await issue(await enroll());
+      const {payableId,order}=await sell(1999,false,300);
+      expect(await collect(invoice)).toMatchObject({status:'settled',remainingMinor:0});
+      run();
+      expect(await earnings()).toMatchObject({eligibleMinor:0,residuals:[{payableId,allocatedMinor:1999,residualMinor:0}]});
+      expect(await withTx(db,payout)).toEqual({eligibleMinor:0,items:[]});
+      expect(await schedule()).toBeNull();
+      expect(await query('SELECT amount_minor FROM maker_adjustments WHERE seller_order_id=$1',[order]))
+        .toEqual([{amount_minor:238}]);
+      expect(await query('SELECT 1 FROM payout_items')).toEqual([]);
+      expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+    });
+
+    it('backs the net increase when both a top-up and a reduction apply to one original sale',async()=>{
+      const invoice=await issue(await enroll());
+      const {payableId,order}=await sell(2520,false,300,-106);
+      expect(await collect(invoice)).toMatchObject({status:'settled',remainingMinor:437});
+      const changes=await query(`SELECT id AS "adjustmentId",amount_minor AS "amountMinor"
+        FROM maker_adjustments WHERE seller_order_id=$1 ORDER BY created_at`,[order]);
+      expect(changes).toMatchObject([{amountMinor:238},{amountMinor:-84}]);
+      run();
+      await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'available',reference:randomUUID(),payableId,
+        amountMinor:2520+238-84,observedAt:cutoff}));
+      expect(await withTx(db,payout)).toMatchObject({eligibleMinor:675,items:[{payableId,amountMinor:521,
+        adjustments:expect.arrayContaining(changes),proceedsMinor:675}]});
+      const saved=await schedule();
+      expect(saved).toMatchObject({netMinor:675});
+      expect(await schedule()).toEqual(saved);
+      expect(await earnings()).toMatchObject({eligibleMinor:0,residuals:[{payableId,residualMinor:675,eligibleMinor:0}]});
+      expect(await query('SELECT 1 FROM payout_items')).toHaveLength(3);
+      expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+    });
+
+    it('checks the whole companion independently and requires uninterrupted backing for the entire increase',async()=>{
+      const part=await changedSale(300);
+      const whole=await sell(2520,false,-300);
+      run();
+      await withTx(db,async tx=>{
+        await tx.query('SAVEPOINT companion');
+        expect((await tx.query("UPDATE revision_settlements SET evidence='{}' WHERE seller_order_id=$1",[whole.order])).rowCount).toBe(1);
+        expect(await preview(tx)).toMatchObject({requiresReview:true,availableMinor:0});
+        await tx.query('ROLLBACK TO SAVEPOINT companion');
+        await tx.query('SAVEPOINT interrupted');
+        for (const [at,amountMinor] of [[cutoff,2757],[clock.now(),2758]] as const) {
+          await recordPayoutSignal(tx,scope,{kind:'available',reference:randomUUID(),payableId:part.payableId,
+            amountMinor,observedAt:at});
+        }
+        expect((await payout(tx))?.eligibleMinor??0).toBe(0);
+        expect((await preview(tx)).available.some(p=>p.payableId===part.payableId)).toBe(false);
+        await tx.query('ROLLBACK TO SAVEPOINT interrupted');
+        await recordPayoutSignal(tx,scope,{kind:'available',reference:randomUUID(),payableId:part.payableId,
+          amountMinor:2758,observedAt:cutoff});
+      });
+      const saved=await schedule();
+      expect(saved).toMatchObject({netMinor:759+2282});
+      expect(await schedule()).toEqual(saved);
+      const frozen=await withTx(db,tx=>lockSources(tx,saved!.batchId,account,()=>clock.now(),false));
+      expect(frozen.lines).toEqual(expect.arrayContaining([
+        expect.objectContaining({payableId:part.payableId,proceedsMinor:759}),
+        expect.objectContaining({payableId:whole.payableId,proceedsMinor:2282}),
+      ]));
+      expect(await earnings()).toMatchObject({eligibleMinor:0,portions:[]});
+      expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+    });
+  });
 
   it('QA refuses a positive batch hiding a deficit on one sale',async()=>{
     const items=await deficitItems('2027-03-01T05:00:00Z');
