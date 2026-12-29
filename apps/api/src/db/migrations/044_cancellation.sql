@@ -3,6 +3,8 @@
 -- This shows a policy that was dated back. It does not prevent one: `created_at` and `effective_at` are accepted as before.
 -- Rows that already exist keep NULL, which means unknown. Nothing here is read by the application.
 -- 045 was merged first and shares nothing with this file, so the order of the two makes no difference.
+SET LOCAL lock_timeout = '5s';
+
 ALTER TABLE preorder_policies ADD COLUMN recorded_at timestamptz;
 
 CREATE FUNCTION record_preorder_policy_time() RETURNS trigger LANGUAGE plpgsql AS $$

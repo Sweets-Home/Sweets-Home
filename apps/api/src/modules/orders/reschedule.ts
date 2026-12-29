@@ -97,9 +97,12 @@ export async function freeCancelRight(db: Queryable, order: OrderRow) {
   return agreement?.rule ? rightOf(agreement.rule, await answersOf(db, order.id)) : null;
 }
 
-/** `available` says whether the customer can use the right alone now. While the facts are in dispute it stays, and support decides (P03-12). */
-const rightView = async (db: Queryable, order: OrderRow, refusal: Answer | null) =>
-  ({ entitled: refusal !== null, available: refusal !== null && !await cancelBlocked(db, order, 'customer'), since: refusal?.decidedAt ?? null });
+/**
+ * `available` says whether the customer can use the right alone now. While the facts are in dispute it stays, and support decides (P03-12).
+ * The maker does not get it: it would tell them that the bank disputes a payment.
+ */
+const rightView = async (db: Queryable, order: OrderRow, refusal: Answer | null, forMaker: boolean) => ({
+  entitled: refusal !== null, ...(forMaker ? {} : { available: refusal !== null && !await cancelBlocked(db, order, 'customer') }), since: refusal?.decidedAt ?? null });
 
 /** Whether the accepted time is final. The maker then cannot cancel alone. */
 export const windowIsFinal = async (db: Queryable, order: OrderRow) => await revisionsReady(db) && isFinal(await answersOf(db, order.id));
@@ -307,9 +310,9 @@ async function openProposal(db: Queryable, order: OrderRow, now: Date): Promise<
 }
 
 /** For the order screen: the time that waits for an answer, and the right to cancel for free. Each is there only while it holds. */
-export async function rescheduleView(db: Queryable, order: OrderRow, now: Date) {
+export async function rescheduleView(db: Queryable, order: OrderRow, now: Date, forMaker: boolean) {
   const [windowProposal, refusal] = [await openProposal(db, order, now), await freeCancelRight(db, order)];
-  return { ...(windowProposal ? { windowProposal } : {}), ...(refusal ? { freeCancel: await rightView(db, order, refusal) } : {}) };
+  return { ...(windowProposal ? { windowProposal } : {}), ...(refusal ? { freeCancel: await rightView(db, order, refusal, forMaker) } : {}) };
 }
 
 /** One page of the history. Until a refusal makes a time final, there is no limit on how many times a maker can offer. */
@@ -333,7 +336,7 @@ async function listWindows({ tx, actor, now }: TxContext, orderId: string, { bef
       proposalId: proposal.proposalId, sequence: proposal.sequence, old: { startsAt: proposal.oldStartsAt, endsAt: proposal.oldEndsAt }, startsAt: proposal.startsAt, endsAt: proposal.endsAt,
       state: stateOf(proposal, answerable, now), expiresAt: proposal.expiresAt, createdAt: proposal.createdAt, decidedAt: proposal.decidedAt,
     })),
-    older: rows.length > PAGE ? shown[0].sequence : null, open: await openProposal(tx, order, now), freeCancel: await rightView(tx, order, await freeCancelRight(tx, order)),
+    older: rows.length > PAGE ? shown[0].sequence : null, open: await openProposal(tx, order, now), freeCancel: await rightView(tx, order, await freeCancelRight(tx, order), role === 'maker'),
     final, refusalIsFinal: refusalIsFinal(answers),
     ...(role === 'maker' ? { canPropose: movable && !final && !!window?.slotId && (await openChange(tx, orderId))?.state !== 'settling' } : {}), serverNow: now,
   };

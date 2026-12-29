@@ -49,12 +49,13 @@ const REASON: Record<CancelKind, string> = {
 const FREE_REASON = 'customer_free_right';
 
 /**
- * Why this side cannot cancel alone, or null. The customer cannot take money back once either side says the handoff has begun. The maker,
- * whose cancellation returns everything, is stopped only by the customer's word: their own claim they can take back. The bank stops both.
+ * Why this side cannot cancel alone, or null. The customer cannot take money back once either side has confirmed the handoff or asked for help
+ * with it. The maker, whose cancellation returns everything, is stopped only by the customer's own confirmation that they have the food. A
+ * customer who asks for help ("nobody is here") must not lose that refund. The bank stops both. The maker is never told which one it is.
  */
 export async function cancelBlocked(db: Queryable, order: OrderRow, by: CancelledBy['role']): Promise<'handoff_started' | 'payment_disputed' | null> {
   const claims = await handoffClaims(db, order.id);
-  if (claims.customer || (by === 'customer' && claims.maker)) return 'handoff_started';
+  if (by === 'customer' ? claims.customer || claims.maker : claims.confirmedBy.includes('customer')) return 'handoff_started';
   const { rows: [bank] } = await db.query<{ disputed: boolean }>(
     `SELECT EXISTS (SELECT 1 FROM payment_attempts WHERE seller_order_id = $1 AND status = 'succeeded' AND manual_refund_disputed(id)) AS disputed`, [order.id]);
   return bank.disputed ? 'payment_disputed' : null;
@@ -146,13 +147,19 @@ async function openAttempt(tx: Tx, order: OrderRow, now: Date): Promise<string |
   return open ? (await ensureFirstAttempt(tx, order, { actorId: null, now })).id : null;
 }
 
-/** Finance hears of money that is owed on the books and that no payment has left. The difference stays on the refund obligation until they close it. */
+/**
+ * Finance hears of money that is owed on the books and that no payment has left. The difference stays on the refund obligation until they close
+ * it. The bank may have paid it already: a refund it first refused and then paid has an exception of its own, and the audit row names it.
+ */
 async function reportMissing(tx: Tx, order: OrderRow, plan: Plan, now: Date) {
   const { provider, account, environment, providerObjectId } = await getAttempt(tx, plan.captureId);
   const reason = 'cancel_refund_limited';
+  const { rows: paid } = await tx.query<{ id: string }>(
+    `SELECT id FROM payment_reconciliation_exceptions WHERE seller_order_id = $1 AND status = 'open' AND reason = 'refund_success_after_failure' ORDER BY opened_at, id`, [order.id]);
   await recordPaymentException(tx, { provider, account, environment, objectId: providerObjectId!, sellerOrderId: order.id, reason, now });
   await recordAudit(tx, { actorId: null, action: `order.${reason}`, subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId, reason,
-    after: { missingMinor: plan.missingMinor, owedMinor: plan.owedMinor, refundMinor: plan.refundMinor }, at: now });
+    after: { missingMinor: plan.missingMinor, owedMinor: plan.owedMinor, refundMinor: plan.refundMinor,
+      ...(paid.length ? { paidAfterFailureExceptionIds: paid.map(({ id }) => id) } : {}) }, at: now });
   for (const recipientId of await financeStaff(tx, order, now)) {
     await notify(tx, { recipientId, eventKey: `finance.${reason}:${order.id}`, kind: `finance.${reason}`, payload: { orderId: order.id, reason }, now });
   }
@@ -167,7 +174,7 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
   const { rows: payments } = await tx.query<{ id: string; feeMinor: number | null }>(
     `SELECT id, fee_minor AS "feeMinor" FROM payment_attempts WHERE seller_order_id = $1 AND status = 'succeeded' ORDER BY id FOR UPDATE`, [order.id]);
   const blocked = await cancelBlocked(tx, order, by.role);
-  if (blocked) throw err.conflict('cancel_needs_support', { status: order.status, reason: blocked, supportAction: 'contact_support' });
+  if (blocked) throw err.conflict('cancel_needs_support', { status: order.status, reason: by.role === 'maker' ? 'needs_review' : blocked, supportAction: 'contact_support' });
   const kind = by.role === 'maker' ? 'maker' : await customerKind(tx, order);
   const plan = await planOf(tx, order, kind);
   if (inFull(kind) && plan.owedMinor !== order.totalMinor + await appliedDelta(tx, order.id)) throw new Error('the price in force is not the price on the books');
@@ -175,6 +182,7 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
   const now = ctx.deps.clock.now(); // after every lock
 
   const facts = await cancellationSnapshot(tx, order, now);
+  const claims = await handoffClaims(tx, order.id); // as they were: the cancellation closes an open request
   const attemptId = await openAttempt(tx, order, now);
   if (by.role === 'maker') {
     const recorded = await recordDisposition(tx, { sellerOrderId: order.id, disposition: by.disposition, actorId, reason: by.reason, now });
@@ -214,7 +222,8 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
   const audit = { actorId, subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId, at: now } as const;
   if (by.role === 'maker') {
     await say(order.customerId, 'order.canceled_by_maker', `order.canceled_by_maker:${order.id}`, { refundMinor });
-    await recordAudit(tx, { ...audit, action: 'order.canceled_by_maker', reason: by.reason, after: { disposition: by.disposition } });
+    await recordAudit(tx, { ...audit, action: 'order.canceled_by_maker', reason: by.reason,
+      after: { disposition: by.disposition, handoffConfirmedBy: claims.confirmedBy, reviewRequestedBy: claims.reviewRequestedBy, dispatchedAt: order.dispatchedAt ?? null } });
   } else if (kind === 'customer_free') {
     for (const person of [order.customerId, maker]) await say(person, 'order.canceled_free', `order.canceled_free:${order.id}:${person}`, { refundMinor });
     await recordAudit(tx, { ...audit, action: 'order.canceled_free', reason: FREE_REASON, after: { refundMinor, refusalResponseId: facts.refusalResponseId } });

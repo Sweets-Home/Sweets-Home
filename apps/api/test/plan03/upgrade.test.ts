@@ -296,6 +296,11 @@ describe('P03-01 upgrade', () => {
 // P03-12 (decision 2). The number 044 was reserved before 045 was merged, so a database can have 045 first.
 describe('044: when a preorder policy was really recorded', () => {
   const FILE = '044_cancellation.sql';
+
+  it('first limits the wait for its lock to five seconds, as the other migrations do', async () => {
+    const statements = (await readFile(path.join(migrationsDir, FILE), 'utf8')).split(/\r?\n/).filter((line) => line.trim() && !line.startsWith('--'));
+    expect(statements[0]).toBe("SET LOCAL lock_timeout = '5s';");
+  });
   const policy = (version: number, day: string, over: Row = {}): Row => ({ market_id: MARKET, version, effective_at: `2026-01-${day}T00:00:00Z`, manual_response_minutes: 120,
     reply_close_margin_minutes: 10, payment_cutoff: 'latest_preparation_start', max_unpaid_total: 3, max_unpaid_per_maker: 2, author_id: P.founderA, reason: 'SANDBOX FIXTURE',
     created_at: `2026-01-${day}T00:00:00Z`, ...over });

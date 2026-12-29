@@ -49,7 +49,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
   const { latestPreparationStart: makerOnly, ...shared } = info ?? ({} as NonNullable<typeof info>);
   const schedule = info ? (viewer === 'maker' ? { ...shared, latestPreparationStart: makerOnly } : shared) : null;
   const reservation = viewer === 'customer' ? reservationView(order) : undefined;
-  const reschedule = order.orderType === 'ready' ? {} : await rescheduleView(db, order, now);
+  const reschedule = order.orderType === 'ready' ? {} : await rescheduleView(db, order, now, viewer === 'maker');
   const preview = viewer === 'customer' ? await cancelPreview(db, order) : null;
   // A pickup returns nothing, and today's apps would cancel it without a warning. They get the amounts, and the button only while it is free.
   const mayCancel = viewer === 'maker' ? await makerMayCancel(db, order) : preview !== null && (order.method === 'delivery' || !!reschedule.freeCancel);

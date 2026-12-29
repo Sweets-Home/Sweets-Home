@@ -351,14 +351,16 @@ async function assertChangeable(db: Queryable, order: OrderRow): Promise<void> {
   if (await handoffBegun(db, order.id)) throw err.conflict('change_not_available', { status: order.status, reason: 'handoff_started' });
 }
 
-/** Which sides have confirmed the handoff, and which have an open request for help with it. */
+type Side = 'customer' | 'maker';
+/** Which sides have confirmed the handoff, and which has the open request for help with it. `customer` and `maker` say either of the two. */
 export async function handoffClaims(db: Queryable, orderId: string) {
-  const { rows } = await db.query<{ party: 'customer' | 'maker' }>(
-    `SELECT party FROM handoff_confirmations WHERE seller_order_id = $1 UNION ALL
-     SELECT CASE WHEN r.requested_by = o.customer_id THEN 'customer' ELSE 'maker' END FROM handoff_review_requests r JOIN seller_orders o ON o.id = r.seller_order_id
+  const { rows } = await db.query<{ party: Side; confirmed: boolean }>(
+    `SELECT party, true AS confirmed FROM handoff_confirmations WHERE seller_order_id = $1 UNION ALL
+     SELECT CASE WHEN r.requested_by = o.customer_id THEN 'customer' ELSE 'maker' END, false FROM handoff_review_requests r JOIN seller_orders o ON o.id = r.seller_order_id
      WHERE r.seller_order_id = $1 AND r.resolved_at IS NULL`, [orderId]);
-  const by = (party: 'customer' | 'maker') => rows.some((claim) => claim.party === party);
-  return { customer: by('customer'), maker: by('maker') };
+  const by = (party: Side) => rows.some((claim) => claim.party === party);
+  return { customer: by('customer'), maker: by('maker'), confirmedBy: rows.filter((claim) => claim.confirmed).map((claim) => claim.party).sort(),
+    reviewRequestedBy: rows.find((claim) => !claim.confirmed)?.party ?? null };
 }
 /** Either side has begun to confirm the handoff, or has asked for help with it. */
 export async function handoffBegun(db: Queryable, orderId: string): Promise<boolean> {

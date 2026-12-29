@@ -272,7 +272,8 @@ describe('P03-11 replacement windows', () => {
 
       for (const person of [P.buyer1, P.makerA]) {
         const read = await history(orderId, person);
-        expect(read).toMatchObject({ orderId, window: { proposalId: second.proposalId, ...span(two) }, open: null, freeCancel: { entitled: false, available: false, since: null }, older: null });
+        expect(read).toMatchObject({ orderId, window: { proposalId: second.proposalId, ...span(two) }, open: null, freeCancel: { entitled: false, since: null }, older: null });
+        expect(read.freeCancel).toEqual({ entitled: false, since: null, ...(person === P.buyer1 ? { available: false } : {}) }); // whether it can be used now is the customer's business
         expect(read.proposals).toMatchObject([
           { proposalId: first.proposalId, sequence: 1, old: span(from), ...span(one), state: 'refused', decidedAt: refusedAt.toISOString() },
           { proposalId: second.proposalId, sequence: 2, old: span(from), ...span(two), state: 'accepted' }]);
@@ -491,7 +492,7 @@ describe('P03-11 replacement windows', () => {
       await answered(orderId, await newPlace(), 'reject');
       expect((await history(orderId)).freeCancel).toEqual({ entitled: true, available: true, since });
       await offered(orderId, await newPlace()); // another time on offer does not take it away
-      expect((await history(orderId, P.makerA)).freeCancel).toEqual({ entitled: true, available: true, since });
+      expect((await history(orderId, P.makerA)).freeCancel).toEqual({ entitled: true, since });
       expect((await agreement(orderId)).first_refusal_at.toISOString()).toBe(since);
     });
 

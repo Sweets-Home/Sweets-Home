@@ -549,7 +549,10 @@ describe('P03-12 cancellation', () => {
       expect((await rows(`SELECT reason FROM payment_reconciliation_exceptions WHERE seller_order_id = $1 AND status = 'open' ORDER BY reason`, orderId)).map((r) => r.reason))
         .toEqual(['cancel_refund_limited', 'refund_success_after_failure']);
       expect(await alerts(orderId)).toContain('cancel_refund_limited');
-      expect(await rows(`SELECT after->>'missingMinor' AS missing FROM audit_events WHERE subject_id = $1 AND action = 'order.cancel_refund_limited'`, orderId)).toEqual([{ missing: '2120' }]);
+      // Finance finds the refund the bank already paid from the same row, and so does not send it again.
+      const [paidAfterAll] = await rows(`SELECT id FROM payment_reconciliation_exceptions WHERE seller_order_id = $1 AND reason = 'refund_success_after_failure'`, orderId);
+      expect(await rows(`SELECT after FROM audit_events WHERE subject_id = $1 AND action = 'order.cancel_refund_limited'`, orderId))
+        .toEqual([{ after: { missingMinor: 2120, owedMinor: 5040, refundMinor: 2920, paidAfterFailureExceptionIds: [paidAfterAll.id] } }]);
       expect(await decisions(orderId)).toMatchObject([{ refund_total_minor: 5040 }]);
     });
   });
@@ -675,16 +678,25 @@ describe('P03-12 cancellation', () => {
       expect(await view(orderId)).not.toHaveProperty('cancelPreview');
     });
 
-    it('refuses everyone while the bank disputes a payment', async () => {
+    it('refuses everyone while the bank disputes a payment, and does not tell the maker about it', async () => {
       const { orderId } = await dated(DELIVERY);
+      await answered(orderId, 'reject');
+      const seenByMaker = async () => [await view(orderId, P.makerA), await expectStatus(call(P.makerA, 'GET', `/v1/orders/${orderId}/windows`), 200)] as Row[];
+      const [shown, listed] = await seenByMaker();
+      expect(shown.nextActions).toContain('maker_cancel');
       const [payment] = await rows('SELECT id FROM payment_attempts WHERE seller_order_id = $1', orderId);
       const event = { id: randomUUID(), actor: P.founderA, kind: 'dispute', disputeRef: randomUUID() };
       await forge(`INSERT INTO payout_recovery_events (event_id, payment_attempt_id, seller_order_id, currency, actor_id, recorded_at, event, proof) VALUES ($1, $2, $3, 'USD', $4, $5, $6, '{}')`,
         event.id, payment.id, orderId, P.founderA, sb.clock.now(), JSON.stringify(event));
       const before = await kept(orderId);
       expect(await refused(cancel(orderId), 409, 'cancel_needs_support')).toMatchObject({ reason: 'payment_disputed', supportAction: 'contact_support' });
-      expect(await refused(makerCancel(orderId), 409, 'cancel_needs_support')).toMatchObject({ reason: 'payment_disputed' });
+      const told = await refused(makerCancel(orderId), 409, 'cancel_needs_support');
+      expect(told).toMatchObject({ reason: 'needs_review', supportAction: 'contact_support' });
+      expect(JSON.stringify(told)).not.toMatch(/disput|bank|payment/i);
       expect(await kept(orderId)).toEqual(before);
+      expect(await view(orderId)).toMatchObject({ freeCancel: { entitled: true, available: false } });
+      // The maker's screens differ in one thing only: the button is gone.
+      expect(await seenByMaker()).toEqual([{ ...shown, nextActions: shown.nextActions.filter((action: string) => action !== 'maker_cancel') }, listed]);
     });
 
     it.each([['confirmed by the maker', false], ['put to a review by the maker', true]])('lets the customer refuse a time after the handoff was %s, and keeps the right', async (_name, review) => {
@@ -696,7 +708,7 @@ describe('P03-12 cancellation', () => {
       expect((await view(orderId)).windowProposal).toMatchObject({ proposalId: id, canAccept: false });
       await refused(respond(orderId, id, 'accept'), 409, 'window_not_available');
       expect(await expectStatus(respond(orderId, id, 'reject'), 200)).toMatchObject({ freeCancel: true });
-      expect((await expectStatus(call(P.makerA, 'GET', `/v1/orders/${orderId}/windows`), 200))).toMatchObject({ canPropose: false, freeCancel: { entitled: true, available: false } });
+      expect((await expectStatus(call(P.makerA, 'GET', `/v1/orders/${orderId}/windows`), 200))).toMatchObject({ canPropose: false, freeCancel: { entitled: true } });
 
       // One side says the food was handed over, so the customer cannot take all of the money back alone.
       expect(await view(orderId)).toMatchObject({ freeCancel: { entitled: true, available: false } });
@@ -711,44 +723,75 @@ describe('P03-12 cancellation', () => {
     });
 
     describe('about the handoff', () => {
-      const claim = (orderId: string, person: string, how: string) => how === 'confirmation' ? confirmHandoff(orderId, person)
-        : call(person, 'POST', `/v1/orders/${orderId}/handoffs/review-request`, { reason: 'Synthetic question' });
-      async function claimed(person: string, how: string) {
-        const { orderId, from } = await dated();
-        at(from.startsAt);
+      type How = 'confirmation' | 'review request';
+      const ORDERS = {
+        'a ready pickup': { paid: 1908, make: async () => (await readyPickup()) as string },
+        'a ready delivery that has left': { paid: 2358, make: async () => { const id = await readyDelivery(); await expectStatus(depart(id), 200); return id; } },
+        'an order for a time': { paid: 2120, make: async () => { const { orderId, from } = await dated(); at(from.startsAt); return orderId; } },
+      };
+      type Kind = keyof typeof ORDERS;
+      const KINDS = Object.keys(ORDERS) as Kind[];
+      const claim = (orderId: string, person: string, how: How) => how === 'confirmation' ? confirmHandoff(orderId, person)
+        : call(person, 'POST', `/v1/orders/${orderId}/handoffs/review-request`, { reason: 'Nobody is here' });
+      /** An order with an open attempt and these claims, in this order. */
+      async function claimed(kind: Kind, ...claims: [person: string, how: How][]) {
+        const orderId = await ORDERS[kind].make();
         await withTx(db, async (tx) => ensureFirstAttempt(tx, await lockOrder(tx, orderId), { actorId: null, now: sb.clock.now() }));
-        sb.clock.advance(MIN);
-        await expectStatus(claim(orderId, person, how), 200);
+        for (const [person, how] of claims) {
+          sb.clock.advance(MIN);
+          await expectStatus(claim(orderId, person, how), 200);
+        }
         return orderId;
       }
-      const HOW = [['confirmation'], ['review request']];
-
-      it.each(HOW)('the maker\'s own %s lets the maker cancel: everything goes back and the open attempt is closed', async (how) => {
-        const orderId = await claimed(P.makerA, how);
+      /** The maker cancels alone: everything goes back, and nothing about the handoff stays open. Returns what the audit row says. */
+      async function makerReturnsAll(orderId: string, kind: Kind): Promise<Row> {
         expect(await attempts(orderId)).toMatchObject([{ result: null }]);
         expect((await view(orderId, P.makerA)).nextActions).toContain('maker_cancel');
         await canceled(makerCancel(orderId));
-        expect(await returned(orderId)).toBe(2120);
+        expect(await returned(orderId)).toBe(ORDERS[kind].paid);
         expect(await attempts(orderId)).toMatchObject([{ result: 'failed', reason: 'order_canceled' }]);
-      });
-      it.each(HOW)('the customer\'s %s sends the maker to support', async (how) => {
-        const orderId = await claimed(P.buyer1, how);
+        expect(await rows('SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1 AND resolved_at IS NULL', orderId)).toEqual([]);
+        const audits = await rows(`SELECT after FROM audit_events WHERE subject_id = $1 AND action = 'order.canceled_by_maker'`, orderId);
+        expect(audits).toHaveLength(1);
+        return audits[0].after;
+      }
+      async function refusedAsBefore(orderId: string, act: () => Promise<Reply>, reason: string) {
         const before = await kept(orderId);
-        expect(await refused(makerCancel(orderId), 409, 'cancel_needs_support')).toMatchObject({ reason: 'handoff_started', supportAction: 'contact_support' });
+        expect(await refused(act(), 409, 'cancel_needs_support')).toMatchObject({ reason, supportAction: 'contact_support' });
         expect(await kept(orderId)).toEqual(before);
+      }
+      const each = <A,>(values: readonly A[]) => KINDS.flatMap((kind) => values.map((value) => [kind, value] as const));
+      const HOW = ['confirmation', 'review request'] as const;
+
+      it.each(each(HOW))('%s: the maker\'s own %s lets the maker cancel', async (kind, how) => {
+        const after = await makerReturnsAll(await claimed(kind, [P.makerA, how]), kind);
+        expect(after).toMatchObject(how === 'confirmation' ? { handoffConfirmedBy: ['maker'], reviewRequestedBy: null } : { handoffConfirmedBy: [], reviewRequestedBy: 'maker' });
       });
-      it.each(HOW.flatMap(([how]) => [['maker', how], ['customer', how]]))('the %s\'s %s sends the customer to support', async (side, how) => {
-        const orderId = await claimed(side === 'maker' ? P.makerA : P.buyer1, how);
-        const before = await kept(orderId);
-        expect(await refused(cancel(orderId), 409, 'cancel_needs_support')).toMatchObject({ reason: 'handoff_started', supportAction: 'contact_support' });
-        expect(await kept(orderId)).toEqual(before);
+      it.each(KINDS)('%s: the customer\'s review request lets the maker cancel', async (kind) => {
+        const orderId = await claimed(kind, [P.buyer1, 'review request']);
+        const [{ dispatched_at: leftAt }] = await rows('SELECT dispatched_at FROM seller_orders WHERE id = $1', orderId);
+        const after = await makerReturnsAll(orderId, kind);
+        // Who said what and when it left. Not the customer's own words, and no place.
+        expect(after).toEqual({ disposition: 'waste', handoffConfirmedBy: [], reviewRequestedBy: 'customer', dispatchedAt: leftAt?.toISOString() ?? null });
+        expect(leftAt !== null).toBe(kind === 'a ready delivery that has left');
       });
-      it('only the first review request is recorded, so one by the customer after the maker\'s does not stop the maker', async () => {
-        const orderId = await claimed(P.makerA, 'review request');
-        await expectStatus(claim(orderId, P.buyer1, 'review request'), 200);
-        expect(await rows('SELECT requested_by FROM handoff_review_requests WHERE seller_order_id = $1', orderId)).toEqual([{ requested_by: P.makerA }]);
-        await canceled(makerCancel(orderId));
-        expect(await returned(orderId)).toBe(2120);
+      it.each(KINDS)('%s: the customer\'s confirmation of the receipt sends the maker to support', async (kind) => {
+        const orderId = await claimed(kind, [P.buyer1, 'confirmation']);
+        await refusedAsBefore(orderId, () => makerCancel(orderId), 'needs_review');
+        expect((await view(orderId, P.makerA)).nextActions).not.toContain('maker_cancel');
+      });
+      it.each(KINDS)('%s: it still does when the customer also asked for a review', async (kind) => {
+        const orderId = await claimed(kind, [P.buyer1, 'review request'], [P.buyer1, 'confirmation']);
+        await refusedAsBefore(orderId, () => makerCancel(orderId), 'needs_review');
+      });
+      it.each(each([['maker', 'confirmation'], ['maker', 'review request'], ['customer', 'confirmation'], ['customer', 'review request']] as const))('%s: the customer cannot cancel after a claim: %j', async (kind, [side, how]) => {
+        const orderId = await claimed(kind, [side === 'maker' ? P.makerA : P.buyer1, how]);
+        await refusedAsBefore(orderId, () => cancel(orderId), 'handoff_started');
+      });
+      it.each([[P.makerA, P.buyer1], [P.buyer1, P.makerA]])('it makes no difference to the maker who asked for a review first (%#)', async (first, second) => {
+        const orderId = await claimed('an order for a time', [first, 'review request'], [second, 'review request']);
+        expect(await rows('SELECT requested_by FROM handoff_review_requests WHERE seller_order_id = $1', orderId)).toEqual([{ requested_by: first }]); // only the first is recorded
+        await makerReturnsAll(orderId, 'an order for a time');
       });
     });
 
@@ -772,9 +815,9 @@ describe('P03-12 cancellation', () => {
       await expectStatus(call(P.buyer1, 'POST', `/v1/orders/${orderId}/handoffs/review-request`, { reason: 'I did not receive it' }), 200);
       const list = await expectStatus(call(P.support, 'GET', `/v1/ops/handoff-reviews?marketId=${MARKET}`), 200);
       expect(list.handoffReviews.map((r: Row) => r.sellerOrderId)).toContain(orderId);
-      // Now the customer has spoken too, so the maker cannot decide it alone either.
-      await refused(makerCancel(orderId), 409, 'cancel_needs_support');
-      expect((await view(orderId, P.makerA)).nextActions).not.toContain('maker_cancel');
+      // The maker can still end it by giving everything back.
+      await canceled(makerCancel(orderId));
+      expect(await returned(orderId)).toBe(2120);
     });
 
     it('does not let a customer who confirmed the receipt cancel, or a time be refused after it', async () => {
