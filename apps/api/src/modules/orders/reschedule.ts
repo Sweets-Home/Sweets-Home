@@ -165,7 +165,7 @@ const workOf = async (db: Queryable, orderId: string) => (await db.query<{ slotI
 
 /**
  * The maker offers another time. It sells nothing and asks for no money, so a restricted maker may do it, and neither the closing time of
- * the new window nor its preparation time stops it: those protect the maker, who is the one asking (coordinator's decision for P03-11). The
+ * the new window nor its preparation time stops it: those protect the maker, who is the one asking (Ahmed Salah, 2026-12-23). The
  * new time must be open in the calendar, not started, and have room. Nothing is reserved until the customer accepts.
  */
 export async function proposeWindow({ tx, actor, deps }: TxContext, orderId: string, input: z.infer<typeof ProposeBody>) {
