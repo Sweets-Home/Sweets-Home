@@ -12,6 +12,8 @@ import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
 import { changeMinor, classify, isSaleAdjustment, payoutCaptures, sources } from './eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from './inputs';
+import { verifyDispatchEvidence, verifyResidualReservation } from './subscription-cycle';
+import { allocationEvidence, fence } from './subscription-earnings/evidence';
 
 const ref = z.string().regex(/^[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,199}$/);
 const destinationSchema = z.strictObject({
@@ -65,9 +67,17 @@ export async function offsetSource(
   return offset;
 }
 
+export async function lockSources(tx: Tx, batchId: string, account: string, clock: () => Date, sending: boolean) {
+  return readSources(tx, batchId, account, clock, sending ? 'dispatch' : 'reconcile');
+}
+
 /** Preserve the scheduler lock namespace. Read dependent evidence after all
  * order, capture and payable waits. Do not infer eligibility from scheduling. */
-export async function lockSources(tx: Tx, batchId: string, account: string, clock: () => Date, sending: boolean) {
+async function readSources(tx: Tx, batchId: string, account: string, clock: () => Date,
+  mode: 'dispatch' | 'reconcile' | 'checkResidual') {
+  const sending = mode === 'dispatch';
+  const live = mode !== 'reconcile';
+  const checking = mode === 'checkResidual';
   const { rows: [b] } = await tx.query<Batch>(
     `SELECT id AS "batchId", maker_id AS "makerId", market_id AS "marketId", currency, version,
        cutoff_at AS "cutoffAt", run_at AS "runAt", item_count AS "itemCount", net_minor AS "netMinor",
@@ -84,7 +94,7 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   const current = new Set(payableItems.map(i => i.orderId));
   const orderIds = [...new Set(items.map(i => i.orderId))];
   check(items.length === b.itemCount && items.every(i => i.orderId) && current.size > 0, 'Unsupported payout adjustment');
-  const receipts = sending ? await tierReceipts(tx, b, batchId, clock) : null;
+  const receipts = live ? await tierReceipts(tx, b, batchId, clock) : null;
   const offset = await offsetSource(tx, b, account);
   const orders = [...orderIds, ...(receipts?.cohort ?? [])];
   if (offset) orders.push(offset.scope.sellerOrderId);
@@ -100,7 +110,10 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   check(frozen.length === payableItems.length, 'Invalid payout subscription allocation');
   const originals = new Map(frozen.map(f => [f.payableId, f]));
   const residual = frozen.some(f => f.ids);
-  if (residual) {
+  if (checking) {
+    check(residual && !offset, 'Expected partial payout reservation');
+    await verifyResidualReservation(tx, batchId, account, false);
+  } else if (residual) {
     check(!sending, 'Subscription remainder dispatch disabled');
     const { rows: [seal] } = await tx.query<{ valid: boolean }>(
       `SELECT subscription_adjustments_match(b,$2) AS valid
@@ -116,15 +129,23 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   const captures = await payoutCaptures(tx, b, orderIds, account);
   const now = clock();
   const { payables, holds, adjustments } = await sources(tx, b, orderIds, now, b.cutoffAt, batchId);
+  // A matching prefix or reason does not identify the collection. Require
+  // the verified journal and hold on this exact frozen payable and slice.
+  const proof = checking ? await allocationEvidence(tx, b, now) : null;
+  check(!checking || proof, 'Unverified subscription allocation');
+  function held(id: string) {
+    return holds.some(h => !h.payableId || (h.payableId === id && (
+      proof?.fences.get(h.reference) !== id || !originals.get(id)?.ids?.some(slice => fence(slice) === h.reference)
+    )));
+  }
   const corrections = items.filter(i => i.adjustmentId);
   const allocated = new Set(corrections.map(i => i.adjustmentId));
   // Old missing-item debits remain under refund recovery. Only a tier correction or a price change
   // travels from a previously paid sale into this allocation. A price change that was posted after
   // the money left belongs to the next run and does not impede this reconciliation.
-  // 043 checks every required correction at the residual freeze. Later unsealed
-  // corrections never change that receipt or cross into a different sale.
-  const relevant = residual ? adjustments.filter(a => allocated.has(a.adjustmentId))
-    : adjustments.filter(a => a.reason === orderChangeReason ? sending || allocated.has(a.adjustmentId)
+  // Only reconciliation may disregard corrections after the residual freeze.
+  const relevant = residual && !live ? adjustments.filter(a => allocated.has(a.adjustmentId))
+    : adjustments.filter(a => a.reason === orderChangeReason ? live || allocated.has(a.adjustmentId)
     : !a.orderId || current.has(a.orderId) || a.reason === tierReason);
   check(corrections.length === relevant.length, 'Payout adjustments changed');
   let schedulerExpiresAt: Date | null = null;
@@ -143,15 +164,14 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
       const evidence = await postedTier(tx, b, a.adjustmentId, account, clock(), receipts?.verified ?? null);
       check(evidence.batch === b.batchId && evidence.amount === item.amountMinor && evidence.orderId === item.orderId
         && evidence.posted < b.cutoffAt, 'Tier allocation not sealed in this batch');
-      if (sending && (!schedulerExpiresAt || evidence.deadline < schedulerExpiresAt)) schedulerExpiresAt = evidence.deadline;
+      if (live && (!schedulerExpiresAt || evidence.deadline < schedulerExpiresAt)) schedulerExpiresAt = evidence.deadline;
     }
     const p = payables.find(p => p.orderId === item.orderId);
     const capture = captures.filter(c => c.orderId === item.orderId);
     check(p && p.captured && p.handoff && p.status === 'earned' && capture.length === 1 &&
       await payableStage(tx, b, p.payableId, account, batchId) === (old ? 'paid' : 'open'), 'Unverified original sale');
-    if (sending) {
-      const held = holds.some(h => !h.payableId || h.payableId === p.payableId);
-      check(!capture[0].blocked && classify(p, held, market.enabled, b.cutoffAt, clock(),
+    if (live) {
+      check(!capture[0].blocked && classify(p, held(p.payableId), market.enabled, b.cutoffAt, clock(),
         old ? 0 : changeMinor(item.orderId, adjustments, now)).state === 'available', 'Corrected sale held or unavailable');
     }
     if (old) carried += BigInt(item.amountMinor);
@@ -166,10 +186,9 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
     check(matches.length === 1 && p && p.orderId === item.orderId && p.amountMinor === original?.originalMinor &&
       p.captured && p.handoff && p.status === 'earned' && p.eligibleAt && p.eligibleAt < b.cutoffAt,
     'Invalid payout capture');
-    if (sending) {
-      const held = holds.some(h => !h.payableId || h.payableId === item.payableId);
+    if (live) {
       check(!capture.blocked && p.availabilityRef === item.availabilityRef &&
-        classify(p, held, market.enabled, b.cutoffAt, now,
+        classify(p, held(p.payableId), market.enabled, b.cutoffAt, now,
           changeMinor(item.orderId, adjustments, now)).state === 'available', 'Payout source held or unavailable');
     }
     const proceedsMinor = safeMinor(corrections.filter(c => c.orderId === item.orderId)
@@ -183,7 +202,7 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
   // only the newly funded payables. Distribute the signed difference in
   // sealed position order, preserving at least one cent per settlement line.
   if (carriedOrders.size) {
-    if (sending) {
+    if (live) {
       const coverage = payables.filter(p => current.has(p.orderId)).reduce((n, p) => n + BigInt(p.fundsMinor ?? 0), 0n);
       check(coverage >= BigInt(b.netMinor) + BigInt(b.offsetMinor), 'Tier funding coverage reduced');
     }
@@ -222,8 +241,7 @@ export async function bindBatch(tx: Tx, batchId: string) {
   await tx.query('INSERT INTO payout_batch_bindings(batch_id) VALUES ($1) ON CONFLICT DO NOTHING', [batchId]);
 }
 
-export async function dispatchBatch(tx: Tx, batchId: string, account: string, clock: () => Date) {
-  const { b, lines, itemsDigest, schedulerExpiresAt } = await lockSources(tx, batchId, account, clock, true);
+async function verifiedDestination(tx: Tx, b: Batch, lines: { payableId: string }[], account: string, clock: () => Date) {
   const { rows: [dest] } = await tx.query<{ destination: string; verified: boolean; account: string; at: Date }>(
     `SELECT destination,verified,account,observed_at AS at FROM payout_destinations
      WHERE maker_id=$1 AND market_id=$2 AND currency=$3 ORDER BY observed_at DESC LIMIT 1`, scopeArgs(b));
@@ -231,9 +249,70 @@ export async function dispatchBatch(tx: Tx, batchId: string, account: string, cl
   check(!(await tx.query(
     `SELECT 1 FROM payables p JOIN journals j ON j.economic_event_key='payout-paid:' || p.id::text
      WHERE p.id=ANY($1::uuid[])`, [lines.map(l => l.payableId)])).rowCount, 'Payable already settled');
+  return dest.destination;
+}
+
+/** Internal evidence only, under the normal READ COMMITTED locks. No grant,
+ * binding, execution or provider instruction is created by this read. */
+export async function recheckResidualReservation(tx: Tx, batchId: string, account: string, clock: () => Date) {
+  // As in 042, a transaction-wide snapshot could hide a refund committed
+  // during a capture wait. Only consider immutable partial batches here.
+  const { rows: [context] } = await tx.query<{ fresh: boolean; partial: boolean }>(`
+    SELECT current_setting('transaction_isolation') IN ('read committed','read uncommitted') AS fresh,
+      EXISTS (SELECT FROM payout_batches b JOIN payout_items i ON i.batch_id=b.id
+        WHERE b.id=$1 AND b.offset_ref IS NULL AND i.subscription_allocation_ids IS NOT NULL) AS partial`, [batchId]);
+  check(context.fresh, 'Payout evidence needs a fresh snapshot');
+  check(context.partial, 'Expected partial payout reservation');
+  let last = -Infinity;
+  const current = () => {
+    const at = clock();
+    check(Number.isFinite(+at) && +at >= last, 'Stale payout clock');
+    last = +at;
+    return at;
+  };
+  // Lock the maker and tier weeks before the wider subscription sale set.
+  await verifyDispatchEvidence(tx, batchId, account, { now: current });
+  const { b, lines, itemsDigest, schedulerExpiresAt } = await readSources(tx, batchId, account, current, 'checkResidual');
+  await verifiedDestination(tx, b, lines, account, current);
+
+  // The reservation has no general refund snapshot. Even a settled or
+  // backdated refund on a whole companion needs its own sealed correction.
+  // verifyResidualReservation already verifies the adjustment and its money.
+  // Also catch adjustments that sources excludes as assigned to another run.
+  const ready = await tx.query(`
+    WITH sales AS (
+      SELECT p.seller_order_id AS id FROM payout_items i JOIN payables p ON p.id=i.payable_id WHERE i.batch_id=$1
+    ), sealed AS (
+      SELECT a.seller_order_id,a.reason,a.adjustment_key FROM payout_items i
+      JOIN maker_adjustments a ON a.id=i.adjustment_id WHERE i.batch_id=$1
+    )
+    SELECT FROM payout_batches b WHERE b.id=$1 AND b.run_at<=$2
+      AND NOT EXISTS (SELECT FROM payout_executions x WHERE x.allocation_id=b.id)
+      -- PostgreSQL observations can be more precise than a JavaScript Date.
+      AND NOT EXISTS (SELECT FROM payout_destinations d
+        WHERE (d.maker_id,d.market_id,d.currency)=(b.maker_id,b.market_id,b.currency) AND d.observed_at>$2)
+      AND NOT EXISTS (SELECT FROM sales s JOIN maker_adjustments a ON a.seller_order_id=s.id
+        JOIN payout_items other ON other.adjustment_id=a.id WHERE other.batch_id<>b.id)
+      AND NOT EXISTS (
+        SELECT FROM sales s JOIN refund_reservations r ON r.seller_order_id=s.id
+        WHERE NOT EXISTS (SELECT FROM sealed a JOIN owed_remedies m ON m.remedy_key=a.adjustment_key
+          WHERE a.seller_order_id=s.id AND a.reason='missing_item' AND m.reservation_id=r.id)
+        AND NOT EXISTS (SELECT FROM sealed a JOIN revision_settlements v ON a.adjustment_key='revision-applied:'||v.revision_id
+          JOIN revision_settlement_links l ON l.settlement_id=v.id
+          WHERE a.seller_order_id=s.id AND a.reason='order_change' AND l.refund_reservation_id=r.id)
+      )`, [batchId, current()]);
+  check(ready.rowCount, 'Partial payout evidence changed or not due');
+  const at = current();
+  check(!schedulerExpiresAt || at < schedulerExpiresAt, 'Payout authority expired');
+  return { batchId: b.batchId, netMinor: b.netMinor, itemsDigest };
+}
+
+export async function dispatchBatch(tx: Tx, batchId: string, account: string, clock: () => Date) {
+  const { b, lines, itemsDigest, schedulerExpiresAt } = await lockSources(tx, batchId, account, clock, true);
+  const destination = await verifiedDestination(tx, b, lines, account, clock);
   await bindBatch(tx, batchId);
   check(!schedulerExpiresAt || clock() < schedulerExpiresAt, 'Payout authority expired');
   return { allocationId: b.batchId, makerId: b.makerId, marketId: b.marketId, currency: b.currency,
-    amountMinor: b.netMinor, runAt: b.runAt, itemsDigest, destination: dest.destination, destinationVerified: true,
+    amountMinor: b.netMinor, runAt: b.runAt, itemsDigest, destination, destinationVerified: true,
     eligible: true, held: false, schedulerExpiresAt };
 }

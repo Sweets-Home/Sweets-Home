@@ -14,7 +14,12 @@ import {
 import { requestRefund } from '../../src/modules/payments/refunds';
 import { reviseListing, publishListing } from '../../src/modules/catalog/listings';
 import { addStock } from '../../src/modules/inventory/stock';
-import { recordPayoutSignal, recordPayoutCycle } from '../../src/modules/ledger/payouts';
+import { recordPayoutSignal, recordPayoutCycle, schedulePayout } from '../../src/modules/ledger/payouts';
+import { lockSources, recheckResidualReservation } from '../../src/modules/ledger/payouts/batch';
+import { applyRecovery } from '../../src/modules/ledger/recovery';
+import { postJournal } from '../../src/modules/ledger/journals';
+import * as store from '../../src/modules/ledger/execution/store';
+import { prepare } from '../payments/partial-refunds/fixture';
 import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
 import { runDueJobs } from '../../src/platform/jobs';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
@@ -150,6 +155,278 @@ describe('P06-12D · refund evidence between a frozen batch and a new provider s
       effectiveAt:new Date(jan),cutoffDaysBefore:1,cutoffTime:'00:00',runTime:'09:00',minimumMinor:1}));
   });
   afterEach(async()=>{await sb.app.close();});
+
+  describe('P06-12Y · internal evidence before a first partial command',()=>{
+    const now=()=>sb.clock.now();
+    const check=(id:string,acct=account)=>withTx(db,tx=>recheckResidualReservation(tx,id,acct,now));
+    const reserve=()=>bridge().scheduleWithResiduals(founderA,scope,runDate);
+    const positions=()=>query('SELECT * FROM payout_items ORDER BY position');
+
+    async function sales() {
+      const bill=await issue(await enroll());
+      const part=await sell(2200);
+      expect(await collect(bill)).toMatchObject({status:'settled',remainingMinor:201});
+      return part;
+    }
+
+    async function mixed() {
+      const part=await sales();
+      const whole=await sell(900);
+      sb.clock.set(feb);
+      const batch=(await reserve())!;
+      expect(batch.netMinor).toBe(1101);
+      sb.clock.set(batch.runAt.toISOString());
+      return {part,whole,batch,id:batch.batchId};
+    }
+
+    it('reads only the E2 remainder when the first of two sales is fully consumed',async()=>{
+      const bill=await issue(await enroll());
+      const first=await sell(900);
+      const second=await sell(1300);
+      expect(await collect(bill)).toMatchObject({status:'settled',remainingMinor:201});
+      const holds=()=>query(`SELECT s.payable_id AS sale,a.amount_minor AS used,a.id
+        FROM subscription_allocations a JOIN payout_signals s ON s.reference='subscription-allocation:'||a.id
+        WHERE s.kind='hold' AND s.payable_id=a.payable_id
+          AND NOT EXISTS (SELECT FROM payout_signals r WHERE r.hold_ref=s.reference)
+        ORDER BY a.amount_minor`);
+      const slices=await holds();
+      expect(slices).toMatchObject([{sale:first.payableId,used:900},{sale:second.payableId,used:1099}]);
+      sb.clock.set(feb);
+      const batch=(await reserve())!;
+      expect(await positions()).toMatchObject([{payable_id:second.payableId,amount_minor:201,
+        subscription_allocation_ids:[slices[1].id]}]);
+      sb.clock.set(batch.runAt.toISOString());
+      expect(await check(batch.batchId)).toEqual({batchId:batch.batchId,netMinor:201,itemsDigest:expect.any(String)});
+      expect(await holds()).toEqual(slices);
+      expect(await query('SELECT 1 FROM payout_executions')).toEqual([]);
+    });
+
+    it('returns only the existing receipt at run time and leaves all command paths disabled',async()=>{
+      const part=await sales();
+      sb.clock.set(feb);
+      const batch=(await reserve())!;
+      const id=batch.batchId;
+      const items=await positions();
+      expect(items).toMatchObject([{payable_id:part.payableId,amount_minor:201,
+        subscription_allocation_ids:[expect.any(String)]}]);
+      const {itemsDigest}=await withTx(db,tx=>lockSources(tx,id,account,now,false));
+      sb.clock.set(new Date(+batch.runAt-1).toISOString());
+      await expect(check(id)).rejects.toThrow();
+      sb.clock.advance(1);
+      const receipt={batchId:id,netMinor:201,itemsDigest};
+      expect(await check(id)).toStrictEqual(receipt);
+      await expect(check(randomUUID())).rejects.toThrow();
+      await expect(check(id,'other')).rejects.toThrow();
+      await expect(withTx(db,tx=>lockSources(tx,id,account,now,true)))
+        .rejects.toThrow('Subscription remainder dispatch disabled');
+      await expect(bridge().queue(founderA,{allocationId:id,attemptId:randomUUID(),replaces:null}))
+        .rejects.toThrow('Subscription remainder dispatch disabled');
+      sb.clock.advance(1);
+      expect(await check(id)).toStrictEqual(receipt);
+      expect(await reserve()).toEqual(batch);
+      expect(await positions()).toEqual(items);
+      expect(await query('SELECT * FROM payout_batch_bindings')).toEqual([{batch_id:id}]);
+      for (const name of ['executions','execution_commands','execution_events','settlements','recovery_events']) {
+        expect(await query('SELECT 1 FROM payout_'+name)).toEqual([]);
+      }
+    });
+
+    it('never binds an unbound opt-in reservation',async()=>{
+      await sales();
+      sb.clock.set(feb);
+      const batch=(await withTx(db,tx=>schedulePayout(tx,scope,runDate,now,undefined,account,
+        check=>check(),'withResiduals')))!;
+      expect(batch.netMinor).toBe(201);
+      sb.clock.set(batch.runAt.toISOString());
+      await expect(check(batch.batchId)).rejects.toThrow('payout_subscription_changed');
+      expect(await query('SELECT * FROM payout_batch_bindings')).toEqual([]);
+      expect(await query('SELECT * FROM payout_executions')).toEqual([]);
+    });
+
+    it('refuses a bound whole-only batch even when it belongs to a subscriber',async()=>{
+      const {command}=await freeze();
+      await expect(check(command.allocationId)).rejects.toThrow('Expected partial payout reservation');
+      expect(await query('SELECT 1 FROM payout_executions')).toEqual([]);
+    });
+
+    it('rejects existing execution, queued, uncertain and paid observations without making a send',async()=>{
+      const {id,batch}=await mixed();
+      const {itemsDigest}=await check(id);
+      // Isolated store fixtures only. The bridge never creates a partial command.
+      const tx=await db.connect();
+      try {
+        await tx.query('BEGIN');
+        const read=()=>recheckResidualReservation(tx,id,account,now);
+        const exec={...scope,allocationId:id,amountMinor:batch.netMinor,runAt:batch.runAt,
+          itemsDigest,account,provider:'fake',environment:'test'} as const;
+        await store.bind(tx,exec);
+        await expect(read()).rejects.toThrow();
+        const attemptId=randomUUID();
+        const [{id:grantId}]=await query("SELECT id FROM role_grants WHERE person_id=$1 AND role='FIN'",[founderA]);
+        const cmd={personId:founderA,grantId,allocationId:id,attemptId,destination:'fake_a',
+          replaces:null,operationKey:'payout.send:'+attemptId};
+        const log=await store.locked(tx,id);
+        await store.reserve(tx,cmd,now());
+        await expect(read()).rejects.toThrow();
+        await log.append(store.sent(cmd,exec),now());
+        await expect(read()).rejects.toThrow();
+        await log.append({...store.identity(exec),attemptId,actor:'fake:test:'+account,id:'provider:'+randomUUID(),
+          kind:'paid'},now());
+        await expect(read()).rejects.toThrow();
+        expect(fake.lookup(cmd.operationKey)).toBeUndefined();
+      } finally {await tx.query('ROLLBACK');tx.release();}
+      expect((await check(id)).itemsDigest).toBe(itemsDigest);
+    });
+
+    it('ignores only the verified slice hold, even with similar references and released fences',async()=>{
+      const {part,whole,id,batch}=await mixed();
+      const receipt=await check(id);
+      const [{reference,reason}]=await query("SELECT reference,reason FROM payout_signals WHERE kind='hold' AND payable_id=$1",
+        [part.payableId]);
+      const release=(holdRef:string)=>withTx(db,tx=>recordPayoutSignal(tx,scope,
+        {kind:'release',reference:randomUUID(),observedAt:now(),reason:'synthetic',holdRef}));
+      for (const payableId of [part.payableId,whole.payableId,null]) {
+        const other='subscription-allocation:'+randomUUID();
+        await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',payableId,reference:other,reason,observedAt:now()}));
+        await expect(check(id)).rejects.toThrow();
+        expect(await reserve()).toEqual(batch);
+        await release(other);
+        expect(await check(id)).toEqual(receipt);
+      }
+      await release(reference);
+      expect(await check(id)).toEqual(receipt);
+    });
+
+    it.each(['partial','whole','reference'])('requires the same cutoff reference and full backing for %s',async mode=>{
+      const {part,whole,id,batch}=await mixed();
+      const payableId=mode==='whole'?whole.payableId:part.payableId;
+      const amount=mode==='whole'?900:2200;
+      const signal=(amountMinor:number,observedAt:Date)=>withTx(db,tx=>recordPayoutSignal(tx,scope,{
+        kind:'available',reference:randomUUID(),payableId,observedAt,amountMinor}));
+      expect((await check(id)).netMinor).toBe(1101);
+      if (mode==='reference') await signal(amount,new Date(+batch.cutoffAt-1));
+      else {
+        await signal(amount-1,now());
+        sb.clock.advance(1);
+        await signal(amount,now());
+      }
+      await expect(check(id)).rejects.toThrow();
+      expect(await reserve()).toEqual(batch);
+    });
+
+    it('requires fresh snapshots after source waits and takes no write locks on reservation or execution tables',async()=>{
+      const {id}=await mixed();
+      await withTx(db,async tx=>{
+        expect((await recheckResidualReservation(tx,id,account,now)).netMinor).toBe(1101);
+        const writes=await tx.query(`SELECT relation::regclass FROM pg_locks WHERE pid=pg_backend_pid()
+          AND mode='RowExclusiveLock' AND relation::regclass::text LIKE 'payout_%'`);
+        expect(writes.rows).toEqual([]);
+      });
+      await expect(withTx(db,async tx=>{
+        await tx.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+        return recheckResidualReservation(tx,id,account,now);
+      })).rejects.toThrow('Payout evidence needs a fresh snapshot');
+    });
+
+    it('compares destination time at database precision',async()=>{
+      const {id}=await mixed();
+      const receipt=await check(id);
+      await query(`INSERT INTO payout_destinations(reference,maker_id,market_id,currency,account,destination,verified,observed_at)
+        VALUES($1,$2,$3,'USD',$4,'fake_b',true,$5::timestamptz+interval '1 microsecond')`,
+        [randomUUID(),makerId,marketId,account,now()]);
+      await expect(check(id)).rejects.toThrow();
+      sb.clock.advance(1);
+      expect(await check(id)).toEqual(receipt);
+    });
+
+    it('checks the latest destination including its verification, account and observation time',async()=>{
+      const {id}=await mixed();
+      const receipt=await check(id);
+      const dest=(verified:boolean,acct=account)=>withTx(db,tx=>recordPayoutDestination(tx,scope,{
+        provider:'fake',environment:'test',account:acct,destination:'fake_b',reference:randomUUID(),
+        observedAt:new Date(+now()+1),verified}));
+      await dest(false);
+      sb.clock.advance(1);
+      await expect(check(id)).rejects.toThrow();
+      await dest(true,'other');
+      sb.clock.advance(1);
+      await expect(check(id)).rejects.toThrow();
+      await dest(true);
+      await expect(check(id)).rejects.toThrow();
+      sb.clock.advance(1);
+      expect(await check(id)).toEqual(receipt);
+    });
+
+    it.each([true,false])('rejects a post-freeze credit on the partial sale=%s without changing the receipt',async own=>{
+      const {id,part,whole}=await mixed();
+      const items=await positions();
+      const receipt=await check(id);
+      await query(`INSERT INTO maker_adjustments(adjustment_key,maker_id,seller_order_id,currency,amount_minor,reason,created_at)
+        VALUES($1,$2,$3,'USD',1,'tier_correction',$4)`,[randomUUID(),makerId,own?part.order:whole.order,now()]);
+      await expect(check(id)).rejects.toThrow();
+      expect((await withTx(db,tx=>lockSources(tx,id,account,now,false))).itemsDigest).toBe(receipt.itemsDigest);
+      expect(await positions()).toEqual(items);
+    });
+
+    it('accepts a sealed missing-item debit but never a standalone paid journal on its companion',async()=>{
+      await sales();
+      const f=await prepare(sb);
+      await f.complete();
+      const [{id:payableId}]=await query('SELECT id FROM payables WHERE seller_order_id=$1',[f.orderId]);
+      await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'available',reference:payableId,
+        payableId,observedAt:now(),amountMinor:4160}));
+      expect((await api(sb,makerA,'POST','/v1/orders/'+f.orderId+'/missing-items',
+        {eventId:randomUUID(),quantity:1,lineId:f.lineId})).body.amountMinor).toBe(1120);
+      await drain(sb);
+      sb.clock.set(feb);
+      const batch=(await reserve())!;
+      sb.clock.set(batch.runAt.toISOString());
+      expect((await check(batch.batchId)).netMinor).toBe(3521);
+      await withTx(db,tx=>postJournal(tx,{economicEventKey:'payout-paid:'+payableId,kind:'payout_paid',
+        sellerOrderId:f.orderId,currency:'USD',now:now(),postings:[
+          {account:'liability:maker_payable',ownerId:makerId,amountMinor:3320},
+          {account:'asset:processor_clearing',amountMinor:-3320}]}));
+      await expect(check(batch.batchId)).rejects.toThrow();
+    });
+
+    it('rechecks a companion dispute after reservation',async()=>{
+      const {id,whole}=await mixed();
+      expect((await check(id)).netMinor).toBe(1101);
+      const [{id:paymentAttemptId,provider_object_id:chargeRef}]=await query(
+        "SELECT * FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[whole.order]);
+      await withTx(db,tx=>applyRecovery(tx,{...scope,account,paymentAttemptId,chargeRef,sellerOrderId:whole.order},
+        {kind:'dispute',id:randomUUID(),disputeRef:randomUUID(),actor:founderA,evidenceRef:randomUUID(),
+          amountMinor:100,deadline:'2027-02-15T05:00:00Z',reason:'synthetic'},now));
+      await expect(check(id)).rejects.toThrow();
+    });
+
+    it.each(['partial','whole','rollback','clock'])('reads fresh evidence after waiting for a refund, %s',async mode=>{
+      const {part,whole,id,batch}=await mixed();
+      const receipt=await check(id);
+      const sale=mode==='partial'?part:whole;
+      const [{id:attemptId}]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",
+        [sale.order]);
+      const held=await db.connect();
+      try {
+        await held.query('BEGIN');
+        await requestRefund(held,{attemptId,sellerOrderId:sale.order,remedyKey:randomUUID(),
+          reason:'manual_refund',currency:'USD',amountMinor:1,now:now()});
+        const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() pid');
+        const pending=check(id).catch(e=>e);
+        await blockedBy(pid,'%payment_attempts%');
+        if (mode==='clock') sb.clock.set(new Date(+batch.runAt-1).toISOString());
+        await held.query(mode==='rollback'||mode==='clock'?'ROLLBACK':'COMMIT');
+        if (mode==='rollback') expect(await pending).toEqual(receipt);
+        else expect(await pending).toBeInstanceOf(Error);
+      } finally {await held.query('ROLLBACK');held.release();}
+      if (mode==='partial'||mode==='whole') {
+        await drain(sb);
+        expect(await query('SELECT 1 FROM refund_reservations WHERE settled_at IS NOT NULL')).toHaveLength(1);
+        await expect(check(id)).rejects.toThrow();
+      }
+      expect(await query('SELECT 1 FROM payout_executions')).toEqual([]);
+    });
+  });
 
   describe('P06-12M · explicit Finance-only partial reservations',()=>{
     const reserve=(actor:string=founderA)=>bridge().scheduleWithResiduals(actor,scope,runDate);
