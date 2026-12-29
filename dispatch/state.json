@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T11:25:30.763Z",
+  "updatedAt": "2026-12-29T11:29:22.090Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -94,29 +94,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T10:26:13.016Z",
       "task": "P0 D5 verify latest main and remaining Plan 06 scope. Coordinate outstanding P06-12 with independent QA. Founder approvals and merges.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "hana-p06-12x-29b-01a2bad0",
-      "ownerToken": "hana-p06-12x-29b-01a2bad0-owner",
-      "ticketId": "P06-12X-QA29B",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12X-QA29B",
-      "employeeId": "hana",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/hana29d",
-      "parentReservationId": "atlas-p06-verify29g-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12x-29b/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T11:23:55.125Z",
-      "task": "P0 independent QA 1ff15a2acff4bdd486ea7d2362f593bff65b4c31 on 55f4891faed00646386cc94c9e21dd983c0ec758. Hana independent repeat both chronology findings, charges, read, replay and append. PG16 tests, tsc. No live activation.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -33051,6 +33028,33 @@
       "releaseKind": "submitted",
       "releaseReason": "nadia submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
       "releaseEvidence": "1ff15a2acff4bdd486ea7d2362f593bff65b4c31 on 55f4891faed00646386cc94c9e21dd983c0ec758 /root/nadia29e validation per handoff."
+    },
+    {
+      "id": "hana-p06-12x-29b-01a2bad0",
+      "ownerToken": "hana-p06-12x-29b-01a2bad0-owner",
+      "ticketId": "P06-12X-QA29B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12X-QA29B",
+      "employeeId": "hana",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/hana29d",
+      "parentReservationId": "atlas-p06-verify29g-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12x-29b/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T11:23:55.125Z",
+      "task": "P0 independent QA 1ff15a2acff4bdd486ea7d2362f593bff65b4c31 on 55f4891faed00646386cc94c9e21dd983c0ec758. Hana independent repeat both chronology findings, charges, read, replay and append. PG16 tests, tsc. No live activation.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T11:29:22.090Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Hana explicitly surrendered after independent QA.",
+      "releaseEvidence": "1ff15a2acff4bdd486ea7d2362f593bff65b4c31 on 55f4891faed00646386cc94c9e21dd983c0ec758 ACCEPT 33 checks including 7 probes. Extra payment chronology verified for refunds and dispute history. tsc and diff clean."
     }
   ],
   "ticketOwners": {
