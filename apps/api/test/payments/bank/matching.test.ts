@@ -161,8 +161,8 @@ describe('R20.04 synthetic bank settlement', () => {
     const result = await submit(fixture(entries.map((t) => line(orderId, t)), total));
     expect(result).toMatchObject({ status: 'matched', bankMinor: total, internalNetMinor: total });
     expect(result.lines.map((item) => [item.internalGrossMinor, item.issues])).toEqual([[2120, []], [300, []]]);
-    // Only the order's own payment stands behind what the maker is owed, and the maker never pays the bank's cost of the extra one.
-    expect(await accountBalance(sb.deps.pool, ACCOUNTS.makerPayable, C.makers.a, 'USD')).toBe(-1680);
+    // The change is in force: the maker is owed 1680 for the order and 238 of the extra 300, and never pays the bank's cost of the extra payment.
+    expect(await accountBalance(sb.deps.pool, ACCOUNTS.makerPayable, C.makers.a, 'USD')).toBe(-1918);
   });
 
   it('matches the refund of an agreed reduction', async () => {
