@@ -13,6 +13,15 @@ const offsetClearing = 'liability:payout_offset';
 const suspense = 'asset:disputed_funds';
 const loss = 'expense:dispute_loss';
 
+// An extra charge can carry its own dispute history. The original capture
+// remains the only source of payable, receivable and collection events.
+function checkCharge(sale: Awaited<ReturnType<typeof lockSale>>, command?: RecoveryEvent) {
+  if (!sale.topup) return;
+  const allowed = (e: RecoveryEvent) => e.kind === 'dispute' || e.kind === 'decision' || e.kind === 'balance';
+  check((!command || allowed(command)) && sale.history.every(h => allowed(h.event)),
+    'Extra charges only support dispute recovery');
+}
+
 async function post(tx: Tx, scope: RecoveryScope, e: RecoveryEvent, proof: Proof, now: Date,
   before: ReturnType<typeof replay>) {
   const journal = async (key: string, kind: string, providerRef: string, postings: PostingInput[]) => {
@@ -82,6 +91,7 @@ async function append(tx: Tx, input: RecoveryScope, command: RecoveryEvent, cloc
   const scope = scopeSchema.parse(input);
   const event = eventSchema.parse(command);
   const sale = await lockSale(tx, scope, event.actor, clock);
+  checkCharge(sale, event);
   const prior = sale.history.find(h => h.event.id === event.id);
   if (prior) {
     check(isDeepStrictEqual(prior.event, event), 'Event identity conflict');
@@ -98,8 +108,8 @@ async function append(tx: Tx, input: RecoveryScope, command: RecoveryEvent, cloc
     check(!used.rowCount, 'Authorization already used for a tier correction');
   }
   const proof = await verifyEvidence(tx, scope, sale, event);
-  const before = replay(sale.history, sale.order.totalMinor, sale.refunds);
-  replay([...sale.history, { event, proof }], sale.order.totalMinor, sale.refunds);
+  const before = replay(sale.history, sale.captureMinor, sale.refunds);
+  replay([...sale.history, { event, proof }], sale.captureMinor, sale.refunds);
   const journalId = await post(tx, scope, event, proof, sale.now, before);
   await tx.query(
     `INSERT INTO payout_recovery_events
@@ -117,8 +127,10 @@ export async function applyRecovery(tx: Tx, scope: RecoveryScope, event: Command
 
 export async function readRecovery(tx: Tx, input: RecoveryScope, actor: string, clock?: () => Date) {
   const scope = scopeSchema.parse(input);
-  const { history, order, refunds } = await lockSale(tx, scope, actor, clock);
-  return { scope, history, refunds, ...replay(history, order.totalMinor, refunds) };
+  const sale = await lockSale(tx, scope, actor, clock);
+  checkCharge(sale);
+  const { history, captureMinor, refunds } = sale;
+  return { scope, history, refunds, ...replay(history, captureMinor, refunds) };
 }
 
 /** Supply from the scheduler's locked batch, in its transaction. The caller

@@ -2,6 +2,8 @@ import type { Tx } from '../../../db/pool';
 import { lockActorAuthority, requireAnyRole } from '../../identity/actor';
 import { lockOrder } from '../../orders/repo';
 import { getAttempt } from '../../payments/attempts';
+import { appliedChanges } from '../../reconciliation/money-trail';
+import { ACCOUNTS } from '../journals';
 import { check, type Fact, type Proof, type RecoveryEvent, type RecoveryScope, type RefundProof } from './replay';
 
 export interface HistoryEntry extends Fact {
@@ -9,26 +11,109 @@ export interface HistoryEntry extends Fact {
   journalId: string | null;
 }
 
+// A dispute can arrive after another dispute or refund. Verify the cash
+// and the activated agreement without requiring current payout eligibility.
+// appliedChanges checks both agreed totals, the signed split, the maker
+// adjustment and the change's unapplied balance.
+async function verifyTopup(tx: Tx, attemptId: string, now: Date) {
+  // Compare in PostgreSQL before converting timestamps to millisecond Dates.
+  // The sequence orders ties. A new event will use the same now as this check.
+  const match = await tx.query<{ chronological: boolean }>(`
+    SELECT NOT EXISTS (
+      SELECT FROM (
+        SELECT recorded_at, lag(recorded_at) OVER (ORDER BY sequence) AS previous
+        FROM payout_recovery_events WHERE payment_attempt_id=extra.id
+      ) history
+      WHERE recorded_at<coalesce(previous,o.completed_at) OR recorded_at>$2
+    ) AS chronological
+    FROM payment_attempts extra
+    JOIN seller_orders o ON o.id=extra.seller_order_id
+    JOIN payment_customers customer ON customer.person_id=o.customer_id AND customer.provider='fake'
+      AND customer.customer_ref=extra.customer_ref
+    JOIN payment_attempts original ON original.seller_order_id=o.id AND original.revision_settlement_id IS NULL
+      AND original.status='succeeded' AND original.credit_reservation_id IS NULL
+      AND original.amount_minor=o.total_minor AND original.currency=o.currency AND original.customer_ref=extra.customer_ref
+      AND (original.provider,original.environment,original.provider_account)=(extra.provider,extra.environment,extra.provider_account)
+    JOIN journals capture ON capture.economic_event_key='capture:'||original.id AND capture.kind='capture'
+      AND capture.seller_order_id=o.id AND capture.currency=o.currency AND capture.provider_ref=original.provider_object_id
+      AND capture.posted_at=o.confirmed_at AND original.resolved_at=o.confirmed_at
+    JOIN revision_settlement_links link ON link.payment_attempt_id=extra.id AND link.created_at=extra.created_at
+    JOIN revision_settlements s ON s.id=link.settlement_id AND s.id=extra.revision_settlement_id AND s.state='succeeded'
+      AND s.operation_id=extra.operation_id AND s.amount_minor=extra.amount_minor AND s.settled_at=extra.resolved_at
+      AND (s.provider,s.environment,s.provider_account,s.provider_ref)
+        =(extra.provider,extra.environment,extra.provider_account,extra.provider_object_id)
+    JOIN journals topup ON topup.id=s.journal_id AND topup.kind='revision_topup' AND topup.seller_order_id=o.id
+      AND topup.economic_event_key='capture:'||extra.id AND topup.provider_ref=s.provider_ref
+      AND topup.posted_at=s.settled_at AND topup.currency=o.currency
+    JOIN order_revisions v ON v.id=s.revision_id AND v.state='activated'
+    JOIN ${appliedChanges} x ON x.revision_id=v.id AND x.order_id=o.id AND x.applied_at=v.resolved_at
+    JOIN order_invoices i ON i.revision_id=v.id AND i.previous_version=v.base_version
+      AND i.issued_at=x.applied_at AND i.created_at=i.issued_at
+    JOIN order_agreements g ON g.seller_order_id=o.id AND g.active_invoice_version>=i.version
+    JOIN revision_votes buyer ON buyer.revision_id=v.id AND buyer.party='customer'
+      AND buyer.decision='approve' AND buyer.actor_id=i.customer_approved_by
+    JOIN revision_votes maker ON maker.revision_id=v.id AND maker.party='maker'
+      AND maker.decision='approve' AND maker.actor_id=i.maker_approved_by
+    WHERE extra.id=$1 AND extra.amount_minor>0 AND extra.credit_reservation_id IS NULL AND o.completed_at<=$2
+      AND original.provider_object_id ~ '[^[:space:]]' AND original.dispatched_at BETWEEN original.created_at AND original.resolved_at
+      AND v.created_at BETWEEN o.confirmed_at AND s.created_at AND buyer.decided_at BETWEEN v.created_at AND s.created_at
+      AND maker.decided_at BETWEEN v.created_at AND s.created_at AND link.created_at BETWEEN s.created_at AND s.settled_at
+      AND extra.dispatched_at BETWEEN extra.created_at AND extra.resolved_at AND i.issued_at BETWEEN s.settled_at AND o.completed_at
+      AND g.created_at<=i.issued_at AND g.updated_at>=i.issued_at
+      AND s.evidence->>'attemptId'=extra.id::text AND NOT (s.evidence ? 'reservationId')
+      AND NOT EXISTS (SELECT FROM revision_settlement_compensations c WHERE c.payment_attempt_id=extra.id)
+      AND NOT EXISTS (SELECT FROM journals j WHERE j.seller_order_id=o.id AND j.kind='capture' AND j.id<>capture.id)
+      -- Exact postCaptureJournal and postRevisionTopup lines. 007 enforces
+      -- each journal's count and currency and the writer omits zero entries.
+      AND topup.posting_count=2 AND capture.posting_count=num_nonnulls(nullif(o.total_minor,0),
+        nullif(o.maker_payable_minor,0),nullif(o.commission_minor,0),nullif(o.service_fee_minor,0),nullif(o.tax_minor,0))
+      AND NOT EXISTS (
+        SELECT line.* FROM (VALUES
+          (capture.id,'${ACCOUNTS.processorClearing}',NULL::uuid,o.total_minor::bigint),
+          (capture.id,'${ACCOUNTS.makerPayable}',o.maker_id,-o.maker_payable_minor::bigint),
+          (capture.id,'${ACCOUNTS.commissionRevenue}',NULL,-o.commission_minor::bigint),
+          (capture.id,'${ACCOUNTS.serviceFeeRevenue}',NULL,-o.service_fee_minor::bigint),
+          (capture.id,'${ACCOUNTS.taxPayable}',NULL,-o.tax_minor::bigint),
+          (topup.id,'${ACCOUNTS.processorClearing}',NULL,extra.amount_minor::bigint),
+          (topup.id,'${ACCOUNTS.revisionUnapplied}',NULL,-extra.amount_minor::bigint)
+        ) line(journal,account,owner,amount) WHERE line.amount<>0
+        EXCEPT ALL SELECT p.journal_id,p.account,p.owner_id,p.amount_minor FROM postings p
+          WHERE p.journal_id IN (capture.id,topup.id) AND p.currency=o.currency)`, [attemptId, now]);
+  check(match.rowCount === 1, 'Missing verified extra charge');
+  check(match.rows[0].chronological, 'Invalid extra charge dispute chronology');
+}
+
 /** Use the same order → capture lock order as F3. All evidence and totals
  * are read in new statements after any competing transaction commits. */
 export async function lockSale(tx: Tx, scope: RecoveryScope, actorId: string, clock = () => new Date()) {
   const order = await lockOrder(tx, scope.sellerOrderId);
+  const target = await getAttempt(tx, scope.paymentAttemptId);
+  check(target.sellerOrderId === order.id, 'Recovery scope must match the completed fake sale');
+  // Lock both sources in the scheduler's order before checking the original
+  // and extra receipts. Ordinary imports still lock only their own charge.
+  if (target.revisionSettlementId) await tx.query(`
+    SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND (revision_settlement_id IS NULL OR id=$2)
+    ORDER BY id FOR UPDATE`, [order.id, target.id]);
   const capture = await getAttempt(tx, scope.paymentAttemptId, true);
+  const topup = !!capture.revisionSettlementId;
   check(order.status === 'completed' && order.paymentStatus === 'succeeded'
     && order.makerId === scope.makerId && order.marketId === scope.marketId && order.currency === scope.currency
     && capture.status === 'succeeded' && capture.provider === 'fake' && capture.environment === 'test'
     && capture.account === scope.account && capture.providerObjectId === scope.chargeRef
-    && capture.sellerOrderId === order.id && capture.amountMinor === order.totalMinor && capture.currency === order.currency,
+    && capture.sellerOrderId === order.id && (topup || capture.amountMinor === order.totalMinor) && capture.currency === order.currency,
   'Recovery scope must match the completed fake sale');
   const { actor, now } = await lockActorAuthority(tx, actorId, clock);
   requireAnyRole(actor, ['FIN'], scope.marketId);
-  const original = await tx.query(
-    `SELECT 1 FROM journals j JOIN payment_customers c ON c.person_id=$1 AND c.provider='fake'
-       AND c.customer_ref=$2
-     WHERE j.economic_event_key=$3 AND j.kind='capture' AND j.provider_ref=$4
-       AND j.seller_order_id=$5 AND j.currency=$6`,
-    [order.customerId, capture.customerRef, 'capture:' + capture.id, scope.chargeRef, order.id, scope.currency]);
-  check(original.rowCount === 1, 'Missing verified capture journal');
+  if (topup) await verifyTopup(tx, capture.id, now);
+  else {
+    const original = await tx.query(
+      `SELECT 1 FROM journals j JOIN payment_customers c ON c.person_id=$1 AND c.provider='fake'
+         AND c.customer_ref=$2
+       WHERE j.economic_event_key=$3 AND j.kind='capture' AND j.provider_ref=$4
+         AND j.seller_order_id=$5 AND j.currency=$6`,
+      [order.customerId, capture.customerRef, 'capture:' + capture.id, scope.chargeRef, order.id, scope.currency]);
+    check(original.rowCount === 1, 'Missing verified capture journal');
+  }
   const { rows: history } = await tx.query<HistoryEntry>(
     `SELECT event,proof,journal_id AS "journalId",recorded_at AS "recordedAt" FROM payout_recovery_events
      WHERE payment_attempt_id=$1 ORDER BY sequence`, [capture.id]);
@@ -40,8 +125,15 @@ export async function lockSale(tx: Tx, scope: RecoveryScope, actorId: string, cl
        AND r.provider='fake' AND r.environment='test' AND r.provider_account=$2
      LEFT JOIN journals j ON j.economic_event_key='refund:' || rr.id::text AND j.kind='refund_settled'
        AND j.seller_order_id=rr.seller_order_id AND j.currency=rr.currency AND j.provider_ref=r.provider_object_id
+       AND (NOT $3::boolean OR (rr.credit_minor=0 AND rr.created_at<=r.created_at
+         AND rr.created_at>=(SELECT resolved_at FROM payment_attempts WHERE id=$1)
+         AND r.dispatched_at BETWEEN r.created_at AND r.settled_at AND r.settled_at<=$4
+         AND r.provider_object_id ~ '[^[:space:]]' AND j.posted_at=r.settled_at AND j.posting_count=2
+         AND NOT EXISTS (
+           VALUES ('${ACCOUNTS.refundObligation}',rr.amount_minor::bigint),('${ACCOUNTS.processorClearing}',-rr.amount_minor::bigint)
+           EXCEPT SELECT p.account,p.amount_minor FROM postings p WHERE p.journal_id=j.id AND p.owner_id IS NULL)))
      WHERE rr.payment_attempt_id=$1 AND rr.settled_at IS NOT NULL ORDER BY rr.id`,
-    [capture.id, scope.account]);
+    [capture.id, scope.account, topup, now]);
   check(refunds.every(r => r.refundRef && r.settlementJournalId), 'Incomplete refund settlement evidence');
   // The grant locks prevent revocation, but not expiry during a later lock wait.
   const requireCurrentFinance = () => {
@@ -50,7 +142,7 @@ export async function lockSale(tx: Tx, scope: RecoveryScope, actorId: string, cl
     requireAnyRole({ ...actor, grants }, ['FIN'], scope.marketId);
   };
   requireCurrentFinance();
-  return { order, now, history, refunds, requireCurrentFinance };
+  return { order, now, history, refunds, requireCurrentFinance, topup, captureMinor: capture.amountMinor };
 }
 
 type Sale = Awaited<ReturnType<typeof lockSale>>;
