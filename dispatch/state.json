@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T01:26:27.129Z",
+  "updatedAt": "2026-12-29T01:30:12.682Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,29 +76,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T00:36:00.075Z",
       "task": "P0 verify #317 and current main, Plan 03 releases and P06-12 statement, payout integration. Independent Lina QA on each exact head and base, synthetic tests.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "lina-p06-12l-29b-01a2bad0",
-      "ownerToken": "lina-p06-12l-29b-01a2bad0-owner",
-      "ticketId": "P06-12L-QA29B",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12L-QA29B",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina29b",
-      "parentReservationId": "atlas-p06-verify29a-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12l-29b/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T01:25:46.578Z",
-      "task": "P0 independent financial correctness review a94b7a815eff41caeb943e90af430f9779195502 on 32b6fdaf50afc8487828a0c26f0080f15f9dae11. Verify the two statement totals, deadline handling and existing PG16 regression tests. Report evidence and surrender.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -31166,6 +31143,33 @@
       "releaseKind": "terminal",
       "releaseReason": "Independent reviewer ended with platform error, no verdict.",
       "releaseEvidence": "Observed /root/lina29a terminal errored and thread systemError. Test process ended. No acceptance credited. Clean submission a94b7a815eff41caeb943e90af430f9779195502 awaits fresh independent review."
+    },
+    {
+      "id": "lina-p06-12l-29b-01a2bad0",
+      "ownerToken": "lina-p06-12l-29b-01a2bad0-owner",
+      "ticketId": "P06-12L-QA29B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12L-QA29B",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina29b",
+      "parentReservationId": "atlas-p06-verify29a-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12l-29b/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T01:25:46.578Z",
+      "task": "P0 independent financial correctness review a94b7a815eff41caeb943e90af430f9779195502 on 32b6fdaf50afc8487828a0c26f0080f15f9dae11. Verify the two statement totals, deadline handling and existing PG16 regression tests. Report evidence and surrender.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T01:30:12.682Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered with changes required.",
+      "releaseEvidence": "a94b7a815eff41caeb943e90af430f9779195502 on 32b6fdaf50afc8487828a0c26f0080f15f9dae11 passed 15 focused. Four findings require per-sale positive proceeds, offset proof, journal agreement and cycle-boundary recheck."
     }
   ],
   "ticketOwners": {
