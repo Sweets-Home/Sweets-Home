@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T13:19:02.152Z",
+  "updatedAt": "2026-12-29T13:26:04.574Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -94,31 +94,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T12:48:46.430Z",
       "task": "P0 verify #331 #332 main, commission fresh independent QA and remaining P06-12, no activation or merge.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "nadia-p06-12y-29h2-01a2bad0",
-      "ownerToken": "nadia-p06-12y-29h2-01a2bad0-owner",
-      "ticketId": "P06-12Y",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12Y",
-      "employeeId": "nadia",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/nadia29e",
-      "parentReservationId": "atlas-p06-verify29h-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/batch.ts",
-        "apps/api/test/plan06/dispatch-evidence.test.ts",
-        "docs/delivery/handoffs/P06-12Y.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T13:18:38.072Z",
-      "task": "P0 #333 follow-up after independent QA on 835c553834aa53a801fb26262877b22fe13bb06a. Test first for future original and extra-charge decisions/credits, inverted dates and future capture. Read-only check, PG16 synthetic real reservations and tsc, no send. Hana independent review and rule 6 founder approval/merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -33275,6 +33250,41 @@
       "releaseKind": "terminal",
       "releaseReason": "Observed terminal systemError via thread and errored in collaboration list. Reem reported changes required. No acceptance or clean surrender claimed.",
       "releaseEvidence": "835c553834aa53a801fb26262877b22fe13bb06a vs 55f4891faed00646386cc94c9e21dd983c0ec758 future dispute win T+1ms incorrectly clears partial or whole at T, also extra charge on combined tree. Clean checkouts and no Reem test process active."
+    },
+    {
+      "id": "nadia-p06-12y-29h2-01a2bad0",
+      "ownerToken": "nadia-p06-12y-29h2-01a2bad0-owner",
+      "ticketId": "P06-12Y",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12Y",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/nadia29e",
+      "parentReservationId": "atlas-p06-verify29h-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/batch.ts",
+        "apps/api/test/plan06/dispatch-evidence.test.ts",
+        "docs/delivery/handoffs/P06-12Y.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T13:18:38.072Z",
+      "task": "P0 #333 follow-up after independent QA on 835c553834aa53a801fb26262877b22fe13bb06a. Test first for future original and extra-charge decisions/credits, inverted dates and future capture. Read-only check, PG16 synthetic real reservations and tsc, no send. Hana independent review and rule 6 founder approval/merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "submission": {
+        "sessionId": "/root/nadia29e",
+        "sourceCommit": "fa5431c5169175d3e54e188d55ff618c7ae68cd0",
+        "observedAt": "2026-12-29T13:26:04.574Z",
+        "branch": "codex/P06-12Y"
+      },
+      "releasedAt": "2026-12-29T13:26:04.574Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Nadia clean surrender. Local only, 46 passed. Continue same finding in shared reader before publishing.",
+      "releaseEvidence": "fa5431c5169175d3e54e188d55ff618c7ae68cd0 on 55f4891faed00646386cc94c9e21dd983c0ec758 /root/nadia29e PG16 and tsc per handoff"
     }
   ],
   "ticketOwners": {
@@ -35300,7 +35310,7 @@
       "ownerToken": "nadia-p06-12y-29h2-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12Y",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
