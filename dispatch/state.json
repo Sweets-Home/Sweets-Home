@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T03:48:15.027Z",
+  "updatedAt": "2026-12-29T03:48:39.759Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -111,8 +111,8 @@
       "employeeId": "lina",
       "task": "Short recheck of P03-08 fixes",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-08-qa-2/"
@@ -121,7 +121,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-29T03:48:02.660Z",
+      "observedAt": "2026-12-29T03:48:39.759Z",
       "evidence": "Rechecks head d58958f4a58326981fc3e5c23acded35b367f1ac on base 40cfffc7b4828efe5e1d4126f5a4998e14598ad5"
     },
     {
