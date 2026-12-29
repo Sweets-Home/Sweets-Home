@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T06:10:28.152Z",
+  "updatedAt": "2026-12-29T06:14:16.216Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -70,29 +70,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T04:54:27.110Z",
       "task": "P0 D5 verify #320-322, main and Plan 3 interaction, independent QA and P06-12 findings. Founder merges, no activation.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "lina-p06-12i-29d-01a2bad0",
-      "ownerToken": "lina-p06-12i-29d-01a2bad0-owner",
-      "ticketId": "P06-12INT-QA29D",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12INT-QA29D",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina29b",
-      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12-int-29d/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T06:09:55.554Z",
-      "task": "Independent P0 QA of #320, #321, #323 and #324 on merged #322 d12033882273a39d7cb478e533563f79cc085182 with exact heads 3f037504b8ee44bc1e21075db6faceb643554478,69a5cf3d1d759b922adce42e85561d29db3a5a0f,6d2eeaa4c05911b8c14cc41569eaa306b6f4dbf9,9b6bfeb461e089843a10a36dffb440122bd7c031. Review individual candidate diffs and combined integration b08aa408 including PG16 fake activation, renewal, allocation and statement tests, type checks. Per PR verdict, clean surrender. Founder approvals and merge separate.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -32007,6 +31984,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after independent QA.",
       "releaseEvidence": "9b6bfeb461e089843a10a36dffb440122bd7c031 on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 Accepted, no findings. 331 contracts, 66 independent client JSON checks and real #322 cancellation in b08aa408, typecheck and diff. Normal run is synthetic, no new eligibility."
+    },
+    {
+      "id": "lina-p06-12i-29d-01a2bad0",
+      "ownerToken": "lina-p06-12i-29d-01a2bad0-owner",
+      "ticketId": "P06-12INT-QA29D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12INT-QA29D",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina29b",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12-int-29d/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T06:09:55.554Z",
+      "task": "Independent P0 QA of #320, #321, #323 and #324 on merged #322 d12033882273a39d7cb478e533563f79cc085182 with exact heads 3f037504b8ee44bc1e21075db6faceb643554478,69a5cf3d1d759b922adce42e85561d29db3a5a0f,6d2eeaa4c05911b8c14cc41569eaa306b6f4dbf9,9b6bfeb461e089843a10a36dffb440122bd7c031. Review individual candidate diffs and combined integration b08aa408 including PG16 fake activation, renewal, allocation and statement tests, type checks. Per PR verdict, clean surrender. Founder approvals and merge separate.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T06:14:16.216Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina independently reviewed each PR and explicitly surrendered cleanly.",
+      "releaseEvidence": "d12033882273a39d7cb478e533563f79cc085182 tree 1bd9cf9771e2bc83b0f52d548076ffbb5050a470. Accept #321 69a5cf3d1d759b922adce42e85561d29db3a5a0f, #323 6d2eeaa4c05911b8c14cc41569eaa306b6f4dbf9, #324 9b6bfeb461e089843a10a36dffb440122bd7c031. Hold #320 3f037504b8ee44bc1e21075db6faceb643554478 until #321 merged. 42 PG16 focused, 331 contracts and 66 probes passed on combined candidate. Atlas 385/385. API and contracts tsc clean. No activation."
     }
   ],
   "ticketOwners": {
