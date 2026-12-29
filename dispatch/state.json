@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T05:51:45.231Z",
+  "updatedAt": "2026-12-29T05:54:30.815Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -70,29 +70,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T04:54:27.110Z",
       "task": "P0 D5 verify #320-322, main and Plan 3 interaction, independent QA and P06-12 findings. Founder merges, no activation.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "lina-p06-12p-29a-01a2bad0",
-      "ownerToken": "lina-p06-12p-29a-01a2bad0-owner",
-      "ticketId": "P06-12P-QA29A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12P-QA29A",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina29b",
-      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12p-29a/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T05:50:51.335Z",
-      "task": "P0 independent QA 9b6bfeb461e089843a10a36dffb440122bd7c031 on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5. Test both clients on real wire shapes and adversarial amounts, reversed sale must not impact unrelated sale, fees, batch, omitted reversal and existing holds. Full contracts tests and tsc, diff. Report issues or verdict.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -31980,6 +31957,33 @@
       "releaseKind": "submitted",
       "releaseReason": "rami submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
       "releaseEvidence": "9b6bfeb461e089843a10a36dffb440122bd7c031 on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 /root/rami29c validation per handoff."
+    },
+    {
+      "id": "lina-p06-12p-29a-01a2bad0",
+      "ownerToken": "lina-p06-12p-29a-01a2bad0-owner",
+      "ticketId": "P06-12P-QA29A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12P-QA29A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina29b",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12p-29a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T05:50:51.335Z",
+      "task": "P0 independent QA 9b6bfeb461e089843a10a36dffb440122bd7c031 on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5. Test both clients on real wire shapes and adversarial amounts, reversed sale must not impact unrelated sale, fees, batch, omitted reversal and existing holds. Full contracts tests and tsc, diff. Report issues or verdict.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T05:54:30.815Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after independent QA.",
+      "releaseEvidence": "9b6bfeb461e089843a10a36dffb440122bd7c031 on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 Accepted, no findings. 331 contracts, 66 independent client JSON checks and real #322 cancellation in b08aa408, typecheck and diff. Normal run is synthetic, no new eligibility."
     }
   ],
   "ticketOwners": {
