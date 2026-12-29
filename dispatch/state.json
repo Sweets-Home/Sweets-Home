@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T04:29:53.780Z",
+  "updatedAt": "2026-12-29T04:31:55.112Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -29,48 +29,6 @@
       "task": "P0 verify #318 and new main, integrate main into #319, obtain fresh independent QA and continue P06-12. No activation. Rule 6 applies.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "omar-p03-11-my87dk91",
-      "ownerToken": "omar-p03-11-my87dk91",
-      "ticketId": "P03-11",
-      "branch": "cx2/P03-11-windows",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "omar",
-      "task": "Replacement windows: moving an agreed time",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "local_6c4f539c-beb4-45dd-8283-9fca6e3c254b",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/orders/reschedule.ts",
-        "apps/api/src/modules/orders/view.ts",
-        "apps/api/src/modules/orders/lifecycle.ts",
-        "apps/api/src/modules/orders/maker-cancel.ts",
-        "apps/api/src/modules/orders/delivery.ts",
-        "apps/api/src/modules/orders/amendments.ts",
-        "apps/api/src/modules/orders/invoices.ts",
-        "apps/api/src/modules/orders/routes.ts",
-        "apps/api/src/modules/orders/preorder.ts",
-        "apps/api/src/modules/inventory/slots.ts",
-        "apps/api/src/modules/handoff/handoff.ts",
-        "apps/api/src/worker-deps.ts",
-        "apps/api/src/db/migrations/044_replacement_windows.sql",
-        "apps/api/test/plan03/windows.test.ts",
-        "apps/api/test/plan03/amendments.test.ts",
-        "apps/api/test/plan03/invoices.test.ts",
-        "apps/api/test/plan03/launch-fixes-2.test.ts",
-        "apps/api/test/plan03/proof.test.ts",
-        "apps/api/test/plan03/departure.test.ts",
-        "apps/api/test/plan03/upgrade.test.ts",
-        "docs/delivery/handoffs/P03-11.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-29T04:26:21.056Z",
-      "evidence": "Ahmed said yes on 2026-12-29 to build on P03-08 (PR 322, bd2aadf8) while it waits; P03-10 is merged"
     }
   ],
   "releases": [
@@ -31641,6 +31599,52 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered independent P06-12G candidate verification.",
       "releaseEvidence": "05868acda1071ffea9db38de202c1dbdadf68ece on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 with 3f037504b8ee44bc1e21075db6faceb643554478 69a5cf3d1d759b922adce42e85561d29db3a5a0f bd2aadf8353cd4f23e33be8a086ad029d45fbf2e. PG16 fake passed 7 discount cases 20.78s and 3 invoice controls 10.14s. Real order-change job posts 238 maker share once, 2786 available minus renewal 1999 leaves 787. Invoice rollback confirmed. Malformed/late controls still synthetic. Candidate only, no integrated or Plan 3 acceptance."
+    },
+    {
+      "id": "omar-p03-11-my87dk91",
+      "ownerToken": "omar-p03-11-my87dk91",
+      "ticketId": "P03-11",
+      "branch": "cx2/P03-11-windows",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "Replacement windows: moving an agreed time",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "local_6c4f539c-beb4-45dd-8283-9fca6e3c254b",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/reschedule.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/delivery.ts",
+        "apps/api/src/modules/orders/amendments.ts",
+        "apps/api/src/modules/orders/invoices.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/preorder.ts",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/modules/handoff/handoff.ts",
+        "apps/api/src/worker-deps.ts",
+        "apps/api/src/db/migrations/044_replacement_windows.sql",
+        "apps/api/test/plan03/windows.test.ts",
+        "apps/api/test/plan03/amendments.test.ts",
+        "apps/api/test/plan03/invoices.test.ts",
+        "apps/api/test/plan03/launch-fixes-2.test.ts",
+        "apps/api/test/plan03/proof.test.ts",
+        "apps/api/test/plan03/departure.test.ts",
+        "apps/api/test/plan03/upgrade.test.ts",
+        "docs/delivery/handoffs/P03-11.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T04:26:21.056Z",
+      "evidence": "Ahmed said yes on 2026-12-29 to build on P03-08 (PR 322, bd2aadf8) while it waits; P03-10 is merged",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-29T04:31:55.112Z",
+      "releaseReason": "Surrendered to re-reserve the same ticket and branch with fulfillment/pricing.ts",
+      "releaseEvidence": "PR none yet head bd2aadf8353cd4f23e33be8a086ad029d45fbf2e: Design only, no code yet; same session continues under the new row"
     }
   ],
   "ticketOwners": {
@@ -33578,7 +33582,7 @@
       "ownerToken": "omar-p03-11-my87dk91",
       "branch": "cx2/P03-11-windows",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
