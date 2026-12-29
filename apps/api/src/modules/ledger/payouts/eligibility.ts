@@ -121,10 +121,34 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope, cohort: string[], mode: 
 
 export async function sources(
   tx: Tx, scope: PayoutScope, orderIds: string[], now: Date, cutoffAt: Date, batchId: string | null = null,
+  verifyAllCharges = false,
 ) {
   const args = scopeArgs(scope);
   const { rows: payables } = await tx.query<Payable>(
-    `SELECT p.id AS "payableId", p.seller_order_id AS "orderId", p.status,
+    `WITH timeline AS (
+      -- manual_refund_disputed checks outcomes and balances over all history.
+      -- Before relying on a win or credit, prove every fact was already due
+      -- and came after its own charge and opening. Sequence breaks clock ties.
+      SELECT a.seller_order_id, a.status='succeeded' AND a.dispatched_at BETWEEN a.created_at AND a.resolved_at
+          AND a.resolved_at=j.posted_at AND j.provider_ref=a.provider_object_id
+          AND a.resolved_at<=o.completed_at AND o.completed_at<=$6
+          AND CASE WHEN a.revision_settlement_id IS NULL THEN j.kind='capture' AND a.resolved_at=o.confirmed_at
+            ELSE j.kind='revision_topup' AND a.created_at>=o.confirmed_at END AS funded,
+        e.sequence IS NULL OR (
+          btrim(e.event->>'disputeRef')<>'' AND first_value(e.event->>'kind') OVER (
+            PARTITION BY a.id,e.event->>'disputeRef' ORDER BY e.sequence)='dispute'
+          AND e.recorded_at BETWEEN lag(e.recorded_at,1,o.completed_at) OVER (
+            PARTITION BY a.id ORDER BY e.sequence) AND $6
+          AND (e.journal_id IS NULL OR movement.posted_at=e.recorded_at)
+        ) AS timely
+      FROM payment_attempts a JOIN seller_orders o ON o.id=a.seller_order_id
+      LEFT JOIN journals j ON j.economic_event_key='capture:'||a.id AND j.seller_order_id=o.id
+      LEFT JOIN payout_recovery_events e ON e.payment_attempt_id=a.id AND e.event->>'kind' IN ('dispute','balance','decision')
+      LEFT JOIN journals movement ON movement.id=e.journal_id
+      -- For a frozen partial also prove the underlying charges without disputes.
+      WHERE a.seller_order_id=ANY($4::uuid[]) AND (e.sequence IS NOT NULL OR ($7::boolean AND a.status='succeeded'))
+    )
+    SELECT p.id AS "payableId", p.seller_order_id AS "orderId", p.status,
        p.amount_minor AS "amountMinor", p.eligible_at AS "eligibleAt",
        EXISTS (SELECT 1 FROM journals j JOIN postings t ON t.journal_id=j.id
          WHERE j.seller_order_id=p.seller_order_id AND j.kind='capture' AND j.currency=p.currency
@@ -133,6 +157,8 @@ export async function sources(
          WHERE h.seller_order_id=p.seller_order_id AND h.completed_at=p.earned_at AND o.completed_at=h.completed_at
            AND o.status='completed' AND o.payment_status='succeeded') AS handoff,
        (EXISTS (SELECT 1 FROM reconciliation_exceptions e WHERE e.seller_order_id=p.seller_order_id AND e.status='open')
+        OR (p.status='earned' AND p.seller_order_id IN (
+          SELECT seller_order_id FROM timeline WHERE (funded AND timely) IS NOT TRUE))
         OR EXISTS (SELECT 1 FROM payment_reconciliation_exceptions e
           WHERE e.seller_order_id=p.seller_order_id AND e.status='open')
         -- What the maker earns is not final while an agreed change waits for its money or its new terms (P03-07). An agreed
@@ -151,7 +177,8 @@ export async function sources(
        SELECT min(CASE WHEN r.kind='available' THEN r.amount_minor ELSE 0 END) AS floor_minor
        FROM payout_signals r WHERE r.payable_id=p.id AND r.kind IN ('available','unavailable')
          AND r.maker_id=$1 AND r.market_id=$2 AND r.currency=$3 AND r.observed_at>=$5
-     ) later ON true WHERE p.seller_order_id=ANY($4::uuid[]) ORDER BY p.id`, [...args, orderIds, cutoffAt],
+     ) later ON true WHERE p.seller_order_id=ANY($4::uuid[]) ORDER BY p.id`,
+    [...args, orderIds, cutoffAt, now, verifyAllCharges],
   );
   const { rows: holds } = await tx.query<Hold & { payableId: string | null }>(
     `SELECT h.payable_id AS "payableId", h.reference, h.reason, h.review_at AS "reviewAt" FROM payout_signals h
