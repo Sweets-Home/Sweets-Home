@@ -8,6 +8,7 @@ import { createPool, withTx, type Pool, type Tx } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
 import { seedWorld, CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { postJournal } from '../../src/modules/ledger/journals';
+import * as ledger from '../../src/modules/ledger/journals';
 import { digest } from '../../src/platform/idempotency';
 import { sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
@@ -76,7 +77,7 @@ async function issue(agreementId:string, due=feb) {
   return bill.invoiceId;
 }
 
-async function sell(amount:number, other=false) {
+async function sell(amount:number, other=false, deltaMinor=0) {
   sb.clock.advance(3600_000);
   const { buyer1, makerB } = SANDBOX_IDS.people;
   const personId = other ? makerB : makerA;
@@ -92,18 +93,31 @@ async function sell(amount:number, other=false) {
   const saleScope = {...scope,makerId:other ? CATALOG_IDS.makers.b : makerId};
   const order = await placeConfirmedOrder(sb,buyer1,{makerId:saleScope.makerId,makerPersonId:personId,
     listingVersionId:version,expectedTotalMinor:priceMinor+Math.round(priceMinor*0.06)});
+  if (deltaMinor) {
+    const base='/v1/orders/'+order;
+    const {body:{changeId}}=await api(sb,buyer1,'POST',base+'/changes',{expectedVersion:1,note:'Synthetic'});
+    const {body:{revisionId,version}}=await api(sb,personId,'POST',base+'/revisions',{expectedVersion:1,changeId,deltaMinor});
+    for (const actor of [buyer1,personId]) {
+      expect((await api(sb,actor,'POST',base+'/revisions/'+revisionId+'/votes',
+        {expectedVersion:version,decision:'approve'})).status).toBe(200);
+    }
+    await drain(sb);
+    expect(await query(`SELECT r.state, s.state AS money FROM order_revisions r
+      JOIN revision_settlements s ON s.revision_id=r.id WHERE r.id=$1`,[revisionId]))
+      .toEqual([{state:'activated',money:'succeeded'}]);
+  }
   const {code} = (await api(sb,buyer1,'GET','/v1/orders/'+order+'/handoff-code')).body;
   expect((await api(sb,personId,'POST',`/v1/orders/${order}/handoffs/code`,{code})).status).toBe(200);
   const [row] = await query('SELECT id,amount_minor FROM payables WHERE seller_order_id=$1',[order]);
   expect(row.amount_minor).toBe(amount);
   const payableId:string = row.id;
   await withTx(db,tx=>recordPayoutSignal(tx,saleScope,{kind:'available',reference:payableId,
-    payableId,observedAt:sb.clock.now(),amountMinor:amount}));
+    payableId,observedAt:sb.clock.now(),amountMinor:amount+Math.max(0,deltaMinor)}));
   return {order,payableId};
 }
 
 type Item = {order:string; payableId:string; amount:number; ids?:string[]; adjustment?:{id:string;amount:number}};
-type Change = 'omit check'|'account'|'no send'|'too early'|'paid net'|'refund reference'|
+type Change = 'omit check'|'account'|'no send'|'too early'|'paid net'|'refund reference'|'other sale'|
   'paid actor'|'swapped amount'|'allocation reference'|'wrong journal'|'wrong postings'|'wrong proof'|'wrong kind'|'null kind'|'late return'|'replacement'|'offset order'|'extra command'|'malformed hold'|'wrong collector';
 
 type DebtChange = 'unpaid'|'already deducted'|'one cent'|'wrong asset owner'|'wrong payable account';
@@ -260,14 +274,15 @@ async function settle(tx:Tx,batch:Batch,change?:Change,sent?:Awaited<ReturnType<
     await tx.query(`INSERT INTO payout_settlement_lines(batch_id,payable_id,event_id,proceeds_minor,offset_minor)
       VALUES ($1,$2,$3,$4,$5)`,[batchId,payableId,id,proceeds,share]);
     const [charge]=(await tx.query(`SELECT id,provider_object_id FROM payment_attempts
-      WHERE seller_order_id=$1 AND status='succeeded'`,[order])).rows;
+      WHERE seller_order_id=$1 AND status='succeeded' AND revision_settlement_id IS NULL`,[order])).rows;
     const sale={...scope,sellerOrderId:order,paymentAttemptId:charge.id,account,chargeRef:charge.provider_object_id};
     const event={kind:'paid' as const,id,actor:founderA,payableId,paidAt:paidAt.toISOString(),
       allocationRef:(change==='allocation reference'?randomUUID():batchId)+':'+payableId,
       payoutRef,payoutMinor:total,amountMinor:proceeds};
     // Also prove the immediate reader rejection. Keep the original deferred 043
     // check by then inserting the same malformed synthetic evidence directly.
-    const rejectedByReader=change==='swapped amount'||change==='allocation reference'||change==='account'||change==='omit check';
+    const rejectedByReader=change==='swapped amount'||change==='allocation reference'||change==='account'||
+      change==='omit check'||change==='other sale';
     if (rejectedByReader) {
       await expect(applyRecovery(tx,sale,event,()=>at)).rejects.toThrow('Invalid subscription settlement line');
     }
@@ -320,6 +335,18 @@ async function cost(amount=2200) {
   const sale=await sell(amount);
   expect(await collect(invoice)).toMatchObject({status:'settled',remainingMinor:amount-1999});
   return {...sale,agreement,ids:await idsFor(sale.payableId),amount:amount-1999};
+}
+
+async function changedSale(deltaMinor:number) {
+  const invoice=await issue(await enroll());
+  const sale=await sell(2520,false,deltaMinor);
+  const changes=await query(`SELECT id,amount_minor AS amount FROM maker_adjustments
+    WHERE reason='order_change' AND seller_order_id=$1`,[sale.order]);
+  expect(changes).toEqual([{id:expect.any(String),amount:Math.sign(deltaMinor)*238}]);
+  expect(await collect(invoice)).toMatchObject({status:'settled'});
+  const ids=await idsFor(sale.payableId);
+  expect(ids).toHaveLength(1);
+  return {...sale,ids,amount:521,adjustment:changes[0] as {id:string;amount:number}};
 }
 
 async function setup() {
@@ -899,6 +926,176 @@ describe('P06-12H · reconcile frozen subscription remainders',()=>{
   });
 });
 
+const changeVerified=async(tx:Tx,batch:Batch,provider=account)=>(await tx.query(
+  'SELECT subscription_adjustments_match(b,$2) AS valid FROM payout_batches b WHERE b.id=$1',
+  [batch.batchId,provider])).rows[0].valid;
+
+describe('P06-12T · frozen subscription price changes',()=>{
+  beforeEach(async()=>{
+    ({sb}=await freshWorld());
+    db=sb.deps.pool;
+    await setup();
+  });
+  afterEach(async()=>{await sb.app.close();});
+
+  it.each([[300,759],[-300,283]])('settles the same sale once with a signed %i change',async(delta,proceeds)=>{
+    const item=await changedSale(delta);
+    const batch=await reserve([item]);
+    await expect(readFrozen(batch,true)).rejects.toThrow('Subscription remainder dispatch disabled');
+    expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+    await withTx(db,tx=>settle(tx,batch));
+    expect(await query('SELECT payable_id,proceeds_minor FROM payout_settlement_lines'))
+      .toEqual([{payable_id:item.payableId,proceeds_minor:proceeds}]);
+    expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toHaveLength(1);
+  });
+
+  it.each([300,-300])('requires the original charge to resolve at confirmation for %i',async delta=>{
+    const item=await changedSale(delta);
+    const batch=await reserve([item]);
+    await withTx(db,async tx=>{
+      const results=[];
+      for (const time of ['NULL',"b.scheduled_at+interval '1 second'","o.confirmed_at-interval '1 millisecond'"]) {
+        await tx.query('SAVEPOINT timing');
+        expect((await tx.query(`UPDATE payment_attempts a SET resolved_at=${time}
+          FROM seller_orders o,payout_batches b WHERE a.seller_order_id=o.id AND o.id=$1
+            AND a.revision_settlement_id IS NULL AND b.id=$2`,[item.order,batch.batchId])).rowCount).toBe(1);
+        results.push(await changeVerified(tx,batch));
+        await tx.query('ROLLBACK TO SAVEPOINT timing');
+      }
+      expect(results).toEqual([false,false,false]);
+      expect(await changeVerified(tx,batch)).toBe(true);
+    });
+  });
+
+  it.each(['empty','complete'])('does not substitute a second %s original capture for a disputed sale',async kind=>{
+    const item=await changedSale(300);
+    const batch=await reserve([item]);
+    await withTx(db,async tx=>{
+      const id=randomUUID();
+      const event={kind:'dispute',id,actor:founderA,disputeRef:randomUUID(),amountMinor:1};
+      const {rows:[original]}=await tx.query(`INSERT INTO payout_recovery_events
+        (event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof)
+        SELECT $2,id,seller_order_id,currency,$3,$4,$5,'{}' FROM payment_attempts
+        WHERE seller_order_id=$1 AND revision_settlement_id IS NULL RETURNING payment_attempt_id`,
+      [item.order,id,founderA,clock.now(),event]);
+      expect(await changeVerified(tx,batch)).toBe(false);
+      const ref='fake_duplicate_'+randomUUID();
+      const {rows:[extra]}=await tx.query(`INSERT INTO payment_attempts
+        (seller_order_id,attempt_no,operation_key,provider,provider_account,environment,provider_object_id,
+         customer_ref,payment_method_ref,amount_minor,currency,status,created_at,dispatched_at,resolved_at,updated_at)
+        SELECT seller_order_id,attempt_no+100,$2,provider,provider_account,environment,$3,customer_ref,
+          payment_method_ref,amount_minor,currency,status,created_at,dispatched_at,resolved_at,updated_at
+        FROM payment_attempts WHERE id=$1 RETURNING id,resolved_at`,[original.payment_attempt_id,randomUUID(),ref]);
+      const {rows}=await tx.query(`SELECT p.account,p.owner_id AS "ownerId",p.amount_minor AS "amountMinor"
+        FROM journals j JOIN postings p ON p.journal_id=j.id WHERE j.economic_event_key=$1`,
+      ['capture:'+original.payment_attempt_id]);
+      expect(rows.length).toBeGreaterThan(1);
+      await ledger.postJournal(tx,{economicEventKey:'capture:'+extra.id,kind:'capture',sellerOrderId:item.order,
+        currency:scope.currency,providerRef:ref,now:extra.resolved_at,postings:kind==='empty'?[]:rows});
+      await tx.query('SET CONSTRAINTS ALL IMMEDIATE');
+      expect(await changeVerified(tx,batch)).toBe(false);
+    });
+  });
+
+  it('requires the original capture split even with the right maker amount',async()=>{
+    const write=ledger.postJournal;
+    const writer=vi.spyOn(ledger,'postJournal').mockImplementation((tx,input)=>input.kind!=='capture'
+      ? write(tx,input) : write(tx,{...input,postings:input.postings.map(p=>
+        p.account===ledger.ACCOUNTS.processorClearing?{...p,ownerId:makerId}:p)}));
+    let item;
+    try {item=await changedSale(-300);}
+    finally {writer.mockRestore();}
+    const batch=await reserve([item]);
+    await expect(withTx(db,tx=>settle(tx,batch))).rejects.toThrow('unverified subscription payout correction');
+    expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+  });
+
+  it.each([300,-300])('rejects an omitted adjustment for %i',async delta=>{
+    const item=await changedSale(delta);
+    const batch=await reserve([{...item,adjustment:undefined}]);
+    await expect(withTx(db,tx=>settle(tx,batch))).rejects.toMatchObject({
+      code:'23514',message:'unverified subscription payout correction'});
+    expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+  });
+
+  it('cannot put another sale’s top-up on an unrelated partial position',async()=>{
+    const item=await cost(2520);
+    const other=await sell(2520,false,300);
+    const [adjustment]=await query("SELECT id,amount_minor AS amount FROM maker_adjustments WHERE seller_order_id=$1",
+      [other.order]);
+    expect(adjustment.amount).toBe(238);
+    const batch=await reserve([{...item,adjustment}]);
+    await expect(withTx(db,tx=>settle(tx,batch,'other sale'))).rejects.toThrow('unverified subscription payout correction');
+  });
+
+  it.each([300,-300])('checks account, evidence, commission and activation time for %i',async delta=>{
+    const item=await changedSale(delta);
+    const batch=await reserve([item]);
+    await withTx(db,async tx=>{
+      expect(await changeVerified(tx,batch,'other_fake_account')).toBe(false);
+      for (const mismatch of [
+        "UPDATE revision_settlements SET evidence='{}' WHERE seller_order_id=$1",
+        "UPDATE order_revisions SET resolved_at=resolved_at+interval '1 second' WHERE seller_order_id=$1",
+        "UPDATE seller_orders SET commission_bps=1000 WHERE id=$1",
+        "UPDATE seller_orders SET service_fee_minor=service_fee_minor-1,tax_minor=tax_minor+1 WHERE id=$1",
+        ...(delta>0 ? ["UPDATE payment_attempts SET status='unknown' WHERE seller_order_id=$1 AND revision_settlement_id IS NOT NULL"] : []),
+      ]) {
+        await tx.query('SAVEPOINT mismatch');
+        expect((await tx.query(mismatch,[item.order])).rowCount).toBe(1);
+        expect(await changeVerified(tx,batch),mismatch).toBe(false);
+        await tx.query('ROLLBACK TO SAVEPOINT mismatch');
+      }
+      expect(await changeVerified(tx,batch)).toBe(true);
+    });
+  });
+
+  it.each(['revision_topup','revision_reduction','refund_settled'])('rejects a balanced %s with the wrong posting owner',async kind=>{
+    // Keep the actual activation, provider outcome, journal identity and amounts.
+    // Only the cash or refund obligation posting now names a spurious owner.
+    const write=ledger.postJournal;
+    const writer=vi.spyOn(ledger,'postJournal').mockImplementation((tx,input)=>{
+      if (input.kind!==kind) return write(tx,input);
+      return write(tx,{...input,postings:input.postings.map(p=>p.account===ledger.ACCOUNTS.revisionUnapplied
+        ? p : {...p,ownerId:makerId})});
+    });
+    let item;
+    try {item=await changedSale(kind==='revision_topup'?300:-300);}
+    finally {writer.mockRestore();}
+    expect(await query(`SELECT FROM journals j JOIN postings p ON p.journal_id=j.id
+      WHERE j.kind=$1 AND j.seller_order_id=$2 AND p.owner_id=$3`,[kind,item.order,makerId]))
+      .toHaveLength(kind==='refund_settled'?2:1);
+    const batch=await reserve([item]);
+    await expect(withTx(db,tx=>settle(tx,batch))).rejects.toThrow('unverified subscription payout correction');
+    expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+  });
+
+  it('needs backing for the full increase through the freeze and ignores later changes',async()=>{
+    const item=await changedSale(300);
+    const batch=await reserve([item]);
+    await withTx(db,async tx=>{
+      for (const [ms,amountMinor,expected] of [[0,2757,false],[0,2758,true],[1,0,true]] as const) {
+        await tx.query('SAVEPOINT signal');
+        await recordPayoutSignal(tx,scope,{kind:'available',payableId:item.payableId,amountMinor,
+          reference:randomUUID(),observedAt:new Date(+clock.now()+ms)});
+        expect(await changeVerified(tx,batch)).toBe(expected);
+        await tx.query('ROLLBACK TO SAVEPOINT signal');
+      }
+      for (const ms of [0,1]) {
+        await tx.query('SAVEPOINT disputed');
+        const id=randomUUID();
+        const event={kind:'dispute',id,actor:founderA,disputeRef:randomUUID(),amountMinor:300};
+        expect((await tx.query(`INSERT INTO payout_recovery_events
+          (event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof)
+          SELECT $2,id,seller_order_id,currency,$3,$4,$5,'{}' FROM payment_attempts
+          WHERE seller_order_id=$1 AND revision_settlement_id IS NOT NULL`,
+          [item.order,id,founderA,new Date(+clock.now()+ms),event])).rowCount).toBe(1);
+        expect(await changeVerified(tx,batch)).toBe(ms>0);
+        await tx.query('ROLLBACK TO SAVEPOINT disputed');
+      }
+    });
+  });
+});
+
 describe('P06-12F · exact residual settlement evidence in 043',()=>{
   beforeEach(async()=>{
     ({sb}=await freshWorld());
@@ -1102,11 +1299,10 @@ describe('P06-12F · exact residual settlement evidence in 043',()=>{
   });
 });
 
-it('preserves a populated 042 reservation through rollback and upgrade, then settles it once',async()=>{
+async function beforeUpgrade(file:string,run:(sql:string)=>Promise<void>) {
   const owner=await createRunDatabase();
   db=createPool(owner.url);
   const dir=new URL('../../src/db/migrations/',import.meta.url);
-  const file='043_subscription_payout_settlements.sql';
   try {
     await db.query('CREATE TABLE schema_migrations(id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
     for (const name of (await readdir(dir)).filter(n=>n.endsWith('.sql')&&n<file).sort()) {
@@ -1120,24 +1316,51 @@ it('preserves a populated 042 reservation through rollback and upgrade, then set
     sb=await createSandbox({pool:db,clock:new FakeClock('2026-12-07T15:00:00Z')});
     try {
       await setup();
-      const batch=await reserve([await cost()]);
-      const original=await query('SELECT * FROM payout_items');
-      const sql=await readFile(new URL(file,dir),'utf8');
-      await expect(withTx(db,async tx=>{
-        await tx.query(sql);
-        throw Error('synthetic interruption');
-      })).rejects.toThrow('synthetic interruption');
-      await expect(withTx(db,tx=>settle(tx,batch))).rejects.toThrow('payable already allocated to subscription');
-      expect(await query('SELECT * FROM payout_items')).toEqual(original);
-      expect((await migrate(db))[0]).toBe(file);
-      expect(await migrate(db)).toEqual([]);
-      await withTx(db,tx=>settle(tx,batch));
-      expect(await query('SELECT * FROM payout_items')).toEqual(original);
-      expect(await query('SELECT proceeds_minor FROM payout_settlement_lines')).toEqual([{proceeds_minor:201}]);
+      await run(await readFile(new URL(file,dir),'utf8'));
     } finally {await sb.app.close();}
   } finally {
     await db.end();
     if (process.env.KEEP_TEST_DB==='1') await retainRunDatabase(owner.dbName,owner);
     else await dropRunDatabase(owner.dbName,owner);
   }
+}
+
+it('preserves a populated 042 reservation through rollback and upgrade, then settles it once',async()=>{
+  const file='043_subscription_payout_settlements.sql';
+  await beforeUpgrade(file,async sql=>{
+    const batch=await reserve([await cost()]);
+    const original=await query('SELECT * FROM payout_items');
+    await expect(withTx(db,async tx=>{
+      await tx.query(sql);
+      throw Error('synthetic interruption');
+    })).rejects.toThrow('synthetic interruption');
+    await expect(withTx(db,tx=>settle(tx,batch))).rejects.toThrow('payable already allocated to subscription');
+    expect(await query('SELECT * FROM payout_items')).toEqual(original);
+    expect((await migrate(db))[0]).toBe(file);
+    expect(await migrate(db)).toEqual([]);
+    await withTx(db,tx=>settle(tx,batch));
+    expect(await query('SELECT * FROM payout_items')).toEqual(original);
+    expect(await query('SELECT proceeds_minor FROM payout_settlement_lines')).toEqual([{proceeds_minor:201}]);
+  });
+},120_000);
+
+it('P06-12T · preserves an activated 043 reservation through rollback, upgrade and replay',async()=>{
+  const file='045_subscription_order_changes.sql';
+  await beforeUpgrade(file,async sql=>{
+    const batch=await reserve([await changedSale(-300)]);
+    const original=await query('SELECT * FROM payout_items ORDER BY position');
+    expect(await withTx(db,tx=>changeVerified(tx,batch))).toBe(false);
+    await expect(withTx(db,async tx=>{
+      await tx.query(sql);
+      expect(await changeVerified(tx,batch)).toBe(true);
+      throw Error('synthetic interruption');
+    })).rejects.toThrow('synthetic interruption');
+    await expect(withTx(db,tx=>settle(tx,batch))).rejects.toThrow('unverified subscription payout correction');
+    expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+    expect((await migrate(db))[0]).toBe(file);
+    expect(await migrate(db)).toEqual([]);
+    await withTx(db,tx=>settle(tx,batch));
+    expect(await query('SELECT * FROM payout_items ORDER BY position')).toEqual(original);
+    expect(await query('SELECT proceeds_minor FROM payout_settlement_lines')).toEqual([{proceeds_minor:283}]);
+  });
 },120_000);
