@@ -12,6 +12,7 @@ import { bind, identity, locked, reserve, sent } from '../../../src/modules/ledg
 import { lockOrder } from '../../../src/modules/orders/repo';
 import { runDueJobs } from '../../../src/platform/jobs';
 import { FakePaymentProvider } from '../../../src/modules/payments/fake-provider';
+import { queueSettlement } from '../../../src/modules/payments/revision-settlement';
 import { moveCredit } from '../../../src/modules/operations/credit';
 import { inspectPayout, recordPayoutSignal, schedulePayout } from '../../../src/modules/ledger/payouts';
 import {
@@ -490,9 +491,13 @@ async function fund(orderId: string) {
   await tx(client => recordPayoutSignal(client, scope, {
     kind: 'available', payableId: id, reference: randomUUID(), observedAt: sb.clock.now(), amountMinor: 1918 }));
 }
-/** Both sides agree on another price for a paid order and the difference is charged or refunded. Then a STAND-IN for P03-08, which is
- * not built yet, activates the change. `post` writes the posting and the adjustment that docs/delivery/handoffs/P03-FIX-6.md asks for. */
+/** Both sides agree on another price for a paid order and the difference is charged or refunded. The worker makes it the agreement (P03-08). */
 async function changePrice(orderId: string, deltaMinor: number) {
+  const revisionId = await agreePrice(orderId, deltaMinor);
+  await drain(sb);
+  expect(await sql('SELECT state FROM order_revisions WHERE id=$1', [revisionId])).toEqual([{ state: 'activated' }]);
+}
+async function agreePrice(orderId: string, deltaMinor: number) {
   const ask = async (who: string, path: string, body: object) => {
     const response = await api(sb, who, 'POST', `/v1/orders/${orderId}${path}`, body);
     expect(response.status, JSON.stringify(response.body)).toBeLessThan(300);
@@ -501,6 +506,15 @@ async function changePrice(orderId: string, deltaMinor: number) {
   const { changeId } = await ask(P.buyer1, '/changes', { expectedVersion: 1, note: 'Synthetic change' });
   const { revisionId, version } = await ask(P.makerA, '/revisions', { expectedVersion: 1, changeId, deltaMinor });
   for (const who of [P.buyer1, P.makerA]) await ask(who, `/revisions/${revisionId}/votes`, { expectedVersion: version, decision: 'approve' });
+  return revisionId as string;
+}
+/** Written by hand, only for what P03-08 must never write: a change that is in force before its posting. The worker's own activation is
+ * lost. `post` writes the posting and the adjustment that docs/delivery/handoffs/P03-FIX-6.md asks for, later. */
+async function forgePrice(orderId: string, deltaMinor: number) {
+  const revisionId = await agreePrice(orderId, deltaMinor);
+  const [{ id: settlementId }] = await sql('SELECT id FROM revision_settlements WHERE revision_id=$1', [revisionId]);
+  await tx(client => queueSettlement(client, { id: settlementId, orderId }, 'activate', sb.clock.now(), sb.clock.now()));
+  await sql("UPDATE jobs SET status='done' WHERE operation_key=$1", [`revision.settle:${settlementId}:activate`]);
   await drain(sb);
   const [revision] = await sql('SELECT base_agreement, proposed_snapshot FROM order_revisions WHERE id=$1', [revisionId]);
   const [was, is] = [revision.base_agreement.totals, revision.proposed_snapshot.totals];
@@ -550,7 +564,7 @@ it.each([[300, 238], [-300, -238]])('shows a price change of %i cents in the nex
   await setupPayment(sb, P.buyer1);
   const orderId = await placeConfirmedOrder(sb, P.buyer1, {
     makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 });
-  await (await changePrice(orderId, deltaMinor))();
+  await changePrice(orderId, deltaMinor);
   const change = { orderId, amountMinor, reason: 'order_change', batchId: null };
   sb.clock.set('2026-12-08T15:00:00Z');
   await pages({ availableMinor: 0, lines: [{ state: 'pending' }], adjustments: [{ ...change, includedInPreview: false }] });
@@ -574,7 +588,7 @@ it('shows a price change that joins a later payout than its sale', async () => {
   await setupPayment(sb, P.buyer1);
   const orderId = await placeConfirmedOrder(sb, P.buyer1, {
     makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 });
-  const post = await changePrice(orderId, -300);
+  const post = await forgePrice(orderId, -300);
   await setupPayment(sb, P.buyer2);
   const later = { orderId: await placeConfirmedOrder(sb, P.buyer2, {
     makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120 }) };

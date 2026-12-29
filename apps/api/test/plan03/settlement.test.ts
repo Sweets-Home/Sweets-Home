@@ -12,7 +12,7 @@ import { settleAdmissions } from '../../src/modules/orders/checkout';
 import { lockOrder } from '../../src/modules/orders/repo';
 import { applyChargeSnapshot, getAttempt } from '../../src/modules/payments/attempts';
 import { applyRefundSnapshot, requestRefund } from '../../src/modules/payments/refunds';
-import { advanceSettlement, decideTopup } from '../../src/modules/payments/revision-settlement';
+import { advanceSettlement, decideTopup, queueSettlement } from '../../src/modules/payments/revision-settlement';
 import { accept, api, createSandbox, deliverEvent, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { FakeClock } from '../../src/platform/clock';
 import { CATALOG_IDS as C, SANDBOX_IDS, seedWorld, STOCK_IDS } from '../../src/sandbox/seed';
@@ -172,6 +172,15 @@ describe('P03-07 revision settlement', () => {
     expect(await expectStatus(vote(orderId, revision, P.makerA), 200)).toMatchObject({ state: 'settling' });
     return revision;
   }
+  /** STAND-IN for a stop just before P03-08 makes the paid change the agreement: that step's own job is lost. A later wake-up still does it. */
+  const notYetActive = async (orderId: string, revision: Row) => {
+    const { id } = await settlement(revision);
+    await withTx(db, (tx) => queueSettlement(tx, { id, orderId }, 'activate', sb.clock.now(), sb.clock.now()));
+    await db.query(`UPDATE jobs SET status = 'done' WHERE operation_key = $1`, [`revision.settle:${id}:activate`]);
+  };
+  /** The original sale after a change took effect: untouched, beside the invoices and the maker's adjustment of P03-08. */
+  const withChange = (before: Awaited<ReturnType<typeof original>>, adjustments: number) =>
+    ({ ...before, invoices: [expect.objectContaining({ version: 1 }), expect.objectContaining({ version: 2 })], adjustments: Array(adjustments).fill(expect.objectContaining({ reason: 'order_change' })) });
   const at = (orderId: string, revision: Row) => `/v1/orders/${orderId}/revisions/${revision.revisionId}`;
   const look = (orderId: string, revision: Row, person: string = P.buyer1) => expectStatus(call(person, 'GET', `${at(orderId, revision)}/settlement`), 200);
   const pay = (orderId: string, revision: Row, body: Row = {}, person: string | null = P.buyer1, key?: string) =>
@@ -276,8 +285,8 @@ describe('P03-07 revision settlement', () => {
       expect(await rows('SELECT payment_attempt_id, refund_reservation_id FROM revision_settlement_links WHERE settlement_id = $1', (await settlement(revision)).id))
         .toEqual([{ payment_attempt_id: paid.id, refund_reservation_id: null }]);
       expect(await journalOf(`capture:${paid.id}`)).toEqual({ kind: 'revision_topup', provider_ref: paid.provider_object_id, lines: { [ACCOUNTS.processorClearing]: 300, [ACCOUNTS.revisionUnapplied]: -300 } });
-      expect(await original(orderId)).toEqual(before);
-      expect(await revisionState(revision)).toBe('settling'); // P03-08 makes it the agreement
+      expect(await original(orderId)).toEqual(withChange(before, 1));
+      expect(await revisionState(revision)).toBe('activated'); // P03-08
       expect(await expectStatus(call(P.buyer1, 'GET', `/v1/operations/${pending.operationId}`), 200)).toMatchObject({ status: 'succeeded' });
 
       await deliverEvent(sb, 'charge.updated', paid.provider_object_id);
@@ -285,7 +294,7 @@ describe('P03-07 revision settlement', () => {
       await later(HOUR);
       expect(sb.fake.calls.createCharge).toHaveLength(sent + 1);
       expect(await topups(revision)).toHaveLength(1);
-      expect((await balances(orderId))[ACCOUNTS.revisionUnapplied]).toBe(-300);
+      expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.revisionUnapplied);
       expect(await financeAlerts(revision)).toEqual([]);
     });
 
@@ -320,8 +329,8 @@ describe('P03-07 revision settlement', () => {
       expect((await topups(revision)).map((a) => [a.attempt_no, a.status, a.payment_method_ref])).toEqual([[2, 'definite_failure', 'pm_fake_visa'], [3, 'succeeded', OTHER_CARD]]);
       expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
       await later(10 * MIN); // the time limit of the first decline
-      expect(await revisionState(revision)).toBe('settling');
-      expect(await original(orderId)).toEqual(before);
+      expect(await revisionState(revision)).toBe('activated');
+      expect(await original(orderId)).toEqual(withChange(before, 1));
     });
 
     it('ends the change after the second decline, frees the extra work and leaves the order as it was', async () => {
@@ -485,7 +494,7 @@ describe('P03-07 revision settlement', () => {
       await drain(sb);
       expect(await refundsOf(orderId)).toMatchObject([{ remedy_key: `return-capture:${first.id}`, amount_minor: 300, settled: true }]);
       expect(await look(orderId, revision)).toMatchObject({ state, returned: true });
-      expect((await balances(orderId))[ACCOUNTS.revisionUnapplied]).toBe(retried ? -300 : undefined);
+      expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.revisionUnapplied);
     });
 
     it('keeps the change when the first payment turns out to be paid while the customer may still try again', async () => {
@@ -606,6 +615,7 @@ describe('P03-07 revision settlement', () => {
       const orderId = await readyOrder();
       const paid = (await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}`), 200)).payment;
       const revision = await agreed(orderId, { deltaMinor: 300 });
+      await notYetActive(orderId, revision);
       const { operation_id: operationId } = await settlement(revision);
       const change = async (person: string) => (await expectStatus(call(person, 'GET', `/v1/orders/${orderId}`), 200)).change;
       for (const person of [P.buyer1, P.makerA]) {
@@ -633,6 +643,7 @@ describe('P03-07 revision settlement', () => {
       const charged = async () => (await expectStatus(call(P.buyer1, 'GET', `/v1/checkout-intents/${intent}`), 200)).orders.map((o: Row) => [o.totalMinor, o.chargedMinor]);
       expect(await charged()).toEqual([[1908, 1908]]);
       const revision = await agreed(orderId, { deltaMinor: 300 });
+      await notYetActive(orderId, revision);
       await drain(sb);
       expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
       expect(await charged()).toEqual([[1908, 1908]]);
@@ -657,8 +668,8 @@ describe('P03-07 revision settlement', () => {
       expect(await look(orderId, first)).toMatchObject({ state: 'failed', reason: 'payment_failed' });
       expect((await rows('SELECT attempt_no, amount_minor, status FROM payment_attempts WHERE seller_order_id = $1 ORDER BY 1', orderId)).map((a) => Object.values(a)))
         .toEqual([[1, 1908, 'succeeded'], [2, 300, 'definite_failure'], [3, 300, 'definite_failure'], [4, 200, 'succeeded']]);
-      expect((await balances(orderId))[ACCOUNTS.revisionUnapplied]).toBe(-200);
-      expect(await original(orderId)).toEqual(before);
+      expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.revisionUnapplied);
+      expect(await original(orderId)).toEqual(withChange(before, 1));
     });
 
     it('lists a settlement job that gave up to the staff of its own market', async () => {
@@ -683,7 +694,7 @@ describe('P03-07 revision settlement', () => {
       expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded', deltaMinor: 0, receipt: 'no_charge' });
       expect(await settlement(revision)).toMatchObject({ state: 'succeeded', journal_id: null, provider_ref: null });
       expect(await rows('SELECT 1 FROM revision_settlement_links WHERE seller_order_id = $1', orderId)).toEqual([]);
-      expect([await original(orderId), await balances(orderId), sb.fake.calls.createCharge.length, sb.fake.calls.createRefund.length]).toEqual(before);
+      expect([await original(orderId), await balances(orderId), sb.fake.calls.createCharge.length, sb.fake.calls.createRefund.length]).toEqual([withChange(before[0] as Awaited<ReturnType<typeof original>>, 0), ...before.slice(1)]);
       await refused(pay(orderId, revision), 409, 'nothing_to_pay');
     });
   });
@@ -700,14 +711,14 @@ describe('P03-07 revision settlement', () => {
       expect(refund).toMatchObject({ amount_minor: 300, credit_minor: 0, reason: 'order_change_reduction', status: 'settled', settled: true, payment_attempt_id: before.payment[0].id });
       expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
       expect(await journalOf(`revision:${revision.revisionId}`)).toMatchObject({ kind: 'revision_reduction', lines: { [ACCOUNTS.revisionUnapplied]: 300, [ACCOUNTS.refundObligation]: -300 } });
-      expect(await balances(orderId)).toMatchObject({ [ACCOUNTS.revisionUnapplied]: 300 });
+      expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.revisionUnapplied);
       expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.refundObligation);
-      expect(await original(orderId)).toEqual(before);
+      expect(await original(orderId)).toEqual(withChange(before, 1));
       const [sent] = await rows('SELECT provider_object_id FROM refunds WHERE reservation_id = $1', refund.id);
       await deliverEvent(sb, 'refund.updated', sent.provider_object_id);
       await later(HOUR);
       expect(await refundsOf(orderId)).toHaveLength(1);
-      expect(await revisionState(revision)).toBe('settling');
+      expect(await revisionState(revision)).toBe('activated');
     });
 
     it('sends a refund whose answer was lost only once', async () => {
@@ -832,6 +843,7 @@ describe('P03-07 revision settlement', () => {
     it('returns an extra payment that succeeded but never became part of the order', async () => {
       const orderId = await readyOrder();
       const revision = await agreed(orderId, { deltaMinor: 300 });
+      await notYetActive(orderId, revision);
       await drain(sb);
       expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
       const [attempt] = await topups(revision);
@@ -850,6 +862,7 @@ describe('P03-07 revision settlement', () => {
     it('tells Finance when the bank refuses to return an extra payment, and closes it once it is sent again', async () => {
       const orderId = await readyOrder();
       const revision = await agreed(orderId, { deltaMinor: 300 });
+      await notYetActive(orderId, revision);
       await drain(sb);
       sb.fake.scriptRefunds('fail');
       await handOver(orderId);
@@ -898,12 +911,14 @@ describe('P03-07 revision settlement', () => {
     it('asks Finance, once, when the original food was handed over after a refund for less food', async () => {
       const orderId = await readyOrder(2);
       const revision = await agreed(orderId, { ...boxes(1), deltaMinor: -1908 });
+      await notYetActive(orderId, revision);
       await drain(sb);
       expect(await look(orderId, revision)).toMatchObject({ state: 'succeeded' });
       await handOver(orderId);
       await drain(sb);
       const alerts = await financeAlerts(revision);
       expect(alerts[0].payload).toMatchObject({ reason: 'refunded_before_handover' });
+      expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.revisionUnapplied); // the lower price stands and is split (DL-52, P03-08)
       await later(HOUR);
       expect(await financeAlerts(revision)).toHaveLength(alerts.length);
       expect(await refundsOf(orderId)).toHaveLength(1);
@@ -977,11 +992,13 @@ describe('P03-07 revision settlement', () => {
         }
         const reduction = dropped ? 0 : -deltaMinor;
         const counted = who === 'maker' ? 4266 : departure === 'before' ? 450 : 0;
-        expect(await returned(orderId)).toBe(Math.max(reduction, counted));
+        // P03-08: paid before the cancellation it took effect, and the fee or the price in force comes on top. A discount after departure is split.
+        const active = when === 'before' && answer === 'paid' && !lessFoodLeft;
+        expect(await returned(orderId)).toBe(active && who === 'customer' ? reduction + counted : Math.max(reduction, counted));
         const left = await balances(orderId);
-        expect(left[ACCOUNTS.revisionUnapplied] ?? 0).toBe(Math.max(0, reduction - counted));
+        expect(left[ACCOUNTS.revisionUnapplied] ?? 0).toBe(active || counted === 0 ? 0 : Math.max(0, reduction - counted));
         expect(left).not.toHaveProperty(ACCOUNTS.refundObligation);
-        expect(await look(orderId, revision)).toMatchObject({ state: dropped || counted >= reduction ? 'failed' : 'succeeded' }); // counted in full: the change is closed
+        expect(await look(orderId, revision)).toMatchObject({ state: dropped || (!active && counted >= reduction) ? 'failed' : 'succeeded' }); // counted in full: the change is closed
       });
     });
 
@@ -994,8 +1011,8 @@ describe('P03-07 revision settlement', () => {
       expect(await returned(orderId)).toBe(given);
       expect(await topups(revision)).toEqual([]);
       expect(await look(orderId, revision)).toMatchObject({ state: given ? 'succeeded' : 'failed' });
-      expect((await balances(orderId))[ACCOUNTS.revisionUnapplied] ?? 0).toBe(given);
-      expect(await alertReasons(revision)).toEqual(given ? ['refunded_before_cancellation'] : []);
+      expect((await balances(orderId))[ACCOUNTS.revisionUnapplied] ?? 0).toBe(0); // the discount is split (P03-08)
+      expect(await alertReasons(revision)).toEqual([]);
     });
 
     it('gives everything back when the maker cancels after a refund for less food was dropped', async () => {
@@ -1050,6 +1067,8 @@ describe('P03-07 revision settlement', () => {
     it.each([['at once', 'failed'], ['at once', 'succeeded'], ['after a look-up', 'failed'], ['after a look-up', 'succeeded']] as const)('returns a first payment the bank corrected to paid while the second was open (order ends %s, second payment %s)', async (when, answer) => {
       const orderId = await readyOrder();
       const revision = await agreed(orderId, { ...boxes(2), deltaMinor: 1908 });
+      const active = when !== 'at once'; // the later look-up makes the change the agreement (P03-08); then only the second payment is one too many
+      if (!active) await notYetActive(orderId, revision);
       const extras = () => rows('SELECT state FROM revision_holds WHERE revision_id = $1', revision.revisionId);
       expect(await extras()).toEqual([{ state: 'held' }]);
       const first = await wronglyDeclined(revision);
@@ -1070,14 +1089,14 @@ describe('P03-07 revision settlement', () => {
       } finally { uncertain.mockRestore(); }
       // The order's end is enough: none of this waits for the second payment. A change that is not settling does not hold the payout.
       const back = async () => (await refundsOf(orderId)).map((r) => [r.payment_attempt_id, r.amount_minor, r.settled]).sort();
-      expect(await back()).toEqual([[first.id, 1908, true]]);
-      expect(await revisionState(revision)).toBe('failed');
-      expect(await extras()).toEqual([{ state: 'released' }]);
+      expect(await back()).toEqual(active ? [] : [[first.id, 1908, true]]);
+      expect(await revisionState(revision)).toBe(active ? 'activated' : 'failed');
+      expect(await extras()).toEqual([{ state: active ? 'committed' : 'released' }]);
       sb.fake.settleCharge(second.provider_object_id, answer);
       await deliverEvent(sb, 'charge.updated', second.provider_object_id);
       for (let i = 0; i < 4; i++) await later(12 * HOUR);
-      expect(await back()).toEqual([[first.id, 1908, true], ...(answer === 'succeeded' ? [[second.id, 1908, true]] : [])].sort());
-      expect(await look(orderId, revision)).toMatchObject({ state: 'failed', reason: 'order_ended', returned: true });
+      expect(await back()).toEqual([...(active ? [] : [[first.id, 1908, true]]), ...(answer === 'succeeded' ? [[second.id, 1908, true]] : [])].sort());
+      expect(await look(orderId, revision)).toMatchObject(active ? { state: 'succeeded' } : { state: 'failed', reason: 'order_ended', returned: true });
       expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.revisionUnapplied);
     });
 
@@ -1119,6 +1138,7 @@ describe('P03-07 revision settlement', () => {
     it.each(['failed', 'succeeded'] as const)('judges a settled change again when a later payment of it ends (%s), even if the order\'s own wake-up was lost', async (answer) => {
       const orderId = await readyOrder();
       const revision = await agreed(orderId, { deltaMinor: 300 });
+      await notYetActive(orderId, revision);
       const first = await wronglyDeclined(revision);
       sb.fake.scriptCharges('processing');
       await expectStatus(pay(orderId, revision), 202);
@@ -1141,6 +1161,7 @@ describe('P03-07 revision settlement', () => {
     it('counts a sent reduction against a cancellation by the maker', async () => {
       const orderId = await readyOrder();
       const revision = await agreed(orderId, { deltaMinor: -300 });
+      await notYetActive(orderId, revision);
       await drain(sb);
       await makerCancel(orderId);
       await drain(sb);
@@ -1176,6 +1197,7 @@ describe('P03-07 revision settlement', () => {
     it('counts a sent reduction against the delivery fee a customer gets back', async () => {
       const { orderId } = await deliveryOrder();
       const revision = await agreed(orderId, { deltaMinor: -300 });
+      await notYetActive(orderId, revision);
       await drain(sb);
       await expectStatus(command(orderId, 'cancel', P.buyer1), 200);
       await drain(sb);
@@ -1188,6 +1210,7 @@ describe('P03-07 revision settlement', () => {
     it('returns nothing more when the reduction was larger than the delivery fee, and tells Finance about the rest', async () => {
       const { orderId } = await deliveryOrder();
       const revision = await agreed(orderId, { deltaMinor: -800 });
+      await notYetActive(orderId, revision);
       await drain(sb);
       await expectStatus(command(orderId, 'cancel', P.buyer1), 200);
       await drain(sb);
@@ -1197,7 +1220,7 @@ describe('P03-07 revision settlement', () => {
       expect((await financeAlerts(revision))[0].payload).toMatchObject({ reason: 'refunded_before_cancellation' });
     });
 
-    it('asks Finance when a customer cancels after departure with a reduction already sent', async () => {
+    it('splits a reduction already sent when a customer cancels after departure', async () => {
       const { orderId } = await deliveryOrder();
       const revision = await agreed(orderId, { deltaMinor: -300 });
       await drain(sb);
@@ -1205,8 +1228,9 @@ describe('P03-07 revision settlement', () => {
       await expectStatus(command(orderId, 'cancel', P.buyer1), 200);
       await drain(sb);
       expect((await refundsOf(orderId)).map((r) => r.amount_minor)).toEqual([300]);
-      expect(await balances(orderId)).toMatchObject({ [ACCOUNTS.makerPayable]: -2180, [ACCOUNTS.revisionUnapplied]: 300 });
-      expect((await financeAlerts(revision))[0].payload).toMatchObject({ reason: 'refunded_before_cancellation' });
+      expect(await balances(orderId)).toMatchObject({ [ACCOUNTS.makerPayable]: -1942 });
+      expect(await balances(orderId)).not.toHaveProperty(ACCOUNTS.revisionUnapplied);
+      expect(await financeAlerts(revision)).toEqual([]);
     });
   });
 
@@ -1294,6 +1318,7 @@ describe('P03-07 revision settlement', () => {
       const terms = pick([{ deltaMinor: 301 }, { ...boxes(3), deltaMinor: 1908 }, { deltaMinor: -303 }, { deltaMinor: -1202 }, { ...boxes(1), deltaMinor: -1908 }, { ...boxes(1), deltaMinor: -1908 }]);
       const lessFood = 'lines' in terms && terms.deltaMinor < 0;
       const revision = await agreed(orderId, terms);
+      if (seed % 2 === 0) await notYetActive(orderId, revision); // half of them only take effect at a later wake-up, or never
       if (terms.deltaMinor > 0) sb.fake.scriptCharges(...[1, 2, 3].map(() => pick(['succeed', 'fail', 'requires_action', 'processing', 'processing', 'lost_response'] as const)));
       sb.fake.scriptRefunds(...[1, 2, 3].map(() => pick(['succeed', 'pending', 'pending', 'fail', 'fail', 'lost_response', 'lost_pending_response'] as const)));
       const log: string[] = [`${delivery ? 'delivery' : 'pickup'} ${JSON.stringify(terms)}`];
@@ -1413,7 +1438,13 @@ describe('P03-07 revision settlement', () => {
         const cancelled = order.cancel_reason as string | null;
         const fee = delivery ? 450 : 0;
         const deliveryReturned = cancelled === 'customer_delivery_cancel_before_dispatch' ? fee : 0;
-        const owed = cancelled === 'maker_canceled' ? 0 : total - Math.max(sent, deliveryReturned);
+        // P03-08: a change in force is the price, with the delivery fee on top of it. A discount that came too late for that is still split.
+        const state = await revisionState(revision);
+        const active = state === 'activated';
+        const applied = await rows('SELECT 1 FROM journals WHERE economic_event_key = $1', `revision-applied:${revision.revisionId}`);
+        const splitLate = !active && sent > 0 && (order.status === 'completed' || cancelled === 'customer_delivery_cancel_after_dispatch');
+        expect(applied).toHaveLength(active || splitLate ? 1 : 0);
+        const owed = cancelled === 'maker_canceled' ? 0 : active ? total + terms.deltaMinor - deliveryReturned : total - Math.max(sent, deliveryReturned);
         let atBank = 0;
         for (const a of attempts) if (a.provider_object_id && (await sb.fake.retrievePayment(a.provider_object_id)).status === 'succeeded') atBank += a.amount_minor;
         for (const r of await rows(`SELECT r.provider_object_id AS ref FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id WHERE rr.seller_order_id = $1 AND r.provider_object_id IS NOT NULL`, orderId)) {
@@ -1426,15 +1457,15 @@ describe('P03-07 revision settlement', () => {
         if ((order.status === 'completed' || cancelled === 'customer_delivery_cancel_after_dispatch') && terms.deltaMinor < 0 && !lessFood) expect(sent).toBe(-terms.deltaMinor);
         // Nothing is still open, and nothing waits without a documented reason.
         expect(attempts.filter((a) => ['processing', 'unknown', 'action_required'].includes(a.status))).toEqual([]);
-        const waiting = cancelled === 'maker_canceled' ? 0 : Math.max(0, sent - deliveryReturned);
+        const waiting = cancelled === 'maker_canceled' || active || splitLate ? 0 : Math.max(0, sent - deliveryReturned);
         const left = await balances(orderId);
         expect(left[ACCOUNTS.revisionUnapplied] ?? 0).toBe(waiting);
         expect(left).not.toHaveProperty(ACCOUNTS.refundObligation);
-        expect(await revisionState(revision)).toBe(waiting ? 'settling' : 'failed');
-        if (waiting) {
+        expect(state).toBe(active ? 'activated' : waiting || splitLate ? 'settling' : 'failed');
+        if (waiting || splitLate) {
           expect(settled).toMatchObject({ state: 'succeeded' });
           const reasons = await alertReasons(revision);
-          if (cancelled) expect(reasons).toContain('refunded_before_cancellation');
+          if (cancelled && (waiting || lessFood)) expect(reasons).toContain('refunded_before_cancellation');
           else if (lessFood) expect(reasons).toContain('refunded_before_handover');
         }
         expect(await rows(`SELECT kind, last_error FROM jobs WHERE status = 'dead' AND (payload->>'orderId' = $1 OR payload->>'settlementId' = $2)`, orderId, settled.id)).toEqual([]);

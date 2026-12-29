@@ -8,8 +8,9 @@ import { notify } from '../../platform/notifications';
 import { createOperation } from '../../platform/operations';
 import { appendOutbox } from '../../platform/outbox';
 import { getMakerByPerson } from '../catalog/makers';
+import { answerLeftovers, leftoversOf } from '../inventory/stock';
 import { releaseAndClose } from './lifecycle';
-import { getOrder, lockOrder, updateOrder, type OrderRow } from './repo';
+import { getOrder, lockOrder, revisionsReady, updateOrder, type OrderRow } from './repo';
 import { orderView } from './view';
 
 type MakerReply = { orderId: string; expectedVersion: number };
@@ -96,10 +97,41 @@ export const handleResponseExpiry: JobHandler = async (job, deps, lease) => {
   });
 };
 
+/**
+ * What became of the ready food that an agreed change left over: back on sale, or thrown away. One answer for each change, at any time, also
+ * after the order ended. It counts food and sells nothing, so a restricted maker may answer too.
+ */
+export async function answerLeftover(ctx: TxContext, input: { orderId: string; revisionId: string; disposition: 'return_to_stock' | 'waste' }): Promise<OrderRow> {
+  const { tx, actor, now } = ctx;
+  const order = await lockOrder(tx, input.orderId);
+  await requireMakerOrderAccess(tx, actor.personId, order); // not locked: nothing here depends on the maker's state, and stock is locked before makers
+  const known = await revisionsReady(tx) && (await tx.query('SELECT 1 FROM order_revisions WHERE id = $1 AND seller_order_id = $2', [input.revisionId, order.id])).rowCount;
+  if (!known) throw err.notFound('revision_not_found');
+  const { revisionId, disposition } = input;
+  const items = await answerLeftovers(tx, { sellerOrderId: order.id, revisionId, disposition, actorId: actor.personId, now });
+  await recordAudit(tx, {
+    actorId: actor.personId, action: 'order.change_leftover_answered', subjectType: 'order_revision', subjectId: revisionId, marketId: order.marketId,
+    after: { orderId: order.id, disposition, items }, at: now,
+  });
+  return order;
+}
+
+/** The questions about left-over food that the maker has not answered, one for each change. */
+async function openLeftovers(db: Queryable, orderId: string) {
+  const open: { revisionId: string; version: number; items: { listingId: string; title: string; quantity: number }[] }[] = [];
+  for (const { revisionId, version, disposition, listingId, title, quantity } of await leftoversOf(db, orderId)) {
+    if (disposition) continue;
+    if (open.at(-1)?.revisionId !== revisionId) open.push({ revisionId, version, items: [] });
+    open.at(-1)!.items.push({ listingId, title, quantity });
+  }
+  return open;
+}
+
 export async function makerOrderView(db: Queryable, order: OrderRow, now: Date) {
   const view = await orderView(db, order, 'maker', now);
   if (order.status === 'maker_pending' && !responseOpen(order, now)) view.nextActions = [];
-  return view;
+  const leftovers = await openLeftovers(db, order.id);
+  return leftovers.length ? { ...view, leftovers } : view;
 }
 
 export async function listMakerQueue(db: Queryable, makerId: string, now: Date) {

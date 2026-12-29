@@ -256,9 +256,10 @@ describe('mixed sandbox purchase', () => {
     expect((await api(sb, P.buyer1, 'GET', settlement)).body).toMatchObject({ state: 'succeeded', deltaMinor: 300 });
     expect(sb.fake.calls.createCharge.map(c => c.amountMinor)).toEqual([3816, 1620, 300]);
     expect(await wallet()).toMatchObject({ availableMinor: 1800, spentMinor: 500 });
-    await complete(id); // the change is not the agreement yet, so the extra payment goes back to the card
+    await complete(id); // the change is the agreement (P03-08), so the extra payment is part of the price
     await drain(sb);
-    expect(sb.fake.calls.createRefund.map(r => r.amountMinor)).toEqual([300]);
+    expect(await rows('SELECT state FROM order_revisions')).toEqual([{ state: 'activated' }]);
+    expect(sb.fake.calls.createRefund).toEqual([]);
     expect(await wallet()).toMatchObject({ availableMinor: 1800, spentMinor: 500 });
     expect(await accountBalance(sb.deps.pool, ACCOUNTS.revisionUnapplied)).toBe(0);
   });

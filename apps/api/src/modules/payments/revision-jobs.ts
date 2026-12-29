@@ -1,16 +1,17 @@
 import { isDeepStrictEqual } from 'node:util';
 import { addMs } from '@sah/domain';
 import { z } from 'zod';
-import { withTx } from '../../db/pool';
+import { withTx, type Queryable } from '../../db/pool';
 import { accepted, command, query, requirePerson } from '../../http/command';
 import { err } from '../../platform/errors';
-import { RetryLater, type JobHandler, type JobLease } from '../../platform/jobs';
+import { enqueueJob, RetryLater, type JobHandler, type JobLease } from '../../platform/jobs';
 import type { RouteModule } from '../../routes';
 import type { AppDeps } from '../../worker-deps';
+import { revisionsReady } from '../orders/repo';
 import { chargeMismatch, getAttempt, markAttemptUnknown, mayBlockKey, transmitAndApply, type AttemptRow } from './attempts';
 import { chargeLease } from './jobs';
 import type { PaymentActionRead } from './provider';
-import { advanceSettlement, changePaymentAction, completeChangePaymentAction, payDifference, readSettlement, reviewSettlement } from './revision-settlement';
+import { advanceSettlement, changePaymentAction, completeChangePaymentAction, payDifference, queueSettlement, readSettlement, reviewSettlement } from './revision-settlement';
 
 // P03-07 · The worker and the routes of a change's settlement. What may happen is decided in revision-settlement.ts.
 
@@ -44,6 +45,28 @@ export const handleRevisionReview: JobHandler = async (job, jobDeps, claim) => {
   if (attempt.status === 'unknown' && mayBlockKey(attempt, deps.payments.createReplayWindowMs, addMs(deps.clock.now(), REVIEW_AGAIN_MS))) {
     throw new RetryLater('extra payment not found yet', REVIEW_AGAIN_MS);
   }
+};
+
+/**
+ * Changes that are paid and did not take effect: settled before P03-08 was installed, or stopped by a fault. Every worker asks for this when
+ * it starts. It only wakes them; each one is decided in its own job, as always, so asking twice or from several workers changes nothing.
+ */
+export const queueRevisionBacklog = (db: Queryable, now: Date, run: string, batch = 100, after: string | null = null) =>
+  enqueueJob(db, { kind: 'revision.backlog', operationKey: `revision.backlog:${run}:${after ?? 'start'}`, payload: { run, batch, after }, dueAt: now, now });
+
+const backlogPayload = z.strictObject({ run: z.string().min(1), batch: z.int().min(1).max(1000), after: z.uuid().nullable() });
+export const handleRevisionBacklog: JobHandler = async (job, deps, lease) => {
+  const { run, batch, after } = backlogPayload.parse(job.payload);
+  await lease.withLease(async (tx) => {
+    if (!await revisionsReady(tx)) return;
+    const now = deps.clock.now();
+    const { rows } = await tx.query<{ id: string; orderId: string }>(
+      `SELECT s.id, s.seller_order_id AS "orderId" FROM revision_settlements s JOIN order_revisions r ON r.id = s.revision_id
+       WHERE s.state = 'succeeded' AND r.state = 'settling' AND ($1::uuid IS NULL OR s.id > $1)
+         AND NOT EXISTS (SELECT 1 FROM journals j WHERE j.economic_event_key = 'revision-applied:' || r.id) ORDER BY s.id LIMIT $2`, [after, batch]);
+    for (const settlement of rows) await queueSettlement(tx, settlement, `backlog:${run}`, now, now);
+    if (rows.length === batch) await queueRevisionBacklog(tx, now, run, batch, rows[batch - 1].id);
+  });
 };
 
 const PayBody = z.strictObject({ expectedVersion: z.int().positive(), paymentMethodRef: z.string().trim().min(1).max(255) });

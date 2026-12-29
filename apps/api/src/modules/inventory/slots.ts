@@ -2,6 +2,7 @@ import type { Queryable, Tx } from '../../db/pool';
 import { recordAudit } from '../../platform/audit';
 import { err } from '../../platform/errors';
 import { requireOwnMaker } from '../catalog/makers';
+import { sellRevisionStock } from './stock';
 import type { Actor } from '../identity/actor';
 
 /** P03-02: the maker calendar, dated shared capacity slots and the hold primitives that P03-03 and P03-06 call. */
@@ -629,6 +630,39 @@ export async function secureRevisionHolds(tx: Tx, input: { revisionId: string; n
     if (taken.rowCount !== 1) throw err.conflict('extras_unavailable');
   }
   await tx.query(`UPDATE revision_holds SET state = 'held', resolved_at = NULL, expires_at = NULL WHERE revision_id = $1 AND state IN ('held', 'released')`, [input.revisionId]);
+}
+
+/**
+ * The change takes effect: exactly the extras it needs, all still held, become the order's. False when any is missing or differs, and then
+ * nothing is changed. The caller has locked them, together with everything else the order holds.
+ */
+export async function commitRevisionExtras(tx: Tx, input: {
+  revisionId: string; sellerOrderId: string; now: Date; slots: readonly { slotId: string; units: number }[]; stock: readonly { stockItemId: string; units: number }[];
+}): Promise<boolean> {
+  const held = await liveRevisionHolds(tx, input.revisionId);
+  const needed = [...input.slots.map(({ slotId, units }) => `${slotId}:${units}`), ...input.stock.map(({ stockItemId, units }) => `${stockItemId}:${units}`)].sort();
+  if (JSON.stringify(held.map((hold) => `${hold.slotId ?? hold.stockItemId}:${hold.units}`).sort()) !== JSON.stringify(needed)) return false;
+  await tx.query(`UPDATE revision_holds SET state = 'committed', expires_at = NULL, resolved_at = $2 WHERE revision_id = $1 AND state = 'held'`, [input.revisionId, input.now]);
+  for (const { slotId, units } of input.slots) {
+    await tx.query('UPDATE capacity_slots SET held = held - $2, committed = committed + $2, version = version + 1, updated_at = $3 WHERE id = $1', [slotId, units, input.now]);
+  }
+  await sellRevisionStock(tx, { ...input, items: input.stock });
+  return true;
+}
+
+/** Less work than was agreed before: the order keeps `units` in its slot and the rest is free again. The caller has locked the slot. */
+export async function setCommittedWork(tx: Tx, { order, units, now }: { order: { id: string; makerId: string; marketId: string; customerId: string }; units: number; now: Date }): Promise<void> {
+  const release = async (table: 'slot_holds' | 'revision_holds') => (await tx.query<{ slotId: string; units: number }>(
+    `UPDATE ${table} SET state = 'released', resolved_at = $2 WHERE seller_order_id = $1 AND state = 'committed' AND slot_id IS NOT NULL RETURNING slot_id AS "slotId", units`, [order.id, now])).rows;
+  const freed = [...await release('slot_holds'), ...await release('revision_holds')];
+  if (new Set(freed.map((hold) => hold.slotId)).size !== 1) throw new Error('a dated order must have its work in one slot');
+  const [{ slotId }] = freed;
+  if (units > 0) {
+    await tx.query(`INSERT INTO slot_holds (slot_id, seller_order_id, maker_id, market_id, units, state, actor_id, created_at, resolved_at) VALUES ($1, $2, $3, $4, $5, 'committed', $6, $7, $7)`,
+      [slotId, order.id, order.makerId, order.marketId, units, order.customerId, now]);
+  }
+  await tx.query('UPDATE capacity_slots SET committed = committed - $2, version = version + 1, updated_at = $3 WHERE id = $1',
+    [slotId, freed.reduce((sum, hold) => sum + hold.units, 0) - units, now]);
 }
 
 /** Gives back what a proposal still holds. Returns the number of holds released; releasing twice releases nothing. */

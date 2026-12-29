@@ -3,8 +3,9 @@ import type { Queryable } from '../../db/pool';
 import { deliveryProgress, START_DELIVERY } from '../fulfillment/pricing';
 import { paymentSummary } from '../payments/summary';
 import { pendingChange } from './amendments';
+import { itemsInForce, termsInForce } from './invoices';
 import { datedInfo, reservationView } from './preorder';
-import { getOrderItems, type OrderRow } from './repo';
+import type { OrderRow } from './repo';
 
 export type Viewer = 'customer' | 'maker';
 
@@ -32,7 +33,9 @@ export function nextActions(order: OrderRow, viewer: Viewer, now: Date): string[
 }
 
 export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, now: Date) {
-  const items = await getOrderItems(db, order.id);
+  // The agreement in force: the order as it was bought, or as the last change that took effect left it.
+  const inForce = await termsInForce(db, order);
+  const items = await itemsInForce(db, order, inForce);
   const maker = (await db.query(`SELECT public_name AS "publicName", locality FROM makers WHERE id = $1`, [order.makerId])).rows[0];
   const showPickup = order.method !== 'delivery' && viewer === 'customer' && (order.status === 'confirmed' || order.status === 'completed');
   const pickup = showPickup
@@ -61,15 +64,15 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     ...(reservation ? { reservation } : {}),
     ...(order.terms?.quote ? { quote: { inquiryId: order.terms.quote.inquiryId, quoteId: order.terms.quote.quoteVersionId, version: order.terms.quote.version } } : {}),
     dispatchedAt: order.dispatchedAt ?? null,
-    ...(order.terms?.fulfillment ? { fulfillment: order.terms.fulfillment } : {}),
+    ...(order.terms?.fulfillment ? { fulfillment: { ...order.terms.fulfillment, ...(inForce ? { address: inForce.terms.address, feeMinor: inForce.totals.deliveryMinor } : {}) } } : {}),
     ...(delivery ? { delivery } : {}),
     ...(change ? { change } : {}),
     currency: order.currency,
-    items: items.map(({ stockItemId: _s, ...rest }) => rest),
+    items,
     totals: {
       netProductMinor: order.netProductMinor, serviceFeeMinor: order.serviceFeeMinor, deliveryMinor: order.deliveryMinor,
-      taxMinor: order.taxMinor, totalMinor: order.totalMinor,
-      ...(viewer === 'maker' ? { commissionMinor: order.commissionMinor, makerPayableMinor: order.makerPayableMinor } : {}),
+      taxMinor: order.taxMinor, totalMinor: order.totalMinor, ...inForce?.totals,
+      ...(viewer === 'maker' ? { commissionMinor: inForce?.commissionMinor ?? order.commissionMinor, makerPayableMinor: inForce?.makerPayableMinor ?? order.makerPayableMinor } : {}),
     },
     deadlines: { bufferEndsAt: order.bufferEndsAt, responseDeadlineAt: order.responseDeadlineAt, retryDeadlineAt: order.retryDeadlineAt },
     payment: await paymentSummary(db, order.id, viewer === 'customer'),

@@ -14,6 +14,7 @@ import {
   acceptSubscriptionQuote, collectRenewalEarnings, confirmSubscriptionFunding, enrollSubscription,
   materializeRenewal, previewSubscriptionFunding,
 } from '../../src/modules/payments/subscriptions';
+import { queueSettlement } from '../../src/modules/payments/revision-settlement';
 import { FakeClock } from '../../src/platform/clock';
 import { accept, api, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type ApiResponse, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
@@ -75,11 +76,20 @@ async function agree(orderId: string, deltaMinor = -300) {
   for (const actor of [buyer1, makerA]) {
     await ok(api(sb, actor, 'POST', base + '/revisions/' + revisionId + '/votes', { expectedVersion: version, decision: 'approve' }));
   }
+  // The process stops before the change takes effect, until `applyChange` asks for it: its own wake-up is lost.
+  const { rows: [{ id }] } = await sb.deps.pool.query('SELECT id FROM revision_settlements WHERE revision_id=$1', [revisionId]);
+  await tx(c => queueSettlement(c, { id, orderId }, 'activate', sb.clock.now(), sb.clock.now()));
+  await sb.deps.pool.query("UPDATE jobs SET status='done' WHERE operation_key=$1", [`revision.settle:${id}:activate`]);
+  await drain(sb); // the money moves before the handover, so the split is a step of its own
 }
+/** The wake-up at the end of the order is lost too, so a discount that was paid back is not posted yet. */
+const stopBeforePosting = (orderId: string) => sb.deps.pool.query(
+  "UPDATE jobs SET status='done' WHERE status='ready' AND operation_key LIKE 'revision.settle:%:order:%' AND payload->>'orderId'=$1", [orderId]);
 
 async function earn(orderId: string, buyer: string) {
   const { code } = await ok(api(sb, buyer, 'GET', `/v1/orders/${orderId}/handoff-code`));
   await ok(api(sb, makerA, 'POST', `/v1/orders/${orderId}/handoffs/code`, { code }));
+  await stopBeforePosting(orderId);
   await drain(sb);
   const { rows: [sale] } = await sb.deps.pool.query('SELECT id,amount_minor FROM payables WHERE seller_order_id=$1', [orderId]);
   expect(sale.amount_minor).toBe(1512);
@@ -90,9 +100,22 @@ async function earn(orderId: string, buyer: string) {
   return { payableId, amountMinor: 1512, offsetMinor: 0, availabilityRef };
 }
 
-// Test-only P03-08 stand-in from P03-FIX-6. Each order in this fixture has just one
+/** The real activation of P03-08. Returns its adjustment. */
+async function applyChange(orderId: string, state: 'settling' | 'activated' = 'settling') {
+  const { rows: [change] } = await sb.deps.pool.query(`SELECT r.id,s.id AS settlement,s.state FROM order_revisions r
+    JOIN revision_settlements s ON s.revision_id=r.id WHERE r.seller_order_id=$1 AND r.state='settling'`, [orderId]);
+  expect(change.state).toBe('succeeded');
+  await tx(c => queueSettlement(c, { id: change.settlement, orderId }, 'asked', sb.clock.now(), sb.clock.now()));
+  await drain(sb);
+  expect((await sb.deps.pool.query('SELECT state FROM order_revisions WHERE id=$1', [change.id])).rows).toEqual([{ state }]);
+  const { rows } = await sb.deps.pool.query('SELECT id FROM maker_adjustments WHERE adjustment_key=$1', ['revision-applied:' + change.id]);
+  expect(rows).toHaveLength(1);
+  return rows[0].id as string;
+}
+
+// Written by hand, only for what the real activation must never write. Each order in this fixture has just one
 // $3 change, split into $2.38 maker, $0.45 commission and $0.17 service fee.
-async function applyChange(orderId: string, mode: 'priceOnly' | 'wrongSplit' | 'activate' | 'unposted' | 'late' = 'priceOnly') {
+async function forgeChange(orderId: string, mode: 'wrongSplit' | 'unposted' | 'late') {
   return tx(async c => {
     await lockOrder(c, orderId);
     const { rows: [change] } = await c.query(`SELECT r.id,r.delta_minor,s.state FROM order_revisions r
@@ -102,7 +125,7 @@ async function applyChange(orderId: string, mode: 'priceOnly' | 'wrongSplit' | '
     expect(Math.abs(change.delta_minor)).toBe(300);
     const now = sb.clock.now();
     const sign = Math.sign(change.delta_minor);
-    if (mode === 'activate' || mode === 'unposted') {
+    if (mode === 'unposted') {
       const { rows: [original] } = await c.query(`INSERT INTO order_invoices(seller_order_id,maker_id,market_id,
         customer_id,version,lines,currency,net_product_minor,service_fee_minor,delivery_minor,tax_minor,total_minor,
         delta_minor,issued_at,created_at) VALUES($1,$2,$3,$4,1,'[]','USD',1800,108,0,0,1908,0,$5,$5) RETURNING id`,
@@ -117,7 +140,7 @@ async function applyChange(orderId: string, mode: 'priceOnly' | 'wrongSplit' | '
         1908 + change.delta_minor, change.delta_minor, now]);
       await c.query('UPDATE order_agreements SET active_invoice_version=2,updated_at=$2 WHERE seller_order_id=$1', [orderId, now]);
       await c.query("UPDATE order_revisions SET state='activated',resolved_at=$2 WHERE id=$1", [change.id, now]);
-      if (mode === 'unposted') return;
+      return;
     }
     const economicEventKey = 'revision-applied:' + change.id;
     const makerDelta = sign * (mode === 'wrongSplit' ? 237 : 238);
@@ -179,7 +202,7 @@ describe('P06-12G · subscription earnings after an order discount', () => {
     const orderId = await box(buyer1);
     await agree(orderId, delta);
     await drain(sb);
-    const id = await applyChange(orderId, 'activate');
+    const id = await applyChange(orderId, 'activated');
     if (delta < 0) expect(await earnings()).toBeNull();
     const sale = await earn(orderId, buyer1);
     expect((await evidence(orderId)).adjustments).toMatchObject([{ adjustmentId: id, settledOrderChange: true }]);
@@ -191,7 +214,7 @@ describe('P06-12G · subscription earnings after an order discount', () => {
     await agree(orderId);
     await drain(sb);
     // Simulate the historical gap in P03-FIX-6. The real writer must activate and post atomically.
-    await applyChange(orderId, 'unposted');
+    await forgeChange(orderId, 'unposted');
     const sale = await earn(orderId, buyer1);
     const other = await earn(await box(buyer2), buyer2);
     const collect = await renewal();
@@ -199,7 +222,7 @@ describe('P06-12G · subscription earnings after an order discount', () => {
     sb.clock.set(clock.now().toISOString());
     sb.clock.advance(1);
     clock.advance(1);
-    const id = await applyChange(orderId, 'late');
+    const id = await forgeChange(orderId, 'late');
     expect((await evidence(orderId)).adjustments).toMatchObject([{ adjustmentId: id, amountMinor: -238, settledOrderChange: true }]);
     expect(await proof()).toBeNull();
   });
@@ -209,7 +232,7 @@ describe('P06-12G · subscription earnings after an order discount', () => {
     const orderId = await box(buyer1);
     await agree(orderId);
     await earn(orderId, buyer1);
-    await applyChange(orderId, 'wrongSplit');
+    await forgeChange(orderId, 'wrongSplit');
     expect((await evidence(orderId)).adjustments).toMatchObject([{ backed: true, settledOrderChange: false }]);
     expect(await earnings()).toBeNull();
   });
@@ -234,6 +257,7 @@ describe('P06-12G · subscription earnings after an order discount', () => {
       const { rows: [{ version }] } = await sb.deps.pool.query('SELECT version FROM seller_orders WHERE id=$1', [orderId]);
       await ok(api(sb, actor, 'POST', `/v1/orders/${orderId}/${action}`, { expectedVersion: version }));
     }
+    await stopBeforePosting(orderId);
     await drain(sb);
     await applyChange(orderId);
     const { payables, adjustments } = await evidence(orderId);

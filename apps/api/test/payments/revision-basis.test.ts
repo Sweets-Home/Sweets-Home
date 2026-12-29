@@ -9,6 +9,7 @@ import { projectQualification } from '../../src/modules/ledger/tiers/events';
 import { classify, lockOrder } from '../../src/modules/ledger/tiers/qualification';
 import { moveCredit } from '../../src/modules/operations/credit';
 import { enableSandboxCommission } from '../../src/modules/payments/commission-snapshot';
+import { queueSettlement } from '../../src/modules/payments/revision-settlement';
 import { accept, api, checkoutOne, deliverEvent, drain, getOrderAs, placeConfirmedOrder,
   releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as catalog, SANDBOX_IDS } from '../../src/sandbox/seed';
@@ -23,6 +24,12 @@ describe('P05-07D settled reductions without activation', () => {
   let sb: Sandbox;
   const tx = <T>(fn: (c: Tx) => Promise<T>) => withTx(sb.deps.pool, fn);
   const rows = async (sql: string, args: unknown[] = []) => (await sb.deps.pool.query(sql, args)).rows;
+  /** STAND-IN for a stop just before P03-08 makes the paid change the agreement: that step's own job is lost. */
+  const notYetActive = async () => {
+    const [{ id, order_id: orderId }] = await rows('SELECT id, seller_order_id AS order_id FROM revision_settlements');
+    await tx(c => queueSettlement(c, { id, orderId }, 'activate', sb.clock.now(), sb.clock.now()));
+    await rows("UPDATE jobs SET status='done' WHERE operation_key LIKE 'revision.settle:%:activate'");
+  };
   const classifySale = (id: string) => tx(async c => classify(c, await lockOrder(c, id), sb.clock.now()));
   const preview = () => tx(c => previewBenefits(c, week, sb.clock));
   const project = (event: string) => tx(c => projectQualification(c, sb.clock, event));
@@ -122,6 +129,8 @@ describe('P05-07D settled reductions without activation', () => {
 
   it.each(['ordered', 'reversed'])('uses the DL-52 product once before handover with %s event delivery', async mode => {
     const id = await agreed('food');
+    const active = mode === 'ordered'; // once with the change in force (P03-08), once handed over before that
+    if (!active) await notYetActive();
     await drain(sb);
     const refund = await settled();
     sb.clock.advance(1000);
@@ -133,8 +142,9 @@ describe('P05-07D settled reductions without activation', () => {
     expect((await preview()).applications).toMatchObject([{ orderId: id, retainedBasisMinor: 1800 }]);
     expect(await rows("SELECT payload->>'delta' AS delta FROM outbox WHERE event_type='qualification.changed'"))
       .toEqual([{ delta: '1' }]);
-    expect(await rows('SELECT state FROM order_revisions')).toEqual([{ state: 'settling' }]);
+    expect(await rows('SELECT state FROM order_revisions')).toEqual([{ state: active ? 'activated' : 'settling' }]);
     expect(await rows('SELECT net_product_minor FROM seller_orders')).toEqual([{ net_product_minor: 3600 }]);
+    if (active) return;
     await rows(`INSERT INTO audit_events(actor_kind,action,subject_type,subject_id,market_id,after,reason,at)
       SELECT actor_kind,action,subject_type,subject_id,market_id,after,reason,at FROM audit_events
       WHERE action='order.change_settlement_review' AND reason='refunded_before_handover'`);
@@ -281,7 +291,7 @@ describe('P05-07D settled reductions without activation', () => {
 
   it.each(['food', 'topup'] as const)('leaves the original basis intact for dropped or compensated %s', async kind => {
     const id = await agreed(kind);
-    if (kind === 'food') sb.fake.scriptRefunds('fail');
+    if (kind === 'food') sb.fake.scriptRefunds('fail'); else await notYetActive();
     await drain(sb);
     const completion = await complete(id);
     await drain(sb);

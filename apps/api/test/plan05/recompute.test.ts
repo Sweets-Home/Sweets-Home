@@ -404,7 +404,9 @@ describe('P05-10 historical tier corrections', () => {
     const [revision] = await rows(`INSERT INTO order_revisions(seller_order_id,maker_id,market_id,customer_id,version,
       base_version,base_agreement,proposed_snapshot,currency,delta_minor,terms_digest,policy_version,deadline_at,
       state,actor_id,created_at,resolved_at)
-      VALUES($1,$2,$3,$4,2,1,'{}','{}','USD',0,repeat('d',64),'fixture',$5,'activated',$6,$7,$8) RETURNING id`,
+      SELECT $1,$2,$3,$4,2,1,terms,terms,'USD',0,repeat('d',64),'fixture',$5::timestamptz,'activated',$6::uuid,$7::timestamptz,$8::timestamptz
+      FROM (SELECT jsonb_build_object('lines','[]'::jsonb,'address',o.terms->'fulfillment'->'address','totals',jsonb_build_object('productMinor',o.net_product_minor,
+        'serviceFeeMinor',o.service_fee_minor,'deliveryMinor',o.delivery_minor,'taxMinor',o.tax_minor,'totalMinor',o.total_minor)) AS terms FROM seller_orders o WHERE o.id=$1) agreed RETURNING id`,
     [id, makerId, pilot, p.buyer1, at(-5), p.makerA, at(-20), at(-10)]);
     await db.query(`INSERT INTO revision_settlements(revision_id,seller_order_id,market_id,currency,amount_minor,
       operation_key,state,created_at,updated_at,settled_at)

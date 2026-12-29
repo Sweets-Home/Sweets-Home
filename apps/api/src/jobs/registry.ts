@@ -58,3 +58,7 @@ Object.assign(jobHandlers, {
 import { handleRevisionReview, handleRevisionSettle } from '../modules/payments/revision-jobs';
 
 Object.assign(jobHandlers, { 'revision.settle': handleRevisionSettle, 'revision.review': handleRevisionReview });
+
+import { handleRevisionBacklog } from '../modules/payments/revision-jobs';
+
+Object.assign(jobHandlers, { 'revision.backlog': handleRevisionBacklog });
