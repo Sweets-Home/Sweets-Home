@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T13:48:03.082Z",
+  "updatedAt": "2026-12-29T14:21:10.371Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -78,6 +78,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T13:48:03.082Z",
       "evidence": "Same builder and branch; adds reconciliation/money-trail.ts for one condition"
+    },
+    {
+      "id": "hana-p06-12y-334-01a2bad0",
+      "ownerToken": "hana-p06-12y-334-01a2bad0-owner",
+      "ticketId": "P06-12Y-QA334",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12Y-QA334",
+      "employeeId": "hana",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29h-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12y-334/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T14:21:10.371Z",
+      "task": "P0 independent QA #333 35dd0d10f7abaa582e7c6e08915e97a50081fb40, #331 f7da988df233d44df413294905cac390d65cd454, #332 1ff15a2acff4bdd486ea7d2362f593bff65b4c31 vs updated #334 main 355cf2721402456fbd62e7bfe64615cb6b3c9eb1. Verify candidate trees, signed changes and clock behavior after reschedule change, no partial dispatch, PG16 synthetic. Report verdict to Atlas. Human approval and founder merge remain.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
   ],
   "releases": [
