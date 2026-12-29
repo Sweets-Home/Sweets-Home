@@ -282,12 +282,34 @@ export async function recheckResidualReservation(tx: Tx, batchId: string, accoun
   const ready = await tx.query(`
     WITH sales AS (
       SELECT p.seller_order_id AS id FROM payout_items i JOIN payables p ON p.id=i.payable_id WHERE i.batch_id=$1
+    ), timeline AS (
+      -- manual_refund_disputed checks outcomes and balances over all history.
+      -- Before relying on a win or credit, prove every fact was already due
+      -- and came after its own charge and opening. Sequence breaks clock ties.
+      SELECT a.status='succeeded' AND a.dispatched_at BETWEEN a.created_at AND a.resolved_at
+          AND a.resolved_at=j.posted_at AND j.provider_ref=a.provider_object_id
+          AND a.resolved_at<=o.completed_at AND o.completed_at<=$2
+          AND CASE WHEN a.revision_settlement_id IS NULL THEN j.kind='capture' AND a.resolved_at=o.confirmed_at
+            ELSE j.kind='revision_topup' AND a.created_at>=o.confirmed_at END AS funded,
+        e.sequence IS NULL OR (
+          btrim(e.event->>'disputeRef')<>'' AND first_value(e.event->>'kind') OVER (
+            PARTITION BY a.id,e.event->>'disputeRef' ORDER BY e.sequence)='dispute'
+          AND e.recorded_at BETWEEN lag(e.recorded_at,1,o.completed_at) OVER (
+            PARTITION BY a.id ORDER BY e.sequence) AND $2
+          AND (e.journal_id IS NULL OR movement.posted_at=e.recorded_at)
+        ) AS timely
+      FROM sales s JOIN seller_orders o ON o.id=s.id JOIN payment_attempts a ON a.seller_order_id=o.id
+      LEFT JOIN journals j ON j.economic_event_key='capture:'||a.id AND j.seller_order_id=o.id
+      LEFT JOIN payout_recovery_events e ON e.payment_attempt_id=a.id AND e.event->>'kind' IN ('dispute','balance','decision')
+      LEFT JOIN journals movement ON movement.id=e.journal_id
+      WHERE a.status='succeeded' OR e.sequence IS NOT NULL
     ), sealed AS (
       SELECT a.seller_order_id,a.reason,a.adjustment_key FROM payout_items i
       JOIN maker_adjustments a ON a.id=i.adjustment_id WHERE i.batch_id=$1
     )
     SELECT FROM payout_batches b WHERE b.id=$1 AND b.run_at<=$2
       AND NOT EXISTS (SELECT FROM payout_executions x WHERE x.allocation_id=b.id)
+      AND NOT EXISTS (SELECT FROM timeline WHERE (funded AND timely) IS NOT TRUE)
       -- PostgreSQL observations can be more precise than a JavaScript Date.
       AND NOT EXISTS (SELECT FROM payout_destinations d
         WHERE (d.maker_id,d.market_id,d.currency)=(b.maker_id,b.market_id,b.currency) AND d.observed_at>$2)

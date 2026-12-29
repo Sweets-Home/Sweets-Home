@@ -179,6 +179,117 @@ describe('P06-12D · refund evidence between a frozen batch and a new provider s
       return {part,whole,batch,id:batch.batchId};
     }
 
+    describe('P06-12Y · recovery chronology',()=>{
+      async function dispute(side='partial') {
+        const {id,part,whole}=await mixed();
+        const sellerOrderId=(side==='partial'?part:whole).order;
+        const [sale]=await query(`SELECT a.id,a.provider_object_id,o.completed_at
+          FROM payment_attempts a JOIN seller_orders o ON o.id=a.seller_order_id
+          WHERE a.seller_order_id=$1 AND a.status='succeeded' AND a.revision_settlement_id IS NULL`,[sellerOrderId]);
+        const charge={...scope,account,sellerOrderId,paymentAttemptId:sale.id,chargeRef:sale.provider_object_id};
+        const base={actor:founderA,disputeRef:randomUUID()};
+        const open={...base,kind:'dispute',id:randomUUID(),amountMinor:100,deadline:'2027-02-15T05:00:00Z',
+          reason:'synthetic',evidenceRef:randomUUID()} as const;
+        const won={...base,kind:'decision',id:randomUUID(),outcome:'won',replaces:null,evidenceRef:randomUUID()} as const;
+        const movement=(type:'debit'|'credit')=>({...base,kind:'balance',type,id:randomUUID(),
+          amountMinor:100,balanceRef:randomUUID()} as const);
+        const apply=(event:Parameters<typeof applyRecovery>[2])=>withTx(db,tx=>applyRecovery(tx,charge,event,now));
+        const receipt=await check(id);
+        return {id,receipt,charge,open,won,movement,apply,completedAt:sale.completed_at as Date};
+      }
+
+      it.each(['partial','whole'])('does not use a future win on the %s sale',async side=>{
+        const {id,receipt,open,won,apply}=await dispute(side);
+        await apply(open);
+        await expect(check(id)).rejects.toThrow();
+        const before=now();
+        sb.clock.advance(1);
+        await apply(won);
+        expect(await check(id)).toEqual(receipt);
+        await expect(withTx(db,tx=>recheckResidualReservation(tx,id,account,()=>before))).rejects.toThrow();
+        expect(await query('SELECT 1 FROM payout_executions')).toEqual([]);
+      });
+
+      it('waits for a balance return and recognizes it only when due',async()=>{
+        const {id,charge,receipt,open,won,movement,apply}=await dispute('whole');
+        await apply(open);
+        await apply(movement('debit'));
+        await apply(won);
+        await expect(check(id)).rejects.toThrow();
+        const held=await db.connect();
+        try {
+          await held.query('BEGIN');
+          await applyRecovery(held,charge,movement('credit'),()=>new Date(+now()+1));
+          const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() pid');
+          const pending=check(id).catch(e=>e);
+          await blockedBy(pid,'%seller_orders%');
+          await held.query('COMMIT');
+          const result=await pending;
+          sb.clock.advance(1);
+          expect(await check(id)).toEqual(receipt);
+          expect(result).toBeInstanceOf(Error);
+        } finally {await held.query('ROLLBACK');held.release();}
+      });
+
+      it.each(['win','balance','pre-handoff'])('rejects invalid %s timing even after all timestamps pass',async mode=>{
+        const {id,open,won,movement,apply,completedAt}=await dispute();
+        const run=now();
+        if (mode==='pre-handoff') sb.clock.set(new Date(+completedAt-1).toISOString());
+        else sb.clock.advance(1);
+        await apply(open);
+        if (mode==='balance') await apply(movement('debit'));
+        if (mode==='win') sb.clock.advance(-1);
+        await apply(won);
+        if (mode==='balance') {
+          sb.clock.advance(-1);
+          await apply(movement('credit'));
+        }
+        sb.clock.set(new Date(+run+2).toISOString());
+        await expect(check(id)).rejects.toThrow();
+      });
+
+      it('accepts a tied win and balanced return in append order',async()=>{
+        const {id,receipt,open,won,movement,apply}=await dispute();
+        await apply(open);
+        await apply(movement('debit'));
+        await apply(won);
+        await apply(movement('credit'));
+        expect(await check(id)).toEqual(receipt);
+      });
+
+      it.each(['future','inverted','orphan'])('checks decision chronology at database precision, %s',async mode=>{
+        const {id,receipt,open,won,apply,charge}=await dispute();
+        if (mode!=='orphan') await apply(open);
+        // The application clock has only millisecond precision.
+        await query(`INSERT INTO payout_recovery_events(event_id,payment_attempt_id,seller_order_id,currency,
+          actor_id,recorded_at,event,proof) VALUES($1,$2,$3,'USD',$4,$5::timestamptz+$6::interval,$7,'{}')`,
+          [won.id,charge.paymentAttemptId,charge.sellerOrderId,founderA,now(),
+            mode==='future'?'1 microsecond':'-1 microsecond',won]);
+        await expect(check(id)).rejects.toThrow();
+        sb.clock.advance(1);
+        if (mode==='future') expect(await check(id)).toEqual(receipt);
+        else await expect(check(id)).rejects.toThrow();
+      });
+
+      it.each(['partial','whole'])('requires the exact resolved charge before handoff on the %s sale',async side=>{
+        const {id,charge,receipt}=await dispute(side);
+        await withTx(db,async tx=>{
+          for (const mode of ['future','drift','early','missing']) {
+            await tx.query('SAVEPOINT original');
+            await tx.query(`UPDATE payment_attempts SET resolved_at=CASE $2::text
+              WHEN 'future' THEN $3::timestamptz+interval '1 microsecond'
+              WHEN 'drift' THEN resolved_at+interval '1 microsecond'
+              WHEN 'early' THEN dispatched_at-interval '1 microsecond'
+              WHEN 'missing' THEN NULL END WHERE id=$1`,[charge.paymentAttemptId,mode,now()]);
+            await tx.query('SET CONSTRAINTS ALL IMMEDIATE');
+            await expect(recheckResidualReservation(tx,id,account,now)).rejects.toThrow();
+            await tx.query('ROLLBACK TO original');
+          }
+          expect(await recheckResidualReservation(tx,id,account,now)).toEqual(receipt);
+        });
+      });
+    });
+
     it('reads only the E2 remainder when the first of two sales is fully consumed',async()=>{
       const bill=await issue(await enroll());
       const first=await sell(900);
