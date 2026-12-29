@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T02:33:51.119Z",
+  "updatedAt": "2026-12-29T02:34:54.903Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,6 +76,29 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T02:33:35.113Z",
       "task": "P0 verify #318 and new main, integrate main into #319, obtain fresh independent QA and continue P06-12. No activation. Rule 6 applies.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "lina-p06-12l-29d-01a2bad0",
+      "ownerToken": "lina-p06-12l-29d-01a2bad0-owner",
+      "ticketId": "P06-12L-QA29D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12L-QA29D",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29b-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12l-29d/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T02:34:54.903Z",
+      "task": "P0 financial review of updated #319 4c49b1f5a793e457ef859d781835cf3d615c636c on merged #318 5aace834c6d95c1ba7a79ee2e0a6c47d72a25fee. Verify exact diff, client statements, four prior findings and clock transitions in isolated PG16. No activation, report and surrender.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
