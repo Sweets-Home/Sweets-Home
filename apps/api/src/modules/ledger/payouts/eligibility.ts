@@ -119,35 +119,41 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope, cohort: string[], mode: 
   return { ids: unpaid.filter(p => candidates.has(p.orderId)).map(p => p.orderId), historical: new Set(unpaid.filter(p => p.historical).map(p => p.orderId)) };
 }
 
+// The desk includes frozen positions that are absent from a new proposal.
+// Both reads use the locked sales and their own observation time.
+export const chargeTimeline = `
+  -- manual_refund_disputed checks outcomes and balances over all history.
+  -- Before relying on a win or credit, prove every fact was already due
+  -- and came after its own charge and opening. Sequence breaks clock ties.
+  SELECT a.seller_order_id, a.status='succeeded' AND a.dispatched_at BETWEEN a.created_at AND a.resolved_at
+      AND a.resolved_at=j.posted_at AND j.provider_ref=a.provider_object_id
+      AND a.resolved_at<=o.completed_at AND o.completed_at<=o.as_of
+      AND CASE WHEN a.revision_settlement_id IS NULL THEN j.kind='capture' AND a.resolved_at=o.confirmed_at
+        ELSE j.kind='revision_topup' AND a.created_at>=o.confirmed_at END AS funded,
+    e.sequence IS NULL OR (
+      btrim(e.event->>'disputeRef')<>'' AND first_value(e.event->>'kind') OVER (
+        PARTITION BY a.id,e.event->>'disputeRef' ORDER BY e.sequence)='dispute'
+      AND e.recorded_at BETWEEN lag(e.recorded_at,1,o.completed_at) OVER (
+        PARTITION BY a.id ORDER BY e.sequence) AND o.as_of
+      AND (e.journal_id IS NULL OR movement.posted_at=e.recorded_at)
+    ) AS timely
+  FROM payment_attempts a JOIN charge_sales o ON o.id=a.seller_order_id
+  LEFT JOIN journals j ON j.economic_event_key='capture:'||a.id AND j.seller_order_id=o.id
+  LEFT JOIN payout_recovery_events e ON e.payment_attempt_id=a.id AND e.event->>'kind' IN ('dispute','balance','decision')
+  LEFT JOIN journals movement ON movement.id=e.journal_id
+  -- For a frozen partial also prove the underlying charges without disputes.
+  WHERE e.sequence IS NOT NULL OR (o.verify_all AND a.status='succeeded')`;
+
 export async function sources(
   tx: Tx, scope: PayoutScope, orderIds: string[], now: Date, cutoffAt: Date, batchId: string | null = null,
   verifyAllCharges = false,
 ) {
   const args = scopeArgs(scope);
   const { rows: payables } = await tx.query<Payable>(
-    `WITH timeline AS (
-      -- manual_refund_disputed checks outcomes and balances over all history.
-      -- Before relying on a win or credit, prove every fact was already due
-      -- and came after its own charge and opening. Sequence breaks clock ties.
-      SELECT a.seller_order_id, a.status='succeeded' AND a.dispatched_at BETWEEN a.created_at AND a.resolved_at
-          AND a.resolved_at=j.posted_at AND j.provider_ref=a.provider_object_id
-          AND a.resolved_at<=o.completed_at AND o.completed_at<=$6
-          AND CASE WHEN a.revision_settlement_id IS NULL THEN j.kind='capture' AND a.resolved_at=o.confirmed_at
-            ELSE j.kind='revision_topup' AND a.created_at>=o.confirmed_at END AS funded,
-        e.sequence IS NULL OR (
-          btrim(e.event->>'disputeRef')<>'' AND first_value(e.event->>'kind') OVER (
-            PARTITION BY a.id,e.event->>'disputeRef' ORDER BY e.sequence)='dispute'
-          AND e.recorded_at BETWEEN lag(e.recorded_at,1,o.completed_at) OVER (
-            PARTITION BY a.id ORDER BY e.sequence) AND $6
-          AND (e.journal_id IS NULL OR movement.posted_at=e.recorded_at)
-        ) AS timely
-      FROM payment_attempts a JOIN seller_orders o ON o.id=a.seller_order_id
-      LEFT JOIN journals j ON j.economic_event_key='capture:'||a.id AND j.seller_order_id=o.id
-      LEFT JOIN payout_recovery_events e ON e.payment_attempt_id=a.id AND e.event->>'kind' IN ('dispute','balance','decision')
-      LEFT JOIN journals movement ON movement.id=e.journal_id
-      -- For a frozen partial also prove the underlying charges without disputes.
-      WHERE a.seller_order_id=ANY($4::uuid[]) AND (e.sequence IS NOT NULL OR ($7::boolean AND a.status='succeeded'))
-    )
+    `WITH charge_sales AS (
+      SELECT id,confirmed_at,completed_at,$6::timestamptz AS as_of,$7::boolean AS verify_all
+      FROM seller_orders WHERE id=ANY($4::uuid[])
+    ), timeline AS (${chargeTimeline})
     SELECT p.id AS "payableId", p.seller_order_id AS "orderId", p.status,
        p.amount_minor AS "amountMinor", p.eligible_at AS "eligibleAt",
        EXISTS (SELECT 1 FROM journals j JOIN postings t ON t.journal_id=j.id
@@ -246,7 +252,7 @@ export async function inspectPayout(
   return inspectLockedPayout(tx, scope, runDate, clock, await lockPayoutScope(tx, scope), account);
 }
 
-/** Internal read only. Existing public and desk previews stay whole-sale only. */
+/** Internal preview shared by the explicit Finance run and the statement algorithm. */
 export async function inspectSubscriptionPayout(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string,
 ) {
@@ -257,7 +263,7 @@ type Preview = Awaited<ReturnType<typeof payoutCandidates>>;
 
 // Renewal checks may wait on other records. Confirm the exact positions
 // afterwards, including the absence of allocations on every whole companion.
-async function matchesPositions(tx: Tx, scope: PayoutScope, available: Payable[]) {
+async function matchesPositions(tx: Tx, scope: PayoutScope, available: Payable[], at: Date) {
   const invalid = await tx.query(`
     SELECT FROM jsonb_to_recordset($4::jsonb) AS item(id uuid,amount int,ids uuid[])
     LEFT JOIN payables p ON p.id=item.id AND p.maker_id=$1 AND p.currency=$3
@@ -267,12 +273,18 @@ async function matchesPositions(tx: Tx, scope: PayoutScope, available: Payable[]
       FROM subscription_allocations a WHERE a.payable_id=item.id
     ) slices
     WHERE o.id IS NULL OR item.ids IS DISTINCT FROM slices.ids
+      -- A fully released allocation fence needs review before a new run.
+      -- A partial release never restores any of the consumed slices.
+      OR (item.ids IS NOT NULL AND NOT EXISTS (
+        SELECT FROM payout_signals h WHERE h.payable_id=p.id AND h.kind='hold'
+          AND h.reference IN (SELECT 'subscription-allocation:'||id FROM unnest(item.ids) id)
+          AND NOT EXISTS (SELECT FROM payout_signals r WHERE r.hold_ref=h.reference AND r.observed_at<=$5)))
       OR item.amount<=0 OR item.amount+slices.used<>p.amount_minor
       OR EXISTS (SELECT FROM payout_items i WHERE i.payable_id=item.id)
       OR subscription_source_already_paid(item.id)
     LIMIT 1`, [...scopeArgs(scope), JSON.stringify(available.map(p => ({
       id: p.payableId, amount: p.amountMinor, ids: p.subscriptionAllocationIds,
-    })))]);
+    }))), at]);
   return !invalid.rowCount;
 }
 
@@ -288,7 +300,7 @@ export async function payoutDecision(
   const partial = view.available.some(p => p.subscriptionAllocationIds);
   if (!partial && !await unallocated(tx, view.available.map(p => p.payableId))) return null;
   const window = await allocationWindow(tx, scope, view.cycle, { now: clock }, account);
-  if (partial && (!account || !window || !await matchesPositions(tx, scope, view.available))) return null;
+  if (partial && (!account || !window || !await matchesPositions(tx, scope, view.available, view.now))) return null;
   if (window && purpose === 'preview') checkWindow(window, clock());
   return window;
 }

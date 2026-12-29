@@ -9,7 +9,7 @@ import { fakeSandboxEnabled } from '../../../sandbox/offset-clock';
 import type { AppDeps } from '../../../worker-deps';
 import { lockActorAuthority } from '../../identity/actor';
 import { uuid } from '../../orders/validation';
-import { inspectPayout, type PayoutScope } from '../payouts';
+import { inspectSubscriptionPayout, type PayoutScope } from '../payouts';
 
 const request = z.strictObject({
   makerId: uuid,
@@ -65,7 +65,7 @@ async function requireDue(deps: AppDeps, scope: PayoutScope, runDate: string) {
   // An early start must not silently reserve a future batch. At the exact
   // run instant both bridge windows are open. Later starts need a prior seal.
   const { runAt } = sealed ?? await withTx(deps.pool, tx =>
-    inspectPayout(tx, scope, runDate, () => deps.clock.now(), deps.payments.account));
+    inspectSubscriptionPayout(tx, scope, runDate, () => deps.clock.now(), deps.payments.account));
   if (deps.clock.now() < runAt) throw err.conflict('payout_not_due');
 }
 
@@ -77,7 +77,7 @@ async function startOrSchedule(deps: AppDeps, personId: string, binding: Binding
   const bridge = sandboxBatchPayouts(deps, new FakePayoutProvider(account));
   const original = { grantId: binding.grantId, expiresAt: binding.expiresAt ? new Date(binding.expiresAt) : null };
   if (input.action === 'start') await requireDue(deps, scope, input.runDate);
-  const batch = await bridge.schedule(personId, scope, input.runDate, undefined, original);
+  const batch = await bridge.scheduleWithResiduals(personId, scope, input.runDate, undefined, original);
   if (!batch || batch.offsetRef || batch.offsetMinor) throw err.conflict('payout_not_eligible');
 
   // One server-generated UUID per sealed batch. The initial operation is
@@ -87,7 +87,7 @@ async function startOrSchedule(deps: AppDeps, personId: string, binding: Binding
     if (deps.clock.now() < batch.runAt) throw err.conflict('payout_not_due');
     const queued = await deps.pool.query(
       'SELECT 1 FROM payout_execution_commands WHERE allocation_id=$1 AND replaces IS NULL', [batch.batchId]);
-    if (!queued.rowCount) await bridge.queue(personId, { allocationId: batch.batchId, attemptId, replaces: null }, original);
+    if (!queued.rowCount) await bridge.start(personId, batch.batchId, original);
   }
 
   return withTx(deps.pool, async tx => {

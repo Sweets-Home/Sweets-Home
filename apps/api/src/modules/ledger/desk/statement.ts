@@ -2,7 +2,7 @@ import type { Tx } from '../../../db/pool';
 import { DomainError, err } from '../../../platform/errors';
 import { orderChangeReason } from '../../reconciliation/money-trail';
 import { nextPayoutWindow, payoutWindow, type CycleVersion, type PayoutScope } from '../payouts';
-import { payoutCandidates, payoutDecision } from '../payouts/eligibility';
+import { chargeTimeline, payoutCandidates, payoutDecision } from '../payouts/eligibility';
 import { scopeArgs } from '../payouts/inputs';
 import { checkWindow } from '../payouts/subscription-cycle';
 import { frozenPayables } from '../recovery/evidence';
@@ -20,11 +20,16 @@ interface Payable {
 
 async function payables(tx: Tx, scope: PayoutScope, account: string, now: Date) {
   return (await tx.query<Payable>(
-    `SELECT p.id AS "payableId", o.id AS "orderId", p.status, p.amount_minor AS "amountMinor",
+    `WITH charge_sales AS (
+       SELECT id,confirmed_at,completed_at,$5::timestamptz AS as_of,false AS verify_all
+       FROM seller_orders WHERE maker_id=$1 AND market_id=$2 AND currency=$3
+     ), timeline AS (${chargeTimeline})
+     SELECT p.id AS "payableId", o.id AS "orderId", p.status, p.amount_minor AS "amountMinor",
        f.amount_minor AS "frozenMinor", p.eligible_at AS "eligibleAt", i.batch_id AS "batchId", h.held, h.review_at AS "reviewAt",
        j.id IS NOT NULL AS "paidJournal", g.payout_ref AS "paidRef",
-       EXISTS (SELECT 1 FROM payment_attempts a WHERE a.seller_order_id=o.id
-         AND a.status='succeeded' AND manual_refund_disputed(a.id)) AS dispute
+       (EXISTS (SELECT 1 FROM payment_attempts a WHERE a.seller_order_id=o.id
+         AND a.status='succeeded' AND manual_refund_disputed(a.id))
+        OR o.id IN (SELECT seller_order_id FROM timeline WHERE (funded AND timely) IS NOT TRUE)) AS dispute
      FROM payables p JOIN seller_orders o ON o.id=p.seller_order_id
      LEFT JOIN payout_items i ON i.payable_id=p.id
      LEFT JOIN ${frozenPayables} f ON f.batch_id=i.batch_id AND f.payable_id=p.id
@@ -101,7 +106,7 @@ async function schedule(tx: Tx, scope: PayoutScope, market: Market, clock: () =>
     if (nextCycle && nextCycle.effectiveAt <= at) throw err.conflict('payout_subscription_changed');
     return at;
   };
-  const preview = await payoutCandidates(tx, scope, window.runDate, cycleClock, market, account);
+  const preview = await payoutCandidates(tx, scope, window.runDate, cycleClock, market, account, 'withResiduals');
   if (preview.cycle.version !== cycle.version) throw err.conflict('payout_subscription_changed');
   const validity = await payoutDecision(tx, scope, clock, account, preview, 'preview');
   return { ...plan, preview, reason: null, validity };
@@ -148,9 +153,10 @@ async function readStatement(
   const eligibility = new Map(preview?.lines.map(line => [line.payableId, line]));
   const lines = sources.map(p => {
     const batch = p.batchId ? byId.get(p.batchId) : null;
+    const check = eligibility.get(p.payableId);
     if (p.batchId && (!batch || p.frozenMinor === null)) throw err.conflict('payout_evidence_mismatch');
     const common = { payableId: p.payableId, orderId: p.orderId, eligibleAt: p.eligibleAt,
-      amountMinor: p.frozenMinor ?? (p.status === 'reversed' ? 0 : p.amountMinor), reviewAt: p.reviewAt,
+      amountMinor: p.frozenMinor ?? (p.status === 'reversed' ? 0 : check?.amountMinor ?? p.amountMinor), reviewAt: p.reviewAt,
       batchId: p.batchId, providerRef: batch?.providerRef ?? p.paidRef, ...arrival };
     if (batch) return { ...common, state: batch.state, reason: batch.reason, nextAction: batch.nextAction };
     if (p.paidRef) return { ...common, state: 'paid', reason: null, nextAction: null };
@@ -158,8 +164,10 @@ async function readStatement(
     if (p.paidJournal || p.dispute) {
       return { ...common, state: 'held', reason: 'reconciliation', nextAction: 'finance_review' };
     }
-    if (p.held) return { ...common, state: 'held', reason: 'financial_hold', nextAction: 'review_hold' };
-    const check = eligibility.get(p.payableId);
+    // Only a proven residual has already excluded its exact allocation holds.
+    if (p.held && !check?.subscriptionAllocationIds) {
+      return { ...common, state: 'held', reason: 'financial_hold', nextAction: 'review_hold' };
+    }
     const state = check?.state ?? 'pending';
     if (state === 'available' && validity === null) {
       return { ...common, state: 'held', reason: 'reconciliation', nextAction: 'finance_review' };

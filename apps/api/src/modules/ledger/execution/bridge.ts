@@ -5,13 +5,13 @@ import type { AppDeps } from '../../../worker-deps';
 import { lockActorAuthority } from '../../identity/actor';
 import { selectSigningGrant } from '../../operations/approval-signatures';
 import { schedulePayout, type PayoutScope } from '../payouts';
-import { bindBatch, dispatchBatch, lockSources, offsetSource } from '../payouts/batch';
+import { bindBatch, dispatchBatch, dispatchResidualBatch, lockSources, offsetSource } from '../payouts/batch';
 import { lockPayoutScope } from '../payouts/inputs';
 import { verifyDispatchEvidence, verifyResidualReservation, verifyWindow } from '../payouts/subscription-cycle';
 import { applyRecovery, reserveOffset, type RecoveryScope } from '../recovery';
-import { fakeRef, FakePayoutProvider } from './fake';
+import { fakeRef, FakePayoutProvider, type PayoutCommand } from './fake';
 import { sandboxPayouts, type BoundPayoutGrant, type PrepareSettlement } from './index';
-import { requirePayout } from './store';
+import { requirePayout, residualCommand } from './store';
 
 export { recordPayoutDestination } from '../payouts/batch';
 export interface ScheduledOffset {
@@ -83,13 +83,24 @@ function settlement(clock: () => Date): PrepareSettlement {
 export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider) {
   const clock = () => deps.clock.now();
   const account = deps.payments.account;
-  const operations = sandboxPayouts(deps, async (tx, id) => {
+  const { queueResidual, ...operations } = sandboxPayouts(deps, async (tx, id) => {
     await verifyDispatchEvidence(tx,id,account,deps.clock);
     const batch=await dispatchBatch(tx, id, account, clock);
     await verifyWindow(tx,id,account);
     return batch;
-  },
-    provider, settlement(clock));
+  }, provider, settlement(clock), async (tx, { request, worker, clock: current }) => {
+    const { allocationId: id, attemptId, replaces } = request;
+    const { rows: [scope] } = await tx.query<PayoutScope>(`
+      SELECT maker_id AS "makerId",market_id AS "marketId",currency FROM payout_batches WHERE id=$1`, [id]);
+    requirePayout(scope, 'Unknown payout batch');
+    await lockPayoutScope(tx, scope);
+    // A replacement must prove the original command before proposing a
+    // successor. The worker must instead prove its own exact queued job.
+    const pending = await residualCommand(tx, id, worker ? attemptId : replaces ?? attemptId, account, current());
+    if (worker || replaces) requirePayout(pending && pending.replaces === (worker ? replaces : null),
+      'Missing residual command');
+    return dispatchResidualBatch(tx, id, account, current, pending);
+  });
 
   async function authorize(tx: Tx, personId: string, marketId: string, original?: BoundPayoutGrant) {
     requirePayout(isSandboxEnvironment(deps.config.APP_ENV) && deps.config.RESTORE_FENCE !== '1' &&
@@ -114,8 +125,15 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
         return reserveOffset(c, offset.scope, { id, authorizationRef, amountMinor, refundId, actor: personId }, input, clock);
       } : undefined, account,check=>{finalCheck=check;},mode);
       if (batch) {
-        if (mode === 'withResiduals') await verifyResidualReservation(tx,batch.batchId,account,!!finalCheck);
-        else await verifyWindow(tx,batch.batchId,account);
+        if (mode === 'withResiduals') {
+          const id = batch.batchId;
+          const pending = !finalCheck && original ? await residualCommand(tx, id, id, account, clock()) : undefined;
+          await verifyResidualReservation(tx, id, account, !!finalCheck, pending);
+          if (pending) {
+            const sealed = await lockSources(tx, id, account, clock, false);
+            requirePayout(sealed.itemsDigest === pending.itemsDigest, 'Changed residual payout items');
+          }
+        } else await verifyWindow(tx,batch.batchId,account);
         const stored = await offsetSource(tx, { ...scope, ...batch }, account);
         const expected = stored && { scope: stored.scope, id: batch.offsetRef, authorizationRef: stored.authorizationRef,
           amountMinor: batch.offsetMinor, refundId: stored.refundId };
@@ -129,8 +147,20 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
     });
   }
 
-  // Only an explicit internal Finance call may select remainders. The run
-  // route and worker keep their existing whole-sale and dispatch behavior.
+  // Only the Finance run binds an initial partial command. Its immutable
+  // membership selects the path. Generic queue and schedule stay whole only.
+  async function start(personId: string, id: string, original: BoundPayoutGrant) {
+    const partial = await deps.pool.query(
+      'SELECT FROM payout_items WHERE batch_id=$1 AND subscription_allocation_ids IS NOT NULL LIMIT 1', [id]);
+    const queue = partial.rowCount ? queueResidual : operations.queue;
+    return queue(personId, { allocationId: id, attemptId: id, replaces: null }, original);
+  }
+
+  async function replaceResidual(personId: string, input: PayoutCommand) {
+    requirePayout(input.replaces === input.allocationId, 'Invalid residual replacement');
+    return queueResidual(personId, input);
+  }
+
   return { ...operations, schedule: schedule.bind(null, 'whole'),
-    scheduleWithResiduals: schedule.bind(null, 'withResiduals') };
+    scheduleWithResiduals: schedule.bind(null, 'withResiduals'), start, replaceResidual };
 }

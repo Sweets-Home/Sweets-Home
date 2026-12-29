@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
-import { FinancePayouts, MakerPayouts } from '@sah/contracts';
+import { FinancePayouts, MakerPayouts, QueuedPayoutRun, ScheduledPayoutRun } from '@sah/contracts';
+import { runDueJobs } from '../../src/platform/jobs';
 import { migrate } from '../../src/db/migrate';
 import { createRunDatabase, dropRunDatabase, retainRunDatabase } from '../helpers/run-db';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +14,7 @@ import { digest } from '../../src/platform/idempotency';
 import { sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import { subscriptionPayoutResiduals, subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
 import { requestRefund } from '../../src/modules/payments/refunds';
-import { bindBatch, lockSources } from '../../src/modules/ledger/payouts/batch';
+import { bindBatch, lockSources, recordPayoutDestination, recheckResidualReservation } from '../../src/modules/ledger/payouts/batch';
 import * as store from '../../src/modules/ledger/execution/store';
 import { FakePayoutProvider, fakeRef } from '../../src/modules/ledger/execution/fake';
 import { applyRecovery, reserveOffset } from '../../src/modules/ledger/recovery';
@@ -495,6 +496,211 @@ describe('P06-12L · maker and Finance statements for frozen remainders',()=>{
       clock.set('2027-02-01T14:00:00Z');
       sb.clock.set(clock.now().toISOString());
     };
+
+    describe('P06-12Z · explicit Finance remainder runs',()=>{
+      const request=(action:'schedule'|'start',key:string=randomUUID(),person:string=founderA)=>
+        api(sb,person,'POST','/v1/ops/payout-runs',{action,makerId,runDate},{idempotencyKey:key});
+      const destination=()=>withTx(db,tx=>recordPayoutDestination(tx,scope,{provider:'fake',environment:'test',
+        account,destination:'fake_a',reference:randomUUID(),observedAt:sb.clock.now(),verified:true}));
+      const tick=async(provider:FakePayoutProvider)=>{
+        sb.clock.advance(300001);
+        await runDueJobs(sb.deps,sandboxBatchPayouts(sb.deps,provider).handlers);
+      };
+      const commands=()=>query('SELECT attempt_id,replaces FROM payout_execution_commands ORDER BY queued_at');
+
+      async function charge(order:string,extra:boolean) {
+        const [attempt]=await query(`SELECT id,provider_object_id FROM payment_attempts WHERE seller_order_id=$1
+          AND status='succeeded' AND (revision_settlement_id IS NOT NULL)=$2`,[order,extra]);
+        const original={...scope,sellerOrderId:order,account,paymentAttemptId:attempt.id,chargeRef:attempt.provider_object_id};
+        const disputeRef=randomUUID();
+        return (fact:'dispute'|'debit'|'won'|'credit',delay=0)=>withTx(db,tx=>{
+          const base={actor:founderA,id:randomUUID(),disputeRef};
+          return applyRecovery(tx,original,fact==='dispute'
+            ? {...base,kind:fact,amountMinor:100,deadline:'2027-02-15T05:00:00Z',reason:'synthetic',evidenceRef:randomUUID()}
+            : fact==='won' ? {...base,kind:'decision',outcome:fact,replaces:null,evidenceRef:randomUUID()}
+            : {...base,kind:'balance',type:fact,amountMinor:100,balanceRef:randomUUID()},
+          ()=>new Date(+sb.clock.now()+delay));
+        });
+      }
+
+      it.each([300,-300])('keeps both pages held until the exact credit return on a %i change',async delta=>{
+        const part=await changedSale(delta);
+        await sell(900);
+        const saved=(await schedule())!;
+        run();
+        await destination();
+        const read=()=>withTx(db,tx=>recheckResidualReservation(tx,saved.batchId,account,()=>sb.clock.now()));
+        const proof=await read();
+        const apply=await charge(part.order,delta>0);
+        await apply('dispute');
+        await apply('debit');
+        await apply('won');
+        await apply('credit',1);
+        await expect(read()).rejects.toThrow();
+        for(const p of await views()) {
+          expect.soft(p.batches[0]).toMatchObject({state:'held',nextAction:'review_hold'});
+          expect.soft(p.lines.map(l=>l.state)).toEqual(['held','held']);
+          expect(p.availableMinor).toBe(0);
+        }
+        sb.clock.advance(1);
+        for (const p of await views()) expect(p.batches[0]).toMatchObject({state:'scheduled',nextAction:'await_run'});
+        expect(await read()).toEqual(proof);
+        expect(await commands()).toEqual([]);
+      });
+
+      it('keeps a signed remainder below its configured minimum off the run',async()=>{
+        await withTx(db,tx=>recordPayoutCycle(tx,scope,{version:'minimum',plan:'premium',cadence:'weekly',anchor:runDate,
+          effectiveAt:new Date('2027-01-20T05:00:00Z'),cutoffDaysBefore:1,cutoffTime:'00:00',runTime:'09:00',minimumMinor:760}));
+        await changedSale(300);
+        run();
+        await destination();
+        for (const p of await views()) expect(p).toMatchObject({availableMinor:759,scheduleReason:'below_minimum'});
+        expect((await request('schedule')).status).toBe(409);
+        expect((await request('start')).status).toBe(409);
+        expect(await query('SELECT 1 FROM payout_batches')).toEqual([]);
+      });
+
+      it('stops the queued worker for a top-up dispute until its balance credit is due',async()=>{
+        const part=await changedSale(300);
+        await sell(900);
+        const saved=(await schedule())!;
+        run();
+        await destination();
+        expect((await request('start')).status).toBe(202);
+        const provider=new FakePayoutProvider(account);
+        const key='payout.send:'+saved.batchId;
+        const apply=await charge(part.order,true);
+        await apply('dispute');
+        await apply('debit');
+        await apply('won');
+        await apply('credit',300002);
+        await tick(provider);
+        expect(provider.lookup(key)).toBeUndefined();
+        expect(await query('SELECT 1 FROM payout_execution_events')).toEqual([]);
+        for (const p of await views()) expect(p.batches[0]).toMatchObject({state:'held',nextAction:'review_hold'});
+        await tick(provider);
+        expect(provider.lookup(key)?.instruction).toMatchObject({attemptId:saved.batchId,amountMinor:1659});
+        expect(await commands()).toHaveLength(1);
+      });
+
+      it.each([[300,1659],[-300,1183]])('previews and pays the signed %i position with its whole companion',async(delta,netMinor)=>{
+        const part=await changedSale(delta);
+        const whole=await sell(900);
+        sb.clock.set(feb);
+        await destination();
+        for (const p of await views()) {
+          expect.soft(p).toMatchObject({availableMinor:netMinor,scheduleReason:null});
+          expect.soft(p.lines.find(l=>l.payableId===part.payableId)).toMatchObject({state:'available',amountMinor:521});
+          expect.soft(p.adjustments).toMatchObject([{adjustmentId:part.adjustment.id,includedInPreview:true}]);
+        }
+        const response=await request('schedule');
+        expect(response.status).toBe(200);
+        const saved=ScheduledPayoutRun.parse(response.body);
+        expect(saved.netMinor).toBe(netMinor);
+        expect((await request('start')).status).toBe(409);
+        expect(await commands()).toEqual([]);
+        run();
+        const key=randomUUID();
+        const attempts=await Promise.all([request('start',key),request('start',key),request('start')]);
+        expect(attempts.map(a=>a.status)).toEqual([202,202,202]);
+        const initial=QueuedPayoutRun.parse(attempts[0].body);
+        for (const a of attempts) expect(a.body).toEqual(initial);
+        const id=saved.batchId;
+        expect(initial).toMatchObject({attemptId:id,batchId:id,netMinor});
+        expect(await commands()).toEqual([{attempt_id:id,replaces:null}]);
+        await expect(withTx(db,tx=>recheckResidualReservation(tx,id,account,()=>clock.now()))).rejects.toThrow();
+        const provider=new FakePayoutProvider(account);
+        const finance=sandboxBatchPayouts(sb.deps,provider);
+        await expect(finance.queue(founderA,{allocationId:id,attemptId:id,replaces:null})).rejects.toThrow();
+        provider.loseNextResponse=true;
+        const sends=vi.spyOn(provider,'dispatch');
+        await tick(provider);
+        await tick(provider);
+        expect(sends).toHaveBeenCalledOnce();
+        const operation='payout.send:'+id;
+        expect(provider.lookup(operation)?.instruction).toMatchObject({amountMinor:netMinor,attemptId:id});
+        expect(await earnings()).toBeNull();
+        expect((await request('start',key)).body).toEqual(initial);
+        expect((await request('schedule')).body).toEqual(saved);
+        for (const p of await views()) expect(p).toMatchObject({availableMinor:0,batches:[{state:'sent',netMinor}]});
+        provider.report(operation,{kind:'paid',id:'paid'});
+        await finance.reconcile(founderA,id);
+        await finance.reconcile(founderA,id);
+        expect((await request('start')).body).toEqual(initial);
+        expect(await query('SELECT payable_id,proceeds_minor FROM payout_settlement_lines ORDER BY proceeds_minor'))
+          .toEqual([{payable_id:part.payableId,proceeds_minor:netMinor-900},{payable_id:whole.payableId,proceeds_minor:900}]);
+        for(const p of await views()) expect(p).toMatchObject({availableMinor:0,batches:[{state:'paid',netMinor}]});
+        expect(await query("SELECT 1 FROM payout_execution_events WHERE event->>'kind'='sent'")).toHaveLength(1);
+        expect(await idsFor(part.payableId)).toEqual(part.ids);
+      });
+
+      it('E2 · keeps held and other earnings out, sends the 201 cents once through the registered worker',async()=>{
+        const invoice=await issue(await enroll());
+        await sell(900);
+        const risk=await sell(2500);
+        await sell(2400,true);
+        await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',payableId:risk.payableId,
+          reason:'synthetic',reference:randomUUID(),observedAt:sb.clock.now()}));
+        expect(await collect(invoice)).toMatchObject({status:'short',shortfallMinor:1099});
+        const part=await sell(1300);
+        expect(await collect(invoice)).toMatchObject({status:'settled',remainingMinor:201});
+        run();
+        await destination();
+        expect((await request('start',randomUUID(),makerA)).status).toBeGreaterThanOrEqual(400);
+        for (const p of await views()) {
+          expect.soft(p.availableMinor).toBe(201);
+          expect.soft(p.lines.find(l=>l.payableId===part.payableId)).toMatchObject({state:'available',amountMinor:201});
+          expect(p.lines.find(l=>l.payableId===risk.payableId)?.state).toBe('held');
+        }
+        const started=await request('start');
+        expect(started.status).toBe(202);
+        const receipt=QueuedPayoutRun.parse(started.body);
+        expect(receipt.netMinor).toBe(201);
+        await drain(sb);
+        expect(await query("SELECT attempt_id FROM payout_execution_events WHERE event->>'kind'='sent'"))
+          .toEqual([{attempt_id:receipt.batchId}]);
+        expect((await request('start')).body).toEqual(receipt);
+        expect(await query('SELECT amount_minor FROM payout_items')).toEqual([{amount_minor:201}]);
+        expect(await commands()).toHaveLength(1);
+      });
+
+      it('E7 · retries a verified return once and pays the same remainder',async()=>{
+        await cost();
+        run();
+        await destination();
+        const response=await request('start');
+        expect(response.status).toBe(202);
+        const {batchId:id}=QueuedPayoutRun.parse(response.body);
+        const provider=new FakePayoutProvider(account);
+        const finance=sandboxBatchPayouts(sb.deps,provider);
+        const first='payout.send:'+id;
+        const next={attemptId:randomUUID(),allocationId:id,replaces:id};
+        const retry=()=>finance.replaceResidual(founderA,next);
+        await tick(provider);
+        await expect(retry()).rejects.toThrow();
+        provider.report(first,{id:'failure',kind:'failed'});
+        provider.report(first,{id:'returned',kind:'returned',amountMinor:201,currency:'USD',balanceRef:'confirmed'});
+        await finance.reconcile(founderA,id);
+        await expect(retry()).rejects.toThrow();
+        provider.report(first,{id:'verified',kind:'destinationVerified',destination:'fake_a'});
+        await finance.reconcile(founderA,id);
+        expect(await earnings()).toBeNull();
+        const holdId=randomUUID();
+        await finance.hold(founderA,id,{id:randomUUID(),kind:'held',holdId});
+        await expect(retry()).rejects.toThrow();
+        await finance.hold(founderA,id,{id:randomUUID(),kind:'released',holdId});
+        const second=await retry();
+        expect(await retry()).toBe(second);
+        await expect(finance.replaceResidual(founderA,{...next,attemptId:randomUUID()})).rejects.toThrow();
+        await tick(provider);
+        expect(provider.lookup(second)?.instruction).toMatchObject({...next,amountMinor:201});
+        provider.report(second,{id:'settled',kind:'paid'});
+        await finance.reconcile(founderA,next.attemptId);
+        expect(await query('SELECT batch_id,attempt_id FROM payout_settlements')).toEqual([{batch_id:id,attempt_id:next.attemptId}]);
+        expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toHaveLength(1);
+        expect(await commands()).toHaveLength(2);
+      });
+    });
 
     it.each([[300,521,759],[-300,283,283]])('reserves and replays the exact %i change',async(delta,free,netMinor)=>{
       const item=await changedSale(delta);

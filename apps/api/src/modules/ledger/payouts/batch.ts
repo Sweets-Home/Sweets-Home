@@ -5,6 +5,7 @@ import { lockActorAuthority } from '../../identity/actor';
 import { orderChangeReason } from '../../reconciliation/money-trail';
 import { selectSigningGrant } from '../../operations/approval-signatures';
 import { safeMinor } from '../journals';
+import { residualClock, type ResidualCommand } from '../execution/store';
 import { readRecovery, type RecoveryScope } from '../recovery';
 import { frozenPayables } from '../recovery/evidence';
 import { check } from '../recovery/replay';
@@ -74,7 +75,7 @@ export async function lockSources(tx: Tx, batchId: string, account: string, cloc
 /** Preserve the scheduler lock namespace. Read dependent evidence after all
  * order, capture and payable waits. Do not infer eligibility from scheduling. */
 async function readSources(tx: Tx, batchId: string, account: string, clock: () => Date,
-  mode: 'dispatch' | 'reconcile' | 'checkResidual') {
+  mode: 'dispatch' | 'reconcile' | 'checkResidual', pending?: ResidualCommand) {
   const sending = mode === 'dispatch';
   const live = mode !== 'reconcile';
   const checking = mode === 'checkResidual';
@@ -112,7 +113,7 @@ async function readSources(tx: Tx, batchId: string, account: string, clock: () =
   const residual = frozen.some(f => f.ids);
   if (checking) {
     check(residual && !offset, 'Expected partial payout reservation');
-    await verifyResidualReservation(tx, batchId, account, false);
+    await verifyResidualReservation(tx, batchId, account, false, pending);
   } else if (residual) {
     check(!sending, 'Subscription remainder dispatch disabled');
     const { rows: [seal] } = await tx.query<{ valid: boolean }>(
@@ -255,6 +256,14 @@ async function verifiedDestination(tx: Tx, b: Batch, lines: { payableId: string 
 /** Internal evidence only, under the normal READ COMMITTED locks. No grant,
  * binding, execution or provider instruction is created by this read. */
 export async function recheckResidualReservation(tx: Tx, batchId: string, account: string, clock: () => Date) {
+  const { amountMinor, itemsDigest } = await dispatchResidualBatch(tx, batchId, account, residualClock(clock));
+  return { batchId, netMinor: amountMinor, itemsDigest };
+}
+
+/** The Finance start command must first prove an unexecuted reservation. A
+ * worker or replacement can only recheck its own verified command and digest. */
+export async function dispatchResidualBatch(tx: Tx, batchId: string, account: string, current: () => Date,
+  pending?: ResidualCommand) {
   // As in 042, a transaction-wide snapshot could hide a refund committed
   // during a capture wait. Only consider immutable partial batches here.
   const { rows: [context] } = await tx.query<{ fresh: boolean; partial: boolean }>(`
@@ -263,17 +272,12 @@ export async function recheckResidualReservation(tx: Tx, batchId: string, accoun
         WHERE b.id=$1 AND b.offset_ref IS NULL AND i.subscription_allocation_ids IS NOT NULL) AS partial`, [batchId]);
   check(context.fresh, 'Payout evidence needs a fresh snapshot');
   check(context.partial, 'Expected partial payout reservation');
-  let last = -Infinity;
-  const current = () => {
-    const at = clock();
-    check(Number.isFinite(+at) && +at >= last, 'Stale payout clock');
-    last = +at;
-    return at;
-  };
   // Lock the maker and tier weeks before the wider subscription sale set.
-  await verifyDispatchEvidence(tx, batchId, account, { now: current });
-  const { b, lines, itemsDigest, schedulerExpiresAt } = await readSources(tx, batchId, account, current, 'checkResidual');
-  await verifiedDestination(tx, b, lines, account, current);
+  await verifyDispatchEvidence(tx, batchId, account, { now: current }, pending);
+  const { b, lines, itemsDigest, schedulerExpiresAt } =
+    await readSources(tx, batchId, account, current, 'checkResidual', pending);
+  check(!pending || pending.itemsDigest === itemsDigest, 'Changed residual payout items');
+  const destination = await verifiedDestination(tx, b, lines, account, current);
 
   // The reservation has no general refund snapshot. Even a settled or
   // backdated refund on a whole companion needs its own sealed correction.
@@ -287,7 +291,9 @@ export async function recheckResidualReservation(tx: Tx, batchId: string, accoun
       JOIN maker_adjustments a ON a.id=i.adjustment_id WHERE i.batch_id=$1
     )
     SELECT FROM payout_batches b WHERE b.id=$1 AND b.run_at<=$2
-      AND NOT EXISTS (SELECT FROM payout_executions x WHERE x.allocation_id=b.id)
+      AND NOT EXISTS (SELECT FROM payout_settlements s WHERE s.batch_id=b.id)
+      AND NOT EXISTS (SELECT FROM payout_executions x WHERE x.allocation_id=b.id
+        AND (x.allocation_id,x.items_digest) IS DISTINCT FROM ($3::uuid,$4::text))
       -- PostgreSQL observations can be more precise than a JavaScript Date.
       AND NOT EXISTS (SELECT FROM payout_destinations d
         WHERE (d.maker_id,d.market_id,d.currency)=(b.maker_id,b.market_id,b.currency) AND d.observed_at>$2)
@@ -300,11 +306,13 @@ export async function recheckResidualReservation(tx: Tx, batchId: string, accoun
         AND NOT EXISTS (SELECT FROM sealed a JOIN revision_settlements v ON a.adjustment_key='revision-applied:'||v.revision_id
           JOIN revision_settlement_links l ON l.settlement_id=v.id
           WHERE a.seller_order_id=s.id AND a.reason='order_change' AND l.refund_reservation_id=r.id)
-      )`, [batchId, current()]);
+      )`, [batchId, current(), pending?.batchId, pending?.itemsDigest]);
   check(ready.rowCount, 'Partial payout evidence changed or not due');
   const at = current();
   check(!schedulerExpiresAt || at < schedulerExpiresAt, 'Payout authority expired');
-  return { batchId: b.batchId, netMinor: b.netMinor, itemsDigest };
+  return { allocationId: b.batchId, makerId: b.makerId, marketId: b.marketId, currency: b.currency,
+    amountMinor: b.netMinor, runAt: b.runAt, itemsDigest, destination, destinationVerified: true,
+    eligible: true, held: false, schedulerExpiresAt };
 }
 
 export async function dispatchBatch(tx: Tx, batchId: string, account: string, clock: () => Date) {

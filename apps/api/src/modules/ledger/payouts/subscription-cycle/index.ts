@@ -7,7 +7,8 @@ import { lockPayoutScope, recordPayoutCycle, scopeArgs, type CycleVersion, type 
 import { tierReceipts } from '../../tiers/post';
 import { frozenPayables } from '../../recovery/evidence';
 import { payoutCaptures } from '../eligibility';
-import { subscriptionResiduals } from '../subscription-earnings';
+import { pendingResidualEvidence, subscriptionResiduals } from '../subscription-earnings';
+import type { ResidualCommand } from '../../execution/store';
 
 const stale = () => err.conflict('payout_subscription_changed');
 
@@ -107,7 +108,8 @@ export async function sealWindow(tx:Tx,batchId:string,account:string|null) {
 /** New commands and send markers only. A refund on an earlier, partially
  * consumed sale can invalidate the maker's proof after a different sale
  * was reserved. Never resize a frozen batch or block paid reconciliation. */
-export async function verifyDispatchEvidence(tx:Tx,batchId:string,account:string,clock:Clock) {
+export async function verifyDispatchEvidence(tx:Tx,batchId:string,account:string,clock:Clock,pending?:ResidualCommand) {
+  if (pending && pending.batchId!==batchId) throw stale();
   const {rows:[scope]}=await tx.query<PayoutScope>(`
     SELECT maker_id AS "makerId",market_id AS "marketId",currency
     FROM payout_batches WHERE id=$1`,[batchId]);
@@ -121,7 +123,9 @@ export async function verifyDispatchEvidence(tx:Tx,batchId:string,account:string
   // week receipts before the wider sale, capture and payable locks. The
   // normal dispatch check still verifies every item and Finance grant.
   await tierReceipts(tx,scope,batchId,()=>clock.now());
-  if (!await subscriptionResiduals(tx,scope,clock,account)) throw stale();
+  const valid=pending ? await pendingResidualEvidence(tx,scope,clock,account,pending)
+    : await subscriptionResiduals(tx,scope,clock,account);
+  if (!valid) throw stale();
 }
 
 // Prove the original account for every opt-in replay, even when the batch
@@ -141,15 +145,18 @@ async function verifyBoundReplay(tx:Tx,batchId:string,account:string) {
       batch.orders.some(id=>!captured.has(id))) throw stale();
 }
 
-/** Reservation only. Never use this exception for queueing or dispatch.
+/** Prove the sealed reservation. This alone cannot authorize a send.
  * The sealed amount, ordered slices, account and corrections are immutable.
  * A replay cannot adopt an unbound reservation. */
-export async function verifyResidualReservation(tx:Tx,batchId:string,account:string,creating:boolean) {
+export async function verifyResidualReservation(tx:Tx,batchId:string,account:string,creating:boolean,pending?:ResidualCommand) {
+  if (pending && (creating || pending.batchId!==batchId)) throw stale();
   if (!creating) await verifyBoundReplay(tx,batchId,account);
   const {rows:[partial]}=await tx.query<{valid:boolean}>(`
     SELECT (k.account=$2 AND b.offset_minor=0
       AND subscription_adjustments_match(b,$2)
-      AND ((e.allocation_id IS NULL AND s.batch_id IS NULL) OR (e.account=$2 AND s.batch_id IS NOT NULL))
+      AND ((e.allocation_id IS NULL AND s.batch_id IS NULL) OR (e.account=$2 AND s.batch_id IS NOT NULL)
+        OR (s.batch_id IS NULL AND e.account=$2 AND e.items_digest=$3 AND EXISTS (
+          SELECT FROM payout_execution_commands c WHERE c.allocation_id=b.id AND c.attempt_id=$4)))
       AND NOT EXISTS (
         SELECT FROM payout_items i LEFT JOIN ${frozenPayables} f ON f.batch_id=b.id AND f.payable_id=i.payable_id
         LEFT JOIN maker_adjustments a ON a.id=i.adjustment_id
@@ -171,7 +178,7 @@ export async function verifyResidualReservation(tx:Tx,batchId:string,account:str
     LEFT JOIN payout_settlements s ON s.batch_id=b.id
     WHERE b.id=$1 AND EXISTS (
       SELECT FROM payout_items i WHERE i.batch_id=b.id AND i.subscription_allocation_ids IS NOT NULL
-    )`,[batchId,account]);
+    )`,[batchId,account,pending?.itemsDigest,pending?.attemptId]);
   if (!partial) return verifyWindow(tx,batchId,account);
   if (!partial.valid) throw stale();
 }
