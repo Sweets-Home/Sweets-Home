@@ -5,6 +5,7 @@ import { FakePayoutProvider, type PayoutCommand } from '../../src/modules/ledger
 import { recordPayoutDestination, sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import { ACCOUNTS, postJournal } from '../../src/modules/ledger/journals';
 import * as ledger from '../../src/modules/ledger/journals';
+import { postRefundSettlement } from '../../src/modules/ledger/postings';
 import { inspectPayout, recordPayoutCycle, recordPayoutSignal } from '../../src/modules/ledger/payouts';
 import { payoutCaptures } from '../../src/modules/ledger/payouts/eligibility';
 import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
@@ -173,6 +174,102 @@ describe('P06-12V · disputes on extra payments', () => {
         id: randomUUID(), evidenceRef: randomUUID(), replaces: null });
       return { open, debit: movement('debit'), credit: movement('credit'), won: decision('won'), lost: decision('lost') };
     }
+
+    describe('P06-12X · charge and dispute chronology', () => {
+      it('requires refund reservation after or at charge resolution even with a later receipt', async () => {
+        const changed = await sale(1);
+        const charge = source(changed);
+        sb.clock.advance(10);
+        await tx(async c => {
+          const { rows: [{ resolved_at: at }] } = await c.query('SELECT resolved_at FROM payment_attempts WHERE id=$1',
+            [charge.paymentAttemptId]);
+          const time = (ms: number) => new Date(+at + ms);
+          for (const [reserved, paid] of [[-1, -1], [-1, 1], [0, 0], [1, 2]]) {
+            await c.query('SAVEPOINT refund');
+            const { refundId } = await requestRefund(c, { remedyKey: randomUUID(), sellerOrderId: changed.orderId,
+              attemptId: charge.paymentAttemptId, amountMinor: 80, currency: 'USD', reason: 'manual_refund', now: time(reserved) });
+            const providerRef = randomUUID();
+            const settled = time(paid);
+            const { rows: [{ reservation_id: reservation }] } = await c.query(`
+              UPDATE refunds SET status='settled',provider_object_id=$2,dispatched_at=$3,settled_at=$3,updated_at=$3
+              WHERE id=$1 RETURNING reservation_id`, [refundId, providerRef, settled]);
+            await c.query('UPDATE refund_reservations SET settled_at=$2 WHERE id=$1', [reservation, settled]);
+            await postRefundSettlement(c, { sellerOrderId: changed.orderId, refundId: reservation,
+              amountMinor: 80, currency: 'USD', providerRef, now: settled });
+            await c.query('SET CONSTRAINTS ALL IMMEDIATE');
+            const { open } = facts();
+            if (reserved < 0) {
+              await expect.soft(readRecovery(c, charge, founderA, now)).rejects.toThrow('Incomplete refund settlement evidence');
+              await expect.soft(applyRecovery(c, charge, open, now)).rejects.toThrow('Incomplete refund settlement evidence');
+            } else {
+              expect(await applyRecovery(c, charge, open, now)).toMatchObject({ created: true });
+              expect(await readRecovery(c, charge, founderA, now)).toMatchObject({ priorNetMinor: 220,
+                disputes: [{ overlapMinor: 80, refundProof: [{ refundId, amountMinor: 80 }] }] });
+            }
+            await c.query('ROLLBACK TO SAVEPOINT refund');
+          }
+        });
+      });
+
+      it('keeps the hold when a win predates the opening, then accepts equal and increasing times', async () => {
+        const changed = await sale(1);
+        const charge = source(changed);
+        const { open, won, debit, credit } = facts();
+        sb.clock.advance(2);
+        expect(await apply(charge, open)).toMatchObject({ created: true });
+        sb.clock.advance(-1);
+        await expect.soft(read(charge)).rejects.toThrow('Invalid extra charge dispute chronology');
+        await expect.soft(apply(charge, open)).rejects.toThrow('Invalid extra charge dispute chronology');
+        await expect.soft(apply(charge, won)).rejects.toThrow('Invalid extra charge dispute chronology');
+        const held = async () => (await tx(c => payoutCaptures(c, scope, [changed.orderId], sb.fake.account)))[0].blocked;
+        expect.soft(await held()).toBe(true);
+        sb.clock.advance(1);
+        expect.soft((await read(charge)).history).toHaveLength(1);
+        expect(await apply(charge, open)).toMatchObject({ created: false });
+        await apply(charge, debit);
+        expect.soft(await apply(charge, won)).toMatchObject({ created: true });
+        expect(await held()).toBe(true);
+        sb.clock.advance(1);
+        await apply(charge, credit);
+        expect(await held()).toBe(false);
+        expect(await read(charge)).toMatchObject({ disputes: [{ outcome: 'won', unreconciledMinor: 0 }] });
+      });
+
+      it('checks every stored observation to PostgreSQL precision before reads, replay or append', async () => {
+        const changed = await sale(1);
+        const charge = source(changed);
+        await tx(async c => {
+          const { rows: [{ completed_at: at }] } = await c.query('SELECT completed_at FROM seller_orders WHERE id=$1',
+            [changed.orderId]);
+          const asOf = () => new Date(+at + 1);
+          for (const offsets of [[-1, 0], [0, 1001], [2, 1, 3], [0, 1, 1, 1000]]) {
+            await c.query('SAVEPOINT history');
+            const { open, won } = facts();
+            for (const [i, micros] of offsets.entries()) {
+              const event = i ? facts().open : open;
+              await c.query(`INSERT INTO payout_recovery_events
+                (event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof)
+                SELECT $1,$2,id,currency,$3,completed_at+$4*interval '1 microsecond',$5,'{"refundProof":[]}'
+                FROM seller_orders WHERE id=$6`, [event.id, charge.paymentAttemptId, founderA, micros, event, changed.orderId]);
+            }
+            await c.query('SET CONSTRAINTS ALL IMMEDIATE');
+            const readHistory = () => readRecovery(c, charge, founderA, asOf);
+            const retry = () => applyRecovery(c, charge, open, asOf);
+            const decide = () => applyRecovery(c, charge, won, asOf);
+            if (offsets.length === 4) {
+              expect((await readHistory()).history).toHaveLength(4);
+              expect(await retry()).toMatchObject({ created: false });
+              expect(await decide()).toMatchObject({ created: true });
+            } else {
+              for (const action of [readHistory, retry, decide]) {
+                await expect.soft(action()).rejects.toThrow('Invalid extra charge dispute chronology');
+              }
+            }
+            await c.query('ROLLBACK TO SAVEPOINT history');
+          }
+        });
+      });
+    });
 
     it('keeps both attempts independent and requires the recorded win and return of principal', async () => {
       const changed = await sale(2);

@@ -16,8 +16,17 @@ export interface HistoryEntry extends Fact {
 // appliedChanges checks both agreed totals, the signed split, the maker
 // adjustment and the change's unapplied balance.
 async function verifyTopup(tx: Tx, attemptId: string, now: Date) {
-  const match = await tx.query(`
-    SELECT FROM payment_attempts extra
+  // Compare in PostgreSQL before converting timestamps to millisecond Dates.
+  // The sequence orders ties. A new event will use the same now as this check.
+  const match = await tx.query<{ chronological: boolean }>(`
+    SELECT NOT EXISTS (
+      SELECT FROM (
+        SELECT recorded_at, lag(recorded_at) OVER (ORDER BY sequence) AS previous
+        FROM payout_recovery_events WHERE payment_attempt_id=extra.id
+      ) history
+      WHERE recorded_at<coalesce(previous,o.completed_at) OR recorded_at>$2
+    ) AS chronological
+    FROM payment_attempts extra
     JOIN seller_orders o ON o.id=extra.seller_order_id
     JOIN payment_customers customer ON customer.person_id=o.customer_id AND customer.provider='fake'
       AND customer.customer_ref=extra.customer_ref
@@ -71,6 +80,7 @@ async function verifyTopup(tx: Tx, attemptId: string, now: Date) {
         EXCEPT ALL SELECT p.journal_id,p.account,p.owner_id,p.amount_minor FROM postings p
           WHERE p.journal_id IN (capture.id,topup.id) AND p.currency=o.currency)`, [attemptId, now]);
   check(match.rowCount === 1, 'Missing verified extra charge');
+  check(match.rows[0].chronological, 'Invalid extra charge dispute chronology');
 }
 
 /** Use the same order → capture lock order as F3. All evidence and totals
@@ -116,6 +126,7 @@ export async function lockSale(tx: Tx, scope: RecoveryScope, actorId: string, cl
      LEFT JOIN journals j ON j.economic_event_key='refund:' || rr.id::text AND j.kind='refund_settled'
        AND j.seller_order_id=rr.seller_order_id AND j.currency=rr.currency AND j.provider_ref=r.provider_object_id
        AND (NOT $3::boolean OR (rr.credit_minor=0 AND rr.created_at<=r.created_at
+         AND rr.created_at>=(SELECT resolved_at FROM payment_attempts WHERE id=$1)
          AND r.dispatched_at BETWEEN r.created_at AND r.settled_at AND r.settled_at<=$4
          AND r.provider_object_id ~ '[^[:space:]]' AND j.posted_at=r.settled_at AND j.posting_count=2
          AND NOT EXISTS (
