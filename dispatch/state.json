@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T03:36:53.724Z",
+  "updatedAt": "2026-12-29T03:44:21.695Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,6 +76,29 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T02:33:35.113Z",
       "task": "P0 verify #318 and new main, integrate main into #319, obtain fresh independent QA and continue P06-12. No activation. Rule 6 applies.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "lina-p06-12m-29c-01a2bad0",
+      "ownerToken": "lina-p06-12m-29c-01a2bad0-owner",
+      "ticketId": "P06-12M-QA29C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12M-QA29C",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29b-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12m-29c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T03:44:21.695Z",
+      "task": "Independent P0 D5 re-review #320 3f037504b8ee44bc1e21075db6faceb643554478 on new main 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 after #319. Verify merged tree, statement interaction, replay, financial invariants and authority, PG16 fake and typecheck on combined tree. Rule 6 exact approval retained only on unchanged head. Founder merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
