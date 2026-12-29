@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T02:37:40.294Z",
+  "updatedAt": "2026-12-29T02:41:43.885Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,29 +76,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T02:33:35.113Z",
       "task": "P0 verify #318 and new main, integrate main into #319, obtain fresh independent QA and continue P06-12. No activation. Rule 6 applies.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "lina-p06-12l-29d-01a2bad0",
-      "ownerToken": "lina-p06-12l-29d-01a2bad0-owner",
-      "ticketId": "P06-12L-QA29D",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12L-QA29D",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina29b",
-      "parentReservationId": "atlas-p06-verify29b-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12l-29d/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T02:34:54.903Z",
-      "task": "P0 financial review of updated #319 4c49b1f5a793e457ef859d781835cf3d615c636c on merged #318 5aace834c6d95c1ba7a79ee2e0a6c47d72a25fee. Verify exact diff, client statements, four prior findings and clock transitions in isolated PG16. No activation, report and surrender.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -31285,6 +31262,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas clean surrender pending GitHub native review and founder integration of #318 before #319. All Plan 06 children closed.",
       "releaseEvidence": "Main 32b6fdaf50afc8487828a0c26f0080f15f9dae11 contains #317, exact reviewed merge, local 82/82. Plan 03 released statement.ts and retains P03-08. Main run 52417748488 blocked on node-forge. #318 4e24d026117104be258e67df1116de2abeb1effd reviewed 6538469505 both CI checks green, ready REVIEW_REQUIRED. #319 26b5dac143ca91532bae8eb05962109cb369e4d2 epoch 2 QA 6538891949 after four corrections, named rule 6 approval 8170938318 exact only. Draft checks blocked same audit. Combined tree bae3402719287bea0343b2dc39630785a5f86680 passed 174 API and 32 client tests and API tsc, evidence 6538944731. Recheck main and refresh #319 after #318, fresh QA and checks required, new head needs new approval. P06-12M scheduler and dispatch/retry and independent E2/E7 open. Pending partial offsets return 409 until verified, no activation. Founder permits five shared up to two Plan 06 roles through P06-12 only."
+    },
+    {
+      "id": "lina-p06-12l-29d-01a2bad0",
+      "ownerToken": "lina-p06-12l-29d-01a2bad0-owner",
+      "ticketId": "P06-12L-QA29D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12L-QA29D",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina29b",
+      "parentReservationId": "atlas-p06-verify29b-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12l-29d/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T02:34:54.903Z",
+      "task": "P0 financial review of updated #319 4c49b1f5a793e457ef859d781835cf3d615c636c on merged #318 5aace834c6d95c1ba7a79ee2e0a6c47d72a25fee. Verify exact diff, client statements, four prior findings and clock transitions in isolated PG16. No activation, report and surrender.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T02:41:43.885Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after independent QA.",
+      "releaseEvidence": "4c49b1f5a793e457ef859d781835cf3d615c636c on 5aace834c6d95c1ba7a79ee2e0a6c47d72a25fee Accepted fresh QA after merged #318. All four fixes valid. PG16 24/24 P06-12L, API tsc and diff check passed. Pending residual offsets return 409 before proof. CI and human gates separate."
     }
   ],
   "ticketOwners": {
