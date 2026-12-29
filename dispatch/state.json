@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T13:34:34.015Z",
+  "updatedAt": "2026-12-29T13:35:38.748Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -83,16 +83,16 @@
       "branch": "codex/P06-12Y-QA29H2",
       "employeeId": "hana",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/hana29d",
       "parentReservationId": "atlas-p06-verify29h-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-12y-29h2/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-29T13:33:59.919Z",
       "task": "P0 independent review #333 35dd0d10f7abaa582e7c6e08915e97a50081fb40 vs 55f4891faed00646386cc94c9e21dd983c0ec758 with #331 and #332. Verify Reem finding and Atlas three early decisions with fresh PG16 tests including correct tie, post-wait and no sends. Report approval scope to Atlas for rule 6 founder approval and merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
