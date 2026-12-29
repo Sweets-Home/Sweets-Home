@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T20:31:12.821Z",
+  "updatedAt": "2026-12-29T21:05:38.815Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -60,29 +60,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T18:47:26.277Z",
       "evidence": "Continues maya-p03-12-my8z4py5 in the same session and branch; adds maker-queue.test.ts"
-    },
-    {
-      "id": "atlas-p06-verify29i-01a2bad0",
-      "ownerToken": "atlas-p06-verify29i-01a2bad0-owner",
-      "ticketId": "P06-VERIFY29I",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY29I",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify29i/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-29T18:57:56.545Z",
-      "task": "P0 verify merged #331 #332 #333, independent integrated QA, coordinate P06-12 financial integration and review. Synthetic only, no merge.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
   ],
   "releases": [
@@ -33916,6 +33893,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Reem completed independent QA and explicitly surrendered.",
       "releaseEvidence": "465d3043296888a263c96bcedb28f865b0a568b5 vs b3b19db9057c321e621fa74f3e3316ac66fe054f ACCEPT 31/31 focused plus 9 independent PG16 checks on corrections, both cancellation signs, exact API payout and worker through concurrent reconciliation, E2/E7. Named rule 6 and founder merge remain."
+    },
+    {
+      "id": "atlas-p06-verify29i-01a2bad0",
+      "ownerToken": "atlas-p06-verify29i-01a2bad0-owner",
+      "ticketId": "P06-VERIFY29I",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY29I",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify29i/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-29T18:57:56.545Z",
+      "task": "P0 verify merged #331 #332 #333, independent integrated QA, coordinate P06-12 financial integration and review. Synthetic only, no merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "releasedAt": "2026-12-29T21:05:38.815Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas clean surrender after verified main, independent QA and CI. Founder actions pending.",
+      "releaseEvidence": "b3b19db9057c321e621fa74f3e3316ac66fe054f #331 #332 #333 merged, CI passed and main PG16 329/329. #335 465d3043296888a263c96bcedb28f865b0a568b5 ready. Reem accepted 31+9, 720 API, 108 client, CI 52606055976 and 52606047236 passed. Rule 6 requested for this head. GitHub review and founder merge outstanding. Fresh admission and integrated E2/E7 before P06-13. No activation."
     }
   ],
   "ticketOwners": {
