@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T11:17:28.526Z",
+  "updatedAt": "2026-12-29T11:17:39.782Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -96,6 +96,32 @@
       "task": "P0 D5 verify latest main and remaining Plan 06 scope. Coordinate outstanding P06-12 with independent QA. Founder approvals and merges.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "nadia-p06-12x-29b-01a2bad0",
+      "ownerToken": "nadia-p06-12x-29b-01a2bad0-owner",
+      "ticketId": "P06-12X",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12X",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29g-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/recovery/evidence.ts",
+        "apps/api/src/modules/ledger/recovery/index.ts",
+        "apps/api/test/plan06/topup-disputes.test.ts",
+        "docs/delivery/handoffs/P06-12X.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T11:17:39.782Z",
+      "task": "P0 D5 after #330 P03-08 request 4. Test first real internal Finance import of dispute/balance/decision only on a linked verified extra capture and hold the sale. Preserve original-only payout, debt, recourse and posting identity. Do not add grants, HTTP, worker or provider activation. PG16 fake, tsc. Hana independent QA, named rule 6, founder merge.",
+      "reason": "P0 signed topup held until chronological evidence. Reject refund before resolution, out-of-order or future extra recovery events; test read, replay, append, keep ties. PG16 tsc, independent Hana QA, founder gates.",
+      "evidence": "Founder permits five shared for P06-12 only, two Plan 06 roles."
     }
   ],
   "releases": [
@@ -35004,12 +35030,12 @@
       "status": "released"
     },
     "P06-12X": {
-      "epoch": 1,
-      "reservationId": "nadia-p06-12x-29a-01a2bad0",
-      "ownerToken": "nadia-p06-12x-29a-01a2bad0-owner",
+      "epoch": 2,
+      "reservationId": "nadia-p06-12x-29b-01a2bad0",
+      "ownerToken": "nadia-p06-12x-29b-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12X",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
