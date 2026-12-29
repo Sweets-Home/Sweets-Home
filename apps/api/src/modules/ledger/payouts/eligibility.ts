@@ -7,7 +7,10 @@ import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/pos
 import { payoutWindow } from './calendar';
 import { lockPayoutScope, scopeArgs, type CycleVersion, type PayoutScope } from './inputs';
 
+export type PayoutMode = 'whole' | 'withResiduals';
+
 interface Payable {
+  subscriptionAllocationIds?: string[];
   payableId: string;
   orderId: string;
   amountMinor: number;
@@ -75,7 +78,7 @@ export async function payoutCaptures(tx: Tx, scope: PayoutScope, orderIds: strin
   return captures;
 }
 
-async function unpaidOrders(tx: Tx, scope: PayoutScope, cohort: string[]) {
+async function unpaidOrders(tx: Tx, scope: PayoutScope, cohort: string[], mode: PayoutMode) {
   // P05-10 locks each marketplace sale before planning a difference. Include
   // earlier paid sales in the same ascending lock order even when there is no
   // adjustment yet. Include the cohort under these same ordered locks.
@@ -87,11 +90,14 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope, cohort: string[]) {
      CROSS JOIN LATERAL (SELECT NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)
          OR EXISTS (SELECT 1 FROM maker_adjustments a WHERE a.seller_order_id=o.id AND a.reason IN ('tier_correction','${orderChangeReason}')
            AND NOT EXISTS (SELECT 1 FROM payout_items i WHERE i.adjustment_id=a.id)) AS candidate) c
-     WHERE o.maker_id=$1 AND (o.id=ANY($4::uuid[]) OR (p.id IS NOT NULL AND (c.candidate OR EXISTS (
+     WHERE o.maker_id=$1 AND (o.id=ANY($4::uuid[]) OR (p.id IS NOT NULL AND ($5 OR c.candidate OR EXISTS (
        SELECT 1 FROM commission_snapshots s WHERE s.seller_order_id=o.id AND s.source='marketplace'))))
-     ORDER BY o.id FOR UPDATE OF o`, [...scopeArgs(scope), cohort],
+     ORDER BY o.id FOR UPDATE OF o`, [...scopeArgs(scope), cohort, mode === 'withResiduals'],
   );
-  const ids = rows.filter(r => r.candidate).map(r => r.id);
+  // The residual reader also checks earlier paid sales. Take their locks in
+  // the same order up front, without making those sales candidates again.
+  const candidates = new Set(rows.filter(r => r.candidate).map(r => r.id));
+  const ids = mode === 'withResiduals' ? rows.map(r => r.id) : [...candidates];
   await tx.query('SELECT id FROM payment_attempts WHERE seller_order_id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
     [[...ids, ...cohort]]);
   // A paid import can commit while the first SELECT waits for the sale lock.
@@ -103,7 +109,7 @@ async function unpaidOrders(tx: Tx, scope: PayoutScope, cohort: string[]) {
         OR EXISTS (SELECT 1 FROM payout_items i WHERE i.payable_id=p.id)) AS historical
      FROM payables p WHERE p.seller_order_id=ANY($1::uuid[]) ORDER BY p.id FOR UPDATE OF p`, [ids],
   );
-  return { ids: unpaid.map(p => p.orderId), historical: new Set(unpaid.filter(p => p.historical).map(p => p.orderId)) };
+  return { ids: unpaid.filter(p => candidates.has(p.orderId)).map(p => p.orderId), historical: new Set(unpaid.filter(p => p.historical).map(p => p.orderId)) };
 }
 
 export async function sources(
@@ -186,7 +192,35 @@ export async function inspectPayout(
   return inspectLockedPayout(tx, scope, runDate, clock, await lockPayoutScope(tx, scope), account);
 }
 
+/** Internal read only. Existing public and desk previews stay whole-sale only. */
+export async function inspectSubscriptionPayout(
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string,
+) {
+  return inspectLockedPayout(tx, scope, runDate, clock, await lockPayoutScope(tx, scope), account, 'withResiduals');
+}
+
 type Preview = Awaited<ReturnType<typeof payoutCandidates>>;
+
+// Renewal checks may wait on other records. Confirm the exact positions
+// afterwards, including the absence of allocations on every whole companion.
+async function matchesPositions(tx: Tx, scope: PayoutScope, available: Payable[]) {
+  const invalid = await tx.query(`
+    SELECT FROM jsonb_to_recordset($4::jsonb) AS item(id uuid,amount int,ids uuid[])
+    LEFT JOIN payables p ON p.id=item.id AND p.maker_id=$1 AND p.currency=$3
+    LEFT JOIN seller_orders o ON o.id=p.seller_order_id AND o.market_id=$2
+    CROSS JOIN LATERAL (
+      SELECT array_agg(a.id ORDER BY a.offset_minor) AS ids,coalesce(sum(a.amount_minor),0) AS used
+      FROM subscription_allocations a WHERE a.payable_id=item.id
+    ) slices
+    WHERE o.id IS NULL OR item.ids IS DISTINCT FROM slices.ids
+      OR item.amount<=0 OR item.amount+slices.used<>p.amount_minor
+      OR EXISTS (SELECT FROM payout_items i WHERE i.payable_id=item.id)
+      OR subscription_source_already_paid(item.id)
+    LIMIT 1`, [...scopeArgs(scope), JSON.stringify(available.map(p => ({
+      id: p.payableId, amount: p.amountMinor, ids: p.subscriptionAllocationIds,
+    })))]);
+  return !invalid.rowCount;
+}
 
 /** Evaluate the subscription guard once per proposal. Previews finish here.
  * The scheduler checks the returned window after offset work and again at commit. */
@@ -197,8 +231,10 @@ export async function payoutDecision(
   // The earnings reader uses the sale helpers in this module. Load its caller
   // only when evaluating a proposal so module initialization stays acyclic.
   const { allocationWindow, checkWindow, unallocated } = await import('./subscription-cycle');
-  if (!await unallocated(tx, view.available.map(p => p.payableId))) return null;
+  const partial = view.available.some(p => p.subscriptionAllocationIds);
+  if (!partial && !await unallocated(tx, view.available.map(p => p.payableId))) return null;
   const window = await allocationWindow(tx, scope, view.cycle, { now: clock }, account);
+  if (partial && (!account || !window || !await matchesPositions(tx, scope, view.available))) return null;
   if (window && purpose === 'preview') checkWindow(window, clock());
   return window;
 }
@@ -206,23 +242,70 @@ export async function payoutDecision(
 /** For statement callers that already hold the maker payout lock. */
 export async function inspectLockedPayout(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
-  account: string | null = null,
+  account: string | null = null, mode: PayoutMode = 'whole',
 ): Promise<Preview> {
-  const view = await payoutCandidates(tx, scope, runDate, clock, market, account);
-  if (await payoutDecision(tx, scope, clock, account, view, 'preview')) return view;
+  const view = await payoutCandidates(tx, scope, runDate, clock, market, account, mode);
+  if (!(mode === 'withResiduals' && view.requiresReview) &&
+      await payoutDecision(tx, scope, clock, account, view, 'preview')) return view;
   // Renewal priority needs Finance review. Only a real hold has a release action.
   return { ...view, requiresReview: true, available: [], adjustments: [], availableMinor: 0,
     lines: view.lines.map(line => line.state === 'available' ? { ...line, state: 'held', reason: 'reconciliation' } : line) };
+}
+
+// Import the earnings reader lazily because it uses the sale helpers above.
+async function residualCandidates(tx: Tx, scope: PayoutScope, account: string | null, clock: () => Date, cutoff: Date) {
+  if (!account?.trim()) return null;
+  const { rows } = await tx.query<{ id: string }>(
+    'SELECT DISTINCT payable_id AS id FROM subscription_allocations WHERE maker_id=$1 AND market_id=$2 AND currency=$3',
+    scopeArgs(scope));
+  if (!rows.length) return undefined;
+  const { subscriptionPayoutResiduals, fence } = await import('./subscription-earnings');
+  const proof = await subscriptionPayoutResiduals(tx, scope, { now: clock }, account, cutoff);
+  if (!proof) return null;
+  const fences = new Map<string, string>();
+  for (const item of proof.items) {
+    for (const id of item.subscriptionAllocationIds) fences.set(fence(id), item.payableId);
+  }
+  return { used: new Set(rows.map(r => r.id)), fences, items: new Map(proof.items.map(i => [i.payableId, i])) };
+}
+
+async function validCombination(
+  tx: Tx, available: Payable[], adjustments: Adjustment[],
+  proof: NonNullable<Awaited<ReturnType<typeof residualCandidates>>>, account: string, now: Date,
+) {
+  const sales = new Set(available.map(p => p.orderId));
+  if (adjustments.some(a => !a.orderId || !sales.has(a.orderId) || !a.settledMissingItem || a.reason !== 'missing_item')) {
+    return false;
+  }
+  const byId = new Map(available.map(p => [p.payableId, p]));
+  for (const item of proof.items.values()) {
+    const p = byId.get(item.payableId);
+    if (!p || p.orderId !== item.orderId || p.availabilityRef !== item.availabilityRef) return false;
+    const own = adjustments.filter(a => a.orderId === item.orderId);
+    if (own.length !== item.adjustments.length || own.some((a, i) =>
+      a.adjustmentId !== item.adjustments[i].adjustmentId || a.amountMinor !== item.adjustments[i].amountMinor)) return false;
+  }
+  // Check the whole companions as well, including prior claims omitted by
+  // sources(). Migration 043 checks the sealed journal and refund again.
+  const invalid = await tx.query(`
+    SELECT FROM maker_adjustments a WHERE a.seller_order_id=ANY($1::uuid[]) AND a.amount_minor<>0
+      AND (NOT (a.id=ANY($2::uuid[])) OR NOT EXISTS (
+        SELECT FROM owed_remedies m JOIN refund_reservations r ON r.id=m.reservation_id JOIN refunds f ON f.reservation_id=r.id
+        WHERE r.seller_order_id=a.seller_order_id AND m.remedy_key=a.adjustment_key
+          AND r.reason='missing_item' AND r.settled_at<=$3 AND f.settled_at=r.settled_at
+          AND f.status='settled' AND f.provider='fake' AND f.environment='test' AND f.provider_account=$4
+      )) LIMIT 1`, [[...sales], adjustments.map(a => a.adjustmentId), now, account]);
+  return !invalid.rowCount;
 }
 
 /** Unapproved sources for the scheduler's window, minimum and review checks.
  * Never expose them as a preview or reserve them without payoutDecision. */
 export async function payoutCandidates(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
-  account: string | null = null,
+  account: string | null = null, mode: PayoutMode = 'whole',
 ) {
   const { verified: receipts, targets, cohort } = await tierReceipts(tx, scope, null, clock);
-  const { ids, historical } = await unpaidOrders(tx, scope, cohort);
+  const { ids, historical } = await unpaidOrders(tx, scope, cohort, mode);
   const fresh = await currentTier(tx, scope.makerId, targets, cohort, clock);
   const now = clock();
   const { rows: [cycle] } = await tx.query<CycleVersion & { timezone: string }>(
@@ -234,16 +317,25 @@ export async function payoutCandidates(
   );
   if (!cycle || cycle.timezone !== market.timezone) throw err.conflict('payout_cycle_required');
   const window = payoutWindow(cycle.timezone, cycle, runDate);
+  const remainders = mode === 'withResiduals'
+    ? await residualCandidates(tx, scope, account, clock, window.cutoffAt) : undefined;
   const { payables, holds, adjustments } = await sources(tx, scope, ids, now, window.cutoffAt);
   const captures = await payoutCaptures(tx, scope, ids, account);
   const all = payables.map(p => {
     const matches = captures.filter(c => c.orderId === p.orderId);
     const blocked = matches.some(c => c.blocked) || (account !== null && matches.length !== 1);
-    const relevant = holds.filter(h => !h.payableId || h.payableId === p.payableId)
+    const part = remainders?.items.get(p.payableId);
+    const relevant = holds.filter(h => !h.payableId || (h.payableId === p.payableId &&
+      remainders?.fences.get(h.reference) !== p.payableId))
       .map(({ reference, reason, reviewAt }) => ({ reference, reason, reviewAt }));
-    const source = { ...p, exception: p.exception || blocked };
-    return { ...source, holds: relevant, ...classify(source, relevant.length > 0, market.enabled, window.cutoffAt, now,
-      historical.has(p.orderId) ? 0 : changeMinor(p.orderId, adjustments, now)) };
+    // Verify full backing first. A released allocation hold must never turn
+    // a fully used or ineligible sale back into a whole payable.
+    const source = { ...p, exception: p.exception || blocked || (!!remainders?.used.has(p.payableId) && !part) };
+    const state = classify(source, relevant.length > 0, market.enabled, window.cutoffAt, now,
+      historical.has(p.orderId) ? 0 : changeMinor(p.orderId, adjustments, now));
+    return { ...source, holds: relevant, ...state, ...(part ? {
+      amountMinor: part.amountMinor, subscriptionAllocationIds: part.subscriptionAllocationIds,
+    } : {}) };
   });
   const lines = all.filter(line => !historical.has(line.orderId));
   const byOrder = new Map(all.map(line => [line.orderId, line]));
@@ -349,10 +441,14 @@ export async function payoutCandidates(
   const available = lines.filter(line => line.state === 'available');
   const included = account === null ? candidates : candidates.filter(a => a.orderId &&
     byOrder.get(a.orderId)?.state === 'available' && (!historical.has(a.orderId) || available.length > 0));
+  // A partial batch supports only same-sale missing-item deductions. No
+  // cross-sale carry, tier correction or unsigned companion may join it.
+  const unsupported = remainders === null || (!!remainders?.items.size &&
+    !await validCombination(tx, available, included, remainders, account!, now));
   const total = [...available, ...included].reduce((sum, item) => sum + BigInt(item.amountMinor), 0n);
   const backed = available.reduce((sum, p) => sum + BigInt(p.fundsMinor!), 0n);
   return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total),
-    reviewAdjustments, requiresReview: !!pendingDebit.rowCount || reviewAdjustments.length > 0 || total > backed ||
+    reviewAdjustments, requiresReview: unsupported || !!pendingDebit.rowCount || reviewAdjustments.length > 0 || total > backed ||
       deadlines.some(expiry => expiry <= clock()) ||
       (included.some(a => a.amountMinor < 0 && (a.reason === tierReason || (a.orderId !== null && historical.has(a.orderId)))) &&
         total < BigInt(available.length)) };

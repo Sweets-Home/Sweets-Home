@@ -7,7 +7,7 @@ import { selectSigningGrant } from '../../operations/approval-signatures';
 import { schedulePayout, type PayoutScope } from '../payouts';
 import { bindBatch, dispatchBatch, lockSources, offsetSource } from '../payouts/batch';
 import { lockPayoutScope } from '../payouts/inputs';
-import { verifyDispatchEvidence, verifyWindow } from '../payouts/subscription-cycle';
+import { verifyDispatchEvidence, verifyResidualReservation, verifyWindow } from '../payouts/subscription-cycle';
 import { applyRecovery, reserveOffset, type RecoveryScope } from '../recovery';
 import { fakeRef, FakePayoutProvider } from './fake';
 import { sandboxPayouts, type BoundPayoutGrant, type PrepareSettlement } from './index';
@@ -102,7 +102,7 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
       ['FIN'], marketId);
   }
 
-  async function schedule(personId: string, scope: PayoutScope, runDate: string, offset?: ScheduledOffset,
+  async function schedule(mode: 'whole' | 'withResiduals', personId: string, scope: PayoutScope, runDate: string, offset?: ScheduledOffset,
     original?: BoundPayoutGrant) {
     return withTx(deps.pool, async tx => {
       await lockPayoutScope(tx, scope);
@@ -112,15 +112,16 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
         requirePayout(offset.scope.account === account, 'Wrong offset account');
         const { id, authorizationRef, amountMinor, refundId } = offset;
         return reserveOffset(c, offset.scope, { id, authorizationRef, amountMinor, refundId, actor: personId }, input, clock);
-      } : undefined, account,check=>{finalCheck=check;});
+      } : undefined, account,check=>{finalCheck=check;},mode);
       if (batch) {
-        await verifyWindow(tx,batch.batchId,account);
+        if (mode === 'withResiduals') await verifyResidualReservation(tx,batch.batchId,account,!!finalCheck);
+        else await verifyWindow(tx,batch.batchId,account);
         const stored = await offsetSource(tx, { ...scope, ...batch }, account);
         const expected = stored && { scope: stored.scope, id: batch.offsetRef, authorizationRef: stored.authorizationRef,
           amountMinor: batch.offsetMinor, refundId: stored.refundId };
         requirePayout(isDeepStrictEqual(offset, expected) && (!stored || stored.actor === personId),
           'Changed payout offset reservation');
-        await bindBatch(tx, batch.batchId);
+        if (mode === 'whole' || finalCheck) await bindBatch(tx, batch.batchId);
       }
       await authorize(tx, personId, scope.marketId, original ?? { grantId: grant.id, expiresAt: grant.expiresAt });
       finalCheck?.();
@@ -128,5 +129,8 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
     });
   }
 
-  return { ...operations, schedule };
+  // Only an explicit internal Finance call may select remainders. The run
+  // route and worker keep their existing whole-sale and dispatch behavior.
+  return { ...operations, schedule: schedule.bind(null, 'whole'),
+    scheduleWithResiduals: schedule.bind(null, 'withResiduals') };
 }

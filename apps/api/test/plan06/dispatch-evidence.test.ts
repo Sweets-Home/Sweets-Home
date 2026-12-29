@@ -151,6 +151,84 @@ describe('P06-12D · refund evidence between a frozen batch and a new provider s
   });
   afterEach(async()=>{await sb.app.close();});
 
+  describe('P06-12M · explicit Finance-only partial reservations',()=>{
+    const reserve=(actor:string=founderA)=>bridge().scheduleWithResiduals(actor,scope,runDate);
+
+    async function partial() {
+      const bill=await issue(await enroll());
+      const sale=await sell(2200);
+      expect(await collect(bill)).toMatchObject({remainingMinor:201});
+      sb.clock.set(feb);
+      return sale;
+    }
+
+    it('fences authority, account, offsets, legacy promotion and all dispatch',async()=>{
+      const part=await partial();
+      await expect(reserve(makerA)).rejects.toThrow();
+      await expect(sandboxBatchPayouts(sb.deps,new FakePayoutProvider('other'))
+        .scheduleWithResiduals(founderA,scope,runDate)).rejects.toThrow('Payout scheduling fenced');
+      const offset={id:'offset',authorizationRef:'terms',refundId:randomUUID(),amountMinor:1,
+        scope:{...scope,account,sellerOrderId:part.order,paymentAttemptId:randomUUID(),chargeRef:'synthetic'}};
+      await expect(bridge().scheduleWithResiduals(founderA,scope,runDate,offset)).rejects.toThrow('payout_residual_offset');
+      expect(await bridge().schedule(founderA,scope,runDate)).toBeNull();
+      expect(await query('SELECT 1 FROM payout_batches')).toEqual([]);
+      const batch=await reserve();
+      expect(batch).toMatchObject({netMinor:201});
+      await expect(reserve(makerA)).rejects.toThrow();
+      await expect(bridge().schedule(founderA,scope,runDate)).rejects.toThrow('payout_subscription_changed');
+      sb.clock.set('2027-02-01T14:00:00Z');
+      await expect(bridge().queue(founderA,{allocationId:batch!.batchId,attemptId:randomUUID(),replaces:null}))
+        .rejects.toThrow('Subscription remainder dispatch disabled');
+      expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+      expect(await query('SELECT 1 FROM payout_executions')).toEqual([]);
+      expect(await query('SELECT 1 FROM payout_recovery_events')).toEqual([]);
+    });
+
+    it.each(['grant','run'])('rolls back a reservation waiting beyond its %s deadline',async mode=>{
+      await partial();
+      const end='2027-02-01T05:01:00Z';
+      if (mode==='grant') await query("UPDATE role_grants SET expires_at=$1 WHERE role='FIN' AND person_id=$2",[end,founderA]);
+      const held=await db.connect();
+      try {
+        await held.query('BEGIN');
+        await held.query('LOCK TABLE payout_batch_bindings IN SHARE MODE');
+        const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() pid');
+        const pending=reserve().catch(error=>error);
+        await blockedBy(pid,'%INSERT INTO payout_batch_bindings%');
+        sb.clock.set(mode==='grant'?end:'2027-02-01T14:00:00.001Z');
+        await held.query('COMMIT');
+        expect(await pending).toMatchObject({message:mode==='grant'?'Payout authority expired':'outside_payout_window'});
+      } finally {await held.query('ROLLBACK');held.release();}
+      for (const table of ['payout_batches','payout_items','payout_subscription_checks','payout_batch_bindings']) {
+        expect(await query('SELECT 1 FROM '+table)).toEqual([]);
+      }
+    });
+
+    it('keeps the frozen mixed batch when a new invoice queues behind Finance',async()=>{
+      const agreement=await enroll();
+      const bill=await issue(agreement);
+      await sell(2200);
+      await collect(bill);
+      await sell(1900);
+      sb.clock.set('2027-03-01T04:59:59Z');
+      const held=await db.connect();
+      try {
+        await held.query('BEGIN');
+        await held.query('LOCK TABLE payout_batch_bindings IN SHARE MODE');
+        const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() pid');
+        const pending=bridge().scheduleWithResiduals(founderA,scope,'2027-03-01');
+        const writer=await blockedBy(pid,'%INSERT INTO payout_batch_bindings%');
+        const next=issue(agreement,'2027-03-01T05:00:00Z');
+        await blockedBy(writer,'%pg_advisory_xact_lock%');
+        await held.query('COMMIT');
+        expect(await pending).toMatchObject({netMinor:2101});
+        expect(await collect(await next)).toMatchObject({status:'short',eligibleMinor:0});
+      } finally {await held.query('ROLLBACK');held.release();}
+      expect(await query('SELECT 1 FROM payout_items')).toHaveLength(2);
+      expect(await query('SELECT 1 FROM subscription_allocations')).toHaveLength(1);
+    });
+  });
+
   it.each([false,true])('rejects a new command after a refund on a consumed sale, replacement=%s',async retry=>{
     const {command,reserve}=await freeze();
     const send=retry?await replacement(command):command;
