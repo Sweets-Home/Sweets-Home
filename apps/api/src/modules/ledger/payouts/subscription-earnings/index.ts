@@ -3,7 +3,8 @@ import type { Clock } from '../../../../platform/clock';
 import { allocationEvidence } from './evidence';
 import { frozenPayables } from '../../recovery/evidence';
 import { ACCOUNTS, safeMinor } from '../../journals';
-import { classify, isSaleAdjustment, payoutCaptures, sources } from '../eligibility';
+import { orderChangeReason } from '../../../reconciliation/money-trail';
+import { allocationSources, classify, isSaleAdjustment } from '../eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from '../inputs';
 
 export interface Portion {
@@ -188,13 +189,16 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
   if (!frozen) return null;
   const {verified,recovered}=frozen;
   const cutoff=cutoffAt ?? new Date(now.getTime()+1);
-  const {payables,holds,adjustments}=await sources(tx,scope,ids,now,cutoff);
-  const captures=await payoutCaptures(tx,scope,ids,account);
+  const {payables,holds,adjustments,captures}=await allocationSources(tx,scope,ids,now,cutoff,account);
   const deductions=new Map<string,{amount:bigint;ids:string[]}>();
   const pendingDiscounts:PendingDiscount[]=[];
   for (const a of adjustments) {
-    // A positive correction is not itself a payable slice. Only a settled, journal-backed
-    // reduction may be netted here. Unverified and cross-sale offsets require review.
+    // A missing reversal can leave just a positive price increase. Require
+    // the same complete cancellation proof for either sign.
+    if (a.reason==='order_change_reversed' || (a.reason===orderChangeReason &&
+        payables.some(p=>p.orderId===a.orderId && p.status==='reversed'))) return null;
+    // A positive correction is not itself a payable slice. Only a settled,
+    // journal-backed reduction may be netted against its own sale.
     if (a.amountMinor>=0) continue;
     const sale=payables.find(p=>p.orderId===a.orderId);
     if (!sale || !isSaleAdjustment(a,now)) return null;
