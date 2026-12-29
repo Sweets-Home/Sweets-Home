@@ -962,7 +962,7 @@ describe('P03-08 binding agreement and invoices', () => {
       }
     });
 
-    it('uses the window in force after an accepted move', async () => {
+    it('keeps the first agreed window in the new terms after an accepted move, and shows the new time', async () => {
       const { orderId } = await deliveryOrder();
       const revision = await settledOnly(orderId, { deltaMinor: 150, deliveryMinor: 650, lines: [{ listingVersionId: cake, optionKey: 'cake', quantity: 1, unitPriceMinor: 2000 }] });
       // STAND-IN for P03-11: an accepted move, with the agreement row it will have written.
@@ -982,7 +982,8 @@ describe('P03-08 binding agreement and invoices', () => {
       await db.query(`UPDATE order_agreements SET current_window_id = $2 WHERE seller_order_id = $1`, [orderId, moved.id]);
       await later(HOUR);
       expect(await states(orderId)).toEqual(['activated']);
-      expect((await rows('SELECT eta_starts_at, eta_ends_at FROM delivery_terms WHERE seller_order_id = $1 ORDER BY version DESC LIMIT 1', orderId))[0]).toEqual({ eta_starts_at: moved.starts_at, eta_ends_at: moved.ends_at });
+      expect((await rows('SELECT eta_starts_at, eta_ends_at FROM delivery_terms WHERE seller_order_id = $1 ORDER BY version DESC LIMIT 1', orderId))[0]).toEqual({ eta_starts_at: moved.old_starts_at, eta_ends_at: moved.old_ends_at });
+      expect((await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}`), 200)).delivery).toMatchObject({ agreedWindow: { startsAt: moved.starts_at.toISOString(), endsAt: moved.ends_at.toISOString() } });
     });
 
     it('ends the permission to leave the food at the old door, and says so', async () => {

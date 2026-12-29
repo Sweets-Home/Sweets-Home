@@ -1235,23 +1235,20 @@ describe('P03-06 amendment approvals', () => {
       });
     });
 
-    it('refuses an order that has been moved to another time, until its new slot can be used here', async () => {
+    it('changes an order that has been moved in its new slot, with the new times', async () => {
       const { orderId, slotId } = await datedOrder();
+      const to = await newSlot();
+      const [slot] = await rows('SELECT starts_at, ends_at FROM capacity_slots WHERE id = $1', to);
+      const { proposalId, version } = await expectStatus(call(P.makerA, 'POST', `/v1/orders/${orderId}/windows`, { expectedVersion: (await orderRow(orderId)).version, start: slot.starts_at, end: slot.ends_at }), 201);
+      await expectStatus(call(P.buyer1, 'POST', `/v1/orders/${orderId}/windows/${proposalId}/respond`, { expectedVersion: version, decision: 'accept' }), 200);
       const revision = await open(orderId);
+      expect([await slotRow(slotId), await slotRow(to)]).toMatchObject([{ held: 0, committed: 0 }, { held: 1, committed: 1 }]);
+      const times = { slotId: to, startsAt: slot.starts_at.toISOString(), endsAt: slot.ends_at.toISOString() };
+      const [snapshot] = await rows('SELECT base_agreement AS base, proposed_snapshot AS proposed FROM order_revisions WHERE id = $1', revision.revisionId);
+      expect(snapshot).toMatchObject({ base: { schedule: times }, proposed: { schedule: times } });
+      expect(revision.deadlineAt).toBe(new Date(slot.starts_at.getTime() + 5 * MIN).toISOString());
       await expectStatus(vote(orderId, revision, P.buyer1), 200);
-      // STAND-IN for P03-11: the maker offered another window and the customer accepted it.
-      const now = sb.clock.now();
-      const [window] = await rows(`INSERT INTO window_proposals (seller_order_id, maker_id, market_id, sequence, old_starts_at, old_ends_at, starts_at, ends_at, slot_id, expires_at, actor_id, created_at)
-        SELECT o.id, o.maker_id, o.market_id, 1, t.receiving_starts_at, t.receiving_ends_at, t.receiving_starts_at + interval '1 day', t.receiving_ends_at + interval '1 day', $2, $3::timestamptz + interval '1 day', $4, $3
-        FROM seller_orders o JOIN order_schedule_terms t ON t.seller_order_id = o.id WHERE o.id = $1 RETURNING id`, orderId, await newSlot(), now, P.makerA);
-      await rows(`INSERT INTO window_responses (proposal_id, seller_order_id, market_id, customer_id, decision, decided_at, actor_id, created_at) VALUES ($1, $2, $3, $4, 'accept', $5, $4, $5)`,
-        window.id, orderId, MARKET, P.buyer1, now);
-      expect(await refused(ask(orderId, { expectedVersion: 2 }), 409, 'change_not_available')).toMatchObject({ reason: 'rescheduled' });
-      await refused(propose(orderId, { changeId: revision.changeId, expectedVersion: 2, ...two(), deltaMinor: 2120 }), 409, 'change_not_available');
-      await refused(vote(orderId, revision, P.makerA), 409, 'change_not_available');
-      expect(await expectStatus(changes(orderId), 200)).toMatchObject({ canChange: false });
-      expect(await expectStatus(vote(orderId, revision, P.makerA, 'reject'), 200)).toMatchObject({ state: 'rejected' });
-      expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: 1 });
+      expect(await expectStatus(vote(orderId, revision, P.makerA), 200)).toMatchObject({ state: 'settling' });
     });
 
     it('refuses while a handoff review is open', async () => {
