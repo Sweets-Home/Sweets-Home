@@ -129,9 +129,9 @@ describe('P03-11 replacement windows', () => {
     const { code } = await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/handoff-code`), 200);
     return expectStatus(call(P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/code`, { code }), 200);
   }
-  const outcome = async (orderId: string) => (await withTx(db, (tx) => recordOutcome(tx, sb.clock, { schemaVersion: 1, eventId: randomUUID(), sellerOrderId: orderId, version: 1,
-    decidedAt: sb.clock.now().toISOString(), responsibility: 'none', evidenceRefs: [randomUUID()],
-    finding: { kind: 'delivered', provenMissing: 0, meaningful: true, materialDelay: false, replacement: 'none' } }))).outcome;
+  const outcome = async (orderId: string, late = false) => (await withTx(db, (tx) => recordOutcome(tx, sb.clock, { schemaVersion: 1, eventId: randomUUID(), sellerOrderId: orderId, version: 1,
+    decidedAt: sb.clock.now().toISOString(), responsibility: late ? 'maker' : 'none', evidenceRefs: [randomUUID()],
+    finding: { kind: 'delivered', provenMissing: 0, meaningful: true, materialDelay: late, replacement: 'none' } }))).outcome;
 
   // ---- changes of food and price (P03-06 to P03-08) ----
   const cakes = (quantity: number) => ({ lines: [{ listingVersionId: cake, optionKey: 'cake', quantity }] });
@@ -765,6 +765,20 @@ describe('P03-11 replacement windows', () => {
       expect(await expectStatus(depart(orderId), 200)).toMatchObject({ delivery: { agreedWindow: span(last) } });
       await handOver(orderId);
       expect(await outcome(orderId)).toBe('complete');
+    });
+
+    // 09:00 to 13:00, moved to 14:00 to 18:00 of the same day and handed over at 15:00.
+    it.each([['pickup', {}], ['delivery', DELIVERY]] as const)('scores a %s as late when its new time was offered after the agreed one had ended', async (method, over) => {
+      for (const [delta, late] of [[-1, false], [0, false], [30 * MIN, true]] as const) {
+        const [morning, afternoon] = await newDay();
+        const orderId = await order(morning, over);
+        at(morning.endsAt, delta);
+        await answered(orderId, afternoon, 'accept');
+        at(afternoon.startsAt, HOUR);
+        if (method === 'delivery') await expectStatus(depart(orderId), 200);
+        await handOver(orderId);
+        expect(await outcome(orderId, late), String(delta)).toBe(late ? 'late_usable' : 'complete');
+      }
     });
 
     it('gives an order that never moved its first agreed time', async () => {
