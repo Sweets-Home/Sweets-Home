@@ -1,8 +1,8 @@
 import { FinancePayouts, MakerPayouts } from '@sah/contracts';
 import { randomUUID } from 'node:crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Tx } from '../../src/db/pool';
-import { ACCOUNTS, postJournal } from '../../src/modules/ledger/journals';
+import * as ledger from '../../src/modules/ledger/journals';
 import { inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
 import { verifyDispatchEvidence } from '../../src/modules/ledger/payouts/subscription-cycle';
 import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
@@ -17,6 +17,7 @@ import { api, drain, placeConfirmedOrder, setupPayment, type Sandbox } from '../
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
+const { ACCOUNTS, postJournal } = ledger;
 const { makerA, buyer1, founderA, founderB } = SANDBOX_IDS.people;
 const marketId = SANDBOX_IDS.markets.pilot;
 const makerId = C.makers.a;
@@ -196,6 +197,38 @@ describe('P06-12O · a paid discount before handover', () => {
       }
     });
   });
+
+  it.each(['short refund', 'empty refund', 'wrong obligation account'] as const)(
+    'keeps a balanced but incorrect journal in review (%s)', async fault => {
+      const issue = await enroll();
+      await earn(await sale());
+      const { orderId } = await sale();
+      // Write the fault once through the real journal writer. The ledger seals
+      // these balanced postings at commit, before any earnings reader runs.
+      const kind = fault === 'wrong obligation account' ? 'revision_reduction' : 'refund_settled';
+      const write = ledger.postJournal;
+      const writer = vi.spyOn(ledger, 'postJournal').mockImplementation((c, input) => {
+        if (input.kind !== kind || input.sellerOrderId !== orderId) return write(c, input);
+        const postings = fault === 'empty refund' ? [] : input.postings.map(line => fault === 'short refund'
+          ? { ...line, amountMinor: Math.sign(line.amountMinor) * 299 }
+          : { ...line, account: line.account === ACCOUNTS.refundObligation ? ACCOUNTS.serviceFeeRevenue : line.account });
+        return write(c, { ...input, postings });
+      });
+      try {
+        await discount(orderId);
+      } finally { writer.mockRestore(); }
+      const { rows } = await sb.deps.pool.query(`SELECT j.posting_count, p.account, p.amount_minor::int AS credit
+        FROM journals j LEFT JOIN postings p ON p.journal_id=j.id AND p.amount_minor<0
+        WHERE j.kind=$1 AND j.seller_order_id=$2`, [kind, orderId]);
+      expect(rows).toEqual([fault === 'empty refund' ? { posting_count: 0, account: null, credit: null }
+        : fault === 'short refund' ? { posting_count: 2, account: ACCOUNTS.processorClearing, credit: -299 }
+        : { posting_count: 2, account: ACCOUNTS.serviceFeeRevenue, credit: -300 }]);
+      const collect = await issue();
+      expect(await proof()).toBeNull();
+      expect(await collect()).toMatchObject({ status: 'review' });
+      expect(await schedule()).toBeNull();
+    },
+  );
 
   it('keeps a reserved batch verifiable with no free balance, then stops on a payment exception', async () => {
     const issue = await enroll();
