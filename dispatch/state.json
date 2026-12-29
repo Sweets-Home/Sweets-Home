@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T05:45:56.646Z",
+  "updatedAt": "2026-12-29T05:46:28.630Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,8 +81,8 @@
       "branch": "codex/P06-12P",
       "employeeId": "rami",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami29c",
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
         "packages/contracts/src/payouts.ts",
@@ -91,8 +91,8 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-29T05:45:36.349Z",
       "task": "CX-4 P0 D5 #322 prerequisite. Test-first Maker/Finance schemas for a reversed sale with original unbatched order_change(s) and exactly one matching order_change_reversed that cancel on that order. Never counted as available. Preserve unmatched debit, fee, cross-order, batch and hold controls and historical statements. No new wire fields, no payment, grant, API implementation or policy decisions. Contracts tests and typecheck. Lina independent QA, founder review.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
