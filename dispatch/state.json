@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T03:16:24.986Z",
+  "updatedAt": "2026-12-29T03:29:43.123Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -80,33 +80,27 @@
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     },
     {
-      "id": "noor-p06-12m-29b-01a2bad0",
-      "ownerToken": "noor-p06-12m-29b-01a2bad0-owner",
-      "ticketId": "P06-12M",
+      "id": "lina-p06-12m-29b-01a2bad0",
+      "ownerToken": "lina-p06-12m-29b-01a2bad0-owner",
+      "ticketId": "P06-12M-QA29B",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12M",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor29a",
+      "branch": "codex/P06-12M-QA29B",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify29b-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/eligibility.ts",
-        "apps/api/src/modules/ledger/payouts/index.ts",
-        "apps/api/src/modules/ledger/payouts/subscription-cycle/index.ts",
-        "apps/api/src/modules/ledger/execution/bridge.ts",
-        "apps/api/test/plan06/residuals.test.ts",
-        "apps/api/test/plan06/dispatch-evidence.test.ts",
-        "docs/delivery/handoffs/P06-12M.md"
+        "docs/delivery/qa/p06-12m-29b/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T03:15:59.028Z",
-      "task": "P0 D5 P06-12M #320 9442e67b34fbbaca5a7c950cf285b01903eb8c4e independent QA fixes. Test and correct frozen sale capture account and unbound whole-sale replay while retaining legacy behavior. PG16 fake, typecheck, handoff, fresh Lina review, rule 6.",
-      "reason": "New epoch after submitted version and explicit surrender. No activation. Founder merge.",
-      "evidence": "Founder permits five shared for P06-12, at most two Plan 06 roles."
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T03:29:43.123Z",
+      "task": "P0 independent QA 3f037504b8ee44bc1e21075db6faceb643554478 on 5aace834c6d95c1ba7a79ee2e0a6c47d72a25fee. Lina rerun both #320 replay findings with PG16 fake, typecheck, diff and recheck eligibility, conservation, no new sends, legacy behavior, account seal and all captures, on exact updated branch and base. Rule 6 and founder merge after independent acceptance.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
   ],
   "releases": [
@@ -31384,6 +31378,45 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after independent QA.",
       "releaseEvidence": "9442e67b34fbbaca5a7c950cf285b01903eb8c4e on 5aace834c6d95c1ba7a79ee2e0a6c47d72a25fee Changes requested. Missing capture proof on replay and unbound whole-only legacy adoption. Static review, 18/18 PG16 and API tsc passed."
+    },
+    {
+      "id": "noor-p06-12m-29b-01a2bad0",
+      "ownerToken": "noor-p06-12m-29b-01a2bad0-owner",
+      "ticketId": "P06-12M",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12M",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor29a",
+      "parentReservationId": "atlas-p06-verify29b-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/index.ts",
+        "apps/api/src/modules/ledger/payouts/subscription-cycle/index.ts",
+        "apps/api/src/modules/ledger/execution/bridge.ts",
+        "apps/api/test/plan06/residuals.test.ts",
+        "apps/api/test/plan06/dispatch-evidence.test.ts",
+        "docs/delivery/handoffs/P06-12M.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T03:15:59.028Z",
+      "task": "P0 D5 P06-12M #320 9442e67b34fbbaca5a7c950cf285b01903eb8c4e independent QA fixes. Test and correct frozen sale capture account and unbound whole-sale replay while retaining legacy behavior. PG16 fake, typecheck, handoff, fresh Lina review, rule 6.",
+      "reason": "New epoch after submitted version and explicit surrender. No activation. Founder merge.",
+      "evidence": "Founder permits five shared for P06-12, at most two Plan 06 roles.",
+      "submission": {
+        "sessionId": "/root/noor29a",
+        "sourceCommit": "3f037504b8ee44bc1e21075db6faceb643554478",
+        "observedAt": "2026-12-29T03:29:43.123Z",
+        "branch": "codex/P06-12M"
+      },
+      "releasedAt": "2026-12-29T03:29:43.123Z",
+      "releaseKind": "submitted",
+      "releaseReason": "noor submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
+      "releaseEvidence": "3f037504b8ee44bc1e21075db6faceb643554478 on 5aace834c6d95c1ba7a79ee2e0a6c47d72a25fee /root/noor29a validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -33305,7 +33338,7 @@
       "ownerToken": "noor-p06-12m-29b-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12M",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
