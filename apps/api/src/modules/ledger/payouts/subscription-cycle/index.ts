@@ -5,6 +5,7 @@ import { coverage } from '../../../orders/subscription-entitlements/history';
 import { transitionState } from '../../../payments/subscriptions/transitions';
 import { lockPayoutScope, recordPayoutCycle, scopeArgs, type CycleVersion, type PayoutScope } from '../inputs';
 import { tierReceipts } from '../../tiers/post';
+import { frozenPayables } from '../../recovery/evidence';
 import { subscriptionResiduals } from '../subscription-earnings';
 
 const stale = () => err.conflict('payout_subscription_changed');
@@ -120,6 +121,41 @@ export async function verifyDispatchEvidence(tx:Tx,batchId:string,account:string
   // normal dispatch check still verifies every item and Finance grant.
   await tierReceipts(tx,scope,batchId,()=>clock.now());
   if (!await subscriptionResiduals(tx,scope,clock,account)) throw stale();
+}
+
+/** Reservation only. Never use this exception for queueing or dispatch.
+ * The sealed amount, ordered slices, account and corrections are immutable.
+ * A replay cannot adopt an unbound reservation. */
+export async function verifyResidualReservation(tx:Tx,batchId:string,account:string,creating:boolean) {
+  const {rows:[partial]}=await tx.query<{valid:boolean}>(`
+    SELECT (k.account=$2 AND ($3 OR x.batch_id IS NOT NULL) AND b.offset_minor=0
+      AND subscription_adjustments_match(b,$2)
+      AND ((e.allocation_id IS NULL AND s.batch_id IS NULL) OR (e.account=$2 AND s.batch_id IS NOT NULL))
+      AND NOT EXISTS (
+        SELECT FROM payout_items i LEFT JOIN ${frozenPayables} f ON f.batch_id=b.id AND f.payable_id=i.payable_id
+        LEFT JOIN maker_adjustments a ON a.id=i.adjustment_id
+        WHERE i.batch_id=b.id AND (
+          (i.adjustment_id IS NOT NULL AND a.reason IS DISTINCT FROM 'missing_item')
+          OR (i.payable_id IS NOT NULL AND (
+            f.payable_id IS NULL OR f.amount_minor+coalesce((
+              SELECT sum(adj.amount_minor) FROM payout_items adj JOIN maker_adjustments m ON m.id=adj.adjustment_id
+              WHERE adj.batch_id=b.id AND m.seller_order_id=f.seller_order_id
+            ),0)<=0
+            -- 043 verifies every settled position. A standalone paid journal
+            -- cannot establish a settlement, including on a whole companion.
+            OR (s.batch_id IS NULL AND subscription_source_already_paid(i.payable_id))
+          ))
+        )
+      )) AS valid
+    FROM payout_batches b LEFT JOIN payout_subscription_checks k ON k.batch_id=b.id
+    LEFT JOIN payout_batch_bindings x ON x.batch_id=b.id
+    LEFT JOIN payout_executions e ON e.allocation_id=b.id
+    LEFT JOIN payout_settlements s ON s.batch_id=b.id
+    WHERE b.id=$1 AND EXISTS (
+      SELECT FROM payout_items i WHERE i.batch_id=b.id AND i.subscription_allocation_ids IS NOT NULL
+    )`,[batchId,account,creating]);
+  if (!partial) return verifyWindow(tx,batchId,account);
+  if (!partial.valid) throw stale();
 }
 
 export async function verifyWindow(tx:Tx,batchId:string,account:string) {
