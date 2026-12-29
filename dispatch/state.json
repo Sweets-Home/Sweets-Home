@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T11:55:53.434Z",
+  "updatedAt": "2026-12-29T12:37:00.858Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,6 +74,28 @@
       "task": "P0 D5 verify latest main and remaining Plan 06 scope. Coordinate outstanding P06-12 with independent QA. Founder approvals and merges.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "lina-p03-11-qa2-my8oxmxe",
+      "ownerToken": "lina-p03-11-qa2-my8oxmxe",
+      "ticketId": "P03-11-QA2",
+      "branch": "cl1/P03-11-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "P03-11 base recheck (QA)",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-11-qa-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T12:37:00.858Z",
+      "evidence": "Short recheck of P03-11 head b5042655 on base 55f4891f after rebase; previous head eabd8130 accepted"
     }
   ],
   "releases": [
