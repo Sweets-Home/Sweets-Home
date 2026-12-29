@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T20:01:50.161Z",
+  "updatedAt": "2026-12-29T20:02:25.426Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,16 +92,16 @@
       "branch": "codex/P06-12Z-QA29I2",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina29i",
       "parentReservationId": "atlas-p06-verify29i-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-12z-29i/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-29T20:01:03.983Z",
       "task": "P0 D5 independent financial review 19b72e2e2766e34ce86ac0ecf751a8aaa0b9b8dc vs b3b19db9057c321e621fa74f3e3316ac66fe054f after #333. Verify desk finding, real fake-provider E2 and E7 through settlement, refund and hold races, original grant, job evidence, replay, retry and verified return. Synthetic PG16. Atlas records verdict before rule 6 and founder merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
