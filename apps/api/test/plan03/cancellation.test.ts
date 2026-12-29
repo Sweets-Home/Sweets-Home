@@ -774,8 +774,34 @@ describe('P03-12 cancellation', () => {
       expect(await rows('SELECT 1 FROM stock_movements WHERE seller_order_id = $1', orderId)).toEqual([]);
       expect(await rows(`SELECT after->>'disposition' AS d, reason FROM audit_events WHERE subject_id = $1 AND action = 'order.canceled_by_maker'`, orderId)).toEqual([{ d: 'return_to_stock', reason: 'Oven broken' }]);
     });
-    it('of two orders that share two days is locked in one order, so they do not wait in a circle', async () => {
-      // One order's work is in the later slot by id and its open change holds nothing; both cancel at the same moment with moves behind them.
+    it('of two orders that share two slots is locked in one sorted step, so they do not wait in a circle', async () => {
+      const [a, b] = [await dated(DELIVERY), await dated(DELIVERY)];
+      for (const { orderId } of [a, b]) await changed(orderId, { ...cakes(2), deltaMinor: 2120 });
+      // The added cake of each order is in the slot of the other. No route leaves an order in two slots today: a move takes all of its work along.
+      for (const [order, slot] of [[a, b.from.id], [b, a.from.id]] as const) await forge('UPDATE revision_holds SET slot_id = $2 WHERE seller_order_id = $1', order.orderId, slot);
+      const deadlocks = async () => Number((await rows('SELECT deadlocks FROM pg_stat_database WHERE datname = current_database()'))[0].deadlocks);
+      const before = await deadlocks();
+      const holder = await db.connect();
+      const running: Promise<Reply>[] = [];
+      try {
+        await holder.query('BEGIN');
+        await holder.query('SELECT 1 FROM capacity_slots WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [[a.from.id, b.from.id]]);
+        running.push(cancel(a.orderId));
+        await blocked(1);
+        running.push(cancel(b.orderId));
+        await blocked(2);
+        sb.clock.advance(MIN);
+      } finally { await holder.query('ROLLBACK'); holder.release(); }
+      const released = sb.clock.now();
+      expect(seen(await Promise.all(running))).toEqual([200, 200]);
+      expect(await deadlocks()).toBe(before);
+      for (const { orderId, from } of [a, b]) {
+        expect(await slotRow(from.id)).toEqual({ held: 0, committed: 0 });
+        expect((await orderRow(orderId)).terminal_at).toEqual(released); // the clock was read after the last lock
+      }
+      await drain(sb);
+    });
+    it('is given back by a cancellation while another order moves into its place', async () => {
       const [a, b] = [await dated(), await dated()];
       const deadlocks = async () => Number((await rows('SELECT deadlocks FROM pg_stat_database WHERE datname = current_database()'))[0].deadlocks);
       const before = await deadlocks();
@@ -813,6 +839,13 @@ describe('P03-12 cancellation', () => {
       await canceled(makerCancel(orderId, { disposition: 'return_to_stock' }));
       expect(await rows('SELECT kind, quantity FROM stock_movements WHERE seller_order_id = $1 AND kind = $2', orderId, 'return_to_stock')).toEqual([{ kind: 'return_to_stock', quantity: 1 }]);
       expect(await returned(orderId)).toBe(2358);
+    });
+    it('are not cancelled by the maker when the record of what was sold is missing', async () => {
+      const orderId = await readyDelivery();
+      await forge('DELETE FROM reservations WHERE seller_order_id = $1', orderId);
+      const before = await kept(orderId);
+      await refused(makerCancel(orderId), 409, 'maker_cancel_stock_unavailable');
+      expect(await kept(orderId)).toEqual(before);
     });
   });
 
