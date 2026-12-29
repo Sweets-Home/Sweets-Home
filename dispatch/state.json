@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T04:32:02.192Z",
+  "updatedAt": "2026-12-29T04:32:09.087Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -39,7 +39,7 @@
       "employeeId": "omar",
       "task": "Replacement windows: moving an agreed time",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -70,7 +70,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-29T04:32:02.192Z",
+      "observedAt": "2026-12-29T04:32:09.087Z",
       "evidence": "Same session and branch; adds deliveryProgress in fulfillment/pricing.ts"
     }
   ],
