@@ -4,9 +4,63 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T17:22:13.345Z",
+  "updatedAt": "2026-12-29T17:22:31.441Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "maya-p03-12-my8z4py5",
+      "ownerToken": "maya-p03-12-my8z4py5",
+      "ticketId": "P03-12",
+      "branch": "cx3/P03-12-cancellation",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "P03-12 cancellation and refund reconciliation",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/cancellation-effects.ts",
+        "apps/api/src/modules/payments/revision-settlement.ts",
+        "apps/api/src/modules/payments/refunds.ts",
+        "apps/api/src/modules/operations/remedy-cash.ts",
+        "apps/api/src/modules/operations/trust/outcomes.ts",
+        "apps/api/src/modules/orders/reschedule.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/delivery.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/preorder.ts",
+        "apps/api/src/modules/orders/invoices.ts",
+        "apps/api/src/modules/orders/amendments.ts",
+        "apps/api/src/modules/inventory/slots.ts",
+        "apps/api/src/modules/inventory/stock.ts",
+        "apps/api/src/modules/handoff/handoff.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/modules/ledger/payables.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/worker-deps.ts",
+        "apps/api/src/db/migrations/044_cancellation.sql",
+        "apps/api/test/plan03/cancellation.test.ts",
+        "apps/api/test/plan03/windows.test.ts",
+        "apps/api/test/plan03/upgrade.test.ts",
+        "docs/delivery/handoffs/P03-12.md",
+        "apps/api/src/modules/reconciliation/money-trail.ts",
+        "apps/api/test/plan03/settlement.test.ts",
+        "apps/api/test/plan03/amendments.test.ts",
+        "apps/api/test/plan03/invoices.test.ts",
+        "apps/api/test/plan03/proof.test.ts"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T17:22:31.441Z",
+      "evidence": "Continues maya-p03-12-my8rgn93 in the same session and branch; adds settlement, amendments, invoices and proof tests of plan03"
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -35526,12 +35580,12 @@
       "status": "released"
     },
     "P03-12": {
-      "epoch": 2,
-      "reservationId": "maya-p03-12-my8rgn93",
-      "ownerToken": "maya-p03-12-my8rgn93",
+      "epoch": 3,
+      "reservationId": "maya-p03-12-my8z4py5",
+      "ownerToken": "maya-p03-12-my8z4py5",
       "branch": "cx3/P03-12-cancellation",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
