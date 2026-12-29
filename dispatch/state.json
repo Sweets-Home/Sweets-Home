@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T12:40:05.396Z",
+  "updatedAt": "2026-12-29T12:43:37.666Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -51,29 +51,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T07:36:51.227Z",
       "evidence": "Same session and branch; adds operations/trust/outcomes.ts and plan05/score.test.ts for the founder decision of 2026-12-29"
-    },
-    {
-      "id": "atlas-p06-verify29g-01a2bad0",
-      "ownerToken": "atlas-p06-verify29g-01a2bad0-owner",
-      "ticketId": "P06-VERIFY29G",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY29G",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify29g/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-29T10:26:13.016Z",
-      "task": "P0 D5 verify latest main and remaining Plan 06 scope. Coordinate outstanding P06-12 with independent QA. Founder approvals and merges.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     },
     {
       "id": "lina-p03-11-qa2-my8oxmxe",
@@ -33134,6 +33111,33 @@
       "releasedAt": "2026-12-29T12:40:05.396Z",
       "releaseReason": "Security recheck finished; reviewer surrendered",
       "releaseEvidence": "PR not opened yet head b504265510b9b906473226c5c349f5b2c11b1f42: ACCEPT on base 55f4891f by reading; two low notes, none blocking"
+    },
+    {
+      "id": "atlas-p06-verify29g-01a2bad0",
+      "ownerToken": "atlas-p06-verify29g-01a2bad0-owner",
+      "ticketId": "P06-VERIFY29G",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY29G",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify29g/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-29T10:26:13.016Z",
+      "task": "P0 D5 verify latest main and remaining Plan 06 scope. Coordinate outstanding P06-12 with independent QA. Founder approvals and merges.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T12:43:37.666Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Clean Atlas surrender. Await founder rule 6 for #332, founder reviews and integration of #331 and #332.",
+      "releaseEvidence": "Main 55f4891faed00646386cc94c9e21dd983c0ec758 #328-330 matches verified tree, all main CI passed. #331 f7da988df233d44df413294905cac390d65cd454 signed change proof and replay, approved by Abdulrahman Ibrahim, QA 23 and CI 2 passed. #332 1ff15a2acff4bdd486ea7d2362f593bff65b4c31 fake dispute importer, timing fixes accepted QA 33 and CI 2 passed. Both ready for review. Combined 5cd0cfb0bbf869e6c81c88e436934c46ac2633fd API tsc and 489/489, independent 12 E2 E7 F9 and 5 observations. Keep 045 tied or earlier disputes in review, tied pages 409. Recheck current pair after each founder merge, finish P06-12 dispatch and integrated acceptance before P06-13. No partial sends, launch or acceptance."
     }
   ],
   "ticketOwners": {
