@@ -13,6 +13,7 @@ import {
 } from './fake';
 import {
   audit, bind, identity, loadAttempt, locked, requirePayout, reservation, reserve, residualClock, residualCommand, sent,
+  verifyResidualSend,
 } from './store';
 
 export { FakePayoutProvider, type ExecutionBatch, type PayoutCommand } from './fake';
@@ -273,6 +274,7 @@ export function sandboxPayouts(
           deadline(fresh.schedulerExpiresAt, approval.expiresAt));
         const sentAt = clock();
         requireCurrent(until, sentAt);
+        if (residual) await verifyResidualSend(tx, scope, attemptId, sentAt);
         await execution.append(sent(record, scope), sentAt);
         await assertJob(tx, job, instruction);
         requirePayout(unchanged(), 'Prior payout evidence changed during dispatch');

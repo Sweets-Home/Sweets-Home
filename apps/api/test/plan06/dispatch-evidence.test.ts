@@ -239,6 +239,89 @@ describe('P06-12D · refund evidence between a frozen batch and a new provider s
         expect(await query('SELECT amount_minor FROM subscription_allocations')).toEqual([{amount_minor:1999}]);
       });
 
+      describe('P06-12Z · 043 command history before the marker',()=>{
+        it.each(['tie','later','microsecond'])('compares a repeated destination review at the exact queue time, %s',async timing=>{
+          const {id}=await mixed();
+          const first='payout.send:'+id;
+          expect((await start()).status).toBe(202);
+          await tick();
+          fake.report(first,{id:'failed',kind:'failed'});
+          fake.report(first,{id:'returned',kind:'returned',amountMinor:1101,currency:'USD',balanceRef:'test_a'});
+          fake.report(first,{id:'verified',kind:'destinationVerified',destination:'fake_a'});
+          await bridge().reconcile(founderA,id);
+          const next={allocationId:id,replaces:id,attemptId:randomUUID()};
+          const key=await bridge().replaceResidual(founderA,next);
+          const commands=()=>query('SELECT * FROM payout_execution_commands ORDER BY attempt_id');
+          const queued=await commands();
+          expect(queued).toHaveLength(2);
+          fake.report(first,{id:'again',kind:'destinationVerified',destination:'fake_a'});
+          if (timing==='microsecond') {
+            // The JS fake clock rounds this observation to the command instant.
+            // Commit the matching provider fact while the worker waits for the execution.
+            const writer=await db.connect();
+            try {
+              await writer.query('BEGIN');
+              const {rows:[{pid}]}=await writer.query(`SELECT pg_backend_pid() pid FROM payout_executions
+                WHERE allocation_id=$1 FOR UPDATE`,[id]);
+              await writer.query(`INSERT INTO payout_execution_events(allocation_id,attempt_id,payout_ref,event,recorded_at)
+                SELECT allocation_id,attempt_id,payout_ref,event||jsonb_build_object('id','provider:again'),
+                  recorded_at+interval '1 microsecond' FROM payout_execution_events
+                WHERE allocation_id=$1 AND event->>'kind'='destinationVerified'`,[id]);
+              const worker=tick();
+              await blockedBy(pid,'%FROM payout_executions%FOR UPDATE%');
+              await writer.query('COMMIT');
+              await worker;
+            } finally {await writer.query('ROLLBACK');writer.release();}
+          } else {
+            if (timing==='later') sb.clock.advance(1);
+            await bridge().reconcile(founderA,id);
+            await tick();
+          }
+          expect(await commands()).toEqual(queued);
+          expect(await query(`SELECT event->>'id' AS id FROM payout_execution_events
+            WHERE event->>'kind'='destinationVerified' ORDER BY ordinal`)).toEqual([{id:'provider:verified'},{id:'provider:again'}]);
+          if (timing!=='tie') {
+            await tick();
+            expect(fake.lookup(key)).toBeUndefined();
+            expect(await sent()).toEqual([{attempt_id:id}]);
+            expect(await proof()).toBeNull();
+            expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+            expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toEqual([]);
+            return;
+          }
+          expect(fake.lookup(key)?.instruction).toMatchObject({...next,amountMinor:1101});
+          fake.report(key,{id:'paid',kind:'paid'});
+          await bridge().reconcile(founderA,next.attemptId);
+          await bridge().reconcile(founderA,next.attemptId);
+          expect(await sent()).toHaveLength(2);
+          expect(await query('SELECT attempt_id FROM payout_settlements')).toEqual([{attempt_id:next.attemptId}]);
+          expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toHaveLength(2);
+        });
+
+        it.each(['extra command','unverified holds'])('blocks settlement-incompatible history, %s',async change=>{
+          const {id}=await mixed();
+          expect((await start()).status).toBe(202);
+          if (change==='extra command') {
+            // Another writer changes only the commands after the worker has read the events.
+            fake.beforeDispatch=()=>withTx(db,async tx=>{
+              const prior=(await store.reservation(tx,id))!;
+              const attemptId=randomUUID();
+              await store.reserve(tx,{...prior,attemptId,replaces:id,operationKey:'payout.send:'+attemptId},now());
+            });
+          } else {
+            await withTx(db,async tx=>{
+              const ledger=await store.locked(tx,id);
+              for (const kind of ['held','released'] as const) await ledger.append({...store.identity(ledger.scope),
+                id:'hold:'+kind,kind,holdId:'synthetic',actor:'unverified'},now());
+            });
+          }
+          await tick();
+          expect(fake.lookup('payout.send:'+id)).toBeUndefined();
+          expect(await sent()).toEqual([]);
+          expect(await proof()).toBeNull();
+        });
+      });
+
       it('checks a late risk hold again on the one verified replacement',async()=>{
         const {id,part}=await mixed();
         const first='payout.send:'+id;

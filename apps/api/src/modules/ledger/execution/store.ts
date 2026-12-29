@@ -85,6 +85,51 @@ export async function residualCommand(tx: Tx, batchId: string, attemptId: string
 
 export type ResidualCommand = NonNullable<Awaited<ReturnType<typeof residualCommand>>>;
 
+/** After loadAttempt has locked the execution, check the evidence 043 needs
+ * in addition to replayPayout's transitions and the fake provider receipts.
+ * Only this command can still lack a send marker. Keep the original database
+ * precision for a review repeated after the replacement was queued. */
+export async function verifyResidualSend(tx: Tx, scope: Scope, attemptId: string, at: Date) {
+  const { rows: [result] } = await tx.query<{ valid: boolean }>(`
+    WITH history AS (
+      SELECT e.*,event->>'kind' AS kind FROM payout_execution_events e WHERE allocation_id=$1
+    ), attempts AS (
+      SELECT * FROM payout_execution_commands WHERE allocation_id=$1
+    ), authority AS (
+      SELECT g.*, 'FIN:'||person_id||':'||id AS actor FROM role_grants g
+      WHERE role='FIN' AND (market_id IS NULL OR market_id=$4)
+        AND (id IN (SELECT grant_id FROM attempts) OR 'FIN:'||person_id||':'||id IN (
+          SELECT event->>'actor' FROM history WHERE kind IN ('held','released')))
+      ORDER BY id FOR SHARE
+    )
+    SELECT NOT EXISTS (
+      SELECT FROM attempts c LEFT JOIN history s ON s.attempt_id=c.attempt_id AND s.kind='sent'
+      LEFT JOIN authority g ON g.id=c.grant_id AND g.person_id=c.person_id
+      LEFT JOIN LATERAL (
+        SELECT event->>'destination' AS destination,recorded_at FROM history
+        WHERE attempt_id=c.replaces AND kind='destinationVerified' ORDER BY ordinal DESC LIMIT 1
+      ) review ON true
+      WHERE (s.ordinal IS NULL)<>(c.attempt_id=$2) OR NOT subscription_payout_reference(c.destination)
+        OR c.queued_at NOT BETWEEN $5 AND coalesce(s.recorded_at,$3)
+        OR (c.replaces IS NOT NULL AND (review.destination IS DISTINCT FROM c.destination OR review.recorded_at>c.queued_at))
+        OR g.id IS NULL OR g.granted_at>c.queued_at OR g.expires_at<=coalesce(s.recorded_at,$3)
+        OR g.revoked_at<=coalesce(s.recorded_at,$3)
+        OR (s.ordinal IS NOT NULL AND s.event IS DISTINCT FROM jsonb_build_object(
+          'allocationId',c.allocation_id,'amountMinor',$6::bigint,'currency',$7::text,'kind','sent',
+          'attemptId',c.attempt_id,'destination',c.destination,'replaces',c.replaces,'id',c.operation_key,'actor',g.actor))
+    ) AND NOT EXISTS (
+      SELECT FROM history h WHERE h.kind IN ('held','released') AND (
+        NOT subscription_payout_reference(h.event->>'id','hold:')
+        OR NOT subscription_payout_reference(h.event->>'holdId')
+        OR h.event IS DISTINCT FROM jsonb_build_object('allocationId',h.allocation_id,'amountMinor',$6::bigint,
+          'currency',$7::text,'kind',h.kind,'id',h.event->>'id','actor',h.event->>'actor','holdId',h.event->>'holdId')
+        OR NOT EXISTS (SELECT FROM authority g WHERE g.actor=h.event->>'actor'
+          AND g.granted_at<=h.recorded_at AND (g.expires_at IS NULL OR g.expires_at>h.recorded_at)
+          AND (g.revoked_at IS NULL OR g.revoked_at>h.recorded_at)))
+    ) AS valid`, [scope.allocationId, attemptId, at, scope.marketId, scope.runAt, scope.amountMinor, scope.currency]);
+  requirePayout(result.valid, 'Unverified residual payout history');
+}
+
 export async function locked(tx: Tx, allocationId: string) {
   const { rows: [scope] } = await tx.query<Scope>(
     `SELECT allocation_id AS "allocationId", maker_id AS "makerId", market_id AS "marketId",
