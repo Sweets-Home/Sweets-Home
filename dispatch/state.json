@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T07:14:58.462Z",
+  "updatedAt": "2026-12-29T07:26:56.073Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -98,6 +98,28 @@
       "task": "CX-3 P0 D5 after #322 & #320-324. Atlas for CX-1 explicitly assigns additive 045_subscription_order_changes.sql only to CX-3. 044 remains Plan 03. Record in CX-3 lane. Test-first upgrade subscription_adjustments_match to recognize only settled and signed proven same-sale order_change on a synthetic partial batch. Both price directions, real #322, provider scope and evidence, preserve pre-existing controls, fail closed. No edits to existing migrations, other lanes, callers or dispatch. PG16 settlement/upgrade rollback, API tsc, Lina QA, rule 6 and founder merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "lina-p03-11-qa1-my8duv5b",
+      "ownerToken": "lina-p03-11-qa1-my8duv5b",
+      "ticketId": "P03-11-QA1",
+      "branch": "cl1/P03-11-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-11",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-11-qa-1/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T07:26:56.073Z",
+      "evidence": "Independent review of P03-11 head f4dbe1f7a0ea8aa8a04c153bbb836307d249ffdd on base f4f58851"
     }
   ],
   "releases": [
