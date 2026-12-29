@@ -4,31 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T11:35:33.610Z",
+  "updatedAt": "2026-12-29T11:55:53.434Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "lina-p03-11-qa1-my8duv5b",
-      "ownerToken": "lina-p03-11-qa1-my8duv5b",
-      "ticketId": "P03-11-QA1",
-      "branch": "cl1/P03-11-QA1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA of P03-11",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-11-qa-1/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-29T07:27:11.222Z",
-      "evidence": "Independent review of P03-11 head f4dbe1f7a0ea8aa8a04c153bbb836307d249ffdd on base f4f58851"
-    },
     {
       "id": "omar-p03-11-my8e7bn8",
       "ownerToken": "omar-p03-11-my8e7bn8",
@@ -33082,6 +33060,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Hana surrendered combined independent review.",
       "releaseEvidence": "194b438bda250273533e1354b50beccaa4064ef2 vs 55f4891faed00646386cc94c9e21dd983c0ec758 12 E2 E7 F9 cases and five integrated dispute observations. No regression, 045 prefreeze and ties conservative review remains, no acceptance."
+    },
+    {
+      "id": "lina-p03-11-qa1-my8duv5b",
+      "ownerToken": "lina-p03-11-qa1-my8duv5b",
+      "ticketId": "P03-11-QA1",
+      "branch": "cl1/P03-11-QA1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-11",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-11-qa-1/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T07:27:11.222Z",
+      "evidence": "Independent review of P03-11 head f4dbe1f7a0ea8aa8a04c153bbb836307d249ffdd on base f4f58851",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-29T11:55:53.434Z",
+      "releaseReason": "Independent QA finished; reviewer surrendered",
+      "releaseEvidence": "PR not opened yet head eabd8130e79c9f752c660f697ac1c725b80f5996: ACCEPT WITH NOTES on base f4f58851; no product defect, one missing test (N1); base recheck needed after rebase onto 55f4891f"
     }
   ],
   "ticketOwners": {
