@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T05:00:10.256Z",
+  "updatedAt": "2026-12-29T05:04:58.975Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,27 +74,25 @@
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     },
     {
-      "id": "noor-p06-12o-29a-01a2bad0",
-      "ownerToken": "noor-p06-12o-29a-01a2bad0-owner",
-      "ticketId": "P06-12O",
+      "id": "lina-p06-bank-29c-01a2bad0",
+      "ownerToken": "lina-p06-bank-29c-01a2bad0-owner",
+      "ticketId": "P06-12BANK-QA29C",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12O",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor29a",
+      "branch": "codex/P06-12BANK-QA29C",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
-        "apps/api/test/plan06/pending-discounts.test.ts",
-        "docs/delivery/handoffs/P06-12O.md"
+        "docs/delivery/qa/p06-12bank-29c/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T04:59:17.390Z",
-      "task": "CX-3 P0 D5 P03-08 finding. Test first pending verified discounts stay with their own unearned sale. Preserve unrelated renewal, payout and dispatch proof including after prior reservation. Retain all controls and deny unverifiable or overdrawn money. No cancellation policy, new sends, Plan 3 files or activation. PG16, API tsc, handoff including open partial and weekly bonus dependencies. Lina QA, rule 6 and founders merge.",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T05:04:58.975Z",
+      "task": "P0 independent QA of local bank matching test patch on bd2aadf8353cd4f23e33be8a086ad029d45fbf2e for #322. Review the exact original capture, agreed adjustment and net liability and isolated PG16 tests before handoff. No external writes or takeover of Plan 3.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -31767,6 +31765,35 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina independently confirmed P06-12O gap and surrendered.",
       "releaseEvidence": "05868acda1071ffea9db38de202c1dbdadf68ece on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 with #320-322. PG16 12 controls 115.42s. Verified pending discount can block unrelated renewal and payout via shared reader. Preserve controls for cancellation, fees and unsupported evidence."
+    },
+    {
+      "id": "noor-p06-12o-29a-01a2bad0",
+      "ownerToken": "noor-p06-12o-29a-01a2bad0-owner",
+      "ticketId": "P06-12O",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12O",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor29a",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
+        "apps/api/test/plan06/pending-discounts.test.ts",
+        "docs/delivery/handoffs/P06-12O.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T04:59:17.390Z",
+      "task": "CX-3 P0 D5 P03-08 finding. Test first pending verified discounts stay with their own unearned sale. Preserve unrelated renewal, payout and dispatch proof including after prior reservation. Retain all controls and deny unverifiable or overdrawn money. No cancellation policy, new sends, Plan 3 files or activation. PG16, API tsc, handoff including open partial and weekly bonus dependencies. Lina QA, rule 6 and founders merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T05:04:58.975Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Observed terminal systemError before implementation. No submitted output.",
+      "releaseEvidence": "/root/noor29a 01a2bf47-f1de-7032-a4d7-95009ed24f51 observed errored and systemError; clean worktree on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 with no changes or pending processes."
     }
   ],
   "ticketOwners": {
@@ -33712,7 +33739,7 @@
       "ownerToken": "noor-p06-12o-29a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12O",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
