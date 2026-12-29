@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T06:45:11.581Z",
+  "updatedAt": "2026-12-29T06:47:54.520Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -70,29 +70,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T04:54:27.110Z",
       "task": "P0 D5 verify #320-322, main and Plan 3 interaction, independent QA and P06-12 findings. Founder merges, no activation.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "lina-p06-12r-29a-01a2bad0",
-      "ownerToken": "lina-p06-12r-29a-01a2bad0-owner",
-      "ticketId": "P06-12R-QA29A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12R-QA29A",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina29b",
-      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12r-29a/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T06:44:28.846Z",
-      "task": "P0 independent QA cb050f846b7acbb2542dbe117125ff80aeaa8b2c on f4f5885148c5e124ceb7dde29c971c0e99d18999. Test-only P06-12R. Check real activation failure control and no fallback, exact refund evidence, two simultaneous $10.25 residual reservations create one item with no dispatch. PG16 fake, tsc, diff and clean surrender.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -32159,6 +32136,33 @@
       "releaseKind": "submitted",
       "releaseReason": "salma submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
       "releaseEvidence": "cb050f846b7acbb2542dbe117125ff80aeaa8b2c on f4f5885148c5e124ceb7dde29c971c0e99d18999 /root/salma29d validation per handoff."
+    },
+    {
+      "id": "lina-p06-12r-29a-01a2bad0",
+      "ownerToken": "lina-p06-12r-29a-01a2bad0-owner",
+      "ticketId": "P06-12R-QA29A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12R-QA29A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina29b",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12r-29a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T06:44:28.846Z",
+      "task": "P0 independent QA cb050f846b7acbb2542dbe117125ff80aeaa8b2c on f4f5885148c5e124ceb7dde29c971c0e99d18999. Test-only P06-12R. Check real activation failure control and no fallback, exact refund evidence, two simultaneous $10.25 residual reservations create one item with no dispatch. PG16 fake, tsc, diff and clean surrender.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T06:47:54.520Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after independent QA.",
+      "releaseEvidence": "cb050f846b7acbb2542dbe117125ff80aeaa8b2c on f4f5885148c5e124ceb7dde29c971c0e99d18999 Accepted 16/16 PG16 fake on real invoice activation, missing activation negative control and single $10.25 reservation. API tsc and diff passed. No dispatch or forced interleaving."
     }
   ],
   "ticketOwners": {
