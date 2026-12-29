@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T05:54:30.815Z",
+  "updatedAt": "2026-12-29T06:09:55.554Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -70,6 +70,29 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T04:54:27.110Z",
       "task": "P0 D5 verify #320-322, main and Plan 3 interaction, independent QA and P06-12 findings. Founder merges, no activation.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "lina-p06-12i-29d-01a2bad0",
+      "ownerToken": "lina-p06-12i-29d-01a2bad0-owner",
+      "ticketId": "P06-12INT-QA29D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12INT-QA29D",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12-int-29d/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T06:09:55.554Z",
+      "task": "Independent P0 QA of #320, #321, #323 and #324 on merged #322 d12033882273a39d7cb478e533563f79cc085182 with exact heads 3f037504b8ee44bc1e21075db6faceb643554478,69a5cf3d1d759b922adce42e85561d29db3a5a0f,6d2eeaa4c05911b8c14cc41569eaa306b6f4dbf9,9b6bfeb461e089843a10a36dffb440122bd7c031. Review individual candidate diffs and combined integration b08aa408 including PG16 fake activation, renewal, allocation and statement tests, type checks. Per PR verdict, clean surrender. Founder approvals and merge separate.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
