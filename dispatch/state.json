@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T04:32:09.087Z",
+  "updatedAt": "2026-12-29T04:32:15.787Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -39,8 +39,8 @@
       "employeeId": "omar",
       "task": "Replacement windows: moving an agreed time",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "local_6c4f539c-beb4-45dd-8283-9fca6e3c254b",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "apps/api/src/modules/orders/reschedule.ts",
@@ -70,7 +70,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-29T04:32:09.087Z",
+      "observedAt": "2026-12-29T04:32:15.787Z",
       "evidence": "Same session and branch; adds deliveryProgress in fulfillment/pricing.ts"
     }
   ],
