@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T12:37:33.946Z",
+  "updatedAt": "2026-12-29T12:40:05.396Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -95,28 +95,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T12:37:13.915Z",
-      "evidence": "Short recheck of P03-11 head b5042655 on base 55f4891f after rebase; previous head eabd8130 accepted"
-    },
-    {
-      "id": "nabil-p03-11-sec3-my8oy2lp",
-      "ownerToken": "nabil-p03-11-sec3-my8oy2lp",
-      "ticketId": "P03-11-SEC3",
-      "branch": "cl1/P03-11-SEC3",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "P03-11 base recheck (security)",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-11-sec-3/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-29T12:37:33.946Z",
       "evidence": "Short recheck of P03-11 head b5042655 on base 55f4891f after rebase; previous head eabd8130 accepted"
     }
   ],
@@ -33130,6 +33108,32 @@
       "releasedAt": "2026-12-29T11:55:53.434Z",
       "releaseReason": "Independent QA finished; reviewer surrendered",
       "releaseEvidence": "PR not opened yet head eabd8130e79c9f752c660f697ac1c725b80f5996: ACCEPT WITH NOTES on base f4f58851; no product defect, one missing test (N1); base recheck needed after rebase onto 55f4891f"
+    },
+    {
+      "id": "nabil-p03-11-sec3-my8oy2lp",
+      "ownerToken": "nabil-p03-11-sec3-my8oy2lp",
+      "ticketId": "P03-11-SEC3",
+      "branch": "cl1/P03-11-SEC3",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "P03-11 base recheck (security)",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-11-sec-3/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T12:37:33.946Z",
+      "evidence": "Short recheck of P03-11 head b5042655 on base 55f4891f after rebase; previous head eabd8130 accepted",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-29T12:40:05.396Z",
+      "releaseReason": "Security recheck finished; reviewer surrendered",
+      "releaseEvidence": "PR not opened yet head b504265510b9b906473226c5c349f5b2c11b1f42: ACCEPT on base 55f4891f by reading; two low notes, none blocking"
     }
   ],
   "ticketOwners": {
