@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T08:31:07.362Z",
+  "updatedAt": "2026-12-29T08:32:16.930Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -96,28 +96,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T07:36:51.227Z",
       "evidence": "Same session and branch; adds operations/trust/outcomes.ts and plan05/score.test.ts for the founder decision of 2026-12-29"
-    },
-    {
-      "id": "nabil-p03-11-sec2-my8g54k6",
-      "ownerToken": "nabil-p03-11-sec2-my8g54k6",
-      "ticketId": "P03-11-SEC2",
-      "branch": "cl1/P03-11-SEC2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security recheck of P03-11 lateness rule",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-11-sec-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-29T08:31:07.362Z",
-      "evidence": "Recheck f4dbe1f7..eabd8130e79c9f752c660f697ac1c725b80f5996"
     }
   ],
   "releases": [
@@ -32526,6 +32504,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Hana explicitly surrendered after independent QA.",
       "releaseEvidence": "25a781591b6456c56c23242d0efa61170cda50c2 on f4f5885148c5e124ceb7dde29c971c0e99d18999 Accepted both accounting corrections, exact signed original split, chronology and unique payment. 17/17 focused PG16 fake, API tsc/diff clean, 043 legacy logic preserved. No reader or dispatch activation."
+    },
+    {
+      "id": "nabil-p03-11-sec2-my8g54k6",
+      "ownerToken": "nabil-p03-11-sec2-my8g54k6",
+      "ticketId": "P03-11-SEC2",
+      "branch": "cl1/P03-11-SEC2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security recheck of P03-11 lateness rule",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-11-sec-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T08:31:07.362Z",
+      "evidence": "Recheck f4dbe1f7..eabd8130e79c9f752c660f697ac1c725b80f5996",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-29T08:32:16.930Z",
+      "releaseReason": "Security recheck finished",
+      "releaseEvidence": "PR none yet head eabd8130e79c9f752c660f697ac1c725b80f5996: ACCEPT at eabd8130 on f4f58851, by reading; exception to DL-49 needs Abdulrahman Ibrahim"
     }
   ],
   "ticketOwners": {
