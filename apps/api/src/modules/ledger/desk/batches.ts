@@ -29,6 +29,26 @@ export async function batches(tx: Tx, scope: PayoutScope, account: string, finan
          AND (k.batch_id IS NULL OR k.account=$4)
          AND CASE WHEN r.residual THEN k.account=$4 AND x.batch_id IS NOT NULL
            AND b.cutoff_at<b.run_at AND subscription_adjustments_match(b,$4)
+           -- Only the completed 043 collection proves the offset claim,
+           -- its authorization and both postings on this account.
+           AND (b.offset_minor=0 OR (s.batch_id IS NOT NULL AND subscription_offset_matches(b,s,$4)))
+           -- Each sale must cover its own signed adjustments before offsets.
+           -- A paid journal must belong to the settlement of that exact line.
+           AND NOT EXISTS (
+             SELECT FROM payout_items i JOIN payables p ON p.id=i.payable_id
+             LEFT JOIN journals j ON j.economic_event_key='payout-paid:'||p.id
+             LEFT JOIN payout_settlement_lines l ON l.batch_id=b.id AND l.payable_id=p.id
+             LEFT JOIN payout_recovery_events paid ON paid.event_id=l.event_id
+             CROSS JOIN LATERAL (
+               SELECT i.amount_minor+coalesce(sum(adj.amount_minor),0) AS proceeds
+               FROM payout_items adj JOIN maker_adjustments a ON a.id=adj.adjustment_id
+               WHERE adj.batch_id=b.id AND a.seller_order_id=p.seller_order_id
+             ) sale
+             WHERE i.batch_id=b.id AND (sale.proceeds<=0 OR CASE
+               WHEN s.batch_id IS NULL THEN j.id IS NOT NULL
+               ELSE (l.proceeds_minor=sale.proceeds AND paid.journal_id=j.id AND j.provider_ref=s.payout_ref) IS NOT TRUE
+             END)
+           )
            ELSE true END AS valid,
        (SELECT jsonb_agg(jsonb_build_object('orderId',coalesce(p.seller_order_id,a.seller_order_id),
           'payableId',i.payable_id,'adjustmentId',i.adjustment_id,'amountMinor',i.amount_minor)

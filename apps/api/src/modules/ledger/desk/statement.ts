@@ -94,7 +94,14 @@ async function schedule(tx: Tx, scope: PayoutScope, market: Market, clock: () =>
   }
   // Keep the same decision as inspectLockedPayout, with its expiry for the
   // remaining history reads and the final Finance authority check.
-  const preview = await payoutCandidates(tx, scope, window.runDate, clock, market, account);
+  // After a sale lock wait the old run date may not exist on the new
+  // calendar. Restart before payoutCandidates applies that calendar to it.
+  const cycleClock = () => {
+    const at = clock();
+    if (nextCycle && nextCycle.effectiveAt <= at) throw err.conflict('payout_subscription_changed');
+    return at;
+  };
+  const preview = await payoutCandidates(tx, scope, window.runDate, cycleClock, market, account);
   if (preview.cycle.version !== cycle.version) throw err.conflict('payout_subscription_changed');
   const validity = await payoutDecision(tx, scope, clock, account, preview, 'preview');
   return { ...plan, preview, reason: null, validity };

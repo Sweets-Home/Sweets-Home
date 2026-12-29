@@ -312,6 +312,7 @@ describe('P06-12 · payout and subscription serialization',()=>{
       try {
         await held.query('BEGIN');
         if (blocker==='consent') await held.query('LOCK TABLE subscription_consents IN ACCESS EXCLUSIVE MODE');
+        else if (blocker==='sale') await held.query('SELECT id FROM seller_orders WHERE maker_id=$1 FOR UPDATE',[makerId]);
         else await held.query("SELECT id FROM role_grants WHERE person_id=$1 AND role='FIN' FOR UPDATE",[founderA]);
         const {rows:[{pid}]}=await held.query('SELECT pg_backend_pid() pid');
         const pending=role==='maker'?api(sb,makerA,'GET','/v1/maker/payouts'):api(sb,founderA,'GET',desk);
@@ -319,7 +320,7 @@ describe('P06-12 · payout and subscription serialization',()=>{
           `SELECT 1 FROM pg_stat_activity a WHERE $1=ANY(pg_blocking_pids(a.pid)) AND ($2 OR EXISTS (
              SELECT FROM pg_locks w WHERE w.pid=a.pid AND NOT w.granted AND w.relation='subscription_consents'::regclass))
            AND EXISTS (SELECT FROM pg_locks l WHERE l.pid=a.pid AND l.locktype='advisory' AND l.granted)`,
-          [pid,blocker==='authority'])).toHaveLength(1),{timeout:5000});
+          [pid,blocker!=='consent'])).toHaveLength(1),{timeout:5000});
         sb.clock.set(at);
         await held.query('COMMIT');
         const response=await pending;
@@ -339,6 +340,17 @@ describe('P06-12 · payout and subscription serialization',()=>{
       const view=await waitingView(role,blocker,feb);
       expect(view).toMatchObject({availableMinor:0,scheduleReason:'finance_review',
         lines:[{payableId,state:'held',reason:'reconciliation',nextAction:'finance_review'}],batches:[]});
+      expect(await effects()).toEqual(before);
+    });
+
+    it.each(['maker','finance'])('P06-12L QA rebuilds a run after a sale wait spans a cycle transition, %s',async role=>{
+      const {payableId}=await sell(2200);
+      await withTx(db,tx=>recordPayoutCycle(tx,scope,basic));
+      sb.clock.set(beforeDue);
+      const before=await effects();
+      const view=await waitingView(role,'sale',deadline);
+      expect(view).toMatchObject({availableMinor:2200,cycle:{version:basic.version},nextCycle:null,
+        nextRun:{runDate:basic.anchor,cutoffAt:deadline},lines:[{payableId,state:'available',nextAction:'await_run'}]});
       expect(await effects()).toEqual(before);
     });
 
