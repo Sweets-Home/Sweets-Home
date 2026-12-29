@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T09:34:42.458Z",
+  "updatedAt": "2026-12-29T09:38:43.952Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -96,29 +96,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T07:36:51.227Z",
       "evidence": "Same session and branch; adds operations/trust/outcomes.ts and plan05/score.test.ts for the founder decision of 2026-12-29"
-    },
-    {
-      "id": "hana-p06-12tuv-29f-01a2bad0",
-      "ownerToken": "hana-p06-12tuv-29f-01a2bad0-owner",
-      "ticketId": "P06-12TUV-QA29F",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12TUV-QA29F",
-      "employeeId": "hana",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/hana29d",
-      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12tuv-29f/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T09:34:03.464Z",
-      "task": "P0 D5 P03-08 request 3, verify actual combined tree 18bb0a4318738da72939e7333c387b264374a97d against c09ad18a2e624803b9acd85eb1cf0a58d1ffd147 with test-only integrated probes for both statement contracts and sealed and pre-reservation earnings, E2 and E7 clarity. Report exact functional gaps, no code or remote writes. Isolated PG16. Atlas review, no acceptance or activation.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
   ],
   "releases": [
@@ -32770,6 +32747,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Hana explicitly surrendered after independent QA.",
       "releaseEvidence": "93e3267f4d3873e3cd4495b68fda84d8319de250 on c09ad18a2e624803b9acd85eb1cf0a58d1ffd147 ACCEPT 6/6 plus independent multi-sale simultaneous dispute case. API tsc diff clean. Importer unchanged."
+    },
+    {
+      "id": "hana-p06-12tuv-29f-01a2bad0",
+      "ownerToken": "hana-p06-12tuv-29f-01a2bad0-owner",
+      "ticketId": "P06-12TUV-QA29F",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12TUV-QA29F",
+      "employeeId": "hana",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/hana29d",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12tuv-29f/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T09:34:03.464Z",
+      "task": "P0 D5 P03-08 request 3, verify actual combined tree 18bb0a4318738da72939e7333c387b264374a97d against c09ad18a2e624803b9acd85eb1cf0a58d1ffd147 with test-only integrated probes for both statement contracts and sealed and pre-reservation earnings, E2 and E7 clarity. Report exact functional gaps, no code or remote writes. Isolated PG16. Atlas review, no acceptance or activation.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T09:38:43.952Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Hana surrendered integrated P03-08 item 3 gap review.",
+      "releaseEvidence": "18bb0a4318738da72939e7333c387b264374a97d tree 144099fbb2c41d3f03512024549fe52fea4c80d2 vs c09ad18a2e624803b9acd85eb1cf0a58d1ffd147 3 PG16 cases. Pages parse and settled 759/283 but partial preview and replay require followup. No acceptance or sends."
     }
   ],
   "ticketOwners": {
