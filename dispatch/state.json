@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T09:18:54.044Z",
+  "updatedAt": "2026-12-29T09:20:21.645Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -96,6 +96,31 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T07:36:51.227Z",
       "evidence": "Same session and branch; adds operations/trust/outcomes.ts and plan05/score.test.ts for the founder decision of 2026-12-29"
+    },
+    {
+      "id": "nadia-p06-12v-29a-01a2bad0",
+      "ownerToken": "nadia-p06-12v-29a-01a2bad0-owner",
+      "ticketId": "P06-12V",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12V",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/test/plan06/topup-disputes.test.ts",
+        "docs/delivery/handoffs/P06-12V.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T09:20:21.645Z",
+      "task": "P0 CX-3 D5 P03-08 request 4. Test-first exclude any sale with an unresolved or unreconciled extra payment dispute from renewal and payout through existing charge reader. Preserve initial capture identity, scoped unrelated eligibility, blocked retries and settlement history. No new dispute ingestion, account decisions or activation. Isolated PG16 positive/negative + race, API tsc. Hana QA then rule 6 approval, founders merge. #329 separate inactive path, keep code disjoint.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
   ],
   "releases": [
@@ -34679,6 +34704,14 @@
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12U",
       "status": "released"
+    },
+    "P06-12V": {
+      "epoch": 1,
+      "reservationId": "nadia-p06-12v-29a-01a2bad0",
+      "ownerToken": "nadia-p06-12v-29a-01a2bad0-owner",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12V",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
