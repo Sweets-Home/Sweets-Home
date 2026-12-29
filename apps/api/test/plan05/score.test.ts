@@ -212,6 +212,16 @@ describe('P05-14 D5 outcomes and appeals', () => {
     expect(await apply(event(last, late))).toMatchObject({ outcome: 'late_usable' });
   });
 
+  it.each(['pickup', 'delivery'] as const)('measures a second move of a %s against the window it replaced, not the first one', async method => {
+    // Morning to afternoon in time, then another time after the morning had ended and before the afternoon did.
+    const [morning, afternoon] = [[-170 * minute, -160 * minute], [-150 * minute, -100 * minute]];
+    const id = await order({ start: morning[0], end: morning[1], noWindow: method === 'delivery' });
+    if (method === 'delivery') await delivery(id, morning[0], morning[1]);
+    await response(id, 1, 'accept', morning[1], afternoon[1], -164 * minute, morning[0], -165 * minute, afternoon[0]);
+    await response(id, 2, 'accept', afternoon[1], 180 * minute, -129 * minute, afternoon[0], -130 * minute, -60 * minute);
+    expect(await apply(event(id))).toMatchObject({ outcome: 'complete', pointUnits: 10000 });
+  });
+
   it('never stacks deductions and holds missing evidence or contradictory responsibility for review', async () => {
     for (const [missing, late, outcome] of [[2, false, 'multiple_missing_items'], [0, true, 'late_usable'],
       [1, true, 'late_usable']] as const) {
