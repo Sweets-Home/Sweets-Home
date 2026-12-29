@@ -12,7 +12,8 @@ import type { AppDeps } from '../../worker-deps';
 import {
   getCalendar, getSlot, isOffered, latestPreparationStart, liveRevisionHolds, lockRevisionResources, MAX_ADVANCE_DAYS, moveCommittedWork, offeredSlot, remainingWork, slotCutoffAt,
 } from '../inventory/slots';
-import { ANSWER_AFTER_START_MS, handoffBegun } from './amendments';
+import { cancelBlocked } from '../payments/cancellation-effects';
+import { ANSWER_AFTER_START_MS, handoffBegun, handoffClaims } from './amendments';
 import { ensureAgreement } from './invoices';
 import { closeProposal, getOrder, lockOrder, makerPersonId, resolveViewer, revisionsReady, type OrderRow } from './repo';
 import { uuid } from './validation';
@@ -90,19 +91,18 @@ async function answersOf(db: Queryable, orderId: string): Promise<Answer[]> {
 }
 
 /** The right in force. It ends with the order: when the food is handed over, or the order is cancelled. */
-async function freeCancelRight(db: Queryable, order: OrderRow) {
+export async function freeCancelRight(db: Queryable, order: OrderRow) {
   if (order.status !== 'confirmed' || !await revisionsReady(db)) return null;
   const { rows: [agreement] } = await db.query<{ rule: string | null }>('SELECT reschedule_rule_version AS rule FROM order_agreements WHERE seller_order_id = $1', [order.id]);
   return agreement?.rule ? rightOf(agreement.rule, await answersOf(db, order.id)) : null;
 }
 
-/** `available` says whether the free cancellation can be used. P03-12 turns it on together with the refund behind it. */
-const rightView = (refusal: Answer | null) => ({ entitled: refusal !== null, available: false, since: refusal?.decidedAt ?? null });
+/** `available` says whether the customer can use the right alone now. While the facts are in dispute it stays, and support decides (P03-12). */
+const rightView = async (db: Queryable, order: OrderRow, refusal: Answer | null) =>
+  ({ entitled: refusal !== null, available: refusal !== null && !await cancelBlocked(db, order, 'customer'), since: refusal?.decidedAt ?? null });
 
-/** A customer who may cancel for free must not lose the price of the food through today's paid cancellation (P03-12 replaces this). */
-export async function assertNoFreeCancelDue(db: Queryable, order: OrderRow): Promise<void> {
-  if (await freeCancelRight(db, order)) throw err.conflict('free_cancel_pending');
-}
+/** Whether the accepted time is final. The maker then cannot cancel alone. */
+export const windowIsFinal = async (db: Queryable, order: OrderRow) => await revisionsReady(db) && isFinal(await answersOf(db, order.id));
 
 // ---- proposals -----------------------------------------------------------------------------------------------------------
 
@@ -124,6 +124,14 @@ async function notMovable(db: Queryable, order: OrderRow): Promise<Record<string
 async function assertMovable(db: Queryable, order: OrderRow): Promise<void> {
   const why = await notMovable(db, order);
   if (why) throw err.conflict('window_not_available', why);
+}
+/**
+ * Why the customer cannot give this answer, or null. A handoff that only the maker has begun must not take away the refusal and the right that
+ * comes with it: it can be given until its deadline. Accepting would move an order that is being handed over, so that stays closed.
+ */
+async function notAnswerable(db: Queryable, order: OrderRow, decision: Decision): Promise<Record<string, unknown> | null> {
+  const why = await notMovable(db, order);
+  return why?.reason === 'handoff_started' && decision === 'reject' && !(await handoffClaims(db, order.id)).customer ? null : why;
 }
 async function openChange(db: Queryable, orderId: string) {
   return (await db.query<{ revisionId: string; version: number; state: 'proposed' | 'settling' }>(
@@ -221,7 +229,8 @@ export async function respondToWindow({ tx, actor, deps }: TxContext, orderId: s
     return result(order);
   }
   if (order.version !== input.expectedVersion) throw err.conflict('stale_version', { version: order.version });
-  await assertMovable(tx, order);
+  const why = await notAnswerable(tx, order, decision);
+  if (why) throw err.conflict('window_not_available', why);
   if (!proposal.newest) throw err.conflict('window_replaced');
   const now = decision === 'accept' ? await takeNewPlace(tx, deps, order, proposal) : deps.clock.now(); // after every lock
   if (!isOpen(now, proposal.expiresAt)) throw err.conflict('window_expired');
@@ -277,7 +286,7 @@ export const handleWindowExpiry: JobHandler = async (job, deps, lease) => {
     const order = await lockOrder(tx, orderId);
     const now = deps.clock.now(); // after the lock
     const { rows: [proposal] } = await tx.query<Proposal>(`${PROPOSALS} AND p.id = $2`, [orderId, proposalId]);
-    if (!proposal || proposal.decision || !proposal.newest || await notMovable(tx, order)) return;
+    if (!proposal || proposal.decision || !proposal.newest || await notAnswerable(tx, order, 'reject')) return;
     if (isOpen(now, proposal.expiresAt)) throw new RetryLater('window proposal still open', proposal.expiresAt.getTime() - now.getTime());
     for (const recipientId of [order.customerId, await makerPersonId(tx, order.makerId)]) {
       await notify(tx, { recipientId, eventKey: `order.window_expired:${proposalId}`, kind: 'order.window_expired', payload: { orderId, proposalId }, now });
@@ -289,16 +298,18 @@ export const handleWindowExpiry: JobHandler = async (job, deps, lease) => {
 
 const openView = ({ proposalId, startsAt, endsAt, expiresAt }: Proposal, answers: readonly Answer[]) =>
   ({ proposalId, startsAt, endsAt, expiresAt, refusalIsFinal: refusalIsFinal(answers) });
-async function openProposal(db: Queryable, order: OrderRow, now: Date): Promise<ReturnType<typeof openView> | null> {
+/** `canAccept` is false once the maker has begun the handoff: the time can then only be refused. */
+async function openProposal(db: Queryable, order: OrderRow, now: Date): Promise<(ReturnType<typeof openView> & { canAccept: boolean }) | null> {
   if (order.status !== 'confirmed' || !await revisionsReady(db)) return null;
   const { rows: [newest] } = await db.query<Proposal>(`${PROPOSALS} ORDER BY p.sequence DESC LIMIT 1`, [order.id]);
-  return newest && stateOf(newest, true, now) === 'open' && !await notMovable(db, order) ? openView(newest, await answersOf(db, order.id)) : null;
+  if (!newest || stateOf(newest, true, now) !== 'open' || await notAnswerable(db, order, 'reject')) return null;
+  return { ...openView(newest, await answersOf(db, order.id)), canAccept: !await notMovable(db, order) };
 }
 
 /** For the order screen: the time that waits for an answer, and the right to cancel for free. Each is there only while it holds. */
 export async function rescheduleView(db: Queryable, order: OrderRow, now: Date) {
   const [windowProposal, refusal] = [await openProposal(db, order, now), await freeCancelRight(db, order)];
-  return { ...(windowProposal ? { windowProposal } : {}), ...(refusal ? { freeCancel: rightView(refusal) } : {}) };
+  return { ...(windowProposal ? { windowProposal } : {}), ...(refusal ? { freeCancel: await rightView(db, order, refusal) } : {}) };
 }
 
 /** One page of the history. Until a refusal makes a time final, there is no limit on how many times a maker can offer. */
@@ -311,6 +322,7 @@ async function listWindows({ tx, actor, now }: TxContext, orderId: string, { bef
   const known = await revisionsReady(tx);
   const { rows } = known ? await tx.query<Proposal>(`${PROPOSALS} AND ($2::int IS NULL OR p.sequence < $2) ORDER BY p.sequence DESC LIMIT ${PAGE + 1}`, [orderId, before ?? null]) : { rows: [] };
   const movable = known && !await notMovable(tx, order);
+  const answerable = known && !await notAnswerable(tx, order, 'reject');
   const window = await windowInForce(tx, order);
   const shown = rows.slice(0, PAGE).reverse();
   const answers = known ? await answersOf(tx, orderId) : [];
@@ -319,9 +331,9 @@ async function listWindows({ tx, actor, now }: TxContext, orderId: string, { bef
     orderId, window: window && { proposalId: window.proposalId, startsAt: window.startsAt, endsAt: window.endsAt, zone: window.zone },
     proposals: shown.map((proposal) => ({
       proposalId: proposal.proposalId, sequence: proposal.sequence, old: { startsAt: proposal.oldStartsAt, endsAt: proposal.oldEndsAt }, startsAt: proposal.startsAt, endsAt: proposal.endsAt,
-      state: stateOf(proposal, movable, now), expiresAt: proposal.expiresAt, createdAt: proposal.createdAt, decidedAt: proposal.decidedAt,
+      state: stateOf(proposal, answerable, now), expiresAt: proposal.expiresAt, createdAt: proposal.createdAt, decidedAt: proposal.decidedAt,
     })),
-    older: rows.length > PAGE ? shown[0].sequence : null, open: await openProposal(tx, order, now), freeCancel: rightView(await freeCancelRight(tx, order)),
+    older: rows.length > PAGE ? shown[0].sequence : null, open: await openProposal(tx, order, now), freeCancel: await rightView(tx, order, await freeCancelRight(tx, order)),
     final, refusalIsFinal: refusalIsFinal(answers),
     ...(role === 'maker' ? { canPropose: movable && !final && !!window?.slotId && (await openChange(tx, orderId))?.state !== 'settling' } : {}), serverNow: now,
   };

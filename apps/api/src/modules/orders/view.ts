@@ -1,6 +1,7 @@
 import { isOpen } from '@sah/domain';
 import type { Queryable } from '../../db/pool';
 import { deliveryProgress, START_DELIVERY } from '../fulfillment/pricing';
+import { cancellationView, cancelPreview, makerMayCancel, shownReason } from '../payments/cancellation-effects';
 import { paymentSummary } from '../payments/summary';
 import { pendingChange } from './amendments';
 import { itemsInForce, termsInForce } from './invoices';
@@ -10,8 +11,8 @@ import { rescheduleView } from './reschedule';
 
 export type Viewer = 'customer' | 'maker';
 
-/** Who acts next (README experience benchmark). Pure function of server state. */
-export function nextActions(order: OrderRow, viewer: Viewer, now: Date): string[] {
+/** Who acts next (README experience benchmark). Pure function of server state. `mayCancel` is about a confirmed order. */
+export function nextActions(order: OrderRow, viewer: Viewer, now: Date, mayCancel: boolean): string[] {
   const actions: string[] = [];
   if (viewer === 'customer') {
     if (order.status === 'held' || order.status === 'maker_pending') actions.push('cancel');
@@ -21,13 +22,14 @@ export function nextActions(order: OrderRow, viewer: Viewer, now: Date): string[
     if (order.status === 'accepted' && order.paymentStatus === 'action_required' && windowOpen && !order.cancelRequestedAt) actions.push('complete_payment_action');
     if (order.status === 'confirmed') {
       if (order.method !== 'delivery' || order.dispatchedAt) actions.push('show_handoff_code', 'confirm_handoff');
-      if (order.method === 'delivery' && order.taxMinor === 0) actions.push('cancel');
+      if (mayCancel) actions.push('cancel');
     }
   } else {
     if (order.status === 'maker_pending') actions.push('accept', 'decline');
     if (order.status === 'confirmed') {
-      if (order.method === 'delivery' && !order.dispatchedAt) actions.push('start_delivery', 'maker_cancel');
-      else actions.push('enter_handoff_code', 'confirm_handoff', 'maker_cancel');
+      if (order.method === 'delivery' && !order.dispatchedAt) actions.push('start_delivery');
+      else actions.push('enter_handoff_code', 'confirm_handoff');
+      if (mayCancel) actions.push('maker_cancel');
     }
   }
   return actions;
@@ -48,8 +50,12 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
   const schedule = info ? (viewer === 'maker' ? { ...shared, latestPreparationStart: makerOnly } : shared) : null;
   const reservation = viewer === 'customer' ? reservationView(order) : undefined;
   const reschedule = order.orderType === 'ready' ? {} : await rescheduleView(db, order, now);
-  // Whoever may cancel for free is not offered the paid cancellation.
-  const actions = nextActions(order, viewer, now).filter((action) => action !== 'cancel' || !reschedule.freeCancel);
+  const preview = viewer === 'customer' ? await cancelPreview(db, order) : null;
+  // A pickup returns nothing, and today's apps would cancel it without a warning. They get the amounts, and the button only while it is free.
+  const mayCancel = viewer === 'maker' ? await makerMayCancel(db, order) : preview !== null && (order.method === 'delivery' || !!reschedule.freeCancel);
+  const actions = nextActions(order, viewer, now, mayCancel);
+  const cancellation = await cancellationView(db, order);
+  const payment = await paymentSummary(db, order.id, viewer === 'customer');
   const change = await pendingChange(db, order, now);
   const delivery = order.method === 'delivery'
     ? { ...(actions.includes('start_delivery') ? { action: START_DELIVERY } : {}), ...(await deliveryProgress(db, order)) } : null;
@@ -59,7 +65,9 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     status: order.status,
     paymentStatus: order.paymentStatus,
     cancellationRequested: order.cancelRequestedAt !== null,
-    cancelReason: order.cancelReason,
+    cancelReason: shownReason(cancellation, order.cancelReason),
+    ...(cancellation ? { cancellation } : {}),
+    ...(preview ? { cancelPreview: preview } : {}),
     maker: { id: order.makerId, ...maker },
     method: order.method ?? 'pickup',
     ...(order.orderType === 'preorder' ? { orderType: order.orderType } : {}),
@@ -79,7 +87,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
       ...(viewer === 'maker' ? { commissionMinor: inForce?.commissionMinor ?? order.commissionMinor, makerPayableMinor: inForce?.makerPayableMinor ?? order.makerPayableMinor } : {}),
     },
     deadlines: { bufferEndsAt: order.bufferEndsAt, responseDeadlineAt: order.responseDeadlineAt, retryDeadlineAt: order.retryDeadlineAt },
-    payment: await paymentSummary(db, order.id, viewer === 'customer'),
+    payment: { ...payment, refunds: payment.refunds.map((refund) => ({ ...refund, reason: shownReason(cancellation, refund.reason) })) },
     pickup,
     version: order.version,
     createdAt: order.createdAt,

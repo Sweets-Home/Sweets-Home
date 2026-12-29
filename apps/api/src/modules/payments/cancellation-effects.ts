@@ -1,0 +1,271 @@
+import { randomUUID } from 'node:crypto';
+import type { Queryable, Tx } from '../../db/pool';
+import type { TxContext } from '../../http/command';
+import { recordAudit } from '../../platform/audit';
+import { DomainError, err } from '../../platform/errors';
+import { notify } from '../../platform/notifications';
+import { appendOutbox } from '../../platform/outbox';
+import { ensureFirstAttempt } from '../handoff/handoff';
+import { lockRevisionResources, releaseCommittedWork } from '../inventory/slots';
+import { recordDisposition } from '../inventory/stock';
+import { reversePayable } from '../ledger/payables';
+import { appliedDelta, chargeMakerProcessorCost, postCustomerCancel, postMakerCancelChanges, postMakerCancelReversal } from '../ledger/postings';
+import { remainingCash, remedyCapture } from '../operations/remedy-cash';
+import { handoffClaims } from '../orders/amendments';
+import { termsInForce } from '../orders/invoices';
+import { makerPersonId, revisionsReady, updateOrder, type OrderRow } from '../orders/repo';
+import { cancellationSnapshot, freeCancelRight, windowIsFinal } from '../orders/reschedule';
+import { getAttempt, recordPaymentException } from './attempts';
+import { effectiveProcessingFee } from './fees';
+import { requestRefund, reservedOn } from './refunds';
+import { endCoveredReduction, financeStaff, keptExtraPayments, openReduction, type OpenReduction } from './revision-settlement';
+
+// P03-12 · What the cancellation of a confirmed, paid order does (R14, R12).
+//
+// Who cancels and when decides what is owed, and nothing else does: no amount and no departure time comes from a client.
+//
+//   before departure   the delivery fee and its tax          the maker keeps the rest of their part
+//   after departure    nothing                               the maker keeps their part
+//   a pickup           nothing                               the maker keeps their part
+//   the free right     everything, commission included       the maker owes only the bank's fee for the first payment
+//   the maker          everything, commission included       the maker owes only the bank's fee for the first payment
+//
+// Lock order: the order, its payments by id, stock by id, slots by id. The clock is read last. No provider is called here.
+
+export type CancelKind = 'customer_before_departure' | 'customer_after_departure' | 'customer_pickup' | 'customer_free' | 'maker';
+export type CancelledBy = { role: 'customer' } | { role: 'maker'; reason: string; disposition: 'return_to_stock' | 'waste' };
+
+const POLICY = 'cancellation-v1';
+const inFull = (kind: CancelKind) => kind === 'customer_free' || kind === 'maker';
+/**
+ * The stored reason. A free cancellation is stored as `maker_canceled`, because the late bank fee, the payouts and the reconciliation know a
+ * full refund only by it. Who really cancelled is in `cancel_decisions.trigger_kind`, and `cancellationView` shows that instead.
+ */
+const REASON: Record<CancelKind, string> = {
+  customer_before_departure: 'customer_delivery_cancel_before_dispatch', customer_after_departure: 'customer_delivery_cancel_after_dispatch',
+  customer_pickup: 'customer_pickup_cancel', customer_free: 'maker_canceled', maker: 'maker_canceled',
+};
+/** The reason that people and other parts of the system are told for a free cancellation. */
+const FREE_REASON = 'customer_free_right';
+
+/**
+ * Why this side cannot cancel alone, or null. The customer cannot take money back once either side says the handoff has begun. The maker,
+ * whose cancellation returns everything, is stopped only by the customer's word: their own claim they can take back. The bank stops both.
+ */
+export async function cancelBlocked(db: Queryable, order: OrderRow, by: CancelledBy['role']): Promise<'handoff_started' | 'payment_disputed' | null> {
+  const claims = await handoffClaims(db, order.id);
+  if (claims.customer || (by === 'customer' && claims.maker)) return 'handoff_started';
+  const { rows: [bank] } = await db.query<{ disputed: boolean }>(
+    `SELECT EXISTS (SELECT 1 FROM payment_attempts WHERE seller_order_id = $1 AND status = 'succeeded' AND manual_refund_disputed(id)) AS disputed`, [order.id]);
+  return bank.disputed ? 'payment_disputed' : null;
+}
+
+const cancellable = (order: OrderRow) => order.status === 'confirmed' && order.paymentStatus === 'succeeded' && !order.cancelRequestedAt;
+
+async function customerKind(db: Queryable, order: OrderRow): Promise<CancelKind> {
+  if (await freeCancelRight(db, order)) return 'customer_free';
+  if (order.method !== 'delivery') return 'customer_pickup';
+  return order.dispatchedAt ? 'customer_after_departure' : 'customer_before_departure';
+}
+
+interface Owed { productMinor: number; serviceFeeMinor: number; deliveryMinor: number; taxMinor: number }
+interface Plan {
+  /** Owed in all, before a reduction that has already been sent is counted. */
+  owed: Owed; owedMinor: number;
+  reduction: OpenReduction;
+  captureId: string;
+  refunds: { attemptId: string; amountMinor: number }[]; refundMinor: number;
+  /** Owed, but no longer on any payment. Only a full refund may have this, and Finance is told. */
+  missingMinor: number;
+  /** What stays paid when all of this is done. */
+  keptMinor: number;
+}
+
+/** The tax of the delivery fee. Only a recorded one is returned: a share of the total is never guessed. */
+async function deliveryTax(db: Queryable, order: OrderRow, deliveryMinor: number): Promise<number> {
+  if (order.taxMinor === 0) return 0;
+  const { rows: [recorded] } = await db.query<{ minor: number }>('SELECT delivery_tax_minor AS minor FROM synthetic_order_taxes WHERE seller_order_id = $1', [order.id]);
+  if (!recorded || deliveryMinor !== order.deliveryMinor) throw err.conflict('delivery_cancel_tax_review_required');
+  return recorded.minor;
+}
+
+/** What is owed, what of it an agreed reduction has sent, and which payments the rest goes back to. Writes nothing. */
+async function planOf(db: Queryable, order: OrderRow, kind: CancelKind): Promise<Plan> {
+  const inForce = (await termsInForce(db, order))?.totals ?? order;
+  const owed: Owed = { productMinor: 0, serviceFeeMinor: 0, deliveryMinor: 0, taxMinor: 0 };
+  if (inFull(kind)) Object.assign(owed, { productMinor: inForce.netProductMinor, serviceFeeMinor: inForce.serviceFeeMinor, deliveryMinor: inForce.deliveryMinor, taxMinor: inForce.taxMinor });
+  else if (kind === 'customer_before_departure') Object.assign(owed, { deliveryMinor: inForce.deliveryMinor, taxMinor: await deliveryTax(db, order, inForce.deliveryMinor) });
+  const owedMinor = owed.productMinor + owed.serviceFeeMinor + owed.deliveryMinor + owed.taxMinor;
+  const reduction = await openReduction(db, order, owedMinor, kind === 'customer_after_departure' || kind === 'customer_pickup');
+
+  const capture = await remedyCapture(db, order);
+  if (!capture) throw err.conflict(kind === 'maker' ? 'maker_cancel_capture_unavailable' : 'remedy_capture_unavailable');
+  // The first payment while it lasts, then the extra payments of changes that took effect. A refund that Finance has approved comes before a delivery fee.
+  const sources = [{ id: capture.id, leftMinor: await remainingCash(db, order, capture, inFull(kind) ? 'none' : 'approved') }];
+  for (const extra of await keptExtraPayments(db, order.id)) sources.push({ id: extra.id, leftMinor: extra.amountMinor - Number((await reservedOn(db, extra.id)).total) });
+  let missingMinor = owedMinor - reduction.coveredMinor;
+  const refunds = sources.flatMap(({ id, leftMinor }) => {
+    const amountMinor = Math.min(missingMinor, Math.max(0, leftMinor));
+    missingMinor -= amountMinor;
+    return amountMinor ? [{ attemptId: id, amountMinor }] : [];
+  });
+  if (missingMinor && !inFull(kind)) throw err.conflict('delivery_cancel_refund_review_required');
+  return { owed, owedMinor, reduction, captureId: capture.id, refunds, refundMinor: refunds.reduce((sum, refund) => sum + refund.amountMinor, 0), missingMinor,
+    keptMinor: inForce.totalMinor - Math.max(owedMinor, reduction.returnedMinor) };
+}
+
+/** What the customer gets back and what stays paid if they cancel now, or null when they cannot do it alone. The app shows it before it asks. */
+export async function cancelPreview(db: Queryable, order: OrderRow): Promise<{ refundDueMinor: number; keptMinor: number } | null> {
+  if (!cancellable(order) || await cancelBlocked(db, order, 'customer')) return null;
+  try {
+    const { refundMinor, keptMinor } = await planOf(db, order, await customerKind(db, order));
+    return { refundDueMinor: refundMinor, keptMinor };
+  } catch (error) {
+    if (error instanceof DomainError) return null; // the command would refuse it for the same reason
+    throw error;
+  }
+}
+
+/** Whether the maker can cancel this order alone. */
+export const makerMayCancel = async (db: Queryable, order: OrderRow) =>
+  cancellable(order) && !await windowIsFinal(db, order) && !await cancelBlocked(db, order, 'maker');
+
+/** Everything the order holds in stock and in the kitchen, in one sorted step. Two steps could wait for another order in a circle. */
+async function lockEverythingHeld(tx: Tx, orderId: string) {
+  if (!await revisionsReady(tx)) return;
+  const { rows } = await tx.query<{ stockItemId: string | null; slotId: string | null }>(
+    `SELECT stock_item_id AS "stockItemId", NULL::uuid AS "slotId" FROM reservations WHERE seller_order_id = $1
+     UNION SELECT NULL, slot_id FROM slot_holds WHERE seller_order_id = $1 AND state <> 'released'
+     UNION SELECT stock_item_id, slot_id FROM revision_holds WHERE seller_order_id = $1 AND state <> 'released'`, [orderId]);
+  await lockRevisionResources(tx, { stockItemIds: rows.flatMap((row) => row.stockItemId ?? []), slotIds: rows.flatMap((row) => row.slotId ?? []) });
+}
+
+/** The first try to hand the food over ends with the order. It gets the agreed time first: Plan 05 scores no try that is open or has another time. */
+async function openAttempt(tx: Tx, order: OrderRow, now: Date): Promise<string | null> {
+  const { rows: [open] } = await tx.query<{ id: string }>('SELECT id FROM handoff_attempts WHERE seller_order_id = $1 AND sequence = 1 AND result IS NULL', [order.id]);
+  return open ? (await ensureFirstAttempt(tx, order, { actorId: null, now })).id : null;
+}
+
+/** Finance hears of money that is owed on the books and that no payment has left. The difference stays on the refund obligation until they close it. */
+async function reportMissing(tx: Tx, order: OrderRow, plan: Plan, now: Date) {
+  const { provider, account, environment, providerObjectId } = await getAttempt(tx, plan.captureId);
+  const reason = 'cancel_refund_limited';
+  await recordPaymentException(tx, { provider, account, environment, objectId: providerObjectId!, sellerOrderId: order.id, reason, now });
+  await recordAudit(tx, { actorId: null, action: `order.${reason}`, subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId, reason,
+    after: { missingMinor: plan.missingMinor, owedMinor: plan.owedMinor, refundMinor: plan.refundMinor }, at: now });
+  for (const recipientId of await financeStaff(tx, order, now)) {
+    await notify(tx, { recipientId, eventKey: `finance.${reason}:${order.id}`, kind: `finance.${reason}`, payload: { orderId: order.id, reason }, now });
+  }
+}
+
+/** The one cancellation of a confirmed order. The caller has locked it and has checked who asks and the version they saw. */
+export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: CancelledBy): Promise<OrderRow> {
+  const { tx } = ctx;
+  const actorId = ctx.actor.personId;
+  if (!cancellable(order)) throw err.conflict(by.role === 'maker' ? 'maker_cancel_not_available' : 'cancel_not_available', { status: order.status });
+  if (by.role === 'maker' && await windowIsFinal(tx, order)) throw err.conflict('maker_cancel_needs_support', { supportAction: 'contact_support' });
+  const { rows: payments } = await tx.query<{ id: string; feeMinor: number | null }>(
+    `SELECT id, fee_minor AS "feeMinor" FROM payment_attempts WHERE seller_order_id = $1 AND status = 'succeeded' ORDER BY id FOR UPDATE`, [order.id]);
+  const blocked = await cancelBlocked(tx, order, by.role);
+  if (blocked) throw err.conflict('cancel_needs_support', { status: order.status, reason: blocked, supportAction: 'contact_support' });
+  const kind = by.role === 'maker' ? 'maker' : await customerKind(tx, order);
+  const plan = await planOf(tx, order, kind);
+  if (inFull(kind) && plan.owedMinor !== order.totalMinor + await appliedDelta(tx, order.id)) throw new Error('the price in force is not the price on the books');
+  await lockEverythingHeld(tx, order.id);
+  const now = ctx.deps.clock.now(); // after every lock
+
+  const facts = await cancellationSnapshot(tx, order, now);
+  const attemptId = await openAttempt(tx, order, now);
+  if (by.role === 'maker') {
+    const recorded = await recordDisposition(tx, { sellerOrderId: order.id, disposition: by.disposition, actorId, reason: by.reason, now });
+    if (!recorded && order.orderType === 'ready') throw err.conflict('maker_cancel_stock_unavailable'); // an order for a time has work, not stock
+  }
+  if (!await reversePayable(tx, { sellerOrderId: order.id, now })) throw err.conflict(by.role === 'maker' ? 'maker_cancel_payable_unavailable' : 'cancel_payable_unavailable');
+  if (plan.reduction.covered) await endCoveredReduction(tx, order, plan.reduction.covered, now);
+
+  const { coveredMinor } = plan.reduction;
+  let journalId: string;
+  let retainedMakerMinor = 0;
+  if (inFull(kind)) {
+    ({ journalId } = await postMakerCancelReversal(tx, { order, now, coveredMinor }));
+    await postMakerCancelChanges(tx, { order, now });
+    const feeMinor = await effectiveProcessingFee(tx, payments.find((payment) => payment.id === plan.captureId)!);
+    if (feeMinor !== null) await chargeMakerProcessorCost(tx, { order, feeMinor, now }); // a fee the bank reports later is charged by payments/fees.ts
+  } else {
+    ({ journalId, retainedMakerMinor } = await postCustomerCancel(tx, { order, now, coveredMinor, deliveryMinor: plan.owed.deliveryMinor, taxMinor: plan.owed.taxMinor }));
+  }
+  const event = inFull(kind) ? `maker-cancel:${order.id}` : `customer-delivery-cancel:${order.id}`;
+  for (const { attemptId: payment, amountMinor } of plan.refunds) {
+    await requestRefund(tx, { remedyKey: payment === plan.captureId ? event : `${event}:${payment}`, sellerOrderId: order.id, attemptId: payment, amountMinor, currency: order.currency,
+      reason: inFull(kind) ? 'maker_canceled' : 'customer_delivery_canceled_before_dispatch', now });
+  }
+
+  const updated = await updateOrder(tx, order.id, { status: 'canceled', cancel_reason: REASON[kind], terminal_at: now }); // also ends a proposed change and frees what it held
+  await releaseCommittedWork(tx, { sellerOrderId: order.id, now });
+  if (attemptId) await tx.query("UPDATE handoff_attempts SET result = 'failed', reason = 'order_canceled', resolved_at = $2, updated_at = $2 WHERE id = $1", [attemptId, now]);
+  await tx.query('UPDATE handoff_review_requests SET resolved_at = $2, resolved_by = $3 WHERE seller_order_id = $1 AND resolved_at IS NULL', [order.id, now, actorId]);
+  await recordDecision(tx, order, { kind, plan, facts, journalId, actorId, event, now });
+  if (plan.missingMinor) await reportMissing(tx, order, plan, now);
+
+  const maker = await makerPersonId(tx, order.makerId);
+  const { refundMinor } = plan;
+  const say = (recipientId: string, name: string, eventKey: string, payload: Record<string, unknown>) =>
+    notify(tx, { recipientId, eventKey, kind: name, payload: { orderId: order.id, ...payload }, now });
+  const audit = { actorId, subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId, at: now } as const;
+  if (by.role === 'maker') {
+    await say(order.customerId, 'order.canceled_by_maker', `order.canceled_by_maker:${order.id}`, { refundMinor });
+    await recordAudit(tx, { ...audit, action: 'order.canceled_by_maker', reason: by.reason, after: { disposition: by.disposition } });
+  } else if (kind === 'customer_free') {
+    for (const person of [order.customerId, maker]) await say(person, 'order.canceled_free', `order.canceled_free:${order.id}:${person}`, { refundMinor });
+    await recordAudit(tx, { ...audit, action: 'order.canceled_free', reason: FREE_REASON, after: { refundMinor, refusalResponseId: facts.refusalResponseId } });
+  } else {
+    for (const person of [order.customerId, maker]) await say(person, 'order.customer_late_cancel', `${event}:${person}`, { returnMinor: refundMinor });
+    await recordAudit(tx, { ...audit, action: 'order.customer_late_cancel', reason: REASON[kind], after: { returnMinor: refundMinor, retainedMakerMinor, dispatchedAt: order.dispatchedAt ?? null } });
+  }
+  await appendOutbox(tx, { eventType: 'order.canceled', aggregateType: 'seller_order', aggregateId: order.id, aggregateVersion: updated.version, marketId: order.marketId,
+    payload: { reason: kind === 'customer_free' ? FREE_REASON : REASON[kind] }, occurredAt: now });
+  return updated;
+}
+
+/** What was decided, on which facts and rules, and the refunds that carry it out. A reduction belongs to its change and is not linked here. */
+async function recordDecision(tx: Tx, order: OrderRow, { kind, plan, facts, journalId, actorId, event, now }: {
+  kind: CancelKind; plan: Plan; facts: Awaited<ReturnType<typeof cancellationSnapshot>>; journalId: string; actorId: string; event: string; now: Date;
+}) {
+  const { owed } = plan;
+  const id = randomUUID();
+  await tx.query(
+    `INSERT INTO cancel_decisions (id, seller_order_id, maker_id, market_id, customer_id, trigger_event_id, trigger_kind, invoice_id, departure_id, refusal_response_id, decided_at, policy_version,
+       currency, product_minor, service_fee_minor, delivery_minor, tax_minor, refund_total_minor, journal_id, actor_id, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $11)`,
+    [id, order.id, order.makerId, order.marketId, order.customerId, randomUUID(), kind, facts.invoice.id, facts.departure?.id ?? null, facts.refusalResponseId, now,
+      facts.rule ? `${POLICY}+${facts.rule}` : POLICY, order.currency, owed.productMinor, owed.serviceFeeMinor, owed.deliveryMinor, owed.taxMinor, plan.owedMinor, journalId, actorId]);
+  await tx.query(
+    `INSERT INTO cancel_decision_refunds (decision_id, seller_order_id, market_id, currency, refund_reservation_id, actor_id, created_at)
+     SELECT $1, seller_order_id, $3, currency, id, $4, $5 FROM refund_reservations WHERE seller_order_id = $2 AND remedy_key = ANY($6) ORDER BY id`,
+    [id, order.id, order.marketId, actorId, now, plan.refunds.map((refund) => (refund.attemptId === plan.captureId ? event : `${event}:${refund.attemptId}`))]);
+}
+
+export type RefundStatus = 'due' | 'queued' | 'processing' | 'failed' | 'settled';
+export interface CancellationView { kind: CancelKind; refundDueMinor: number; refunds: { amountMinor: number; status: RefundStatus }[] }
+
+/**
+ * Who cancelled, and what goes back because of it. `due`: owed, and nothing is sending it. `queued`: waiting to be sent. `processing`: the bank has
+ * it. `failed`: the bank refused, and it is still owed. `settled`: the bank has proved it. A payment by card and credit is one amount here.
+ */
+export async function cancellationView(db: Queryable, order: OrderRow): Promise<CancellationView | null> {
+  if (order.status !== 'canceled' || !order.confirmedAt || !await revisionsReady(db)) return null;
+  const { rows: [decision] } = await db.query<{ id: string; kind: CancelKind }>(
+    'SELECT id, trigger_kind AS kind FROM cancel_decisions WHERE seller_order_id = $1 ORDER BY decided_at DESC LIMIT 1', [order.id]);
+  if (!decision) return null; // cancelled before decisions were recorded
+  const { rows: refunds } = await db.query<{ amountMinor: number; status: RefundStatus }>(
+    `SELECT rr.amount_minor AS "amountMinor", CASE WHEN rr.settled_at IS NOT NULL THEN 'settled' WHEN last.status = 'settled' THEN 'processing'
+         WHEN last.status = 'due' AND EXISTS (SELECT 1 FROM jobs j WHERE j.operation_key = last.operation_key AND j.status IN ('ready', 'leased')) THEN 'queued' ELSE last.status END AS status
+     FROM cancel_decision_refunds l JOIN refund_reservations rr ON rr.id = l.refund_reservation_id
+     JOIN LATERAL (SELECT status, operation_key FROM refunds WHERE reservation_id = rr.id ORDER BY attempt_no DESC LIMIT 1) last ON true
+     WHERE l.decision_id = $1 ORDER BY rr.amount_minor DESC, rr.id`, [decision.id]);
+  return { kind: decision.kind, refundDueMinor: refunds.reduce((sum, refund) => sum + refund.amountMinor, 0), refunds };
+}
+
+/** The stored reason of a full refund, as people may read it: a free cancellation is never the maker's own. */
+export const shownReason = (cancellation: CancellationView | null, reason: string | null) =>
+  (cancellation?.kind === 'customer_free' && reason === 'maker_canceled' ? FREE_REASON : reason);

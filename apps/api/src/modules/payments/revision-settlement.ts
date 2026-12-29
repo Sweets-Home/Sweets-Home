@@ -87,6 +87,14 @@ async function tellBoth(tx: Tx, order: OrderRow, settlement: Settlement, kind: s
   }
 }
 
+/** Who works for Finance in the order's market now, without the two sides of the order. */
+export async function financeStaff(tx: Tx, order: OrderRow, now: Date): Promise<string[]> {
+  return (await tx.query<{ id: string }>(
+    `SELECT DISTINCT person_id AS id FROM role_grants WHERE role = 'FIN' AND revoked_at IS NULL AND (market_id IS NULL OR market_id = $1)
+       AND granted_at <= $2 AND (expires_at IS NULL OR expires_at > $2) AND NOT (person_id = ANY($3::uuid[]))`,
+    [order.marketId, now, [order.customerId, await makerPersonId(tx, order.makerId)]])).rows.map(({ id }) => id);
+}
+
 /** Tells the market's Finance staff once for each reason. The audit record remains even where nobody holds the role. */
 async function alertFinance(tx: Tx, order: OrderRow, settlement: Settlement, reason: string, now: Date, detail: Record<string, unknown> = {}) {
   const action = 'order.change_settlement_review';
@@ -94,11 +102,7 @@ async function alertFinance(tx: Tx, order: OrderRow, settlement: Settlement, rea
   if (told.rowCount) return;
   await recordAudit(tx, { actorId: null, action, subjectType: 'order_revision', subjectId: settlement.revisionId, marketId: order.marketId, reason,
     after: { orderId: order.id, amountMinor: settlement.amountMinor, state: settlement.state, ...detail }, at: now });
-  const { rows } = await tx.query<{ id: string }>(
-    `SELECT DISTINCT person_id AS id FROM role_grants WHERE role = 'FIN' AND revoked_at IS NULL AND (market_id IS NULL OR market_id = $1)
-       AND granted_at <= $2 AND (expires_at IS NULL OR expires_at > $2) AND NOT (person_id = ANY($3::uuid[]))`,
-    [order.marketId, now, [order.customerId, await makerPersonId(tx, order.makerId)]]);
-  for (const { id } of rows) {
+  for (const id of await financeStaff(tx, order, now)) {
     await notify(tx, { recipientId: id, eventKey: `finance.change_settlement_review:${settlement.revisionId}:${reason}`, kind: 'finance.change_settlement_review',
       payload: { orderId: order.id, revisionId: settlement.revisionId, reason }, now });
   }
@@ -123,8 +127,9 @@ function stopReason(order: OrderRow, settlement: Settlement): string | null {
   return order.dispatchedAt && !priceOnly(settlement) ? 'order_left' : null;
 }
 
-const leftFirst = (order: OrderRow) => order.cancelReason === 'customer_delivery_cancel_after_dispatch';
-/** The customer cancelled after departure and so pays for the food, at the price that was agreed. Sent or not makes no difference. */
+/** A cancellation that returns nothing of the price: after departure, and of a confirmed pickup (P03-12). */
+const leftFirst = (order: OrderRow) => order.cancelReason === 'customer_delivery_cancel_after_dispatch' || order.cancelReason === 'customer_pickup_cancel';
+/** The customer cancelled like that and so pays for the food, at the price that was agreed. Sent or not makes no difference. */
 const discountStillOwed = (order: OrderRow, settlement: Settlement) => leftFirst(order) && settlement.revisionState === 'settling' && settlement.amountMinor < 0 && priceOnly(settlement);
 
 /** The payment this order was confirmed with, what can still be returned from it, and why nothing may move against it, if so. */
@@ -249,7 +254,7 @@ async function judgeSettled(tx: Tx, order: OrderRow, settlementId: string, now: 
   if (stop) await endAfterSuccess(tx, order, settlement, stop, now);
 }
 
-/** A lower price that was paid back for food that was handed over, or that left before the customer cancelled. Its money is split, and no new terms are made. */
+/** A lower price that was paid back for food that was handed over, or that the customer pays for after cancelling (`leftFirst`). Its money is split, and no new terms are made. */
 const stands = (order: OrderRow, settlement: Settlement) => settlement.amountMinor < 0 && (order.status === 'completed' || (order.status === 'canceled' && leftFirst(order)));
 
 /** Makes a settled change the agreement, if it still can be. The caller holds the order and the last extra payment, and has judged it. */
@@ -279,7 +284,7 @@ async function orAlert(tx: Tx, order: OrderRow, settlement: Settlement, now: Dat
 /** The order ended, or left with its original food, before the settled change became the agreement. */
 async function endAfterSuccess(tx: Tx, order: OrderRow, settlement: Settlement, reason: string, now: Date) {
   if (settlement.amountMinor < 0) {
-    // A cancellation has already counted what it could (`coverReduction`). What is left is a business decision, not an automatic one.
+    // A cancellation has already counted what it could (`openReduction`). What is left is a business decision, not an automatic one.
     return alertFinance(tx, order, settlement, order.status === 'canceled' ? 'refunded_before_cancellation' : 'refunded_before_handover', now);
   }
   if (settlement.amountMinor > 0) {
@@ -301,14 +306,14 @@ async function latestTopup(tx: Tx, settlementId: string): Promise<AttemptRow | n
   return last ? getAttempt(tx, last.id, true) : null;
 }
 
-/** The extra payments of changes that took effect. They are part of the price, and go back only with it. */
-export async function keptExtraPayments(tx: Tx, orderId: string): Promise<{ id: string; amountMinor: number }[]> {
+/** The extra payments of changes that took effect. They are part of the price, and go back only with it. A cancellation has locked them. */
+export async function keptExtraPayments(tx: Queryable, orderId: string): Promise<{ id: string; amountMinor: number }[]> {
   // Asked first, because a database from before migration 037 has no column that names the settlement of a payment.
   if (!await revisionsReady(tx) || !(await tx.query("SELECT 1 FROM order_revisions WHERE seller_order_id = $1 AND state = 'activated' LIMIT 1", [orderId])).rowCount) return [];
   return (await tx.query<{ id: string; amountMinor: number }>(
     `SELECT a.id, a.amount_minor AS "amountMinor" FROM payment_attempts a JOIN revision_settlements s ON s.id = a.revision_settlement_id JOIN order_revisions r ON r.id = s.revision_id
      WHERE a.seller_order_id = $1 AND a.status = 'succeeded' AND r.state = 'activated'
-       AND NOT EXISTS (SELECT 1 FROM revision_settlement_compensations c WHERE c.payment_attempt_id = a.id) ORDER BY a.id FOR UPDATE OF a`, [orderId])).rows;
+       AND NOT EXISTS (SELECT 1 FROM revision_settlement_compensations c WHERE c.payment_attempt_id = a.id) ORDER BY a.id`, [orderId])).rows;
 }
 
 async function createTopup(tx: Tx, deps: Pick<AppDeps, 'payments'>, order: OrderRow, settlement: Settlement,
@@ -468,7 +473,7 @@ async function returnTopup(tx: Tx, order: OrderRow, settlement: Settlement, atte
 
 interface Reduction { settlementId: string; revisionId: string; reservationId: string; attemptId: string; amountMinor: number; settled: boolean }
 /** The money reserved to go back for the order's agreed reduction, if any. Reserving it is the point of no return. */
-async function reductionOf(tx: Tx, orderId: string, settlementId: string | null = null): Promise<Reduction | null> {
+async function reductionOf(tx: Queryable, orderId: string, settlementId: string | null = null): Promise<Reduction | null> {
   const { rows: [found] } = await tx.query<Reduction>(
     `SELECT s.id AS "settlementId", s.revision_id AS "revisionId", rr.id AS "reservationId", rr.payment_attempt_id AS "attemptId", rr.amount_minor AS "amountMinor", rr.settled_at IS NOT NULL AS settled
      FROM revision_settlements s JOIN order_revisions r ON r.id = s.revision_id JOIN revision_settlement_links l ON l.settlement_id = s.id
@@ -546,18 +551,31 @@ export async function assertReductionOwed(tx: Tx, reservationId: string) {
   if (rowCount) throw err.conflict('refund_no_longer_owed');
 }
 
-/**
- * What a cancellation still has to return, after the reduction that has already gone back. When the cancellation covers all of it, the
- * change ends here. Otherwise it stays open for Finance, which hears of it when the order's end wakes the settlement. The caller posts
- * `coveredMinor` against `liability:revision_unapplied`.
- */
-export async function coverReduction(tx: Tx, order: OrderRow, owedMinor: number, now: Date): Promise<{ coveredMinor: number; returnMinor: number }> {
-  const sent = await revisionsReady(tx) ? await reductionOf(tx, order.id) : null;
-  if (!sent) return { coveredMinor: 0, returnMinor: owedMinor };
-  const coveredMinor = Math.min(sent.amountMinor, owedMinor);
-  if (coveredMinor === sent.amountMinor) await closeChange(tx, order, await getSettlement(tx, sent.settlementId), 'order_ended', now);
-  return { coveredMinor, returnMinor: owedMinor - coveredMinor };
+export interface OpenReduction {
+  /** The part of what the cancellation owes that the reduction has already sent. It is posted against `liability:revision_unapplied`. */
+  coveredMinor: number;
+  /** The settlement that ends with the cancellation, because all of it is covered. Otherwise it stays open for Finance, which hears of it when the order's end wakes it. */
+  covered: string | null;
+  /** What the customer gets of this reduction in all. */
+  returnedMinor: number;
 }
+/** An agreed reduction that is not in force yet, for a cancellation that owes `owedMinor`. With nothing owed, an agreed discount is still paid. Writes nothing. */
+export async function openReduction(db: Queryable, order: OrderRow, owedMinor: number, paysForFood: boolean): Promise<OpenReduction> {
+  const none = { coveredMinor: 0, covered: null, returnedMinor: 0 };
+  // Asked first, because a database from before migration 037 has no such columns, and most orders have no change.
+  if (!await revisionsReady(db) || !(await db.query("SELECT 1 FROM order_revisions WHERE seller_order_id = $1 AND state = 'settling'", [order.id])).rowCount) return none;
+  const sent = await reductionOf(db, order.id);
+  if (sent) {
+    const coveredMinor = Math.min(sent.amountMinor, owedMinor);
+    return { coveredMinor, covered: coveredMinor === sent.amountMinor ? sent.settlementId : null, returnedMinor: sent.amountMinor };
+  }
+  if (!paysForFood) return none;
+  const { rows: [agreed] } = await db.query<Settlement>(`${SELECT} WHERE s.seller_order_id = $1 AND r.state = 'settling'`, [order.id]);
+  return agreed && agreed.amountMinor < 0 && priceOnly(agreed) ? { ...none, returnedMinor: -agreed.amountMinor } : none;
+}
+/** The caller holds the order and every slot and stock row the change holds. */
+export const endCoveredReduction = async (tx: Tx, order: OrderRow, settlementId: string, now: Date) =>
+  closeChange(tx, order, await getSettlement(tx, settlementId), 'order_ended', now);
 
 // ---- unknown for too long ------------------------------------------------------------------------------------------------
 

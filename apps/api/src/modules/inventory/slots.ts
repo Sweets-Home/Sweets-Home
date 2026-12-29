@@ -700,6 +700,21 @@ export async function moveCommittedWork(tx: Tx, { order, toSlotId, now }: {
   return true;
 }
 
+/**
+ * The order ends: all of its agreed work is free again, whatever changes added or took away. An order that took none has nothing to give
+ * back, and a second call finds nothing. What a change still holds is `releaseRevisionHolds`. The caller has locked the slots.
+ */
+export async function releaseCommittedWork(tx: Tx, input: { sellerOrderId: string; now: Date }): Promise<void> {
+  for (const table of ['slot_holds', 'revision_holds']) {
+    const { rows: freed } = await tx.query<{ slotId: string; units: number }>(
+      `UPDATE ${table} SET state = 'released', resolved_at = $2 WHERE seller_order_id = $1 AND state = 'committed' AND slot_id IS NOT NULL RETURNING slot_id AS "slotId", units`,
+      [input.sellerOrderId, input.now]);
+    for (const { slotId, units } of freed) {
+      await tx.query('UPDATE capacity_slots SET committed = committed - $2, version = version + 1, updated_at = $3 WHERE id = $1', [slotId, units, input.now]);
+    }
+  }
+}
+
 /** Gives back what a proposal still holds. Returns the number of holds released; releasing twice releases nothing. */
 export async function releaseRevisionHolds(tx: Tx, input: { revisionId: string; now: Date }): Promise<number> {
   const seen = await liveRevisionHolds(tx, input.revisionId);
