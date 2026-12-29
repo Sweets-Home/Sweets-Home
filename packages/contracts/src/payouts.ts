@@ -190,19 +190,35 @@ function validStatement(s: Statement) {
     if (hasSigned && !validSignedProceeds(b)) return false;
   }
   const available = new Map<string, bigint>();
-  const reversed = new Set<string>();
   for (const l of s.lines) {
     if (!!l.batchId !== assigned.has(l.payableId) || (!l.batchId && !unallocated(l, s))) return false;
     if (l.state === 'available') available.set(l.orderId, BigInt(l.amountMinor));
-    if (l.state === 'reversed') reversed.add(l.orderId);
   }
+  const normalRun = !!s.nextRun && s.scheduleReason !== 'finance_review';
+  const canceled = new Map<string, { changes: bigint; reversal: bigint }>();
   // A correction from a paid order contributes only its signed difference. Its original
   // payable never enters the new preview. At least one current payable must fund the run.
   let carried = 0n;
   for (const a of s.adjustments) {
     if (!!a.batchId !== assigned.has(a.adjustmentId)) return false;
+    const sale = a.orderId ? byOrder.get(a.orderId) : undefined;
+    // A maker cancellation reverses the sum of all price changes in one posting.
+    // Check that history per order before accepting an unrelated payout.
+    if (normalRun && (a.reason === 'order_change_reversed' || (a.reason === 'order_change' && sale?.state === 'reversed'))) {
+      if (sale?.state !== 'reversed' || sale.amountMinor !== 0 || sale.batchId || a.batchId ||
+          lines.has(a.adjustmentId) || ('includedInPreview' in a && a.includedInPreview)) return false;
+      const group = canceled.get(sale.orderId) ?? { changes: 0n, reversal: 0n };
+      if (a.reason === 'order_change_reversed') {
+        if (group.reversal !== 0n || a.amountMinor === 0) return false;
+        group.reversal = BigInt(a.amountMinor);
+      } else group.changes += BigInt(a.amountMinor);
+      canceled.set(sale.orderId, group);
+      continue;
+    }
+    // Other open debits on a reversed sale still require review. Sealed historical
+    // deductions remain subject to their original exact batch calculation.
+    if (normalRun && sale?.state === 'reversed' && !a.batchId && a.amountMinor < 0) return false;
     if ('includedInPreview' in a) {
-      const sale = byOrder.get(a.orderId);
       if (!sale || lines.has(a.adjustmentId)) return false;
       if (sale.state === 'paid' && (!sale.amountMinor || !sale.eligibleAt)) return false;
       if (a.batchId && sale.batchId !== a.batchId) {
@@ -215,9 +231,8 @@ function validStatement(s: Statement) {
       if (!a.includedInPreview) {
         // A price change can wait with its own sale. It cannot be missing from a total that it belongs to, and a sale
         // that was paid already cannot leave its debit behind while another sale is paid.
-        if (a.reason === 'order_change' && !a.batchId && s.nextRun && s.scheduleReason !== 'finance_review' &&
-            (sale.state === 'available' || (a.amountMinor < 0 && (sale.state === 'reversed' ||
-              (sale.state === 'paid' && available.size))))) return false;
+        if (a.reason === 'order_change' && !a.batchId && normalRun &&
+            (sale.state === 'available' || (a.amountMinor < 0 && sale.state === 'paid' && available.size))) return false;
         continue;
       }
       if (a.batchId || !s.nextRun || s.scheduleReason === 'finance_review' || !available.size || sale.reviewAt) return false;
@@ -228,13 +243,12 @@ function validStatement(s: Statement) {
       else return false;
       continue;
     }
-    // The account-aware scheduler cannot apply a separate reversed sale's debit to another
-    // payable. Historical batch items remain subject to their original exact net calculation.
-    if (s.nextRun && !a.batchId && a.orderId && reversed.has(a.orderId) && a.amountMinor < 0 &&
-        s.scheduleReason !== 'finance_review') return false;
     if (!a.batchId && a.orderId && a.reason === 'missing_item' && available.has(a.orderId)) {
       available.set(a.orderId, available.get(a.orderId)! + BigInt(a.amountMinor));
     }
+  }
+  for (const { changes, reversal } of canceled.values()) {
+    if (reversal === 0n || changes + reversal !== 0n) return false;
   }
   if (s.scheduleReason === 'finance_review') return s.availableMinor === 0;
   const proceeds = [...available.values()];
