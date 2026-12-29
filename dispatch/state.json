@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T03:58:25.562Z",
+  "updatedAt": "2026-12-29T03:58:43.842Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -109,16 +109,16 @@
       "branch": "codex/P06-12N-QA29A",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina29b",
       "parentReservationId": "atlas-p06-verify29b-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-12n-29a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-29T03:58:00.600Z",
       "task": "P0 independent QA 69a5cf3d1d759b922adce42e85561d29db3a5a0f on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5. Recheck 12N shared hold validation at original and released state, real writer, ordinary evidence and no send. Verify isolated fake PG16 suite, tsc, diff. Independent acceptance to Atlas, rule 6, CI and founder merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
