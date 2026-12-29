@@ -10,8 +10,9 @@ import { subscriptionQuote } from '../../src/modules/markets/subscription-quotes
 import {
   acceptSubscriptionQuote, enrollSubscription, confirmSubscriptionFunding,
   previewSubscriptionFunding, materializeRenewal,
-  collectRenewalEarnings, previewRenewalEarnings,
+  collectRenewalEarnings, previewRenewalEarnings, reviewSubscriptionRefund,
 } from '../../src/modules/payments/subscriptions';
+import { requestRefund } from '../../src/modules/payments/refunds';
 
 import { reviseListing, publishListing } from '../../src/modules/catalog/listings';
 import { addStock } from '../../src/modules/inventory/stock';
@@ -117,7 +118,7 @@ async function sell(amount:number, handoff=true, other=false, releasedAt?:Date) 
 import { runDueJobs } from '../../src/platform/jobs';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
 import { sandboxBatchPayouts, recordPayoutDestination } from '../../src/modules/ledger/execution/bridge';
-import { inspectPayout, recordSubscriptionCycle, type CycleVersion } from '../../src/modules/ledger/payouts';
+import { inspectPayout, inspectSubscriptionPayout, recordSubscriptionCycle, type CycleVersion } from '../../src/modules/ledger/payouts';
 
 const runDate='2027-02-01';
 const runAt='2027-02-01T14:00:00Z';
@@ -505,6 +506,137 @@ describe('P06-12 · payout and subscription serialization',()=>{
       expect(await query('SELECT amount_minor FROM subscription_allocations')).toEqual([{amount_minor:1999}]);
     } finally {await tx.query('ROLLBACK');tx.release();}
   });
+
+  it.each(['renewal first','refund first','scheduled','uncertain send'] as const)(
+    'P06-12S · E7 renewal, payout, refund and hold on one 2200-cent sale, %s',async mode=>{
+      const {agreementId}=await enroll();
+      await choose(agreementId,'earnings');
+      const {order,payableId}=await sell(2200);
+      const [{id:attemptId}]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[order]);
+      const finance=bridge();
+      const reserve=()=>finance.scheduleWithResiduals(founderA,scope,runDate);
+      const dispatch=vi.spyOn(fake,'dispatch');
+      sb.clock.set(beforeDue);
+      expect(await withTx(db,tx=>inspectPayout(tx,scope,runDate,()=>sb.clock.now(),account)))
+        .toMatchObject({availableMinor:2200,available:[{payableId,amountMinor:2200}]});
+      const reserved=mode==='scheduled' || mode==='uncertain send';
+      const batch=reserved ? await reserve() : null;
+      if (reserved) expect(batch).toMatchObject({state:'scheduled',netMinor:2200});
+      clock.set(feb);
+      sb.clock.set(feb);
+      const invoice=await renew(agreementId);
+      if (invoice.status!=='issued') throw Error(invoice.status);
+      const {invoiceId}=invoice;
+      // At the exact tie the due renewal must prevent a fresh reservation.
+      if (!reserved) expect(await reserve()).toBeNull();
+      const send=batch && mode==='uncertain send' ? command(batch.batchId) : null;
+      if (send) {
+        sb.clock.set(runAt);
+        const key=await finance.queue(founderA,send);
+        fake.loseNextResponse=true;
+        await tick();
+        expect(fake.lookup(key)).toMatchObject({instruction:{...send,amountMinor:2200},reports:[]});
+        expect(await query('SELECT attempts,last_error FROM jobs WHERE operation_key=$1',[key]))
+          .toEqual([{attempts:1,last_error:'Fake payout response lost'}]);
+        await tick();
+        expect(await query('SELECT attempts,last_error FROM jobs WHERE operation_key=$1',[key]))
+          .toEqual([{attempts:2,last_error:'Payout awaiting confirmation'}]);
+        expect(dispatch).toHaveBeenCalledOnce();
+        clock.set(sb.clock.now().toISOString());
+      }
+      if (batch) expect(await preview(invoiceId)).toMatchObject({status:'short',eligibleMinor:0,shortfallMinor:1999});
+
+      // Stop the first two contenders on this capture. The renewal owns the
+      // maker lock while it waits, so Finance and the hold queue behind it.
+      const gate=await db.connect();
+      const tasks:Promise<unknown>[]=[];
+      try {
+        await gate.query('BEGIN');
+        const {rows:[{pid}]}=await gate.query<{pid:number}>(
+          'SELECT pg_backend_pid() AS pid FROM payment_attempts WHERE id=$1 FOR UPDATE',[attemptId]);
+        const waiters:number[]=[];
+        async function blocked<T>(task:Promise<T>,statement:string,owners=[pid,...waiters]) {
+          // Keep the original promise for the result assertions. Also drain
+          // every started transaction if a lock assertion fails early.
+          tasks.push(Promise.allSettled([task]));
+          const waiter=await vi.waitFor(async()=>{
+            const rows=await query(`SELECT pid FROM pg_stat_activity WHERE datname=current_database()
+              AND wait_event_type='Lock' AND query ILIKE $1 AND pg_blocking_pids(pid) && $2::int[]
+              AND NOT (pid=ANY($3::int[]))`,['%'+statement+'%',owners,waiters]);
+            expect(rows,statement).toHaveLength(1);
+            return rows[0].pid as number;
+          },{timeout:5000});
+          waiters.push(waiter);
+          return {task,waiter};
+        }
+        const refund=()=>blocked(withTx(db,tx=>requestRefund(tx,{attemptId,sellerOrderId:order,amountMinor:1,
+          currency:'USD',reason:'manual_refund',remedyKey:randomUUID(),now:clock.now()})),'payment_attempts');
+        const early=mode==='refund first' ? await refund() : null;
+        const renewal=await blocked(withTx(db,async tx=>{
+          const receipt=await collectRenewalEarnings(tx,invoiceId,clock,policy,account);
+          // Observe the maximum spendable remainder under the same locks,
+          // before the waiting refund and hold can reduce it to zero.
+          const view=receipt.status==='settled'
+            ? await inspectSubscriptionPayout(tx,scope,runDate,()=>clock.now(),account) : null;
+          return {receipt,view};
+        }),'payment_attempts');
+        const refunding=early ?? await refund();
+        const payout=await blocked(reserve(),'pg_advisory_xact_lock',[renewal.waiter]);
+        const hold=await blocked(withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',reference:'e7-risk',
+          reason:'synthetic review',observedAt:clock.now(),payableId})),'pg_advisory_xact_lock',[renewal.waiter]);
+        // A direct-blocker check sees only the head of this queue. Require
+        // all four distinct backends still waiting in the same lock chain.
+        const observed=await query(`SELECT pid FROM pg_stat_activity WHERE datname=current_database()
+          AND wait_event_type='Lock' AND pg_blocking_pids(pid) && $1::int[]`,[[pid,...waiters]]);
+        expect(new Set(observed.map(row=>row.pid))).toEqual(new Set(waiters));
+        await gate.query('COMMIT');
+        const [{receipt,view},refundResult,frozen]=await Promise.all([renewal.task,refunding.task,payout.task,hold.task]);
+        expect(refundResult.created).toBe(true);
+        expect(frozen).toEqual(batch);
+        if (mode==='renewal first') {
+          expect(receipt).toMatchObject({status:'settled',eligibleMinor:2200,remainingMinor:201,
+            portions:[{payableId,amountMinor:1999}]});
+          expect(view).toMatchObject({availableMinor:201,requiresReview:false,available:[{payableId,amountMinor:201}]});
+        } else expect(receipt).toMatchObject({status:'short',eligibleMinor:0,shortfallMinor:1999});
+      } finally {
+        await gate.query('ROLLBACK');
+        gate.release();
+        await Promise.all(tasks);
+      }
+
+      const refunds=await query('SELECT id,payment_attempt_id,seller_order_id,amount_minor,settled_at FROM refund_reservations');
+      expect(refunds).toEqual([{id:expect.any(String),payment_attempt_id:attemptId,seller_order_id:order,amount_minor:1,settled_at:null}]);
+      expect(await query("SELECT payable_id FROM payout_signals WHERE kind='hold' AND reference='e7-risk'"))
+        .toEqual([{payable_id:payableId}]);
+      const renewed=mode==='renewal first';
+      expect(await withTx(db,tx=>reviewSubscriptionRefund(tx,refunds[0].id,clock))).toEqual(renewed?[invoiceId]:[]);
+      expect(await query("SELECT state FROM subscription_exceptions WHERE reason='post_settlement_refund'"))
+        .toEqual(renewed?[{state:'open'}]:[]);
+      expect(await collect(invoiceId)).toMatchObject(renewed
+        ? {status:'settled',remainingMinor:201} : {status:'short',eligibleMinor:0});
+      expect(await reserve()).toEqual(batch);
+      expect(await query('SELECT payable_id,amount_minor FROM subscription_allocations'))
+        .toEqual(renewed?[{payable_id:payableId,amount_minor:1999}]:[]);
+      expect(await query('SELECT batch_id,payable_id,amount_minor FROM payout_items'))
+        .toEqual(batch?[{batch_id:batch.batchId,payable_id:payableId,amount_minor:2200}]:[]);
+      if (batch) {
+        if (!send) sb.clock.set(runAt);
+        await expect(finance.queue(founderA,command(batch.batchId,send?.attemptId)))
+          .rejects.toThrow('Payout source held or unavailable');
+        if (send) {
+          for (let i=0;i<2;i++) expect(await finance.reconcile(founderA,send.attemptId))
+            .toMatchObject({attemptId:send.attemptId,status:'sent',returnRef:null});
+          expect(await finance.read(founderA,batch.batchId)).toMatchObject({
+            availableMinor:0,retryAllowed:false,settledBy:null,attempts:[{attemptId:send.attemptId,status:'sent'}],
+          });
+        }
+      }
+      expect(await query('SELECT allocation_id,attempt_id FROM payout_execution_commands'))
+        .toEqual(send?[{allocation_id:send.allocationId,attempt_id:send.attemptId}]:[]);
+      expect(await query("SELECT attempt_id FROM payout_execution_events WHERE event->>'kind'='sent'"))
+        .toEqual(send?[{attempt_id:send.attemptId}]:[]);
+      expect(dispatch).toHaveBeenCalledTimes(send?1:0);
+    });
 
   it('does not allow a standalone tie to become a provider send',async()=>{
     await issue();
