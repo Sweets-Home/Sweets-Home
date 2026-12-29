@@ -354,7 +354,9 @@ export async function cancellationSnapshot(tx: Tx, order: OrderRow, now: Date) {
      FROM order_agreements a JOIN order_invoices i ON i.seller_order_id = a.seller_order_id AND i.version = a.active_invoice_version WHERE a.seller_order_id = $1`, [order.id]);
   const { rows: [departure] } = await tx.query<{ id: string; departedAt: Date }>(
     'SELECT id, departed_at AS "departedAt" FROM delivery_departures WHERE seller_order_id = $1 ORDER BY attempt LIMIT 1', [order.id]);
-  const { rows: settlements } = await tx.query<{ settlementId: string; revisionId: string; revisionState: string; state: string; amountMinor: number; operationId: string | null; providerRef: string | null;
+  // Asked first, because a database from before migration 037 has no column that names the settlement of a payment.
+  const anyChange = !!(await tx.query('SELECT 1 FROM revision_settlements WHERE seller_order_id = $1 LIMIT 1', [order.id])).rowCount;
+  const { rows: settlements } = !anyChange ? { rows: [] } : await tx.query<{ settlementId: string; revisionId: string; revisionState: string; state: string; amountMinor: number; operationId: string | null; providerRef: string | null;
     payments: { attemptId: string; status: string; amountMinor: number; providerRef: string | null }[] }>(
     `SELECT s.id AS "settlementId", s.revision_id AS "revisionId", r.state AS "revisionState", s.state, s.amount_minor AS "amountMinor", s.operation_id AS "operationId", s.provider_ref AS "providerRef",
        coalesce((SELECT jsonb_agg(jsonb_build_object('attemptId', p.id, 'status', p.status, 'amountMinor', p.amount_minor, 'providerRef', p.provider_object_id) ORDER BY p.attempt_no)
