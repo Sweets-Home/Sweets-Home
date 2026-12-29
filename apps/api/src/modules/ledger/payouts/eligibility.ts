@@ -57,7 +57,13 @@ interface Capture {
 export async function payoutCaptures(tx: Tx, scope: PayoutScope, orderIds: string[], account: string | null) {
   const { rows: captures } = await tx.query<Capture>(
     `SELECT o.id AS "orderId", a.id AS "paymentAttemptId", a.provider_object_id AS "chargeRef",
-       (manual_refund_disputed(a.id) OR EXISTS (
+       (manual_refund_disputed(a.id)
+        -- Keep the original capture as the payout identity. A dispute on
+        -- any linked extra charge holds that same sale and its adjustments.
+        OR EXISTS (
+          SELECT FROM payment_attempts extra JOIN revision_settlement_links l ON l.payment_attempt_id=extra.id
+          WHERE extra.seller_order_id=o.id AND manual_refund_disputed(extra.id))
+        OR EXISTS (
           SELECT 1 FROM support_cases c JOIN LATERAL (
             SELECT state FROM support_case_events WHERE case_id=c.id ORDER BY version DESC LIMIT 1
           ) e ON true WHERE c.seller_order_id=o.id AND (e.state->'decision'->>'outcome'='maker_debit'
