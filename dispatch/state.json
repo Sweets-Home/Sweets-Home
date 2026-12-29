@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T06:48:39.315Z",
+  "updatedAt": "2026-12-29T06:49:00.790Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,8 +81,8 @@
       "branch": "codex/P06-12S",
       "employeeId": "salma",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/salma29d",
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
         "apps/api/test/plan06/payout-races.test.ts",
@@ -90,8 +90,8 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-29T06:48:13.463Z",
       "task": "CX-3 P0 D5 E7 integration. Test only. One $22 sale with competing payout, renewal, hold and customer refund on separate sessions. Verify exact $2.01 cap, pre-reserved and uncertain cases plus single-use evidence, no duplicate send and existing lock order. Reuse fixtures. No behavior change. Isolated PG16 and tsc, Lina independent QA, founder merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
