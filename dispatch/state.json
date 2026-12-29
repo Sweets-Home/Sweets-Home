@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T02:41:43.885Z",
+  "updatedAt": "2026-12-29T02:41:53.353Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,6 +76,35 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T02:33:35.113Z",
       "task": "P0 verify #318 and new main, integrate main into #319, obtain fresh independent QA and continue P06-12. No activation. Rule 6 applies.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "noor-p06-12m-29a-01a2bad0",
+      "ownerToken": "noor-p06-12m-29a-01a2bad0-owner",
+      "ticketId": "P06-12M",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12M",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29b-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/index.ts",
+        "apps/api/src/modules/ledger/payouts/subscription-cycle/index.ts",
+        "apps/api/src/modules/ledger/execution/bridge.ts",
+        "apps/api/test/plan06/residuals.test.ts",
+        "apps/api/test/plan06/dispatch-evidence.test.ts",
+        "docs/delivery/handoffs/P06-12M.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T02:41:53.353Z",
+      "task": "P06-12M CX-3 Noor P0 D5. On verified main after #317/#318, independent of #319 statement files. Test-first implement actual residual reservation in the existing scheduler and an explicit internal Finance fake-only sandbox entry point sharing the existing authority, replay and final checks. Reuse K locked residuals for preview candidates and reservation, combine whole and partial exactly once, support verified missing-item debit, fail closed on offsets or unsupported adjustments with partial. Keep old callers, routes, sends and workers unchanged. Prove E2, races, priority, held and mixed funds, account seal/binding, minimum, cutoff, replay, client-independent behavior with isolated PG16 and tsc. Handoff, Lina independent QA and rule 6 founder approval/merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -33203,6 +33232,14 @@
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12L",
       "status": "released"
+    },
+    "P06-12M": {
+      "epoch": 1,
+      "reservationId": "noor-p06-12m-29a-01a2bad0",
+      "ownerToken": "noor-p06-12m-29a-01a2bad0-owner",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12M",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
