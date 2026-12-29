@@ -1,5 +1,6 @@
 import type { Tx } from '../../../../db/pool';
 import type { Clock } from '../../../../platform/clock';
+import type { ResidualCommand } from '../../execution/store';
 import { allocationEvidence } from './evidence';
 import { frozenPayables } from '../../recovery/evidence';
 import { ACCOUNTS, safeMinor } from '../../journals';
@@ -49,9 +50,9 @@ interface Residual {
 
 // A subscription and a payout may share a sale only through the exact 042
 // remainder. Validate every sale in that batch, including whole companions.
-// 043 verifies and seals paid lines at commit. Until then only a reservation
-// without an execution is supported. Never infer payment from a journal alone.
-async function sealedRemainders(tx:Tx,scope:PayoutScope,account:string,now:Date,claims:string[]) {
+// 043 verifies paid lines. Only the explicit dispatch check may also see its
+// own uncompleted command. It remains sealed, never a source of new funds.
+async function sealedRemainders(tx:Tx,scope:PayoutScope,account:string,now:Date,claims:string[],pending?:ResidualCommand) {
   const verified=new Map<string,{amount:bigint;ids:string[]}>();
   const recovered=new Set<string>();
   if (!claims.length) return {verified,recovered};
@@ -83,6 +84,8 @@ async function sealedRemainders(tx:Tx,scope:PayoutScope,account:string,now:Date,
         AND NOT EXISTS (SELECT FROM payout_items i JOIN maker_adjustments a ON a.id=i.adjustment_id
           WHERE i.batch_id=b.id AND a.reason NOT IN ('missing_item','order_change'))
         AND ((x.allocation_id IS NULL AND s.batch_id IS NULL)
+          OR (s.batch_id IS NULL AND x.account=k.account AND x.allocation_id=$7 AND x.items_digest=$8
+            AND EXISTS (SELECT FROM payout_execution_commands c WHERE c.allocation_id=b.id AND c.attempt_id=$9))
           OR (x.account=k.account AND s.observed_at<=$5))
     )
     SELECT i.payable_id AS id,d.debit::text,d.ids,b.recovery,
@@ -106,7 +109,8 @@ async function sealedRemainders(tx:Tx,scope:PayoutScope,account:string,now:Date,
       FROM payout_items adj JOIN maker_adjustments a ON a.id=adj.adjustment_id
       WHERE adj.batch_id=b.id AND a.seller_order_id=f.seller_order_id
     ) d
-    WHERE i.payable_id IS NOT NULL`,[...scopeArgs(scope),account,now,claims]);
+    WHERE i.payable_id IS NOT NULL`,[...scopeArgs(scope),account,now,claims,
+      pending?.batchId,pending?.itemsDigest,pending?.attemptId]);
   for (const row of rows) {
     if (!row.valid) return null;
     if (row.recovery) recovered.add(row.recovery);
@@ -165,7 +169,7 @@ async function verifiedDiscounts(tx:Tx,discounts:PendingDiscount[],account:strin
 /** Both readers use the scheduler's sale, capture, payable lock order. Only
  * the provider backing and sale eligibility use a calendar cutoff. Deductions,
  * commitments, holds and refund reviews are always read after the waits. */
-async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:string, cutoffAt?:Date) {
+async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:string, cutoffAt?:Date,pending?:ResidualCommand) {
   const market=await lockPayoutScope(tx,scope);
   const orders=await tx.query<{id:string}>(
     `SELECT o.id FROM seller_orders o WHERE o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3
@@ -185,7 +189,7 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
   const evidence=await allocationEvidence(tx,scope,now);
   if (!evidence) return null;
   const {used,fences}=evidence;
-  const frozen=await sealedRemainders(tx,scope,account,now,[...used.keys()].filter(id=>sealed.has(id)));
+  const frozen=await sealedRemainders(tx,scope,account,now,[...used.keys()].filter(id=>sealed.has(id)),pending);
   if (!frozen) return null;
   const {verified,recovered}=frozen;
   const cutoff=cutoffAt ?? new Date(now.getTime()+1);
@@ -263,6 +267,11 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
   if (used.size!==residuals.length) return null;
   const eligibleMinor=safeMinor(portions.reduce((sum,p)=>sum+BigInt(p.amountMinor),0n));
   return {balance:{portions,eligibleMinor,residuals},now,payoutSales,adjustments};
+}
+
+// No balance is exposed for a pending execution, even to its own worker.
+export async function pendingResidualEvidence(tx:Tx,scope:PayoutScope,clock:Clock,account:string,pending:ResidualCommand) {
+  return !!await lockedResiduals(tx,scope,clock,account,undefined,pending);
 }
 
 /** Renewal funding uses current availability, independently of any bank calendar or minimum. */

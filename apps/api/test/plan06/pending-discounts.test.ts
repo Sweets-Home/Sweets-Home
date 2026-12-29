@@ -1,9 +1,9 @@
-import { FinancePayouts, MakerPayouts } from '@sah/contracts';
+import { FinancePayouts, MakerPayouts, ScheduledPayoutRun } from '@sah/contracts';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Tx } from '../../src/db/pool';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
-import { sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
+import { recordPayoutDestination, sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import * as ledger from '../../src/modules/ledger/journals';
 import * as postings from '../../src/modules/ledger/postings';
 import { inspectPayout, inspectSubscriptionPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
@@ -162,12 +162,14 @@ describe('P06-12U · maker cancellations after a paid price change', () => {
   });
   afterEach(async () => { await sb.app.close(); });
 
-  it.each([300, -300])('keeps the %i change and reversal in history while other sales fund renewal and payout', async delta => {
+  async function renewAfterCancellation(delta: number) {
     const issue = await enroll();
     const first = await earn(await sale());
-    const second = await earn(await sale());
-    const whole = await earn(await sale());
-    const { orderId } = await cancelChangedSale(delta);
+    const second = await sale();
+    await earn(second);
+    const whole = await sale();
+    await earn(whole);
+    const { orderId, payableId } = await cancelChangedSale(delta);
     const db = sb.deps.pool;
     const paid = await db.query(`SELECT a.amount_minor, a.fee_minor, sum(r.amount_minor)::int AS returned
       FROM payment_attempts a JOIN refund_reservations r ON r.payment_attempt_id=a.id
@@ -178,26 +180,86 @@ describe('P06-12U · maker cancellations after a paid price change', () => {
     expect(await schedule()).toBeNull();
     const receipt = await collect();
     expect(receipt).toMatchObject({ status: 'settled', eligibleMinor: 4536, remainingMinor: 2537,
-      portions: [{ payableId: first, amountMinor: 1512 }, { payableId: second, amountMinor: 487 }] });
+      portions: [{ payableId: first, amountMinor: 1512 }, { payableId: second.payableId, amountMinor: 487 }] });
     expect(await collect()).toEqual(receipt);
+    if (receipt.status !== 'settled') throw Error(receipt.status);
+    const { rows: allocations } = await db.query(`SELECT id, settlement_id, payable_id, offset_minor, amount_minor
+      FROM subscription_allocations ORDER BY amount_minor DESC`);
+    expect(allocations).toEqual([
+      { id: expect.any(String), settlement_id: receipt.settlementId, payable_id: first, offset_minor: 0, amount_minor: 1512 },
+      { id: expect.any(String), settlement_id: receipt.settlementId, payable_id: second.payableId, offset_minor: 0, amount_minor: 487 },
+    ]);
+    const ids = [allocations[1].id];
     const maker = MakerPayouts.parse((await api(sb, makerA, 'GET', '/v1/maker/payouts')).body);
     const finance = FinancePayouts.parse((await api(sb, founderA, 'GET', `/v1/ops/markets/${marketId}/makers/${makerId}/payouts`)).body);
     const change = Math.sign(delta) * 238;
     for (const page of [maker, finance]) {
-      expect(page).toMatchObject({ availableMinor: 1512, scheduleReason: null, adjustments: [
+      expect(page).toMatchObject({ availableMinor: 2537, scheduleReason: null, adjustments: [
         { orderId, amountMinor: change, reason: 'order_change', batchId: null, includedInPreview: false },
         { orderId, amountMinor: -change, reason: 'order_change_reversed', batchId: null },
       ] });
-      expect(page.lines).toContainEqual(expect.objectContaining({ orderId, amountMinor: 0, state: 'reversed' }));
+      expect(page.lines).toContainEqual(expect.objectContaining({ orderId, payableId, amountMinor: 0, state: 'reversed', batchId: null }));
+      expect(page.lines.filter(l => l.state === 'available').sort((a, b) => a.amountMinor - b.amountMinor)).toMatchObject([
+        { orderId: second.orderId, payableId: second.payableId, amountMinor: 1025, batchId: null },
+        { orderId: whole.orderId, payableId: whole.payableId, amountMinor: 1512, batchId: null },
+      ]);
     }
-    expect(await tx(c => inspectSubscriptionPayout(c, scope, runDate, () => sb.clock.now(), sb.fake.account)))
-      .toMatchObject({ availableMinor: 2537, adjustments: [], requiresReview: false });
+    const view = await tx(c => inspectSubscriptionPayout(c, scope, runDate, () => sb.clock.now(), sb.fake.account));
+    expect(view).toMatchObject({ availableMinor: 2537, adjustments: [], requiresReview: false });
+    expect(view.available.sort((a, b) => a.amountMinor - b.amountMinor)).toMatchObject([
+      { ...second, amountMinor: 1025, subscriptionAllocationIds: ids },
+      { ...whole, amountMinor: 1512 },
+    ]);
+    expect(view.available[1].subscriptionAllocationIds).toBeUndefined();
+    return { second, whole, ids };
+  }
+
+  it.each([300, -300])('keeps the %i change and reversal in history while other sales fund renewal and payout', async delta => {
+    const { second, whole } = await renewAfterCancellation(delta);
+    const db = sb.deps.pool;
+    // The standalone scheduler still reserves whole sales only.
+    expect(await tx(c => inspectPayout(c, scope, runDate, () => sb.clock.now(), sb.fake.account)))
+      .toMatchObject({ availableMinor: 1512, available: [{ ...whole, amountMinor: 1512 }], adjustments: [], requiresReview: false });
     const batch = await schedule();
     expect(batch).toMatchObject({ netMinor: 1512, offsetMinor: 0 });
     expect(await schedule()).toEqual(batch);
-    expect((await db.query('SELECT payable_id,adjustment_id FROM payout_items')).rows).toEqual([{ payable_id: whole, adjustment_id: null }]);
-    expect(await proof()).toMatchObject({ eligibleMinor: 1025, portions: [{ payableId: second, amountMinor: 1025 }] });
+    expect((await db.query(`SELECT batch_id, position, payable_id, availability_ref, adjustment_id,
+      amount_minor, subscription_allocation_ids FROM payout_items`)).rows).toEqual([{
+      batch_id: batch!.batchId, position: 1, payable_id: whole.payableId, availability_ref: whole.availabilityRef,
+      adjustment_id: null, amount_minor: 1512, subscription_allocation_ids: null,
+    }]);
+    expect(await proof()).toMatchObject({ eligibleMinor: 1025, portions: [{ payableId: second.payableId, amountMinor: 1025 }] });
     expect((await db.query('SELECT 1 FROM payout_execution_commands')).rows).toEqual([]);
+  });
+
+  it.each([300, -300])('P06-12Z · Finance schedules the two uncanceled sales once after a %i change and reversal', async delta => {
+    const { second, whole, ids } = await renewAfterCancellation(delta);
+    const db = sb.deps.pool;
+    await tx(c => recordPayoutDestination(c, scope, { provider: 'fake', environment: 'test', account: sb.fake.account,
+      destination: 'fake_a', reference: randomUUID(), observedAt: sb.clock.now(), verified: true }));
+    const idempotencyKey = randomUUID();
+    const reserve = () => api(sb, founderA, 'POST', '/v1/ops/payout-runs', { action: 'schedule', makerId, runDate }, { idempotencyKey });
+    const dispatch = vi.spyOn(FakePayoutProvider.prototype, 'dispatch');
+    try {
+      const response = await reserve();
+      expect(response.status).toBe(200);
+      const scheduled = ScheduledPayoutRun.parse(response.body);
+      expect(scheduled).toMatchObject({ ...scope, runDate, state: 'scheduled', netMinor: 2537 });
+      expect(await reserve()).toMatchObject({ status: 200, body: scheduled, headers: { 'idempotent-replayed': 'true' } });
+      expect((await db.query('SELECT id, item_count, net_minor, offset_minor FROM payout_batches')).rows)
+        .toEqual([{ id: scheduled.batchId, item_count: 2, net_minor: 2537, offset_minor: 0 }]);
+      expect((await db.query(`SELECT batch_id, payable_id, availability_ref, adjustment_id, amount_minor,
+        subscription_allocation_ids FROM payout_items ORDER BY amount_minor`)).rows).toEqual([
+        { batch_id: scheduled.batchId, payable_id: second.payableId, availability_ref: second.availabilityRef,
+          adjustment_id: null, amount_minor: 1025, subscription_allocation_ids: ids },
+        { batch_id: scheduled.batchId, payable_id: whole.payableId, availability_ref: whole.availabilityRef,
+          adjustment_id: null, amount_minor: 1512, subscription_allocation_ids: null },
+      ]);
+      expect(await proof()).toMatchObject({ eligibleMinor: 0, portions: [] });
+      expect((await db.query('SELECT 1 FROM payout_execution_commands')).rows).toEqual([]);
+      expect((await db.query('SELECT 1 FROM payout_execution_events')).rows).toEqual([]);
+      expect(dispatch).not.toHaveBeenCalled();
+    } finally { dispatch.mockRestore(); }
   });
 
   it.each([300, -300])('requires dispatch evidence for every cancellation refund after a %i change', async delta => {

@@ -11,7 +11,10 @@ import {
   batch, command, FakePayoutProvider, fakeRef, reference, reportSchema,
   type ExecutionBatch, type Instruction, type PayoutCommand, type Scope,
 } from './fake';
-import { audit, bind, identity, loadAttempt, locked, requirePayout, reservation, reserve, sent } from './store';
+import {
+  audit, bind, identity, loadAttempt, locked, requirePayout, reservation, reserve, residualClock, residualCommand, sent,
+  verifyResidualSend,
+} from './store';
 
 export { FakePayoutProvider, type ExecutionBatch, type PayoutCommand } from './fake';
 
@@ -25,7 +28,12 @@ export type BoundPayoutGrant = { grantId: string; expiresAt: Date | null };
  */
 export type LockBatch = (tx: Tx, allocationId: string) => Promise<ExecutionBatch | undefined>;
 const holdInput = z.strictObject({ id: reference, kind: z.enum(['held', 'released']), holdId: reference });
-const payload = command.pick({ attemptId: true });
+const payload = command.pick({ attemptId: true }).extend({
+  residual: batch.pick({ allocationId: true, itemsDigest: true }).extend({
+    grantId: z.uuid(), expiresAt: z.iso.datetime().nullable(),
+  }).optional(),
+});
+type Residual = { request: PayoutCommand; worker: boolean; clock: () => Date };
 const operation = (id: string) => 'payout.send:' + id;
 
 /** Acquire scheduler locks before the execution row. Complete in that same
@@ -36,6 +44,7 @@ export type PrepareSettlement = (tx: Tx, instruction: Instruction) =>
 /** Internal fake-only composition. No global job registration or HTTP entry point. */
 export function sandboxPayouts(
   deps: AppDeps, lockBatch: LockBatch, provider: FakePayoutProvider, prepareSettlement?: PrepareSettlement,
+  lockResidual?: (tx: Tx, residual: Residual) => Promise<ExecutionBatch>,
 ) {
   const now = () => deps.clock.now();
   function guard(scope?: Scope) {
@@ -47,9 +56,10 @@ export function sandboxPayouts(
     return reference.parse(account);
   }
 
-  async function source(tx: Tx, allocationId: string) {
+  async function source(tx: Tx, allocationId: string, residual?: Residual) {
+    requirePayout(!residual || lockResidual, 'No residual scheduler');
     const { eligible, held, destinationVerified, destination, schedulerExpiresAt, ...base } =
-      batch.parse(await lockBatch(tx, allocationId));
+      batch.parse(residual ? await lockResidual!(tx, residual) : await lockBatch(tx, allocationId));
     requirePayout(base.allocationId === allocationId && eligible && !held && destinationVerified && base.runAt <= now(),
       'Payout source unavailable');
     const scope: Scope = { ...base, provider: 'fake', environment: 'test', account: guard() };
@@ -68,15 +78,21 @@ export function sandboxPayouts(
     return scheduler && (!command || scheduler < command) ? scheduler : command;
   }
 
-  function requireCurrent(until: Date | null) {
-    requirePayout(!until || now() < until, 'Payout authority expired');
+  function requireCurrent(until: Date | null, at = now()) {
+    requirePayout(!until || at < until, 'Payout authority expired');
   }
 
-  async function queue(personId: string, input: PayoutCommand, original?: BoundPayoutGrant) {
+  async function enqueue(personId: string, input: PayoutCommand, original: BoundPayoutGrant | undefined, residual: boolean) {
     const request = command.parse(input);
+    if (residual) requirePayout(request.replaces === null
+      ? original && request.allocationId === request.attemptId
+      : request.replaces === request.allocationId && request.attemptId !== request.allocationId,
+    'Invalid residual command');
     guard();
     return withTx(deps.pool, async tx => {
-      const { scope, destination, schedulerExpiresAt } = await source(tx, request.allocationId);
+      const clock = residual ? residualClock(now) : now;
+      const { scope, destination, schedulerExpiresAt } = await source(tx, request.allocationId,
+        residual ? { request, worker: false, clock } : undefined);
       await bind(tx, scope);
       const execution = await locked(tx, request.allocationId);
       requirePayout(isDeepStrictEqual(scope, execution.scope), 'Payout batch changed');
@@ -84,21 +100,34 @@ export function sandboxPayouts(
       requirePayout(!prior || !original || prior.grantId === original.grantId, 'Payout command identity conflict');
       const { grantId, expiresAt } = await finance(tx, personId, scope, prior?.grantId ?? original?.grantId);
       const until = deadline(original?.expiresAt, deadline(schedulerExpiresAt, expiresAt));
-      requireCurrent(until);
+      requireCurrent(until, clock());
       const operationKey = operation(request.attemptId);
       const record = { ...request, destination, operationKey, personId, grantId };
       if (prior) {
         requirePayout(isDeepStrictEqual(prior, record), 'Payout command identity conflict');
+        if (residual) {
+          const receipt = await residualCommand(tx, scope.allocationId, request.attemptId, scope.account, clock());
+          requirePayout(receipt?.itemsDigest === scope.itemsDigest, 'Missing residual command');
+          requireCurrent(receipt.expiresAt);
+        }
+        requireCurrent(until, clock());
         return operationKey;
       }
       // Validate the proposed transition without treating the queue as proof of sending.
-      replayPayout(scope, [...execution.state().history, sent(record, scope)]);
-      const at = now();
+      const { history } = execution.state();
+      replayPayout(scope, [...history, sent(record, scope)]);
+      const unchanged = residual && request.replaces ? verifyPriorReceipts(scope, history) : () => true;
+      const at = clock();
       await reserve(tx, record, at);
+      const marker = residual ? { residual: { allocationId: scope.allocationId, itemsDigest: scope.itemsDigest,
+        grantId, expiresAt: until?.toISOString() ?? null } } : {};
       requirePayout(await enqueueJob(tx, { kind: 'payout.send', operationKey,
-        payload: { attemptId: request.attemptId }, now: at, dueAt: at }), 'Payout job identity conflict');
+        payload: { attemptId: request.attemptId, ...marker }, now: at, dueAt: at }), 'Payout job identity conflict');
+      if (residual) requirePayout(await residualCommand(tx, scope.allocationId, request.attemptId, scope.account, clock()),
+        'Missing residual command');
       await finance(tx, personId, scope, grantId);
-      requireCurrent(until);
+      requirePayout(unchanged(), 'Prior payout evidence changed');
+      requireCurrent(until, clock());
       return operationKey;
     });
   }
@@ -199,10 +228,14 @@ export function sandboxPayouts(
   }
 
   async function assertJob(tx: Tx, job: Job, input: Instruction) {
+    const data = payload.parse(job.payload);
+    const { residual } = data;
+    requirePayout(data.attemptId === input.attemptId && (!residual || (residual.allocationId === input.allocationId &&
+      residual.itemsDigest === input.itemsDigest && lockResidual)), 'Payout job changed');
     const { rows: [claim] } = await tx.query<{ expiry: Date }>(
       `SELECT lease_expires_at AS expiry FROM jobs WHERE id=$1 AND kind='payout.send'
         AND status='leased' AND lease_token=$2 AND operation_key=$3 AND payload=$4 FOR UPDATE`,
-      [job.id, job.leaseToken, input.operationKey, { attemptId: input.attemptId }],
+      [job.id, job.leaseToken, input.operationKey, data],
     );
     const at = now();
     if (!claim || !(at < claim.expiry)) throw new LeaseLost();
@@ -213,7 +246,8 @@ export function sandboxPayouts(
   const handler: JobHandler = async (job, runtime, lease) => {
     requirePayout(runtime === deps, 'Mismatched payout worker');
     guard();
-    const { attemptId } = payload.parse(job.payload);
+    const { attemptId, residual } = payload.parse(job.payload);
+    const clock = residual ? residualClock(now) : now;
     const { instruction, dispatched, scope, history } = await lease.withLease(async tx => {
       const attempt = await loadAttempt(tx, attemptId);
       await assertJob(tx, job, attempt.instruction);
@@ -226,7 +260,8 @@ export function sandboxPayouts(
       // commits before any possible acceptance. Never wait for a provider in SQL.
       let until: Date | null = null;
       await provider.dispatch(instruction, () => lease.withLease(async tx => {
-        const fresh = await source(tx, instruction.allocationId);
+        const fresh = await source(tx, instruction.allocationId,
+          residual ? { request: instruction, worker: true, clock } : undefined);
         const execution = await loadAttempt(tx, attemptId);
         requirePayout(!execution.dispatched && isDeepStrictEqual(execution.instruction, instruction) &&
           isDeepStrictEqual(execution.state().history, history) && isDeepStrictEqual(execution.scope, fresh.scope) &&
@@ -234,16 +269,20 @@ export function sandboxPayouts(
         'Payout changed during dispatch');
         const { record, scope } = execution;
         const approval = await finance(tx, record.personId, scope, record.grantId);
-        until = deadline(fresh.schedulerExpiresAt, approval.expiresAt);
-        requireCurrent(until);
-        await execution.append(sent(record, scope), now());
+        requirePayout(!residual || residual.grantId === approval.grantId, 'Payout command authority changed');
+        until = deadline(residual?.expiresAt ? new Date(residual.expiresAt) : null,
+          deadline(fresh.schedulerExpiresAt, approval.expiresAt));
+        const sentAt = clock();
+        requireCurrent(until, sentAt);
+        if (residual) await verifyResidualSend(tx, scope, attemptId, sentAt);
+        await execution.append(sent(record, scope), sentAt);
         await assertJob(tx, job, instruction);
         requirePayout(unchanged(), 'Prior payout evidence changed during dispatch');
         // After the last SQL wait either expired grant rolls back the marker.
-        requireCurrent(until);
+        requireCurrent(until, clock());
       }), () => {
         // The fake also checks synchronously after COMMIT, before acceptance.
-        requireCurrent(until);
+        requireCurrent(until, clock());
         return unchanged();
       });
     }
@@ -253,7 +292,9 @@ export function sandboxPayouts(
     }
   };
 
-  return { queue, hold, read,
+  return { hold, read,
+    queue: (personId: string, input: PayoutCommand, original?: BoundPayoutGrant) => enqueue(personId, input, original, false),
+    queueResidual: (personId: string, input: PayoutCommand, original?: BoundPayoutGrant) => enqueue(personId, input, original, true),
     reconcile: (personId: string, attemptId: string) => reconcileAttempt(attemptId, { personId }),
     handlers: { 'payout.send': handler },
   };

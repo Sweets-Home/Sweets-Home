@@ -179,6 +179,249 @@ describe('P06-12D · refund evidence between a frozen batch and a new provider s
       return {part,whole,batch,id:batch.batchId};
     }
 
+    describe('P06-12Z · explicit command and pre-send fences',()=>{
+      const start=()=>api(sb,founderA,'POST','/v1/ops/payout-runs',{action:'start',makerId,runDate},
+        {idempotencyKey:randomUUID()});
+      const sent=()=>query("SELECT attempt_id FROM payout_execution_events WHERE event->>'kind'='sent'");
+      const refund=async(sellerOrderId:string)=>{
+        const [{id:attemptId}]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",
+          [sellerOrderId]);
+        return (tx:Tx)=>requestRefund(tx,{attemptId,sellerOrderId,remedyKey:randomUUID(),
+          reason:'manual_refund',currency:'USD',amountMinor:1,now:now()});
+      };
+
+      it('requires the explicit Finance request even with the true actor and grant',async()=>{
+        const {id}=await mixed();
+        const [grant]=await query(`SELECT id AS "grantId",expires_at AS "expiresAt" FROM role_grants
+          WHERE person_id=$1 AND role='FIN' AND revoked_at IS NULL`,[founderA]);
+        expect(grant).toBeDefined();
+        await expect(bridge().start(founderA,id,grant)).rejects.toThrow('Missing residual command');
+        expect(await query('SELECT 1 FROM payout_executions')).toEqual([]);
+        expect(await query("SELECT 1 FROM jobs WHERE kind='payout.send'")).toEqual([]);
+        expect((await start()).status).toBe(202);
+        expect(await bridge().start(founderA,id,grant)).toBe('payout.send:'+id);
+        expect(await query("SELECT 1 FROM jobs WHERE kind='payout.send'")).toHaveLength(1);
+      });
+
+      it('blocks a send when the clock goes backwards during its last marker wait',async()=>{
+        const {id}=await mixed();
+        expect((await start()).status).toBe(202);
+        const block=await db.connect();
+        try {
+          await block.query('BEGIN');
+          await block.query('LOCK TABLE payout_execution_events IN SHARE MODE');
+          const {rows:[{pid}]}=await block.query('SELECT pg_backend_pid() pid');
+          const worker=tick();
+          await blockedBy(pid,'%INSERT INTO payout_execution_events%');
+          sb.clock.set(new Date(+now()-1).toISOString());
+          await block.query('COMMIT');
+          await worker;
+        } finally {await block.query('ROLLBACK');block.release();}
+        expect(await sent()).toEqual([]);
+        expect(fake.lookup('payout.send:'+id)).toBeUndefined();
+      });
+
+      it('sees the renewal which commits while Finance waits for the maker',async()=>{
+        const invoice=await issue(await enroll());
+        const sale=await sell(2200);
+        sb.clock.set('2027-02-01T14:00:00Z');
+        const writer=await db.connect();
+        try {
+          await writer.query('BEGIN');
+          const {rows:[{pid}]}=await writer.query('SELECT pg_backend_pid() pid');
+          expect(await collectRenewalEarnings(writer,invoice,clock,policy,account)).toMatchObject({remainingMinor:201});
+          const request=start();
+          await blockedBy(pid,'%pg_advisory_xact_lock%');
+          await writer.query('COMMIT');
+          expect(await request).toMatchObject({status:202,body:{netMinor:201}});
+        } finally {await writer.query('ROLLBACK');writer.release();}
+        expect(await positions()).toMatchObject([{payable_id:sale.payableId,amount_minor:201}]);
+        expect(await query('SELECT amount_minor FROM subscription_allocations')).toEqual([{amount_minor:1999}]);
+      });
+
+      describe('P06-12Z · 043 command history before the marker',()=>{
+        it.each(['tie','later','microsecond'])('compares a repeated destination review at the exact queue time, %s',async timing=>{
+          const {id}=await mixed();
+          const first='payout.send:'+id;
+          expect((await start()).status).toBe(202);
+          await tick();
+          fake.report(first,{id:'failed',kind:'failed'});
+          fake.report(first,{id:'returned',kind:'returned',amountMinor:1101,currency:'USD',balanceRef:'test_a'});
+          fake.report(first,{id:'verified',kind:'destinationVerified',destination:'fake_a'});
+          await bridge().reconcile(founderA,id);
+          const next={allocationId:id,replaces:id,attemptId:randomUUID()};
+          const key=await bridge().replaceResidual(founderA,next);
+          const commands=()=>query('SELECT * FROM payout_execution_commands ORDER BY attempt_id');
+          const queued=await commands();
+          expect(queued).toHaveLength(2);
+          fake.report(first,{id:'again',kind:'destinationVerified',destination:'fake_a'});
+          if (timing==='microsecond') {
+            // The JS fake clock rounds this observation to the command instant.
+            // Commit the matching provider fact while the worker waits for the execution.
+            const writer=await db.connect();
+            try {
+              await writer.query('BEGIN');
+              const {rows:[{pid}]}=await writer.query(`SELECT pg_backend_pid() pid FROM payout_executions
+                WHERE allocation_id=$1 FOR UPDATE`,[id]);
+              await writer.query(`INSERT INTO payout_execution_events(allocation_id,attempt_id,payout_ref,event,recorded_at)
+                SELECT allocation_id,attempt_id,payout_ref,event||jsonb_build_object('id','provider:again'),
+                  recorded_at+interval '1 microsecond' FROM payout_execution_events
+                WHERE allocation_id=$1 AND event->>'kind'='destinationVerified'`,[id]);
+              const worker=tick();
+              await blockedBy(pid,'%FROM payout_executions%FOR UPDATE%');
+              await writer.query('COMMIT');
+              await worker;
+            } finally {await writer.query('ROLLBACK');writer.release();}
+          } else {
+            if (timing==='later') sb.clock.advance(1);
+            await bridge().reconcile(founderA,id);
+            await tick();
+          }
+          expect(await commands()).toEqual(queued);
+          expect(await query(`SELECT event->>'id' AS id FROM payout_execution_events
+            WHERE event->>'kind'='destinationVerified' ORDER BY ordinal`)).toEqual([{id:'provider:verified'},{id:'provider:again'}]);
+          if (timing!=='tie') {
+            await tick();
+            expect(fake.lookup(key)).toBeUndefined();
+            expect(await sent()).toEqual([{attempt_id:id}]);
+            expect(await proof()).toBeNull();
+            expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+            expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toEqual([]);
+            return;
+          }
+          expect(fake.lookup(key)?.instruction).toMatchObject({...next,amountMinor:1101});
+          fake.report(key,{id:'paid',kind:'paid'});
+          await bridge().reconcile(founderA,next.attemptId);
+          await bridge().reconcile(founderA,next.attemptId);
+          expect(await sent()).toHaveLength(2);
+          expect(await query('SELECT attempt_id FROM payout_settlements')).toEqual([{attempt_id:next.attemptId}]);
+          expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toHaveLength(2);
+        });
+
+        it.each(['extra command','unverified holds'])('blocks settlement-incompatible history, %s',async change=>{
+          const {id}=await mixed();
+          expect((await start()).status).toBe(202);
+          if (change==='extra command') {
+            // Another writer changes only the commands after the worker has read the events.
+            fake.beforeDispatch=()=>withTx(db,async tx=>{
+              const prior=(await store.reservation(tx,id))!;
+              const attemptId=randomUUID();
+              await store.reserve(tx,{...prior,attemptId,replaces:id,operationKey:'payout.send:'+attemptId},now());
+            });
+          } else {
+            await withTx(db,async tx=>{
+              const ledger=await store.locked(tx,id);
+              for (const kind of ['held','released'] as const) await ledger.append({...store.identity(ledger.scope),
+                id:'hold:'+kind,kind,holdId:'synthetic',actor:'unverified'},now());
+            });
+          }
+          await tick();
+          expect(fake.lookup('payout.send:'+id)).toBeUndefined();
+          expect(await sent()).toEqual([]);
+          expect(await proof()).toBeNull();
+        });
+      });
+
+      it('checks a late risk hold again on the one verified replacement',async()=>{
+        const {id,part}=await mixed();
+        const first='payout.send:'+id;
+        expect((await start()).status).toBe(202);
+        await tick();
+        fake.report(first,{id:'failed',kind:'failed'});
+        fake.report(first,{id:'return',kind:'returned',amountMinor:1101,currency:'USD',balanceRef:'test_a'});
+        fake.report(first,{id:'verified',kind:'destinationVerified',destination:'fake_a'});
+        await bridge().reconcile(founderA,id);
+        const next={allocationId:id,replaces:id,attemptId:randomUUID()};
+        const key=await bridge().replaceResidual(founderA,next);
+        const holdRef=randomUUID();
+        fake.beforeDispatch=async()=>{
+          await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',reference:holdRef,payableId:part.payableId,
+            reason:'review',observedAt:now()}));
+        };
+        await tick();
+        expect(fake.lookup(key)).toBeUndefined();
+        expect(await sent()).toEqual([{attempt_id:id}]);
+        fake.beforeDispatch=undefined;
+        await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'release',reference:randomUUID(),holdRef,
+          reason:'cleared',observedAt:now()}));
+        await tick();
+        expect(fake.lookup(key)?.instruction).toMatchObject({...next,amountMinor:1101});
+        expect(await sent()).toHaveLength(2);
+      });
+
+      it.each(['queue','worker','rollback'])('observes the refund after a capture wait at %s',async phase=>{
+        const {id,part,whole}=await mixed();
+        const before=await positions();
+        if (phase!=='queue') expect((await start()).status).toBe(202);
+        const reserveRefund=await refund(phase==='queue'?part.order:whole.order);
+        const first=await db.connect();
+        try {
+          await first.query('BEGIN');
+          await reserveRefund(first);
+          const {rows:[{pid}]}=await first.query('SELECT pg_backend_pid() pid');
+          const pending=phase==='queue' ? start().then(r=>r.status) : tick();
+          await blockedBy(pid,'%payment_attempts%');
+          await first.query(phase==='rollback'?'ROLLBACK':'COMMIT');
+          const status=await pending;
+          if (phase==='queue') {
+            expect(status).toBe(409);
+            expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+          }
+          expect(!!fake.lookup('payout.send:'+id)).toBe(phase==='rollback');
+          expect(await sent()).toEqual(phase==='rollback'?[{attempt_id:id}]:[]);
+          expect(await positions()).toEqual(before);
+        } finally {await first.query('ROLLBACK');first.release();}
+      });
+
+      it('serializes a refund behind dispatch and reconciles the paid key once after a lost response',async()=>{
+        const {id,part}=await mixed();
+        const key='payout.send:'+id;
+        const reserveRefund=await refund(part.order);
+        expect((await start()).status).toBe(202);
+        fake.loseNextResponse=true;
+        const block=await db.connect();
+        try {
+          await block.query('BEGIN');
+          await block.query('LOCK TABLE payout_execution_events IN SHARE MODE');
+          const {rows:[{pid}]}=await block.query('SELECT pg_backend_pid() pid');
+          const worker=tick();
+          const writer=await blockedBy(pid,'%INSERT INTO payout_execution_events%');
+          const pending=withTx(db,reserveRefund);
+          await blockedBy(writer,'%payment_attempts%');
+          await block.query('COMMIT');
+          await Promise.all([worker,pending]);
+        } finally {await block.query('ROLLBACK');block.release();}
+        expect(fake.lookup(key)?.instruction.amountMinor).toBe(1101);
+        expect(await proof()).toBeNull();
+        fake.report(key,{kind:'paid',id:'paid'});
+        await bridge().reconcile(founderA,id);
+        await bridge().reconcile(founderA,id);
+        expect(await sent()).toEqual([{attempt_id:id}]);
+        expect(await query('SELECT attempt_id FROM payout_settlements')).toEqual([{attempt_id:id}]);
+      });
+
+      it.each(['risk','execution','destination','expiry','digest','unmarked'])('does not send after a late %s change',async change=>{
+        const {part,id}=await mixed();
+        if (change==='expiry') await query("UPDATE role_grants SET expires_at=$2 WHERE person_id=$1 AND role='FIN'",
+          [founderA,new Date(+now()+1000)]);
+        expect((await start()).status).toBe(202);
+        if (change==='expiry') await query("UPDATE role_grants SET expires_at=NULL WHERE person_id=$1 AND role='FIN'",[founderA]);
+        if (change==='execution') await bridge().hold(founderA,id,{id:randomUUID(),kind:'held',holdId:randomUUID()});
+        if (change==='risk') await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',payableId:part.payableId,
+          observedAt:now(),reference:randomUUID(),reason:'review'}));
+        if (change==='destination') await withTx(db,tx=>recordPayoutDestination(tx,scope,{provider:'fake',environment:'test',
+          destination:'fake_b',account,reference:randomUUID(),observedAt:now(),verified:true}));
+        if (change==='digest') await query(`UPDATE jobs SET payload=jsonb_set(payload,'{residual,itemsDigest}',
+          to_jsonb(repeat('a',64))) WHERE kind='payout.send'`);
+        if (change==='unmarked') await query("UPDATE jobs SET payload=payload-'residual' WHERE kind='payout.send'");
+        await tick();
+        expect(await sent()).toEqual([]);
+        expect(fake.lookup('payout.send:'+id)).toBeUndefined();
+        expect(await proof()).toBeNull();
+        expect(await query("SELECT attempts FROM jobs WHERE kind='payout.send'")).toEqual([{attempts:1}]);
+      });
+    });
+
     describe('P06-12Y · recovery chronology',()=>{
       async function dispute(side='partial') {
         const {id,part,whole}=await mixed();
