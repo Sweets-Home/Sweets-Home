@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T06:47:54.520Z",
+  "updatedAt": "2026-12-29T06:48:13.463Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -70,6 +70,30 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T04:54:27.110Z",
       "task": "P0 D5 verify #320-322, main and Plan 3 interaction, independent QA and P06-12 findings. Founder merges, no activation.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "salma-p06-12s-29a-01a2bad0",
+      "ownerToken": "salma-p06-12s-29a-01a2bad0-owner",
+      "ticketId": "P06-12S",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12S",
+      "employeeId": "salma",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/test/plan06/payout-races.test.ts",
+        "docs/delivery/handoffs/P06-12S.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T06:48:13.463Z",
+      "task": "CX-3 P0 D5 E7 integration. Test only. One $22 sale with competing payout, renewal, hold and customer refund on separate sessions. Verify exact $2.01 cap, pre-reserved and uncertain cases plus single-use evidence, no duplicate send and existing lock order. Reuse fixtures. No behavior change. Isolated PG16 and tsc, Lina independent QA, founder merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -34133,6 +34157,14 @@
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12R",
       "status": "released"
+    },
+    "P06-12S": {
+      "epoch": 1,
+      "reservationId": "salma-p06-12s-29a-01a2bad0",
+      "ownerToken": "salma-p06-12s-29a-01a2bad0-owner",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12S",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
