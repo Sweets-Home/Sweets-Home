@@ -444,3 +444,71 @@ it.each(payoutSchemas)('%s accepts a price change that is already in a payout, o
     { lines: [paid, reversed], cycle: null, nextRun: null, scheduleReason: 'cycle_required' });
   expect(schema.parse(unscheduled)).toEqual(unscheduled);
 });
+
+function canceledChangeRun(view: 'maker' | 'finance') {
+  const { paid, available, change, show } = changeRun(view);
+  const canceled = { ...available, payableId: oid(985), orderId: oid(986), amountMinor: 0, eligibleAt: null,
+    state: 'reversed', reason: 'order_reversed', nextAction: null };
+  const price = { ...change, orderId: canceled.orderId, includedInPreview: false };
+  const reversal = { adjustmentId: oid(987), orderId: canceled.orderId, amountMinor: -238,
+    reason: 'order_change_reversed', batchId: null };
+  const run = (adjustments: object[], availableMinor = 4200) => show(adjustments, availableMinor, { lines: [paid, available, canceled] });
+  return { paid, available, canceled, price, reversal, run, show };
+}
+
+it.each(payoutSchemas)('%s keeps canceled price changes out of a later payout for another sale', (view, schema) => {
+  const { paid, available, canceled, price, reversal, run, show } = canceledChangeRun(view);
+  for (const sign of [1, -1]) {
+    const first = { ...price, amountMinor: 238 * sign };
+    const second = { ...price, adjustmentId: oid(988), amountMinor: -100 * sign };
+    for (const adjustments of [[first, { ...reversal, amountMinor: -238 * sign }],
+      [second, { ...reversal, amountMinor: -138 * sign }, first]]) {
+      expect(schema.parse(run(adjustments))).toEqual(run(adjustments));
+      for (const wrong of [3962, 4062, 4338, 4438]) expect(schema.safeParse(run(adjustments, wrong)).success).toBe(false);
+      const unfunded = show(adjustments, 0, { lines: [paid, canceled], scheduleReason: 'below_minimum' });
+      expect(schema.parse(unfunded)).toEqual(unfunded);
+    }
+  }
+  const otherSale = { ...canceled, payableId: oid(989), orderId: oid(990) };
+  const adjustments = [price, { ...price, orderId: otherSale.orderId, adjustmentId: oid(991), amountMinor: -138 },
+    reversal, { ...reversal, orderId: otherSale.orderId, adjustmentId: oid(992), amountMinor: 138 }];
+  const lines = [paid, available, canceled, otherSale];
+  expect(schema.parse(show(adjustments, 4200, { lines }))).toEqual(show(adjustments, 4200, { lines }));
+  const swapped = [price, adjustments[1], { ...reversal, orderId: otherSale.orderId }, { ...adjustments[3], orderId: canceled.orderId }];
+  expect(schema.safeParse(show(swapped, 4200, { lines })).success).toBe(false);
+});
+
+it.each(payoutSchemas)('%s requires one exact, unallocated reversal of the same canceled order', (view, schema) => {
+  const { paid, available, canceled, price, reversal, run } = canceledChangeRun(view);
+  const discount = { ...price, adjustmentId: oid(988), amountMinor: -238 };
+  for (const bad of [
+    [price], [price, discount], [price, discount, { ...reversal, amountMinor: 0 }], [{ ...reversal, amountMinor: 238 }],
+    [price, { ...reversal, amountMinor: -237 }], [price, { ...reversal, amountMinor: -239 }],
+    [price, { ...reversal, amountMinor: -119 }, { ...reversal, adjustmentId: oid(989), amountMinor: -119 }],
+    [price, { ...reversal, adjustmentId: price.adjustmentId }], [price, { ...reversal, adjustmentId: available.payableId }],
+    [{ ...price, adjustmentId: canceled.payableId }, reversal], [price, { ...reversal, orderId: null }],
+    [price, { ...reversal, orderId: oid(990) }], [price, { ...reversal, orderId: available.orderId }],
+    [{ ...price, orderId: paid.orderId }, { ...reversal, orderId: paid.orderId }],
+    [price, { ...reversal, includedInPreview: false }], [{ ...price, includedInPreview: true }, reversal],
+    [price, { ...reversal, batchId: paid.batchId }], [{ ...price, batchId: paid.batchId }, reversal],
+  ]) expect(schema.safeParse(run(bad)).success, JSON.stringify(bad)).toBe(false);
+  const history = run([price, reversal]);
+  const batch = history.batches[0];
+  const item = { orderId: canceled.orderId, amountMinor: -238, payableId: null, adjustmentId: reversal.adjustmentId };
+  expect(schema.safeParse({ ...history, adjustments: [price, { ...reversal, batchId: batch.batchId }],
+    batches: [{ ...batch, items: [...batch.items, item], netMinor: batch.netMinor - 238 }] }).success).toBe(false);
+});
+
+it.each(payoutSchemas)('%s still requires review for real debits alongside a canceled change', (view, schema) => {
+  const { paid, available, canceled, price, reversal, run, show } = canceledChangeRun(view);
+  const fee = { ...reversal, adjustmentId: oid(988), amountMinor: -91, reason: 'unrecovered_processor_cost' };
+  for (const debit of [fee, { ...fee, reason: 'processor_cost_correction' }, { ...fee, reason: 'missing_item' },
+    { ...fee, reason: 'tier_correction', includedInPreview: false }, { ...fee, reason: 'unknown_debit' }]) {
+    for (const total of [4109, 4200]) expect(schema.safeParse(run([price, reversal, debit], total)).success).toBe(false);
+  }
+  const adjustments = [price, reversal, fee];
+  const review = show(adjustments, 0, { scheduleReason: 'finance_review',
+    lines: [paid, { ...available, nextAction: 'finance_review' }, canceled] });
+  const unscheduled = show(adjustments, 0, { lines: [paid, canceled], cycle: null, nextRun: null, scheduleReason: 'cycle_required' });
+  for (const history of [review, unscheduled]) expect(schema.parse(history)).toEqual(history);
+});
