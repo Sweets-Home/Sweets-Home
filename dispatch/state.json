@@ -4,32 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T14:28:23.513Z",
+  "updatedAt": "2026-12-29T15:06:14.643Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "atlas-p06-verify29h-01a2bad0",
-      "ownerToken": "atlas-p06-verify29h-01a2bad0-owner",
-      "ticketId": "P06-VERIFY29H",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY29H",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify29h/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-29T12:48:46.430Z",
-      "task": "P0 verify #331 #332 main, commission fresh independent QA and remaining P06-12, no activation or merge.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
     {
       "id": "maya-p03-12-my8rgn93",
       "ownerToken": "maya-p03-12-my8rgn93",
@@ -33491,6 +33468,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Hana accepted scoped #333 and combined timing correction on #334 live main after 90 independent PG16 checks and explicitly surrendered.",
       "releaseEvidence": "35dd0d10f7abaa582e7c6e08915e97a50081fb40 and f7da988df233d44df413294905cac390d65cd454 1ff15a2acff4bdd486ea7d2362f593bff65b4c31 against 355cf2721402456fbd62e7bfe64615cb6b3c9eb1 combined tree 5dfdf5c2088eb00259a9684f2449bdad30cfebdb. Rescheduling probes passed both signs. Founder approvals and merge remain."
+    },
+    {
+      "id": "atlas-p06-verify29h-01a2bad0",
+      "ownerToken": "atlas-p06-verify29h-01a2bad0-owner",
+      "ticketId": "P06-VERIFY29H",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY29H",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify29h/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-29T12:48:46.430Z",
+      "task": "P0 verify #331 #332 main, commission fresh independent QA and remaining P06-12, no activation or merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T15:06:14.643Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas clean surrender after fresh #334 QA. All three PRs open, checked and ready for named review. Founder integration required.",
+      "releaseEvidence": "Main 355cf2721402456fbd62e7bfe64615cb6b3c9eb1 CI green and 434 passed. #333 35dd0d10f7abaa582e7c6e08915e97a50081fb40 first, 4072 passed on rerun. #331 f7da988df233d44df413294905cac390d65cd454 approved, #332 1ff15a2acff4bdd486ea7d2362f593bff65b4c31 and #333 await rule 6 signoff. GitHub review required. Hana accepted 90 checks against #334, combined 5dfdf5c2 passed 691 and 45 plus 3 timing probes. Refresh QA on each new base. After integration finish P06-12 normal Finance preview, reservation, sandbox dispatch and verified retry/return, integrated E2/E7 before 13. No partial activation."
     }
   ],
   "ticketOwners": {
