@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T13:34:15.028Z",
+  "updatedAt": "2026-12-29T13:34:34.015Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -51,28 +51,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T07:36:51.227Z",
       "evidence": "Same session and branch; adds operations/trust/outcomes.ts and plan05/score.test.ts for the founder decision of 2026-12-29"
-    },
-    {
-      "id": "lina-p03-11-qa2-my8oxmxe",
-      "ownerToken": "lina-p03-11-qa2-my8oxmxe",
-      "ticketId": "P03-11-QA2",
-      "branch": "cl1/P03-11-QA2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "P03-11 base recheck (QA)",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-11-qa-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-29T12:37:13.915Z",
-      "evidence": "Short recheck of P03-11 head b5042655 on base 55f4891f after rebase; previous head eabd8130 accepted"
     },
     {
       "id": "atlas-p06-verify29h-01a2bad0",
@@ -33345,6 +33323,32 @@
       "releaseKind": "submitted",
       "releaseReason": "Nadia clean surrender. Verified 5 paths, timeline extension, 132 passed and clean WXY merge tree. Published matching revision.",
       "releaseEvidence": "35dd0d10f7abaa582e7c6e08915e97a50081fb40 on 55f4891faed00646386cc94c9e21dd983c0ec758 /root/nadia29e PG16 and tsc per handoff"
+    },
+    {
+      "id": "lina-p03-11-qa2-my8oxmxe",
+      "ownerToken": "lina-p03-11-qa2-my8oxmxe",
+      "ticketId": "P03-11-QA2",
+      "branch": "cl1/P03-11-QA2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "P03-11 base recheck (QA)",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-11-qa-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T12:37:13.915Z",
+      "evidence": "Short recheck of P03-11 head b5042655 on base 55f4891f after rebase; previous head eabd8130 accepted",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-29T13:34:34.015Z",
+      "releaseReason": "Independent QA base recheck finished; reviewer surrendered",
+      "releaseEvidence": "PR not opened yet head b504265510b9b906473226c5c349f5b2c11b1f42: ACCEPT on base 55f4891f; no new findings"
     }
   ],
   "ticketOwners": {
