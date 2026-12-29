@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T05:45:12.900Z",
+  "updatedAt": "2026-12-29T05:45:36.349Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -70,6 +70,31 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T04:54:27.110Z",
       "task": "P0 D5 verify #320-322, main and Plan 3 interaction, independent QA and P06-12 findings. Founder merges, no activation.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "rami-p06-12p-29a-01a2bad0",
+      "ownerToken": "rami-p06-12p-29a-01a2bad0-owner",
+      "ticketId": "P06-12P",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12P",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/payout-client.test.ts",
+        "docs/delivery/handoffs/P06-12P.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T05:45:36.349Z",
+      "task": "CX-4 P0 D5 #322 prerequisite. Test-first Maker/Finance schemas for a reversed sale with original unbatched order_change(s) and exactly one matching order_change_reversed that cancel on that order. Never counted as available. Preserve unmatched debit, fee, cross-order, batch and hold controls and historical statements. No new wire fields, no payment, grant, API implementation or policy decisions. Contracts tests and typecheck. Lina independent QA, founder review.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -33868,6 +33893,14 @@
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12O",
       "status": "released"
+    },
+    "P06-12P": {
+      "epoch": 1,
+      "reservationId": "rami-p06-12p-29a-01a2bad0",
+      "ownerToken": "rami-p06-12p-29a-01a2bad0-owner",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12P",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
