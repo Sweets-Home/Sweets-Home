@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T06:49:00.790Z",
+  "updatedAt": "2026-12-29T07:06:42.971Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,26 +74,25 @@
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     },
     {
-      "id": "salma-p06-12s-29a-01a2bad0",
-      "ownerToken": "salma-p06-12s-29a-01a2bad0-owner",
-      "ticketId": "P06-12S",
+      "id": "lina-p06-12s-29a-01a2bad0",
+      "ownerToken": "lina-p06-12s-29a-01a2bad0-owner",
+      "ticketId": "P06-12S-QA29A",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12S",
-      "employeeId": "salma",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/salma29d",
+      "branch": "codex/P06-12S-QA29A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/test/plan06/payout-races.test.ts",
-        "docs/delivery/handoffs/P06-12S.md"
+        "docs/delivery/qa/p06-12s-29a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T06:48:13.463Z",
-      "task": "CX-3 P0 D5 E7 integration. Test only. One $22 sale with competing payout, renewal, hold and customer refund on separate sessions. Verify exact $2.01 cap, pre-reserved and uncertain cases plus single-use evidence, no duplicate send and existing lock order. Reuse fixtures. No behavior change. Isolated PG16 and tsc, Lina independent QA, founder merge.",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T07:06:42.971Z",
+      "task": "P0 independent QA dab4acf86025b65b3da58c754af2bca0cde8ca29 on f4f5885148c5e124ceb7dde29c971c0e99d18999. Fresh E7 independent QA. Check lock chain and real concurrent pay/refund/hold/renew cases, no duplicate send, all 48 PG16 races including calendar fixture and tsc. Check prior 47/48 and explicit verdict.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -32187,6 +32186,40 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after independent QA.",
       "releaseEvidence": "cb050f846b7acbb2542dbe117125ff80aeaa8b2c on f4f5885148c5e124ceb7dde29c971c0e99d18999 Accepted 16/16 PG16 fake on real invoice activation, missing activation negative control and single $10.25 reservation. API tsc and diff passed. No dispatch or forced interleaving."
+    },
+    {
+      "id": "salma-p06-12s-29a-01a2bad0",
+      "ownerToken": "salma-p06-12s-29a-01a2bad0-owner",
+      "ticketId": "P06-12S",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12S",
+      "employeeId": "salma",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/salma29d",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/test/plan06/payout-races.test.ts",
+        "docs/delivery/handoffs/P06-12S.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T06:48:13.463Z",
+      "task": "CX-3 P0 D5 E7 integration. Test only. One $22 sale with competing payout, renewal, hold and customer refund on separate sessions. Verify exact $2.01 cap, pre-reserved and uncertain cases plus single-use evidence, no duplicate send and existing lock order. Reuse fixtures. No behavior change. Isolated PG16 and tsc, Lina independent QA, founder merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "submission": {
+        "sessionId": "/root/salma29d",
+        "sourceCommit": "dab4acf86025b65b3da58c754af2bca0cde8ca29",
+        "observedAt": "2026-12-29T07:06:42.971Z",
+        "branch": "codex/P06-12S"
+      },
+      "releasedAt": "2026-12-29T07:06:42.971Z",
+      "releaseKind": "submitted",
+      "releaseReason": "salma submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
+      "releaseEvidence": "dab4acf86025b65b3da58c754af2bca0cde8ca29 on f4f5885148c5e124ceb7dde29c971c0e99d18999 /root/salma29d validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -34164,7 +34197,7 @@
       "ownerToken": "salma-p06-12s-29a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12S",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
