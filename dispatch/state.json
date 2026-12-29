@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T06:15:08.638Z",
+  "updatedAt": "2026-12-29T06:19:08.543Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -70,31 +70,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T04:54:27.110Z",
       "task": "P0 D5 verify #320-322, main and Plan 3 interaction, independent QA and P06-12 findings. Founder merges, no activation.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "maya-p06-12q-29a-01a2bad0",
-      "ownerToken": "maya-p06-12q-29a-01a2bad0-owner",
-      "ticketId": "P06-12Q",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12Q",
-      "employeeId": "maya",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/maya29c",
-      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/cancelled-changes.ts",
-        "apps/api/test/plan06/cancelled-changes.test.ts",
-        "docs/delivery/handoffs/P06-12Q.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T06:14:30.910Z",
-      "task": "CX-3 P0 D5. Merged #322 prerequisite. Test-first internal ledger proof of neutral maker cancellation price-change pairs for both payout and renewal readers. Verify committed signed journals and appliedChanges, unbatched same order, no customer cancellation, zero maker change net with one explicit reversal. Preserve fees as separate debts and never authorize money. Fake PG16 actual writer positive and negative changes, malformed controls, API tsc. No activation or shared caller edits before #320 #323 #324. Lina independent QA, founder approval and merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -32036,6 +32011,35 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina independently reviewed each PR and explicitly surrendered cleanly.",
       "releaseEvidence": "d12033882273a39d7cb478e533563f79cc085182 tree 1bd9cf9771e2bc83b0f52d548076ffbb5050a470. Accept #321 69a5cf3d1d759b922adce42e85561d29db3a5a0f, #323 6d2eeaa4c05911b8c14cc41569eaa306b6f4dbf9, #324 9b6bfeb461e089843a10a36dffb440122bd7c031. Hold #320 3f037504b8ee44bc1e21075db6faceb643554478 until #321 merged. 42 PG16 focused, 331 contracts and 66 probes passed on combined candidate. Atlas 385/385. API and contracts tsc clean. No activation."
+    },
+    {
+      "id": "maya-p06-12q-29a-01a2bad0",
+      "ownerToken": "maya-p06-12q-29a-01a2bad0-owner",
+      "ticketId": "P06-12Q",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12Q",
+      "employeeId": "maya",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/maya29c",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/cancelled-changes.ts",
+        "apps/api/test/plan06/cancelled-changes.test.ts",
+        "docs/delivery/handoffs/P06-12Q.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T06:14:30.910Z",
+      "task": "CX-3 P0 D5. Merged #322 prerequisite. Test-first internal ledger proof of neutral maker cancellation price-change pairs for both payout and renewal readers. Verify committed signed journals and appliedChanges, unbatched same order, no customer cancellation, zero maker change net with one explicit reversal. Preserve fees as separate debts and never authorize money. Fake PG16 actual writer positive and negative changes, malformed controls, API tsc. No activation or shared caller edits before #320 #323 #324. Lina independent QA, founder approval and merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T06:19:08.543Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Observed terminal systemError after test draft. No implementation submitted.",
+      "releaseEvidence": "01a2c032-58fe-7cc0-86dd-d21a04872492 errored, thread systemError. Two untracked local drafts preserved 678eb10d placeholder and 6b35146d tests. Remote and local head d12033882273a39d7cb478e533563f79cc085182"
     }
   ],
   "ticketOwners": {
@@ -33997,7 +34001,7 @@
       "ownerToken": "maya-p06-12q-29a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12Q",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
