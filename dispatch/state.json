@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T06:19:21.478Z",
+  "updatedAt": "2026-12-29T06:19:51.105Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,8 +81,8 @@
       "branch": "codex/P06-12Q",
       "employeeId": "salma",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/salma29d",
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
         "apps/api/src/modules/ledger/payouts/cancelled-changes.ts",
@@ -91,8 +91,8 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-29T06:19:15.252Z",
       "task": "CX-3 P0 D5. Merged #322 prerequisite. Test-first internal ledger proof of neutral maker cancellation price-change pairs for both payout and renewal readers. Verify committed signed journals and appliedChanges, unbatched same order, no customer cancellation, zero maker change net with one explicit reversal. Preserve fees as separate debts and never authorize money. Fake PG16 actual writer positive and negative changes, malformed controls, API tsc. No activation or shared caller edits before #320 #323 #324. Lina independent QA, founder approval and merge.",
       "reason": "P0 accounting, finish test draft after prior run observed terminal. No prior change submitted.",
