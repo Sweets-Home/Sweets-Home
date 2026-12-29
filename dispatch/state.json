@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T09:20:41.495Z",
+  "updatedAt": "2026-12-29T09:21:01.630Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -105,8 +105,8 @@
       "branch": "codex/P06-12V",
       "employeeId": "nadia",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nadia29e",
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
         "apps/api/src/modules/ledger/payouts/eligibility.ts",
@@ -115,8 +115,8 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-29T09:20:21.645Z",
       "task": "P0 CX-3 D5 P03-08 request 4. Test-first exclude any sale with an unresolved or unreconciled extra payment dispute from renewal and payout through existing charge reader. Preserve initial capture identity, scoped unrelated eligibility, blocked retries and settlement history. No new dispute ingestion, account decisions or activation. Isolated PG16 positive/negative + race, API tsc. Hana QA then rule 6 approval, founders merge. #329 separate inactive path, keep code disjoint.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
