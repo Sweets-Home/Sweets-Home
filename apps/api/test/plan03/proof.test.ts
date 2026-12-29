@@ -7,6 +7,7 @@ import { handoffCodeFor, submissionFingerprint } from '../../src/modules/handoff
 import { ensureFirstAttempt } from '../../src/modules/handoff/handoff';
 import { MAX_PICTURE_BYTES, MEDIA_TIMEOUT_MS, REVIEW_PHOTO_LIMIT, type MediaFacts, type ProofDeps, type ProofMedia } from '../../src/modules/handoff/proof';
 import { recordOutcome } from '../../src/modules/operations/trust/outcomes';
+import { ensureAgreement } from '../../src/modules/orders/invoices';
 import { lockOrder } from '../../src/modules/orders/repo';
 import { digest } from '../../src/platform/idempotency';
 import { accept, api, drain, releaseToMaker, setupPayment, tokenFor, type Sandbox } from '../../src/sandbox/driver';
@@ -321,16 +322,17 @@ describe('P03-13 door-drop permission and proof', () => {
     try { return await work(); } finally { sb.clock.set(back.toISOString()); }
   }
   const at = (time: Date, delta = 0) => sb.clock.set(new Date(time.getTime() + delta).toISOString());
-  /** The maker's proposal and the customer's answer the way ticket 11 will record them: under the order lock. */
+  /** The maker's proposal and the customer's answer as `respondToWindow` records them, also after a departure and for a ready order, where it refuses. */
   const reschedule = (id: string, startsAt: Date, decision: 'accept' | 'reject' = 'accept') => withTx(db, async (tx) => {
-    await tx.query('SELECT id FROM seller_orders WHERE id = $1 FOR UPDATE', [id]);
-    await tx.query(`WITH proposal AS (
+    await ensureAgreement(tx, await lockOrder(tx, id), sb.clock.now());
+    const { rows: [{ proposal_id: accepted }] } = await tx.query(`WITH proposal AS (
         INSERT INTO window_proposals (seller_order_id, maker_id, market_id, sequence, old_starts_at, old_ends_at, starts_at, ends_at, expires_at, actor_id, created_at)
         SELECT o.id, o.maker_id, o.market_id, coalesce((SELECT max(sequence) FROM window_proposals WHERE seller_order_id = o.id), 0) + 1,
           $2::timestamptz, $2::timestamptz + interval '1 hour', $2::timestamptz, $2::timestamptz + interval '1 hour', $3::timestamptz + interval '1 hour', $4, $3::timestamptz
         FROM seller_orders o WHERE o.id = $1 RETURNING *)
       INSERT INTO window_responses (proposal_id, seller_order_id, market_id, customer_id, decision, decided_at, actor_id, created_at)
-      SELECT id, seller_order_id, market_id, $5, $6, $3, $5, $3 FROM proposal`, [id, startsAt, sb.clock.now(), P.makerA, P.buyer1, decision]);
+      SELECT id, seller_order_id, market_id, $5, $6, $3, $5, $3 FROM proposal RETURNING proposal_id`, [id, startsAt, sb.clock.now(), P.makerA, P.buyer1, decision]);
+    if (decision === 'accept') await tx.query('UPDATE order_agreements SET current_window_id = $2 WHERE seller_order_id = $1', [id, accepted]);
   });
   async function expectUntouched(id: string) {
     await expectNotCompleted(id);

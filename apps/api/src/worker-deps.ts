@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { channel } from 'node:diagnostics_channel';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { caseRefundDeployment, isSandboxEnvironment, type Config } from './config';
-import { createPool } from './db/pool';
+import { createPool, type Queryable } from './db/pool';
 import { jobHandlers } from './jobs/registry';
 import type { assertCaseRefundDispatch } from './modules/operations/cases/execution';
+import type { RescheduleRule } from './modules/orders/reschedule';
 import type { PaymentProvider } from './modules/payments/provider';
 import { queueRevisionBacklog } from './modules/payments/revision-jobs';
 import { FencedPaymentProvider } from './ops/fenced-provider';
@@ -12,7 +13,11 @@ import { systemClock, type Clock } from './platform/clock';
 import type { Deps } from './platform/deps';
 import { runDueJobs } from './platform/jobs';
 
-export type AppDeps = Deps<PaymentProvider> & { caseRefundGuard?: typeof assertCaseRefundDispatch };
+export type AppDeps = Deps<PaymentProvider> & {
+  caseRefundGuard?: typeof assertCaseRefundDispatch;
+  /** The market's rule for the right to cancel for free after a refused new time. Without it, the rule Ahmed Salah chose applies (P03-11). */
+  rescheduleRule?: (db: Queryable, marketId: string) => RescheduleRule | Promise<RescheduleRule>;
+};
 
 const restorePoll = channel('sah.restore.worker_poll');
 

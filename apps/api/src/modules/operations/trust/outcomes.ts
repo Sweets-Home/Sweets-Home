@@ -36,7 +36,7 @@ export type Decision = { version: number; outcome: Outcome; pointUnits: number |
 
 type Proof = { terminal: Date | null; handoff: Date | null; noShow: Date | null };
 type Window = { id: string; start: Date; end: Date; proposal?: string };
-type Response = Window & { oldStart: Date; oldEnd: Date; decision: 'accept' | 'reject'; valid: boolean; at: Date; recorded: Date };
+type Response = Window & { oldStart: Date; oldEnd: Date; decision: 'accept' | 'reject'; valid: boolean; late: boolean; at: Date; recorded: Date };
 type Attempt = {
   id: string; sequence: number; start: Date | null; end: Date | null; proposal: string | null;
   created: Date; resolved: Date | null; result: 'completed' | 'failed' | 'refused' | 'no_show' | null;
@@ -97,13 +97,13 @@ async function agreementAt(tx: Tx, order: OrderRow, at: Date, refs: string[]) {
   [order.id, at]);
   const { rows } = await tx.query<Response>(`
     SELECT r.id, r.decision, r.decided_at AS at, r.created_at AS recorded, p.id AS proposal, p.starts_at AS start, p.ends_at AS "end",
-      p.old_starts_at AS "oldStart", p.old_ends_at AS "oldEnd",
+      p.old_starts_at AS "oldStart", p.old_ends_at AS "oldEnd", p.created_at>p.old_ends_at AS late,
       p.created_at>=$3 AND p.created_at<=r.decided_at AND r.decided_at<p.expires_at AND r.created_at>=r.decided_at AS valid
     FROM window_responses r JOIN window_proposals p ON p.id=r.proposal_id AND p.seller_order_id=r.seller_order_id
     WHERE r.seller_order_id=$1 AND r.decided_at<=$2 AND r.created_at<=$2 ORDER BY p.sequence`, [order.id, at, order.confirmedAt]);
   const attempts = await attemptsAt(tx, order, at);
   const active = attempts.at(-1);
-  const unavailable = { window: undefined, refused: false, clockBasis: 'unavailable', active };
+  const unavailable = { window: undefined, refused: false, late: false, clockBasis: 'unavailable', active };
   if (!original) return unavailable;
   refs.push('original:' + original.id);
   for (const response of rows) refs.push(response.decision + ':' + response.id);
@@ -113,6 +113,9 @@ async function agreementAt(tx: Tx, order: OrderRow, at: Date, refs: string[]) {
   let window: Window = original;
   let last = order.confirmedAt ?? order.createdAt;
   let refused = false;
+  // An accepted window offered after the one it replaced had ended. Nothing
+  // later clears it, neither another move nor an agreed second attempt.
+  let late = false;
   let index = 0;
   // A legacy handoff has no attempt rows. In both paths apply reschedules
   // in sequence, switching to new terms only at an authorized retry.
@@ -136,14 +139,16 @@ async function agreementAt(tx: Tx, order: OrderRow, at: Date, refs: string[]) {
         || +window.start !== +response.oldStart || +window.end !== +response.oldEnd) return unavailable;
       last = response.at;
       refused = response.decision === 'reject';
-      if (!refused) window = response;
+      if (refused) continue;
+      window = response;
+      late ||= response.late;
     }
     if (attempt && (attempt.sequence !== i + 1 || !order.confirmedAt || attempt.created < order.confirmedAt
       || !attempt.resolved || attempt.resolved < attempt.created || attempt.resolved > at || attempt.resolved < last
       || !attempt.start || !attempt.end || +attempt.start !== +window.start || +attempt.end !== +window.end
       || attempt.proposal !== (window.proposal ?? null))) return unavailable;
   }
-  return { window, refused, clockBasis: window === original ? 'original' : 'agreed', active };
+  return { window, refused, late, clockBasis: window === original ? 'original' : 'agreed', active };
 }
 
 async function proofFor(tx: Tx, order: OrderRow, decidedAt: Date) {
@@ -179,10 +184,11 @@ function classify(input: OutcomeEvent, order: OrderRow, proof: Proof, agreement:
       if (!at || order.status !== 'completed' || order.paymentStatus !== 'succeeded' || !proof.handoff || +proof.handoff !== +at
         || (active && (active.result !== 'completed' || !active.resolved || +active.resolved !== +at))
         || !window || at < window.start || !finding.meaningful || finding.replacement === 'unverified') return 'pending_review';
+      const late = agreement.late || at > window.end;
       // One contribution only. A proven material delay with usable fulfillment
       // already accounts for the order, including any partial delivery.
-      if (at > window.end || finding.materialDelay) {
-        return at > window.end && finding.materialDelay && responsibility === 'maker' ? 'late_usable' : 'pending_review';
+      if (late || finding.materialDelay) {
+        return late && finding.materialDelay && responsibility === 'maker' ? 'late_usable' : 'pending_review';
       }
       if (finding.provenMissing) {
         if (responsibility !== 'maker') return 'pending_review';

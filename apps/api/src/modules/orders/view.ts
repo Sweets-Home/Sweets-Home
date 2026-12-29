@@ -6,6 +6,7 @@ import { pendingChange } from './amendments';
 import { itemsInForce, termsInForce } from './invoices';
 import { datedInfo, reservationView } from './preorder';
 import type { OrderRow } from './repo';
+import { rescheduleView } from './reschedule';
 
 export type Viewer = 'customer' | 'maker';
 
@@ -41,12 +42,14 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
   const pickup = showPickup
     ? (await db.query(`SELECT pickup_instructions AS "instructions" FROM maker_private_details WHERE maker_id = $1`, [order.makerId])).rows[0] ?? null
     : null;
-  const info = order.orderType === 'preorder' ? await datedInfo(db, order.id) : null;
+  const info = order.orderType === 'preorder' ? await datedInfo(db, order) : null;
   // The latest preparation start comes from the maker's lead time, which is the maker's business, not the buyer's.
   const { latestPreparationStart: makerOnly, ...shared } = info ?? ({} as NonNullable<typeof info>);
   const schedule = info ? (viewer === 'maker' ? { ...shared, latestPreparationStart: makerOnly } : shared) : null;
   const reservation = viewer === 'customer' ? reservationView(order) : undefined;
-  const actions = nextActions(order, viewer, now);
+  const reschedule = order.orderType === 'ready' ? {} : await rescheduleView(db, order, now);
+  // Whoever may cancel for free is not offered the paid cancellation.
+  const actions = nextActions(order, viewer, now).filter((action) => action !== 'cancel' || !reschedule.freeCancel);
   const change = await pendingChange(db, order, now);
   const delivery = order.method === 'delivery'
     ? { ...(actions.includes('start_delivery') ? { action: START_DELIVERY } : {}), ...(await deliveryProgress(db, order)) } : null;
@@ -67,6 +70,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
     ...(order.terms?.fulfillment ? { fulfillment: { ...order.terms.fulfillment, ...(inForce ? { address: inForce.terms.address, feeMinor: inForce.totals.deliveryMinor } : {}) } } : {}),
     ...(delivery ? { delivery } : {}),
     ...(change ? { change } : {}),
+    ...reschedule,
     currency: order.currency,
     items,
     totals: {

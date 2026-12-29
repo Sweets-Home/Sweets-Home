@@ -23,6 +23,7 @@ import { isWellFormed, MESSAGE_MAX_CHARS, screenMessage, screenOrRefuse } from '
 import { pickOption } from './preorder';
 import { priceQuote, QUOTED_ORDER_TYPES } from './quotes';
 import { closeProposal, getOrder, getOrderItems, lockOrder, makerPersonId, resolveViewer, revisionsReady, type OrderRow } from './repo';
+import { windowInForce } from './reschedule';
 import { uuid } from './validation';
 
 // P03-06 · Amendment approvals (R11.01, R11.02).
@@ -142,14 +143,12 @@ interface Limits { cutoffAt: Date | null; latestStart: Date | null }
 
 /**
  * The terms in force. Address, lines, scope and totals: the snapshot of the last activated revision, or else the original order
- * (`seller_orders.terms` for the address). Window: the order's schedule record; `assertChangeable` refuses an order that has been moved.
+ * (`seller_orders.terms` for the address). Window: the one in force, which an accepted new time replaces (P03-11).
  */
 async function currentAgreement(db: Queryable, order: OrderRow): Promise<{ terms: AgreementTerms; limits: Limits }> {
-  const { rows: [dated] } = await db.query<{ slotId: string; startsAt: Date; endsAt: Date; cutoffAt: Date | null; zone: string; latestStart: string }>(
-    `SELECT slot_id AS "slotId", receiving_starts_at AS "startsAt", receiving_ends_at AS "endsAt", cutoff_at AS "cutoffAt", snapshot->>'zone' AS zone,
-       snapshot->>'latestPreparationStart' AS "latestStart" FROM order_schedule_terms WHERE seller_order_id = $1 AND slot_id IS NOT NULL`, [order.id]);
-  const schedule = dated ? { slotId: dated.slotId, startsAt: dated.startsAt.toISOString(), endsAt: dated.endsAt.toISOString(), zone: dated.zone } : null;
-  const limits = { cutoffAt: dated?.cutoffAt ?? null, latestStart: dated ? new Date(dated.latestStart) : null };
+  const window = await windowInForce(db, order);
+  const schedule = window?.slotId ? { slotId: window.slotId, startsAt: window.startsAt.toISOString(), endsAt: window.endsAt.toISOString(), zone: window.zone! } : null;
+  const limits = { cutoffAt: window?.cutoffAt ?? null, latestStart: window?.latestPreparationStart ?? null };
   return { terms: { ...await activeTerms(db, order.id) ?? await originalTerms(db, order), schedule }, limits };
 }
 
@@ -350,10 +349,6 @@ async function assertChangeable(db: Queryable, order: OrderRow): Promise<void> {
     throw err.conflict('change_not_available', { status: order.status });
   }
   if (await handoffBegun(db, order.id)) throw err.conflict('change_not_available', { status: order.status, reason: 'handoff_started' });
-  // The slot, cutoff and preparation start below are read from the order's first schedule, which can never be rewritten. After an accepted
-  // move they are the old ones, and extra work would be held on the wrong slot. P03-11 supplies the new ones and lifts this.
-  const moved = await db.query(`SELECT 1 FROM window_responses WHERE seller_order_id = $1 AND decision = 'accept'`, [order.id]);
-  if (moved.rowCount) throw err.conflict('change_not_available', { status: order.status, reason: 'rescheduled' });
 }
 
 /** Either side has begun to confirm the handoff, or has asked for help with it. */

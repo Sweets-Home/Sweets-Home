@@ -10,6 +10,7 @@ import {
 } from '../inventory/slots';
 import type { PreorderPolicy } from './preorder-policy';
 import { lockAgreedQuote, type OrderRow, type OrderStatus } from './repo';
+import { windowInForce } from './reschedule';
 
 /** P03-03: admission and timers for orders on a dated slot. Hours, lead time and cutoff are the maker's calendar data. */
 
@@ -148,24 +149,20 @@ export interface DatedOrderInfo {
   policyVersion: string; latestPreparationStart: string; options: { lineId: string; optionKey: string; label: string; quantity: number; disclosureVersion: number }[];
 }
 
-/** The dated terms of an order, or null for a ready order. */
-export async function datedInfo(db: Queryable, orderId: string): Promise<DatedOrderInfo | null> {
-  const { rows: [terms] } = await db.query<{
-    slotId: string | null; startsAt: Date | null; endsAt: Date | null; cutoffAt: Date | null; receivingStartsAt: Date; receivingEndsAt: Date;
-    policyVersion: string; snapshot: Record<string, any>;
-  }>(
-    `SELECT t.slot_id AS "slotId", s.starts_at AS "startsAt", s.ends_at AS "endsAt", t.cutoff_at AS "cutoffAt",
-       t.receiving_starts_at AS "receivingStartsAt", t.receiving_ends_at AS "receivingEndsAt", t.policy_version AS "policyVersion", t.snapshot
-     FROM order_schedule_terms t LEFT JOIN capacity_slots s ON s.id = t.slot_id WHERE t.seller_order_id = $1`, [orderId],
-  );
-  if (!terms || !terms.slotId) return null;
+/** The dated terms of an order in the window now in force, or null for a ready order. */
+export async function datedInfo(db: Queryable, order: Pick<OrderRow, 'id' | 'makerId'>): Promise<DatedOrderInfo | null> {
+  const orderId = order.id;
+  const { rows: [terms] } = await db.query<{ policyVersion: string }>(
+    'SELECT policy_version AS "policyVersion" FROM order_schedule_terms WHERE seller_order_id = $1 AND slot_id IS NOT NULL', [orderId]);
+  const window = terms ? await windowInForce(db, order) : null;
+  if (!window?.slotId) return null;
   const { rows: options } = await db.query<{ lineId: string; optionKey: string; quantity: number; snapshot: { label: string; disclosureVersion: number } }>(
     `SELECT line_id AS "lineId", option_key AS "optionKey", quantity, snapshot FROM order_line_options WHERE seller_order_id = $1 ORDER BY option_key, line_id`, [orderId],
   );
+  const [startsAt, endsAt] = [window.startsAt.toISOString(), window.endsAt.toISOString()];
   return {
-    slotId: terms.slotId, startsAt: terms.startsAt!.toISOString(), endsAt: terms.endsAt!.toISOString(), zone: terms.snapshot.zone,
-    cutoffAt: terms.cutoffAt?.toISOString() ?? null, receivingStartsAt: terms.receivingStartsAt.toISOString(), receivingEndsAt: terms.receivingEndsAt.toISOString(),
-    policyVersion: terms.policyVersion, latestPreparationStart: terms.snapshot.latestPreparationStart,
+    slotId: window.slotId, startsAt, endsAt, zone: window.zone!, cutoffAt: window.cutoffAt?.toISOString() ?? null, receivingStartsAt: startsAt, receivingEndsAt: endsAt,
+    policyVersion: terms.policyVersion, latestPreparationStart: window.latestPreparationStart!.toISOString(),
     options: options.map((o) => ({ lineId: o.lineId, optionKey: o.optionKey, label: o.snapshot.label, quantity: o.quantity, disclosureVersion: o.snapshot.disclosureVersion })),
   };
 }

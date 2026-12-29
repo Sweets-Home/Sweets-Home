@@ -62,3 +62,7 @@ Object.assign(jobHandlers, { 'revision.settle': handleRevisionSettle, 'revision.
 import { handleRevisionBacklog } from '../modules/payments/revision-jobs';
 
 Object.assign(jobHandlers, { 'revision.backlog': handleRevisionBacklog });
+
+import { handleWindowExpiry } from '../modules/orders/reschedule';
+
+Object.assign(jobHandlers, { 'order.window_expiry': handleWindowExpiry });

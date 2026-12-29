@@ -98,15 +98,15 @@ describe('P05-14 D5 outcomes and appeals', () => {
   }
 
   async function response(id: string, sequence: number, decision: 'accept' | 'reject', oldEnd: number, end: number,
-    when: number, start = -10_000) {
+    when: number, start = -10_000, offered = when - 10, newStart = start) {
     const { rows: [row] } = await db.query(`WITH proposal AS (
       INSERT INTO window_proposals(seller_order_id,maker_id,market_id,sequence,old_starts_at,old_ends_at,
         starts_at,ends_at,expires_at,actor_id,created_at)
-      VALUES($1,$2,$3,$4,$5,$6,$5,$7,$8,$9,$10) RETURNING *
+      VALUES($1,$2,$3,$4,$5,$6,$14,$7,$8,$9,$10) RETURNING *
     ) INSERT INTO window_responses(proposal_id,seller_order_id,market_id,customer_id,decision,decided_at,actor_id,created_at)
       SELECT id,seller_order_id,market_id,$11,$12,$13,$11,$13 FROM proposal RETURNING id`,
     [id, scope.makerId, scope.marketId, sequence, at(start), at(oldEnd), at(end), at(when + 50),
-      people.makerA, at(when - 10), people.buyer1, decision, at(when)]);
+      people.makerA, at(offered), people.buyer1, decision, at(when), at(newStart)]);
     return row.id;
   }
 
@@ -164,6 +164,62 @@ describe('P05-14 D5 outcomes and appeals', () => {
       finding: { kind: 'failure', missedAgreementRef: 'independent-proof' } })))
       .toMatchObject({ outcome: 'maker_failure', pointUnits: 0, eligible: true });
     expect(await read()).toMatchObject({ eligible: 2, pointUnits: 10000, successBps: 5000 });
+  });
+
+  // The order's window ended at 13:00. It was moved to 14:00 to 18:00 and handed over at 15:00.
+  const ended = -120 * minute;
+  async function moved(method: 'pickup' | 'delivery', offered: number) {
+    const start = -170 * minute;
+    const id = await order({ start, end: ended, noWindow: method === 'delivery' });
+    if (method === 'delivery') await delivery(id, start, ended);
+    await response(id, 1, 'accept', ended, 180 * minute, offered + 10, start, offered, -60 * minute);
+    return id;
+  }
+  const late = { responsibility: 'maker', finding: { ...delivered, materialDelay: true } } as const;
+
+  it.each(['pickup', 'delivery'] as const)('counts a %s as late when its new time was offered after the agreed one had ended', async method => {
+    const id = await moved(method, ended + 30 * minute);
+    const input = event(id, late);
+    expect(await apply(input)).toMatchObject({ outcome: 'late_usable', pointUnits: 5000 });
+    expect(await apply(input)).toMatchObject({ outcome: 'late_usable', version: 1, replayed: true });
+    // An appeal reads the same history again.
+    expect(await apply(event(id, { ...late, version: 2, appealRef: 'reviewed' }))).toMatchObject({ outcome: 'late_usable' });
+    expect(await read()).toMatchObject({ eligible: 1, pointUnits: 5000 });
+    // Without a proven material delay by the maker it waits for review. It is never complete.
+    for (const patch of [{}, { finding: { ...delivered, replacement: 'agreed' } }, { ...late, responsibility: 'none' },
+      { responsibility: 'maker', finding: { ...delivered, provenMissing: 1 } }] as Partial<OutcomeEvent>[]) {
+      expect(await apply(event(await moved(method, ended + 1), patch)), JSON.stringify(patch))
+        .toMatchObject({ outcome: 'pending_review', pointUnits: null });
+    }
+  });
+
+  it.each(['pickup', 'delivery'] as const)('counts a %s as on time when its new time was offered up to the very end of the agreed one', async method => {
+    for (const offered of [ended - 1, ended]) {
+      expect(await apply(event(await moved(method, offered))), String(offered - ended)).toMatchObject({ outcome: 'complete', pointUnits: 10000 });
+    }
+    expect(await apply(event(await moved(method, ended + 1), late))).toMatchObject({ outcome: 'late_usable' });
+  });
+
+  it('keeps an order late when a later move was offered in time, and when only the last one was late', async () => {
+    const first = await moved('pickup', ended + 1);
+    await response(first, 2, 'accept', 180 * minute, 200 * minute, -100 * minute, -60 * minute);
+    expect(await apply(event(first))).toMatchObject({ outcome: 'pending_review' });
+    expect(await apply(event(first, { ...late, version: 2, appealRef: 'reviewed' }))).toMatchObject({ outcome: 'late_usable' });
+
+    const last = await order({ start: -170 * minute, end: -160 * minute });
+    await response(last, 1, 'accept', -160 * minute, ended, -165 * minute, -170 * minute);
+    await response(last, 2, 'accept', ended, 180 * minute, ended + 11, -170 * minute, ended + 1, -60 * minute);
+    expect(await apply(event(last, late))).toMatchObject({ outcome: 'late_usable' });
+  });
+
+  it.each(['pickup', 'delivery'] as const)('measures a second move of a %s against the window it replaced, not the first one', async method => {
+    // Morning to afternoon in time, then another time after the morning had ended and before the afternoon did.
+    const [morning, afternoon] = [[-170 * minute, -160 * minute], [-150 * minute, -100 * minute]];
+    const id = await order({ start: morning[0], end: morning[1], noWindow: method === 'delivery' });
+    if (method === 'delivery') await delivery(id, morning[0], morning[1]);
+    await response(id, 1, 'accept', morning[1], afternoon[1], -164 * minute, morning[0], -165 * minute, afternoon[0]);
+    await response(id, 2, 'accept', afternoon[1], 180 * minute, -129 * minute, afternoon[0], -130 * minute, -60 * minute);
+    expect(await apply(event(id))).toMatchObject({ outcome: 'complete', pointUnits: 10000 });
   });
 
   it('never stacks deductions and holds missing evidence or contradictory responsibility for review', async () => {
@@ -241,13 +297,19 @@ describe('P05-14 D5 outcomes and appeals', () => {
   });
 
   async function retry(problem?: 'split' | 'missing' | 'rejected' | 'expired' | 'late' | 'fee' | 'bounds'
-    | 'open' | 'missing-attempt' | 'wrong-time' | 'gap' | 'stale') {
+    | 'open' | 'missing-attempt' | 'wrong-time' | 'gap' | 'stale', offer?: 'accept' | 'reject') {
     const id = await order({ noWindow: true, completed: -5 * minute });
-    await delivery(id, -120 * minute, -60 * minute);
+    // With an offer: the agreed window ended at 13:00, and another time was offered one minute later.
+    const agreed = offer ? [-150, -120] : [-120, -60];
+    await delivery(id, agreed[0] * minute, agreed[1] * minute);
+    if (offer) await response(id, 1, offer, -120 * minute, -60 * minute, -118 * minute, -150 * minute, -119 * minute, -117 * minute);
+    const proposal = offer === 'accept' ? (await db.query('SELECT id FROM window_proposals WHERE seller_order_id=$1', [id])).rows[0].id : null;
+    if (proposal) agreed.splice(0, 2, -117, -60);
     const { rows: [first] } = await db.query(`INSERT INTO handoff_attempts(seller_order_id,maker_id,market_id,sequence,
-      agreed_starts_at,agreed_ends_at,result,resolved_at,created_at,updated_at)
-      VALUES($1,$2,$3,1,$4,$5,'failed',$5,$6,$5) RETURNING id`,
-    [id, scope.makerId, scope.marketId, at(-120 * minute), at(-60 * minute), at(-165 * minute)]);
+      agreed_starts_at,agreed_ends_at,result,resolved_at,created_at,updated_at,window_proposal_id)
+      VALUES($1,$2,$3,1,$4,$5,'failed',$7,$6,$7,$8) RETURNING id`,
+    [id, scope.makerId, scope.marketId, at(agreed[0] * minute), at(agreed[1] * minute), at((offer ? -116 : -165) * minute),
+      at(-60 * minute), proposal]);
     const { rows: [terms] } = await db.query(`INSERT INTO redelivery_terms(attempt_id,seller_order_id,maker_id,market_id,
       version,currency,fee_minor,starts_at,ends_at,terms_digest,policy_version,expires_at,actor_id,created_at)
       VALUES($1,$2,$3,$4,1,'USD',$5,$6,$7,repeat('a',64),'fixture',$8,$9,$10) RETURNING id`,
@@ -285,6 +347,12 @@ describe('P05-14 D5 outcomes and appeals', () => {
     expect(record.evidence_refs).toEqual(expect.arrayContaining(['redelivery:' + terms, ...votes.map(id => 'vote:' + id)]));
     await apply(event(id, { version: 2, appealRef: 'confirmed' }));
     expect(await read()).toMatchObject({ eligible: 1, pointUnits: 10000 });
+  });
+
+  it('keeps an order late through a second attempt, and does not make a refused late offer count', async () => {
+    const { id } = await retry(undefined, 'accept');
+    expect(await apply(event(id, late))).toMatchObject({ outcome: 'late_usable', pointUnits: 5000 });
+    expect(await apply(event((await retry(undefined, 'reject')).id))).toMatchObject({ outcome: 'complete', pointUnits: 10000 });
   });
 
   it('holds contradictory retry histories for review even when the original deadline would imply maker lateness', async () => {

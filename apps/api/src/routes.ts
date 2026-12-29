@@ -19,6 +19,7 @@ import { payoutRunRoutes } from './modules/ledger/run/routes';
 import { referralRoutes } from './modules/identity/referral-routes';
 import { revisionSettlementRoutes } from './modules/payments/revision-jobs';
 import { invoiceRoutes } from './modules/orders/invoices';
+import { windowRoutes } from './modules/orders/reschedule';
 
 export type RouteModule = (app: FastifyInstance, deps: AppDeps) => Promise<void> | void;
 
@@ -43,4 +44,5 @@ export const routeModules: RouteModule[] = [
   referralRoutes,
   revisionSettlementRoutes,
   invoiceRoutes,
+  windowRoutes,
 ];

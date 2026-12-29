@@ -5,6 +5,7 @@ import { digest } from '../../platform/idempotency';
 import { requireOwnMaker } from '../catalog/makers';
 import { loadActor } from '../identity/actor';
 import { getMarket } from '../markets/markets';
+import { windowInForce } from '../orders/reschedule';
 import { locate, normalizeAddress, type CoverageDeps, type GeoPoint, type NormalizedAddress } from './coverage';
 
 // P03-10 · Delivery price, agreed terms and departure (R12.02, R12.03, R12.04).
@@ -177,10 +178,9 @@ export interface DeliveryProgress {
 }
 /** The agreed window next to the estimate, which is the departure plus the minutes the customer accepted. */
 export async function deliveryProgress(db: Queryable, order: {
-  id: string; orderType: string; dispatchedAt?: Date | null; terms?: { fulfillment?: { etaMinutes: number } };
+  id: string; makerId: string; orderType: string; dispatchedAt?: Date | null; terms?: { fulfillment?: { etaMinutes: number } };
 }): Promise<DeliveryProgress> {
-  const { rows: [agreed] } = order.orderType === 'ready' ? { rows: [] } : await db.query<{ startsAt: Date; endsAt: Date }>(
-    `SELECT eta_starts_at AS "startsAt", eta_ends_at AS "endsAt" FROM delivery_terms WHERE seller_order_id = $1 ORDER BY version DESC LIMIT 1`, [order.id]);
+  const agreed = order.orderType === 'ready' ? null : await windowInForce(db, order);
   const minutes = order.terms?.fulfillment?.etaMinutes;
   const arrival = order.dispatchedAt && minutes !== undefined ? addMs(order.dispatchedAt, minutes * 60_000) : null;
   return {

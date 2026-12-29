@@ -113,7 +113,7 @@ export async function activateChange(tx: Tx, order: OrderRow, change: PaidChange
   await tx.query(`UPDATE order_agreements SET active_invoice_version = $2, version = version + 1, updated_at = $3 WHERE seller_order_id = $1`, [order.id, version, now]);
   // A command sent from a screen that still shows the old terms is refused: 409 stale_version.
   await tx.query('UPDATE seller_orders SET version = version + 1 WHERE id = $1', [order.id]);
-  await redirect(tx, order, change, agreement.windowId, now);
+  await redirect(tx, order, change, now);
 
   const posted = await postRevisionApplied(tx, { order, revisionId, base: base.totals, proposed: proposed.totals, now });
   await tx.query(`UPDATE order_revisions SET state = 'activated', resolved_at = $2 WHERE id = $1 AND state = 'settling'`, [revisionId, now]);
@@ -150,16 +150,19 @@ export async function applyPriceOnly(tx: Tx, order: OrderRow, change: PaidChange
   return null;
 }
 
-/** The next delivery terms when the address or the fee changed, in the window in force. A ready order has none: its address is in the agreement. */
-async function redirect(tx: Tx, order: OrderRow, { base, proposed, revisionId }: PaidChange, windowId: string | null, now: Date) {
+/**
+ * The next delivery terms when the address or the fee changed. Every version keeps the window the order was bought with, which Plan 05 reads
+ * from the newest one as where the new times start. Which window is in force is `order_agreements` alone (P03-11). A ready order has none:
+ * its address is in the agreement.
+ */
+async function redirect(tx: Tx, order: OrderRow, { base, proposed, revisionId }: PaidChange, now: Date) {
   const { address } = proposed;
   if (!address) return;
   const moved = !base.address || addressDigest(address) !== addressDigest(base.address);
   if (moved || proposed.totals.deliveryMinor !== base.totals.deliveryMinor) {
     const { rows: [last] } = await tx.query<{ zoneVersion: number | null; policyVersion: string; startsAt: Date; endsAt: Date }>(
-      `SELECT d.zone_revision AS "zoneVersion", d.policy_version AS "policyVersion", coalesce(w.starts_at, d.eta_starts_at) AS "startsAt", coalesce(w.ends_at, d.eta_ends_at) AS "endsAt"
-       FROM delivery_terms d LEFT JOIN window_proposals w ON w.id = $2 AND w.seller_order_id = d.seller_order_id
-       WHERE d.seller_order_id = $1 ORDER BY d.version DESC LIMIT 1`, [order.id, windowId]);
+      `SELECT zone_revision AS "zoneVersion", policy_version AS "policyVersion", eta_starts_at AS "startsAt", eta_ends_at AS "endsAt"
+       FROM delivery_terms WHERE seller_order_id = $1 ORDER BY version DESC LIMIT 1`, [order.id]);
     if (last) {
       await recordDeliveryTerms(tx, { orderId: order.id, makerId: order.makerId, marketId: order.marketId, customerId: order.customerId, zoneVersion: moved ? null : last.zoneVersion,
         address, currency: order.currency, feeMinor: proposed.totals.deliveryMinor, window: last, policyVersion: last.policyVersion, now });

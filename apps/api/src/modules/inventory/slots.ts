@@ -326,6 +326,9 @@ function targetLimit(calendar: Calendar, slot: Slot): number {
   return match ? match.limitUnits : 0;
 }
 
+/** Whether the calendar still offers exactly this slot. A window that was closed keeps its slot on record when something refers to it. */
+export const isOffered = (calendar: Calendar, slot: Slot): boolean => slot.limitUnits > 0 && targetLimit(calendar, slot) > 0;
+
 /** Anything here that names a slot keeps it. A quote does so only while it is live. Migration 036 enforces the same list. */
 const REFERENCES = ['slot_holds', 'revision_holds', 'order_schedule_terms', 'window_proposals', 'redelivery_terms'];
 
@@ -460,6 +463,12 @@ export async function slotsForDate(tx: Tx, makerId: string, calendar: Calendar, 
     }
   }
   return { slots: placed, skipped };
+}
+
+/** The slot of exactly this window, or null when the calendar does not offer it. The caller holds the calendar, so the answer stands. */
+export async function offeredSlot(tx: Tx, makerId: string, calendar: Calendar, window: Pick<Slot, 'startsAt' | 'endsAt'>, now: Date): Promise<Slot | null> {
+  const { slots } = await slotsForDate(tx, makerId, calendar, localDateOf(calendar.zone, window.startsAt), now);
+  return slots.find((slot) => +slot.startsAt === +window.startsAt && +slot.endsAt === +window.endsAt && isOffered(calendar, slot)) ?? null;
 }
 
 /** One slot of the shared resource, or null when it is gone or retired. `lock` takes the row for update, so a decision that reads its counters can not race a hold. */
@@ -663,6 +672,32 @@ export async function setCommittedWork(tx: Tx, { order, units, now }: { order: {
   }
   await tx.query('UPDATE capacity_slots SET committed = committed - $2, version = version + 1, updated_at = $3 WHERE id = $1',
     [slotId, freed.reduce((sum, hold) => sum + hold.units, 0) - units, now]);
+}
+
+/**
+ * An accepted new time: all of the order's agreed work, whatever changes added or took away, leaves its slot and becomes one hold in the
+ * new one. False when the new slot has no room, and then nothing is changed. The caller has locked both slots.
+ */
+export async function moveCommittedWork(tx: Tx, { order, toSlotId, now }: {
+  order: { id: string; makerId: string; marketId: string; customerId: string }; toSlotId: string; now: Date;
+}): Promise<boolean> {
+  const { rows: held } = await tx.query<{ slotId: string; units: number }>(
+    `SELECT slot_id AS "slotId", units FROM slot_holds WHERE seller_order_id = $1 AND state = 'committed'
+     UNION ALL SELECT slot_id, units FROM revision_holds WHERE seller_order_id = $1 AND state = 'committed' AND slot_id IS NOT NULL`, [order.id]);
+  const units = held.reduce((sum, hold) => sum + hold.units, 0);
+  if (!units) return true;
+  const target = await getSlot(tx, toSlotId);
+  if (!target || remainingWork(target) < units) return false;
+  for (const table of ['slot_holds', 'revision_holds']) {
+    await tx.query(`UPDATE ${table} SET state = 'released', resolved_at = $2 WHERE seller_order_id = $1 AND state = 'committed' AND slot_id IS NOT NULL`, [order.id, now]);
+  }
+  for (const hold of held) {
+    await tx.query('UPDATE capacity_slots SET committed = committed - $2, version = version + 1, updated_at = $3 WHERE id = $1', [hold.slotId, hold.units, now]);
+  }
+  await tx.query(`INSERT INTO slot_holds (slot_id, seller_order_id, maker_id, market_id, units, state, actor_id, created_at, resolved_at) VALUES ($1, $2, $3, $4, $5, 'committed', $6, $7, $7)`,
+    [toSlotId, order.id, order.makerId, order.marketId, units, order.customerId, now]);
+  await tx.query('UPDATE capacity_slots SET committed = committed + $2, version = version + 1, updated_at = $3 WHERE id = $1', [toSlotId, units, now]);
+  return true;
 }
 
 /** Gives back what a proposal still holds. Returns the number of holds released; releasing twice releases nothing. */

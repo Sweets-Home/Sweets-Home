@@ -12,6 +12,7 @@ import { lockActorAuthority, requireAnyRole, type Actor } from '../identity/acto
 import { markPayableEarned } from '../ledger/payables';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
+import { windowInForce } from '../orders/reschedule';
 import { codesMatch, handoffCodeFor } from './code';
 
 export type Method = 'code' | 'dual_confirmation' | 'support_review' | 'door_photo';
@@ -78,27 +79,9 @@ export async function authorizeHandoff(
   return { tx, order, personId, party, now: reviewedAt ?? deps.clock.now(), completedMethod, reviewer };
 }
 
-interface AgreedWindow { proposalId: string | null; acceptedAt: Date | null; startsAt: Date; endsAt: Date }
-
-/** The receiving window both sides agreed to: the last reschedule the customer accepted, or else the original terms. A ready order starts
- * without one. The caller holds the order lock, which every change of the window must take. */
-async function agreedWindow(tx: Tx, order: OrderRow): Promise<AgreedWindow | undefined> {
-  return (await tx.query<AgreedWindow>(`
-    SELECT * FROM (
-      (SELECT p.id AS "proposalId", r.decided_at AS "acceptedAt", p.starts_at AS "startsAt", p.ends_at AS "endsAt", 1 AS rank
-       FROM window_responses r JOIN window_proposals p ON p.id = r.proposal_id
-       WHERE r.seller_order_id = $1 AND r.decision = 'accept' ORDER BY p.sequence DESC LIMIT 1)
-      UNION ALL
-      (SELECT NULL, NULL, eta_starts_at, eta_ends_at, 2 FROM delivery_terms WHERE $2 = 'delivery' AND seller_order_id = $1 ORDER BY version DESC LIMIT 1)
-      UNION ALL
-      (SELECT NULL, NULL, receiving_starts_at, receiving_ends_at, 2 FROM order_schedule_terms
-       WHERE $2 <> 'delivery' AND seller_order_id = $1 AND receiving_starts_at IS NOT NULL AND receiving_ends_at IS NOT NULL)
-    ) windows ORDER BY rank LIMIT 1`, [order.id, order.method ?? 'pickup'])).rows[0];
-}
-
 /** When the window now in force opens, or null without one. A later attempt has its own window, until the customer accepts another. */
 export async function windowOpensAt(tx: Tx, order: OrderRow): Promise<Date | null> {
-  const agreed = await agreedWindow(tx, order);
+  const agreed = await windowInForce(tx, order);
   const { rows: [later] } = await tx.query<{ startsAt: Date; createdAt: Date }>(
     `SELECT agreed_starts_at AS "startsAt", created_at AS "createdAt" FROM handoff_attempts
      WHERE seller_order_id = $1 AND sequence > 1 AND result IS NULL AND agreed_starts_at IS NOT NULL`, [order.id]);
@@ -123,7 +106,7 @@ export async function ensureFirstAttempt(tx: Tx, order: OrderRow, by: { actorId:
   await tx.query(`INSERT INTO handoff_attempts (seller_order_id, maker_id, market_id, sequence, actor_id, created_at, updated_at)
     VALUES ($1, $2, $3, 1, $4, $5, $5) ON CONFLICT ON CONSTRAINT handoff_attempts_sequence DO NOTHING`,
   [order.id, order.makerId, order.marketId, by.actorId, by.now]);
-  const agreed = await agreedWindow(tx, order);
+  const agreed = await windowInForce(tx, order);
   await tx.query(`UPDATE handoff_attempts SET window_proposal_id = $2, agreed_starts_at = $3, agreed_ends_at = $4, updated_at = $5,
       departure_id = coalesce(departure_id, (SELECT id FROM delivery_departures WHERE seller_order_id = $1 AND attempt = 1))
     WHERE seller_order_id = $1 AND sequence = 1 AND result IS NULL`,
