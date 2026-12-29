@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T07:34:58.866Z",
+  "updatedAt": "2026-12-29T07:36:20.494Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -94,29 +94,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T07:27:11.222Z",
       "evidence": "Independent review of P03-11 head f4dbe1f7a0ea8aa8a04c153bbb836307d249ffdd on base f4f58851"
-    },
-    {
-      "id": "lina-p06-12t-29a-01a2bad0",
-      "ownerToken": "lina-p06-12t-29a-01a2bad0-owner",
-      "ticketId": "P06-12T-QA29A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12T-QA29A",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina29b",
-      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12t-29a/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T07:29:43.783Z",
-      "task": "P0 independent QA 38a61a4da89f3f54f0c24a6f8fb8f7f73d5e78e7 on f4f5885148c5e124ceb7dde29c971c0e99d18999. Independent financial QA. Verify additive migration 045 on PG16, both signs of real activated same-sale changes plus original controls, omission, malformed evidence, frozen backing/time, disputes, upgrade and rollback. Preserve old rows/no sends. API typecheck and diff. Report any issues, verdict and limitations.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
   ],
   "releases": [
@@ -32331,6 +32308,33 @@
       "releasedAt": "2026-12-29T07:34:58.866Z",
       "releaseReason": "Security review finished",
       "releaseEvidence": "PR none yet head f4dbe1f7a0ea8aa8a04c153bbb836307d249ffdd: ACCEPT WITH NOTES at f4dbe1f7 on f4f58851; M1 scoring of a late move, M2 snapshot for P03-12, L1-L5"
+    },
+    {
+      "id": "lina-p06-12t-29a-01a2bad0",
+      "ownerToken": "lina-p06-12t-29a-01a2bad0-owner",
+      "ticketId": "P06-12T-QA29A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12T-QA29A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina29b",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12t-29a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T07:29:43.783Z",
+      "task": "P0 independent QA 38a61a4da89f3f54f0c24a6f8fb8f7f73d5e78e7 on f4f5885148c5e124ceb7dde29c971c0e99d18999. Independent financial QA. Verify additive migration 045 on PG16, both signs of real activated same-sale changes plus original controls, omission, malformed evidence, frozen backing/time, disputes, upgrade and rollback. Preserve old rows/no sends. API typecheck and diff. Report any issues, verdict and limitations.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T07:36:20.494Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after independent QA.",
+      "releaseEvidence": "38a61a4da89f3f54f0c24a6f8fb8f7f73d5e78e7 on f4f5885148c5e124ceb7dde29c971c0e99d18999 Request changes. Original capture resolution not verified and ambiguous original bypasses dispute. Two P1 cases reproduced using synthetic rolled-back PG16 records. 12 existing tests pass, tsc and diff clean."
     }
   ],
   "ticketOwners": {
