@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T05:51:18.112Z",
+  "updatedAt": "2026-12-29T05:51:45.231Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,16 +81,16 @@
       "branch": "codex/P06-12P-QA29A",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina29b",
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-12p-29a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-29T05:50:51.335Z",
       "task": "P0 independent QA 9b6bfeb461e089843a10a36dffb440122bd7c031 on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5. Test both clients on real wire shapes and adversarial amounts, reversed sale must not impact unrelated sale, fees, batch, omitted reversal and existing holds. Full contracts tests and tsc, diff. Report issues or verdict.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
