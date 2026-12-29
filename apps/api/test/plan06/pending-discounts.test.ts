@@ -137,7 +137,7 @@ async function discount(orderId: string) {
   });
 }
 
-async function cancelChangedSale(deltaMinor: number) {
+async function cancelChangedSale(deltaMinor: number, drainRefunds = true) {
   const order = await sale();
   const { orderId } = order;
   sb.clock.advance(1);
@@ -149,7 +149,7 @@ async function cancelChangedSale(deltaMinor: number) {
   expect(await api(sb, makerA, 'POST', '/v1/orders/' + orderId + '/maker-cancel',
     { reason: 'Synthetic', disposition: 'waste', expectedVersion: version }))
     .toMatchObject({ status: 200, body: { status: 'canceled', cancelReason: 'maker_canceled' } });
-  await drain(sb);
+  if (drainRefunds) await drain(sb);
   return order;
 }
 
@@ -198,6 +198,55 @@ describe('P06-12U · maker cancellations after a paid price change', () => {
     expect((await db.query('SELECT payable_id,adjustment_id FROM payout_items')).rows).toEqual([{ payable_id: whole, adjustment_id: null }]);
     expect(await proof()).toMatchObject({ eligibleMinor: 1025, portions: [{ payableId: second, amountMinor: 1025 }] });
     expect((await db.query('SELECT 1 FROM payout_execution_commands')).rows).toEqual([]);
+  });
+
+  it.each([300, -300])('requires dispatch evidence for every cancellation refund after a %i change', async delta => {
+    await tx(c => recordPayoutCycle(c, scope, { version: 'basic1', plan: 'basic', cadence: 'fortnightly', anchor: runDate,
+      effectiveAt: new Date(jan), cutoffDaysBefore: 1, cutoffTime: '00:00', runTime: '09:00', minimumMinor: 1 }));
+    await earn(await sale());
+    const { orderId } = await cancelChangedSale(delta, false);
+    sb.clock.set(feb);
+    await tx(async c => {
+      const { rows: due } = await c.query<{ id: string; reservation: string; created: Date; amount: number }>(`
+        SELECT f.id,r.id AS reservation,f.created_at AS created,r.amount_minor AS amount
+        FROM refund_reservations r JOIN refunds f ON f.reservation_id=r.id
+        WHERE r.seller_order_id=$1 AND r.reason='maker_canceled' AND r.settled_at IS NULL
+          AND f.status='due' AND f.provider_object_id IS NULL AND f.dispatched_at IS NULL
+        ORDER BY r.amount_minor`, [orderId]);
+      expect(due.map(r => r.amount)).toEqual(delta > 0 ? [300, 1908] : [1608]);
+
+      // Use real due attempts and seal balanced journals for every variant.
+      // Only one refund has suspect evidence. Roll back each trial reservation.
+      for (const target of due) {
+        for (const fault of ['valid', 'absent', 'early', 'late', 'blank']) {
+          await c.query('SAVEPOINT receipt');
+          for (const refund of due) {
+            const kind = refund === target ? fault : 'valid';
+            const at = (ms: number) => new Date(refund.created.getTime() + ms);
+            const dispatched = kind === 'absent' ? null : at(kind === 'early' ? -1 : kind === 'late' ? 3 : 1);
+            const providerRef = kind === 'blank' ? ' \t ' : randomUUID();
+            const settled = at(2);
+            await c.query(`UPDATE refunds SET status='settled',provider_object_id=$2,dispatched_at=$3,
+              settled_at=$4,updated_at=$4 WHERE id=$1`, [refund.id, providerRef, dispatched, settled]);
+            await c.query('UPDATE refund_reservations SET settled_at=$2 WHERE id=$1', [refund.reservation, settled]);
+            await postings.postRefundSettlement(c, { sellerOrderId: orderId, refundId: refund.reservation,
+              amountMinor: refund.amount, currency: 'USD', providerRef, now: settled });
+          }
+          await c.query('SET CONSTRAINTS ALL IMMEDIATE');
+          await c.query('SET CONSTRAINTS ALL DEFERRED');
+          const earnings = await subscriptionResiduals(c, scope, sb.clock, sb.fake.account);
+          const view = await inspectPayout(c, scope, runDate, () => sb.clock.now(), sb.fake.account);
+          const batch = await schedulePayout(c, scope, runDate, () => sb.clock.now(), undefined, sb.fake.account);
+          await c.query('SET CONSTRAINTS ALL IMMEDIATE');
+          await c.query('ROLLBACK TO SAVEPOINT receipt');
+          expect.soft([earnings?.eligibleMinor, view.requiresReview, batch?.netMinor], `${target.amount} refund, ${fault}`)
+            .toEqual(fault === 'valid' ? [1512, false, 1512] : [undefined, true, undefined]);
+        }
+      }
+    });
+    await drain(sb);
+    expect(await proof()).toMatchObject({ eligibleMinor: 1512 });
+    expect(await schedule()).toMatchObject({ netMinor: 1512 });
   });
 
   it('requires the same account, complete settlement, no debt and no active hold or dispute', async () => {

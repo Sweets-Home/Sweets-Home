@@ -103,6 +103,7 @@ export async function refundedChangeIds(
         AND j.seller_order_id=o.id AND j.posted_at=a.resolved_at
       WHERE a.provider='fake' AND a.environment='test' AND a.provider_account=$3 AND a.currency=o.currency
         AND a.status='succeeded' AND a.fee_minor=0 AND a.credit_reservation_id IS NULL
+        AND a.provider_object_id ~ '[^[:space:]]' AND a.dispatched_at BETWEEN a.created_at AND a.resolved_at
         -- Require a reported zero and an effective zero per attempt (payments/fees.ts).
         AND 0=(SELECT coalesce(sum(p.amount_minor),0) FROM reconciliation_exceptions e
           JOIN postings p ON p.journal_id=e.correction_journal_id
@@ -127,6 +128,8 @@ export async function refundedChangeIds(
       FROM charges a JOIN refund_reservations r ON r.payment_attempt_id=a.id
       JOIN refunds f ON f.reservation_id=r.id AND f.status='settled' AND f.settled_at=r.settled_at
         AND f.provider='fake' AND f.environment='test' AND f.provider_account=$3
+        AND f.provider_object_id ~ '[^[:space:]]' AND r.created_at<=f.created_at
+        AND f.dispatched_at BETWEEN f.created_at AND f.settled_at
       JOIN journals j ON j.economic_event_key='refund:'||r.id AND j.kind='refund_settled'
         AND j.seller_order_id=a.order_id AND j.provider_ref=f.provider_object_id AND j.posted_at=f.settled_at
       WHERE r.credit_minor=0 AND r.settled_at BETWEEN r.created_at AND $4 AND j.posting_count=2
