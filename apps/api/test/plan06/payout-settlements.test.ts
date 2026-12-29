@@ -576,6 +576,69 @@ describe('P06-12L · maker and Finance statements for frozen remainders',()=>{
       expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
     });
 
+    it.each([[2083,300,238],[2083,106,84],[2084,300,238],[2084,106,84]])(
+      'separates payout and renewal eligibility for %i with a %i increase and a 106 reduction',async(gross,delta,credit)=>{
+        const invoice=await issue(await enroll());
+        const {payableId,order}=await sell(gross,false,delta,-106);
+        const amountMinor=gross-1999;
+        const free=amountMinor-84;
+        const proceedsMinor=free+credit;
+        expect(await collect(invoice)).toMatchObject({status:'settled',remainingMinor:free});
+        const ids=await idsFor(payableId);
+        expect(ids).toHaveLength(1);
+        const changes=await query(`SELECT id AS "adjustmentId",amount_minor AS "amountMinor"
+          FROM maker_adjustments WHERE seller_order_id=$1 ORDER BY created_at`,[order]);
+        expect(changes).toMatchObject([{amountMinor:credit},{amountMinor:-84}]);
+        run();
+        expect(await earnings()).toMatchObject({eligibleMinor:free,residuals:[{
+          payableId,allocatedMinor:1999,deductedMinor:84,eligibleMinor:free,residualMinor:free,
+        }]});
+        await withTx(db,async tx=>{
+          const none={eligibleMinor:0,items:[]};
+          const [{eligible_at}]=(await tx.query('SELECT eligible_at FROM payables WHERE id=$1',[payableId])).rows;
+          expect(await subscriptionPayoutResiduals(tx,scope,clock,account,eligible_at)).toEqual(none);
+          await tx.query('SAVEPOINT held');
+          await recordPayoutSignal(tx,scope,{kind:'hold',reason:'synthetic risk',reference:randomUUID(),
+            payableId,observedAt:clock.now()});
+          expect(await payout(tx)).toEqual(none);
+          expect(await preview(tx)).toMatchObject({availableMinor:0,available:[]});
+          await tx.query('ROLLBACK TO SAVEPOINT held');
+          await tx.query('SAVEPOINT short');
+          await recordPayoutSignal(tx,scope,{kind:'available',reference:randomUUID(),payableId,
+            amountMinor:gross+credit-84-1,observedAt:cutoff});
+          expect(await payout(tx)).toEqual(none);
+          expect(await preview(tx)).toMatchObject({availableMinor:0,available:[]});
+          await tx.query('ROLLBACK TO SAVEPOINT short');
+          await recordPayoutSignal(tx,scope,{kind:'available',reference:randomUUID(),payableId,
+            amountMinor:gross+credit-84,observedAt:cutoff});
+        });
+        const original={payableId,amountMinor,availabilityRef:payableId,subscriptionAllocationIds:ids};
+        expect.soft(await withTx(db,payout)).toMatchObject({eligibleMinor:proceedsMinor,
+          items:[{...original,adjustments:expect.arrayContaining(changes),proceedsMinor}]});
+        expect.soft(await withTx(db,preview)).toMatchObject({availableMinor:proceedsMinor,requiresReview:false,
+          available:[original]});
+        const saved=await schedule();
+        expect(saved).toMatchObject({netMinor:proceedsMinor});
+        expect(await schedule()).toEqual(saved);
+        expect(await idsFor(payableId)).toEqual(ids);
+        expect(await withTx(db,payout)).toEqual({eligibleMinor:0,items:[]});
+        expect(await earnings()).toMatchObject({eligibleMinor:0,portions:[],residuals:[{
+          payableId,eligibleMinor:0,residualMinor:proceedsMinor,allocationIds:ids,
+        }]});
+        expect(await query('SELECT 1 FROM payout_items')).toHaveLength(3);
+        expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+      });
+
+    it('keeps a zero-net payout out when the reduction alone uses the original remainder',async()=>{
+      const invoice=await issue(await enroll());
+      await sell(2083,false,-106);
+      expect(await collect(invoice)).toMatchObject({status:'settled',remainingMinor:0});
+      run();
+      expect(await withTx(db,payout)).toEqual({eligibleMinor:0,items:[]});
+      expect(await schedule()).toBeNull();
+      expect(await query('SELECT 1 FROM payout_items')).toEqual([]);
+    });
+
     it('backs the net increase when both a top-up and a reduction apply to one original sale',async()=>{
       const invoice=await issue(await enroll());
       const {payableId,order}=await sell(2520,false,300,-106);

@@ -228,6 +228,7 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
   }
   const portions:Portion[]=[];
   const residuals:Residual[]=[];
+  const payoutSales=new Map<string,(typeof payables)[number]>();
   for (const p of payables.sort((a,b)=>(a.eligibleAt?.getTime() ?? 0)-(b.eligibleAt?.getTime() ?? 0)
       || a.payableId.localeCompare(b.payableId))) {
     const payableId=p.payableId;
@@ -248,6 +249,9 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
     // original sale, before reducing that sale by any subscription slices.
     const available=!receipt && refs.length===1 && !refs[0].blocked && classify(p,held,market.enabled,cutoff,now,
       cutoffAt ? changeMinor(p.orderId,adjustments,now) : 0).state==='available';
+    // A debit can use the last renewable cent while a same-sale credit
+    // leaves positive proceeds. 042 still requires a positive original item.
+    if (cutoffAt && prior && available && p.amountMinor>offsetMinor) payoutSales.set(payableId,p);
     if (prior) residuals.push({
       payableId,grossMinor:p.amountMinor,deductedMinor:safeMinor(debit?.amount ?? 0n),allocatedMinor:offsetMinor,
       residualMinor:amountMinor,eligibleMinor:available?amountMinor:0,allocationIds:prior.ids,adjustmentIds:debit?.ids ?? [],
@@ -258,7 +262,7 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
   }
   if (used.size!==residuals.length) return null;
   const eligibleMinor=safeMinor(portions.reduce((sum,p)=>sum+BigInt(p.amountMinor),0n));
-  return {balance:{portions,eligibleMinor,residuals},now,payables,adjustments};
+  return {balance:{portions,eligibleMinor,residuals},now,payoutSales,adjustments};
 }
 
 /** Renewal funding uses current availability, independently of any bank calendar or minimum. */
@@ -275,21 +279,22 @@ export async function subscriptionPayoutResiduals(
   if (!account?.trim() || !Number.isFinite(cutoffAt?.getTime())) return null;
   const result=await lockedResiduals(tx,scope,clock,account,cutoffAt);
   if (!result) return null;
-  const {balance,now,payables,adjustments}=result;
-  const eligible=balance.residuals.filter(r=>r.eligibleMinor>0);
+  const {balance,now,payoutSales,adjustments}=result;
 
   // Renewal eligibility already subtracts each debit. Rebuild payout proceeds
   // from the original remainder so every signed position is counted once.
   const items=[];
   const corrections:typeof adjustments=[];
-  for (const r of eligible) {
-    const p=payables.find(p=>p.payableId===r.payableId);
-    if (!p?.availabilityRef) return null;
+  for (const r of balance.residuals) {
+    const p=payoutSales.get(r.payableId);
+    if (!p) continue;
+    if (!p.availabilityRef) return null;
     const own=adjustments.filter(a=>a.orderId===p.orderId);
     if (own.some(a=>a.amountMinor<0 && !r.adjustmentIds.includes(a.adjustmentId))) return null;
-    corrections.push(...own);
     const amountMinor=r.grossMinor-r.allocatedMinor;
     const proceedsMinor=safeMinor(own.reduce((sum,a)=>sum+BigInt(a.amountMinor),BigInt(amountMinor)));
+    if (proceedsMinor<=0) continue;
+    corrections.push(...own);
     items.push({payableId:r.payableId,orderId:p.orderId,availabilityRef:p.availabilityRef,
       amountMinor,subscriptionAllocationIds:r.allocationIds,proceedsMinor,
       adjustments:own.map(({adjustmentId,amountMinor})=>({adjustmentId,amountMinor}))});
