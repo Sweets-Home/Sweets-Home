@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T08:42:48.466Z",
+  "updatedAt": "2026-12-29T08:57:57.924Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -98,29 +98,25 @@
       "evidence": "Same session and branch; adds operations/trust/outcomes.ts and plan05/score.test.ts for the founder decision of 2026-12-29"
     },
     {
-      "id": "nadia-p06-12u-29a-01a2bad0",
-      "ownerToken": "nadia-p06-12u-29a-01a2bad0-owner",
-      "ticketId": "P06-12U",
+      "id": "hana-p06-12u-29a-01a2bad0",
+      "ownerToken": "hana-p06-12u-29a-01a2bad0-owner",
+      "ticketId": "P06-12U-QA29A",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12U",
-      "employeeId": "nadia",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/nadia29e",
+      "branch": "codex/P06-12U-QA29A",
+      "employeeId": "hana",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/cancelled-changes.ts",
-        "apps/api/src/modules/ledger/payouts/eligibility.ts",
-        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
-        "apps/api/test/plan06/pending-discounts.test.ts",
-        "docs/delivery/handoffs/P06-12U.md"
+        "docs/delivery/qa/p06-12u-29a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T08:41:56.692Z",
-      "task": "P0 D5 CX-3 after #325 #326 #327. Test-first use proven maker cancellation IDs to remove only fully offset price changes on reversed sales from both locked readers. Preserve outstanding processor fee, uncertain or disputed funds, real holds, scope and refunds. No policy, partial payout or caller activation. Verify genuine signed #322 cases, unrelated renewal, normal reservation and pages with fee-free fake, real fees still in review. Isolated PG16, API tsc. Independent Hana QA, founder signoff and merge.",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T08:57:57.924Z",
+      "task": "P0 independent QA 6e531adf4abce4491e77d65e71d9b0a5a81e794b on c09ad18a2e624803b9acd85eb1cf0a58d1ffd147. D5 P03-08 real cash cancellations, both readers, fees and corrections per attempt, refund and account, review on uncertainty, no live changes, PG16 isolated focused and API tsc.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -32584,6 +32580,43 @@
       "releaseKind": "surrendered",
       "releaseReason": "Hana explicitly surrendered fresh review after merged #327.",
       "releaseEvidence": "25a781591b6456c56c23242d0efa61170cda50c2 against c09ad18a2e624803b9acd85eb1cf0a58d1ffd147 ACCEPT 56 focused cases PG16 incl E2 E7, tsc, diff. Hosted merge preview still old base."
+    },
+    {
+      "id": "nadia-p06-12u-29a-01a2bad0",
+      "ownerToken": "nadia-p06-12u-29a-01a2bad0-owner",
+      "ticketId": "P06-12U",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12U",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/nadia29e",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/cancelled-changes.ts",
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
+        "apps/api/test/plan06/pending-discounts.test.ts",
+        "docs/delivery/handoffs/P06-12U.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T08:41:56.692Z",
+      "task": "P0 D5 CX-3 after #325 #326 #327. Test-first use proven maker cancellation IDs to remove only fully offset price changes on reversed sales from both locked readers. Preserve outstanding processor fee, uncertain or disputed funds, real holds, scope and refunds. No policy, partial payout or caller activation. Verify genuine signed #322 cases, unrelated renewal, normal reservation and pages with fee-free fake, real fees still in review. Isolated PG16, API tsc. Independent Hana QA, founder signoff and merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "submission": {
+        "sessionId": "/root/nadia29e",
+        "sourceCommit": "6e531adf4abce4491e77d65e71d9b0a5a81e794b",
+        "observedAt": "2026-12-29T08:57:57.924Z",
+        "branch": "codex/P06-12U"
+      },
+      "releasedAt": "2026-12-29T08:57:57.924Z",
+      "releaseKind": "submitted",
+      "releaseReason": "nadia submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
+      "releaseEvidence": "6e531adf4abce4491e77d65e71d9b0a5a81e794b on c09ad18a2e624803b9acd85eb1cf0a58d1ffd147 /root/nadia29e validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -34577,7 +34610,7 @@
       "ownerToken": "nadia-p06-12u-29a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12U",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
