@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T21:39:07.136Z",
+  "updatedAt": "2026-12-29T21:44:08.671Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -82,6 +82,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T21:34:49.845Z",
       "evidence": "Independent review of cx3/P03-12-cancellation head e4b3a20f on main b3b19db9"
+    },
+    {
+      "id": "atlas-p06-verify29k-01a2bad0",
+      "ownerToken": "atlas-p06-verify29k-01a2bad0-owner",
+      "ticketId": "P06-VERIFY29K",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY29K",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify29k/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T21:44:08.671Z",
+      "task": "P0 verify integrated #335 main and synthetic PG16 E2 E7 with fresh Dana QA. Coordinate P06-12 fixes or P06-13 after verification, independent reviewer and founder signoff and merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
   ],
   "releases": [
