@@ -2,7 +2,7 @@ import type { Tx } from '../../../../db/pool';
 import type { Clock } from '../../../../platform/clock';
 import { allocationEvidence } from './evidence';
 import { frozenPayables } from '../../recovery/evidence';
-import { safeMinor } from '../../journals';
+import { ACCOUNTS, safeMinor } from '../../journals';
 import { classify, isSaleAdjustment, payoutCaptures, sources } from '../eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from '../inputs';
 
@@ -114,6 +114,53 @@ async function sealedRemainders(tx:Tx,scope:PayoutScope,account:string,now:Date,
   return claims.every(id=>verified.has(id)) ? {verified,recovered} : null;
 }
 
+interface PendingDiscount { id:string; attempt:string }
+
+// sources already verified the agreed totals and exact posting split.
+// Before handover require an activated invoice and the matching refund
+// of the original capture on this provider account.
+async function verifiedDiscounts(tx:Tx,discounts:PendingDiscount[],account:string,now:Date) {
+  const active=await tx.query(`
+    SELECT DISTINCT a.id FROM unnest($1::uuid[],$2::uuid[]) d(id,attempt)
+    JOIN maker_adjustments a ON a.id=d.id
+    JOIN seller_orders o ON o.id=a.seller_order_id
+    JOIN order_revisions r ON r.seller_order_id=o.id AND a.adjustment_key='revision-applied:'||r.id
+    JOIN order_invoices i ON i.revision_id=r.id AND i.seller_order_id=o.id
+    JOIN order_agreements g ON g.seller_order_id=o.id AND g.active_invoice_version>=i.version
+    JOIN revision_settlements s ON s.revision_id=r.id
+    JOIN revision_settlement_links l ON l.settlement_id=s.id
+    JOIN refund_reservations b ON b.id=l.refund_reservation_id AND b.payment_attempt_id=d.attempt
+    JOIN journals reduction ON reduction.id=s.journal_id AND reduction.kind='revision_reduction'
+      AND reduction.economic_event_key=b.remedy_key AND reduction.posted_at=b.created_at
+      AND reduction.seller_order_id=o.id AND reduction.currency=o.currency AND reduction.provider_ref IS NULL
+    JOIN refunds f ON f.reservation_id=b.id AND f.status='settled'
+    JOIN journals j ON j.economic_event_key='refund:'||b.id AND j.kind='refund_settled'
+      AND j.seller_order_id=o.id AND j.currency=o.currency AND j.provider_ref=f.provider_object_id
+    WHERE o.status='confirmed' AND o.payment_status='succeeded' AND o.confirmed_at<=s.created_at
+      AND o.cancel_requested_at IS NULL AND o.terminal_at IS NULL AND o.completed_at IS NULL
+      AND NOT EXISTS (SELECT FROM handoffs h WHERE h.seller_order_id=o.id)
+      AND r.state='activated' AND r.delta_minor<0 AND r.resolved_at BETWEEN s.settled_at AND $3
+      AND i.delta_minor=r.delta_minor AND i.issued_at BETWEEN s.settled_at AND $3
+      AND s.evidence->>'reservationId'=b.id::text AND b.remedy_key='revision:'||r.id
+      AND b.reason='order_change_reduction' AND b.amount_minor=-r.delta_minor AND b.credit_minor=0
+      AND b.created_at BETWEEN s.created_at AND s.settled_at AND b.settled_at=s.settled_at
+    -- The sealed journals must each contain exactly their own debit and credit.
+    -- The whole refund is cash here because this path excludes credit tender.
+      AND reduction.posting_count=2 AND j.posting_count=2 AND NOT EXISTS (
+        VALUES (reduction.id,'${ACCOUNTS.revisionUnapplied}', b.amount_minor::bigint),
+               (reduction.id,'${ACCOUNTS.refundObligation}',-b.amount_minor::bigint),
+               (j.id,'${ACCOUNTS.refundObligation}', b.amount_minor::bigint),
+               (j.id,'${ACCOUNTS.processorClearing}',-b.amount_minor::bigint)
+        EXCEPT SELECT p.journal_id,p.account,p.amount_minor FROM postings p
+          WHERE p.journal_id IN (reduction.id,j.id) AND p.owner_id IS NULL AND p.currency=o.currency)
+      AND f.settled_at=b.settled_at AND j.posted_at=f.settled_at
+      AND f.provider='fake' AND f.environment='test' AND f.provider_account=$4
+      AND (s.provider,s.environment,s.provider_account,s.provider_ref)
+        =(f.provider,f.environment,f.provider_account,f.provider_object_id)`,
+  [discounts.map(d=>d.id),discounts.map(d=>d.attempt),now,account]);
+  return active.rowCount===discounts.length;
+}
+
 /** Both readers use the scheduler's sale, capture, payable lock order. Only
  * the provider backing and sale eligibility use a calendar cutoff. Deductions,
  * commitments, holds and refund reviews are always read after the waits. */
@@ -144,6 +191,7 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
   const {payables,holds,adjustments}=await sources(tx,scope,ids,now,cutoff);
   const captures=await payoutCaptures(tx,scope,ids,account);
   const deductions=new Map<string,{amount:bigint;ids:string[]}>();
+  const pendingDiscounts:PendingDiscount[]=[];
   for (const a of adjustments) {
     // A positive correction is not itself a payable slice. Only a settled, journal-backed
     // reduction may be netted here. Unverified and cross-sale offsets require review.
@@ -154,9 +202,13 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
       if (a.settledMissingItem && recovered.delete(a.adjustmentId)) continue;
       return null;
     }
-    // A verified price-only discount can also belong to a cancelled delivery.
-    // Without an earned sale to absorb it, keep the whole scope in review.
-    if (a.settledOrderChange) {
+    // The pending sale cannot fund anything. Still accumulate its debits
+    // below so two discounts together can never overdraw the original sale.
+    if (a.settledOrderChange && sale.status==='pending') {
+      const refs=captures.filter(c=>c.orderId===sale.orderId);
+      if (!sale.captured || sale.exception || refs.length!==1 || refs[0].blocked || used.has(sale.payableId)) return null;
+      pendingDiscounts.push({id:a.adjustmentId,attempt:refs[0].paymentAttemptId});
+    } else if (a.settledOrderChange) {
       if (sale.status!=='earned' || !sale.handoff || !sale.captured) return null;
     } else if (!a.settledMissingItem) return null;
     const debit=deductions.get(sale.payableId) ?? {amount:0n,ids:[]};
@@ -165,6 +217,11 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
     deductions.set(sale.payableId,debit);
   }
   if (recovered.size) return null;
+  if (pendingDiscounts.length) {
+    // Preserve P06-12G's pending-only review. An unrelated earned sale
+    // can already be fully reserved, leaving zero free portions to spend.
+    if (!payables.some(p=>p.status==='earned') || !await verifiedDiscounts(tx,pendingDiscounts,account,now)) return null;
+  }
   const portions:Portion[]=[];
   const residuals:Residual[]=[];
   for (const p of payables.sort((a,b)=>(a.eligibleAt?.getTime() ?? 0)-(b.eligibleAt?.getTime() ?? 0)
