@@ -71,7 +71,7 @@ export const deskRoutes: RouteModule = (app, deps) => {
     const { id: makerId, marketId } = await requireOwnMaker(tx, actor);
     const { scope, market } = await lockTarget(tx, { makerId, marketId });
     if (scope.makerPersonId !== actor.personId) throw err.notFound('maker_not_found');
-    return statement(tx, scope, market, clock(), deps.payments.account, false);
+    return statement(tx, scope, market, clock, deps.payments.account);
   }));
 
   const staffRead = (founder: boolean) => query(deps, async ({ tx, actor }, { params }) => {
@@ -82,8 +82,8 @@ export const deskRoutes: RouteModule = (app, deps) => {
     try {
       const { scope, market } = await lockTarget(tx, target);
       if (scope.makerPersonId === actor.personId) throw err.forbidden('self_payout_forbidden');
-      const result = founder ? await review(tx, scope, uuid.parse(params.holdId), actor.personId)
-        : await statement(tx, scope, market, clock(), deps.payments.account, true);
+      if (!founder) return await statement(tx, scope, market, clock, deps.payments.account, verify);
+      const result = await review(tx, scope, uuid.parse(params.holdId), actor.personId);
       await verify();
       return result;
     } catch (error) {

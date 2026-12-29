@@ -2,6 +2,7 @@ import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
 import { fakeRef } from '../execution/reference';
 import { replayPayout, type PayoutEvent } from '../payout-retry';
+import { payoutCaptures } from '../payouts/eligibility';
 import { scopeArgs, type PayoutScope } from '../payouts/inputs';
 
 // No seller bank receipt feed exists. An internal eligibility date, provider
@@ -14,16 +15,21 @@ interface Item {
 interface Batch {
   batchId: string; netMinor: number; offsetMinor: number; version: string; runDate: string;
   cutoffAt: Date; runAt: Date; scheduledAt: Date; items: Item[]; valid: boolean;
-  events: PayoutEvent[];
+  events: PayoutEvent[]; residual: boolean; settledBy: string | null;
 }
 
 export async function batches(tx: Tx, scope: PayoutScope, account: string, finance: boolean, held: Set<string>) {
   const { rows } = await tx.query<Batch>(
     `SELECT b.id AS "batchId", b.version, b.run_date::text AS "runDate", b.cutoff_at AS "cutoffAt",
        b.scheduled_at AS "scheduledAt", b.run_at AS "runAt", b.net_minor AS "netMinor", b.offset_minor AS "offsetMinor",
-       e.allocation_id IS NULL OR
+       r.residual, s.attempt_id AS "settledBy",
+       (e.allocation_id IS NULL OR
          (e.maker_id=b.maker_id AND e.market_id=b.market_id AND e.currency=b.currency AND e.amount_minor=b.net_minor
-           AND e.run_at=b.run_at AND e.account=$4 AND e.provider='fake' AND e.environment='test') AS valid,
+           AND e.run_at=b.run_at AND e.account=$4 AND e.provider='fake' AND e.environment='test'))
+         AND (k.batch_id IS NULL OR k.account=$4)
+         AND CASE WHEN r.residual THEN k.account=$4 AND x.batch_id IS NOT NULL
+           AND b.cutoff_at<b.run_at AND subscription_adjustments_match(b,$4)
+           ELSE true END AS valid,
        (SELECT jsonb_agg(jsonb_build_object('orderId',coalesce(p.seller_order_id,a.seller_order_id),
           'payableId',i.payable_id,'adjustmentId',i.adjustment_id,'amountMinor',i.amount_minor)
           ORDER BY i.position)
@@ -32,10 +38,27 @@ export async function batches(tx: Tx, scope: PayoutScope, account: string, finan
        COALESCE((SELECT jsonb_agg(f.event ORDER BY f.ordinal) FROM payout_execution_events f
          WHERE f.allocation_id=e.allocation_id),'[]') AS events
      FROM payout_batches b LEFT JOIN payout_executions e ON e.allocation_id=b.id
+     LEFT JOIN payout_subscription_checks k ON k.batch_id=b.id
+     LEFT JOIN payout_batch_bindings x ON x.batch_id=b.id
+     LEFT JOIN payout_settlements s ON s.batch_id=b.id
+     CROSS JOIN LATERAL (SELECT EXISTS (
+       SELECT FROM payout_items i WHERE i.batch_id=b.id AND i.subscription_allocation_ids IS NOT NULL
+     ) AS residual) r
      WHERE b.maker_id=$1 AND b.market_id=$2 AND b.currency=$3 ORDER BY b.run_at DESC,b.id`,
     [...scopeArgs(scope), account]);
 
-  return rows.map(({ events, valid, ...batch }) => {
+  // A residual batch must have one matching capture on the sealed account
+  // for every sale, including whole companions. Current eligibility cannot
+  // rewrite history. Migration 043 verifies each paid position at settlement.
+  const orders = rows.filter(b => b.residual).flatMap(b => b.items.filter(i => i.payableId).map(i => i.orderId));
+  if (orders.length) {
+    const captures = await payoutCaptures(tx, scope, orders, account);
+    const captured = new Set(captures.map(c => c.orderId));
+    if (captures.length !== orders.length || orders.some(id => !captured.has(id))) {
+      throw err.conflict('payout_evidence_mismatch');
+    }
+  }
+  return rows.map(({ events, valid, residual, settledBy, ...batch }) => {
     if (!valid) throw err.conflict('payout_evidence_mismatch');
     const allocation = { allocationId: batch.batchId, amountMinor: batch.netMinor, currency: scope.currency };
     let history;
@@ -44,6 +67,7 @@ export async function batches(tx: Tx, scope: PayoutScope, account: string, finan
     } catch {
       throw err.conflict('payout_evidence_mismatch');
     }
+    if (residual && history.settledBy !== settledBy) throw err.conflict('payout_evidence_mismatch');
     const paused = history.activeHolds.length > 0 || batch.items.some(i => i.payableId && held.has(i.payableId));
     const attempts = history.attempts.map(({ status, attemptId, replaces, returnRef }) => ({
       status, attemptId, replaces, providerRef: fakeRef(attemptId), balanceReturned: returnRef !== null,

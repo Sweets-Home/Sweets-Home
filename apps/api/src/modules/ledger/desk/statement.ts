@@ -1,8 +1,11 @@
 import type { Tx } from '../../../db/pool';
+import { DomainError, err } from '../../../platform/errors';
 import { orderChangeReason } from '../../reconciliation/money-trail';
 import { nextPayoutWindow, payoutWindow, type CycleVersion, type PayoutScope } from '../payouts';
-import { inspectLockedPayout } from '../payouts/eligibility';
+import { payoutCandidates, payoutDecision } from '../payouts/eligibility';
 import { scopeArgs } from '../payouts/inputs';
+import { checkWindow } from '../payouts/subscription-cycle';
+import { frozenPayables } from '../recovery/evidence';
 import { tierReason } from '../tiers/post';
 import { safeguards } from './actions';
 import { arrival, batches } from './batches';
@@ -12,18 +15,19 @@ interface Payable {
   payableId: string; orderId: string; amountMinor: number; eligibleAt: Date | null;
   status: 'pending' | 'earned' | 'reversed'; batchId: string | null;
   held: boolean; reviewAt: Date | null; paidRef: string | null; paidJournal: boolean;
-  dispute: boolean;
+  dispute: boolean; frozenMinor: number | null;
 }
 
 async function payables(tx: Tx, scope: PayoutScope, account: string, now: Date) {
   return (await tx.query<Payable>(
     `SELECT p.id AS "payableId", o.id AS "orderId", p.status, p.amount_minor AS "amountMinor",
-       p.eligible_at AS "eligibleAt", i.batch_id AS "batchId", h.held, h.review_at AS "reviewAt",
+       f.amount_minor AS "frozenMinor", p.eligible_at AS "eligibleAt", i.batch_id AS "batchId", h.held, h.review_at AS "reviewAt",
        j.id IS NOT NULL AS "paidJournal", g.payout_ref AS "paidRef",
        EXISTS (SELECT 1 FROM payment_attempts a WHERE a.seller_order_id=o.id
          AND a.status='succeeded' AND manual_refund_disputed(a.id)) AS dispute
      FROM payables p JOIN seller_orders o ON o.id=p.seller_order_id
      LEFT JOIN payout_items i ON i.payable_id=p.id
+     LEFT JOIN ${frozenPayables} f ON f.batch_id=i.batch_id AND f.payable_id=p.id
      LEFT JOIN journals j ON j.economic_event_key='payout-paid:' || p.id::text
      LEFT JOIN payout_recovery_events r ON r.journal_id=j.id AND r.seller_order_id=o.id AND r.currency=p.currency
        AND r.event->>'kind'='paid' AND r.event->>'payableId'=p.id::text AND j.kind='payout_paid'
@@ -35,6 +39,15 @@ async function payables(tx: Tx, scope: PayoutScope, account: string, now: Date) 
        WHERE s.maker_id=$1 AND s.market_id=$2 AND s.currency=$3 AND s.kind='hold'
          AND (s.payable_id IS NULL OR s.payable_id=p.id)
          AND NOT EXISTS (SELECT 1 FROM payout_signals x WHERE x.hold_ref=s.reference AND x.observed_at<=$5)
+         -- Only the allocation recorded on this exact frozen position has
+         -- already been accounted for. Other sale and scope holds still apply.
+         AND NOT EXISTS (
+           SELECT FROM subscription_allocations a JOIN subscription_results r ON r.id=a.settlement_id
+           WHERE a.id=ANY(f.subscription_allocation_ids) AND a.payable_id=s.payable_id
+             AND (a.maker_id,a.market_id,a.currency)=($1,$2,$3)
+             AND s.reference='subscription-allocation:'||a.id AND s.reason='subscription:'||r.invoice_id
+             AND s.observed_at=a.recorded_at AND s.review_at IS NULL
+         )
      ) h ON true
      WHERE p.maker_id=$1 AND p.currency=$3 AND o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3
      ORDER BY p.created_at DESC,p.id`, [...scopeArgs(scope), account, now])).rows;
@@ -50,7 +63,8 @@ function openWindow(zone: string, cycle: CycleVersion, now: Date) {
   return now <= prior.runAt ? prior : next;
 }
 
-async function schedule(tx: Tx, scope: PayoutScope, market: Market, now: Date, account: string) {
+async function schedule(tx: Tx, scope: PayoutScope, market: Market, clock: () => Date, account: string) {
+  const now = clock();
   const { rows } = await tx.query<CycleVersion & { timezone: string }>(
     `SELECT DISTINCT ON (effective_at<=$4) version, plan, cadence, effective_at AS "effectiveAt", timezone, anchor::text,
        cutoff_days_before AS "cutoffDaysBefore", cutoff_time AS "cutoffTime", run_time AS "runTime",
@@ -60,7 +74,7 @@ async function schedule(tx: Tx, scope: PayoutScope, market: Market, now: Date, a
     [...scopeArgs(scope), now]);
   const cycle = rows.find(row => row.effectiveAt <= now) ?? null;
   const nextCycle = rows.find(row => row.effectiveAt > now) ?? null;
-  const plan = { cycle, nextCycle };
+  const plan = { cycle, nextCycle, validity: undefined };
   if (!cycle) return { ...plan, preview: null, reason: 'cycle_required' };
   if (cycle.timezone !== market.timezone) return { ...plan, preview: null, reason: 'cycle_review' };
   let window;
@@ -78,15 +92,36 @@ async function schedule(tx: Tx, scope: PayoutScope, market: Market, now: Date, a
   if (nextCycle && nextCycle.effectiveAt <= window.runAt) {
     return { ...plan, preview: null, reason: 'cycle_transition' };
   }
-  const preview = await inspectLockedPayout(tx, scope, window.runDate, () => now, market, account);
-  return { ...plan, preview, reason: null };
+  // Keep the same decision as inspectLockedPayout, with its expiry for the
+  // remaining history reads and the final Finance authority check.
+  const preview = await payoutCandidates(tx, scope, window.runDate, clock, market, account);
+  if (preview.cycle.version !== cycle.version) throw err.conflict('payout_subscription_changed');
+  const validity = await payoutDecision(tx, scope, clock, account, preview, 'preview');
+  return { ...plan, preview, reason: null, validity };
 }
 
 export async function statement(
-  tx: Tx, scope: PayoutScope, market: Market, now: Date, account: string, finance: boolean,
+  tx: Tx, scope: PayoutScope, market: Market, clock: () => Date, account: string, verifyFinance?: () => Promise<unknown>,
 ) {
-  const { cycle, nextCycle, preview, reason } = await schedule(tx, scope, market, now, account);
-  const sources = await payables(tx, scope, account, now);
+  const read = () => readStatement(tx, scope, market, clock, account, verifyFinance);
+  try {
+    return await read();
+  } catch (error) {
+    // Rebuild once under the same maker lock. A second expiry is a conflict.
+    if (!(error instanceof DomainError) || error.code !== 'payout_subscription_changed') throw error;
+    return read();
+  }
+}
+
+async function readStatement(
+  tx: Tx, scope: PayoutScope, market: Market, clock: () => Date, account: string, verifyFinance?: () => Promise<unknown>,
+) {
+  const finance = !!verifyFinance;
+  const { cycle, nextCycle, preview, reason, validity } = await schedule(tx, scope, market, clock, account);
+  const requiresReview = validity === null || preview?.requiresReview;
+  // Use the candidate snapshot for releases too. A timed release during
+  // consent reads cannot erase a hold that still governs this preview.
+  const sources = await payables(tx, scope, account, preview?.now ?? clock());
   const held = new Set(sources.filter(p => p.held || p.dispute).map(p => p.payableId));
   const history = await batches(tx, scope, account, finance, held);
   // A settled source is only an adjustment item in a later batch. A hold
@@ -106,25 +141,29 @@ export async function statement(
   const eligibility = new Map(preview?.lines.map(line => [line.payableId, line]));
   const lines = sources.map(p => {
     const batch = p.batchId ? byId.get(p.batchId) : null;
+    if (p.batchId && (!batch || p.frozenMinor === null)) throw err.conflict('payout_evidence_mismatch');
     const common = { payableId: p.payableId, orderId: p.orderId, eligibleAt: p.eligibleAt,
-      amountMinor: p.status === 'reversed' ? 0 : p.amountMinor, reviewAt: p.reviewAt,
+      amountMinor: p.frozenMinor ?? (p.status === 'reversed' ? 0 : p.amountMinor), reviewAt: p.reviewAt,
       batchId: p.batchId, providerRef: batch?.providerRef ?? p.paidRef, ...arrival };
     if (batch) return { ...common, state: batch.state, reason: batch.reason, nextAction: batch.nextAction };
     if (p.paidRef) return { ...common, state: 'paid', reason: null, nextAction: null };
     if (p.status === 'reversed') return { ...common, state: 'reversed', reason: 'order_reversed', nextAction: null };
-    if (p.paidJournal || p.batchId || p.dispute) {
+    if (p.paidJournal || p.dispute) {
       return { ...common, state: 'held', reason: 'reconciliation', nextAction: 'finance_review' };
     }
     if (p.held) return { ...common, state: 'held', reason: 'financial_hold', nextAction: 'review_hold' };
     const check = eligibility.get(p.payableId);
     const state = check?.state ?? 'pending';
-    const nextAction = state === 'available' && !preview?.requiresReview ? 'await_run'
+    if (state === 'available' && validity === null) {
+      return { ...common, state: 'held', reason: 'reconciliation', nextAction: 'finance_review' };
+    }
+    const nextAction = state === 'available' && !requiresReview ? 'await_run'
       : state === 'pending' && check ? 'await_eligibility' : 'finance_review';
     return { ...common, state, reason: check?.reason ?? reason, nextAction };
   });
   // Use the same account, sale corrections and review gate as the provider scheduler.
   const total = preview?.availableMinor ?? 0;
-  const included = new Set(preview && !preview.requiresReview ? preview.adjustments.map(a => a.adjustmentId) : []);
+  const included = new Set(preview && !requiresReview ? preview.adjustments.map(a => a.adjustmentId) : []);
   const adjustments = (await tx.query(
     `SELECT a.id AS "adjustmentId", a.seller_order_id AS "orderId", a.amount_minor AS "amountMinor", a.reason,
        i.batch_id AS "batchId" FROM maker_adjustments a LEFT JOIN payout_items i ON i.adjustment_id=a.id
@@ -132,12 +171,19 @@ export async function statement(
        (SELECT 1 FROM seller_orders o WHERE o.id=a.seller_order_id AND o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3))
      ORDER BY a.created_at, a.id`, scopeArgs(scope))).rows.map(a => a.reason !== tierReason && a.reason !== orderChangeReason ? a :
     { ...a, includedInPreview: !a.batchId && included.has(a.adjustmentId) });
-  const scheduleReason = reason ?? (preview?.requiresReview ? 'finance_review'
+  const scheduleReason = reason ?? (requiresReview ? 'finance_review'
     : cycle && total < cycle.minimumMinor ? 'below_minimum' : null);
+  const extra = finance ? { safeguards: await safeguards(tx, scope) } : {};
+  await verifyFinance?.();
+  const at = clock();
+  if (validity) checkWindow(validity, at);
+  if ((nextCycle && nextCycle.effectiveAt <= at) || (preview && preview.runAt < at)) {
+    throw err.conflict('payout_subscription_changed');
+  }
   return {
     makerId: scope.makerId, marketId: scope.marketId, currency: scope.currency, timezone: market.timezone,
-    cycle, nextCycle, scheduleReason, availableMinor: preview?.requiresReview ? 0 : Math.max(0, total),
+    cycle, nextCycle, scheduleReason, availableMinor: requiresReview ? 0 : Math.max(0, total),
     nextRun: preview ? { runDate: preview.runDate, cutoffAt: preview.cutoffAt, runAt: preview.runAt } : null,
-    lines, adjustments, batches: history, ...(finance ? { safeguards: await safeguards(tx, scope) } : {}),
+    lines, adjustments, batches: history, ...extra,
   };
 }
