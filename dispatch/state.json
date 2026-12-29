@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T20:23:13.265Z",
+  "updatedAt": "2026-12-29T20:31:12.821Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,29 +81,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T18:57:56.545Z",
       "task": "P0 verify merged #331 #332 #333, independent integrated QA, coordinate P06-12 financial integration and review. Synthetic only, no merge.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "reem-p06-12z-29j4-01a2bad0",
-      "ownerToken": "reem-p06-12z-29j4-01a2bad0-owner",
-      "ticketId": "P06-12Z-QA29I4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12Z-QA29J4",
-      "employeeId": "reem",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/reem29j",
-      "parentReservationId": "atlas-p06-verify29i-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12z-29i/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T20:22:03.243Z",
-      "task": "P0 D5 independent financial review 465d3043296888a263c96bcedb28f865b0a568b5 vs b3b19db9057c321e621fa74f3e3316ac66fe054f after #333. Verify desk finding, real fake-provider E2 and E7 through settlement, refund and hold races, original grant, job evidence, replay, retry and verified return. Synthetic PG16. Atlas records verdict before rule 6 and founder merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
@@ -33912,6 +33889,33 @@
       "releaseKind": "submitted",
       "releaseReason": "Salma explicitly surrendered. Scoped clean diff and published exact revision.",
       "releaseEvidence": "465d3043296888a263c96bcedb28f865b0a568b5 on b3b19db9057c321e621fa74f3e3316ac66fe054f /root/salma29j isolated PG16 and tsc per handoff."
+    },
+    {
+      "id": "reem-p06-12z-29j4-01a2bad0",
+      "ownerToken": "reem-p06-12z-29j4-01a2bad0-owner",
+      "ticketId": "P06-12Z-QA29I4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12Z-QA29J4",
+      "employeeId": "reem",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/reem29j",
+      "parentReservationId": "atlas-p06-verify29i-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12z-29i/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T20:22:03.243Z",
+      "task": "P0 D5 independent financial review 465d3043296888a263c96bcedb28f865b0a568b5 vs b3b19db9057c321e621fa74f3e3316ac66fe054f after #333. Verify desk finding, real fake-provider E2 and E7 through settlement, refund and hold races, original grant, job evidence, replay, retry and verified return. Synthetic PG16. Atlas records verdict before rule 6 and founder merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "releasedAt": "2026-12-29T20:31:12.821Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Reem completed independent QA and explicitly surrendered.",
+      "releaseEvidence": "465d3043296888a263c96bcedb28f865b0a568b5 vs b3b19db9057c321e621fa74f3e3316ac66fe054f ACCEPT 31/31 focused plus 9 independent PG16 checks on corrections, both cancellation signs, exact API payout and worker through concurrent reconciliation, E2/E7. Named rule 6 and founder merge remain."
     }
   ],
   "ticketOwners": {
