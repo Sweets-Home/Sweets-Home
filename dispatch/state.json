@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T21:35:08.053Z",
+  "updatedAt": "2026-12-29T21:39:07.136Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,28 +81,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T21:34:49.845Z",
-      "evidence": "Independent review of cx3/P03-12-cancellation head e4b3a20f on main b3b19db9"
-    },
-    {
-      "id": "nabil-p03-12a-sec-1-my985etw",
-      "ownerToken": "nabil-p03-12a-sec-1-my985etw",
-      "ticketId": "P03-12A-SEC-1",
-      "branch": "cl1/P03-12A-SEC-1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Independent security and money review of P03-12A at exact head and base",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-12a-sec-1/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-29T21:35:08.053Z",
       "evidence": "Independent review of cx3/P03-12-cancellation head e4b3a20f on main b3b19db9"
     }
   ],
@@ -33964,6 +33942,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas clean surrender after verified main, independent QA and CI. Founder actions pending.",
       "releaseEvidence": "b3b19db9057c321e621fa74f3e3316ac66fe054f #331 #332 #333 merged, CI passed and main PG16 329/329. #335 465d3043296888a263c96bcedb28f865b0a568b5 ready. Reem accepted 31+9, 720 API, 108 client, CI 52606055976 and 52606047236 passed. Rule 6 requested for this head. GitHub review and founder merge outstanding. Fresh admission and integrated E2/E7 before P06-13. No activation."
+    },
+    {
+      "id": "nabil-p03-12a-sec-1-my985etw",
+      "ownerToken": "nabil-p03-12a-sec-1-my985etw",
+      "ticketId": "P03-12A-SEC-1",
+      "branch": "cl1/P03-12A-SEC-1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Independent security and money review of P03-12A at exact head and base",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-12a-sec-1/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T21:35:08.053Z",
+      "evidence": "Independent review of cx3/P03-12-cancellation head e4b3a20f on main b3b19db9",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-29T21:39:07.136Z",
+      "releaseReason": "Review finished",
+      "releaseEvidence": "PR none (not opened) head e4b3a20fbd52aad17bc3f408dcde0a5e8de5c985: ACCEPT WITH NOTES by reading; M1 on ready orders, five low notes"
     }
   ],
   "ticketOwners": {
