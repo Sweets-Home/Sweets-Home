@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T09:30:32.967Z",
+  "updatedAt": "2026-12-29T09:32:54.899Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -96,29 +96,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T07:36:51.227Z",
       "evidence": "Same session and branch; adds operations/trust/outcomes.ts and plan05/score.test.ts for the founder decision of 2026-12-29"
-    },
-    {
-      "id": "hana-p06-12v-29a-01a2bad0",
-      "ownerToken": "hana-p06-12v-29a-01a2bad0-owner",
-      "ticketId": "P06-12V-QA29A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12V-QA29A",
-      "employeeId": "hana",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/hana29d",
-      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12v-29a/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T09:29:55.687Z",
-      "task": "P0 independent QA 93e3267f4d3873e3cd4495b68fda84d8319de250 on c09ad18a2e624803b9acd85eb1cf0a58d1ffd147. P0 D5 P03-08 item 4. Both dispute states, source identity and scope, dispatch retry, historical receipts, lock wait, PG16 functional testing and API tsc. No new dispute ingestion or activation.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
   ],
   "releases": [
@@ -32743,6 +32720,33 @@
       "releaseKind": "submitted",
       "releaseReason": "nadia submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
       "releaseEvidence": "93e3267f4d3873e3cd4495b68fda84d8319de250 on c09ad18a2e624803b9acd85eb1cf0a58d1ffd147 /root/nadia29e validation per handoff."
+    },
+    {
+      "id": "hana-p06-12v-29a-01a2bad0",
+      "ownerToken": "hana-p06-12v-29a-01a2bad0-owner",
+      "ticketId": "P06-12V-QA29A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12V-QA29A",
+      "employeeId": "hana",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/hana29d",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12v-29a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T09:29:55.687Z",
+      "task": "P0 independent QA 93e3267f4d3873e3cd4495b68fda84d8319de250 on c09ad18a2e624803b9acd85eb1cf0a58d1ffd147. P0 D5 P03-08 item 4. Both dispute states, source identity and scope, dispatch retry, historical receipts, lock wait, PG16 functional testing and API tsc. No new dispute ingestion or activation.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T09:32:54.899Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Hana explicitly surrendered after independent QA.",
+      "releaseEvidence": "93e3267f4d3873e3cd4495b68fda84d8319de250 on c09ad18a2e624803b9acd85eb1cf0a58d1ffd147 ACCEPT 6/6 plus independent multi-sale simultaneous dispute case. API tsc diff clean. Importer unchanged."
     }
   ],
   "ticketOwners": {
