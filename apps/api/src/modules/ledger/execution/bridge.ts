@@ -121,7 +121,7 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
           amountMinor: batch.offsetMinor, refundId: stored.refundId };
         requirePayout(isDeepStrictEqual(offset, expected) && (!stored || stored.actor === personId),
           'Changed payout offset reservation');
-        await bindBatch(tx, batch.batchId);
+        if (mode === 'whole' || finalCheck) await bindBatch(tx, batch.batchId);
       }
       await authorize(tx, personId, scope.marketId, original ?? { grantId: grant.id, expiresAt: grant.expiresAt });
       finalCheck?.();

@@ -12,6 +12,7 @@ import {
   materializeRenewal, collectRenewalEarnings, reviewSubscriptionRefund,
 } from '../../src/modules/payments/subscriptions';
 import { requestRefund } from '../../src/modules/payments/refunds';
+import { FakePaymentProvider } from '../../src/modules/payments/fake-provider';
 import { reviseListing, publishListing } from '../../src/modules/catalog/listings';
 import { addStock } from '../../src/modules/inventory/stock';
 import { ACCOUNTS, postJournal } from '../../src/modules/ledger/journals';
@@ -204,6 +205,72 @@ describe('P06-12C · residual evidence under the payout lock',()=>{
       expect(await decide()).not.toBeNull();
       expect(await reserve()).toMatchObject({netMinor:201});
       expect(await decide()).toBeNull();
+    });
+
+    describe('QA replay evidence',()=>{
+      it.each(['partial','whole'])('checks the capture account of the %s sale in a mixed batch',async wrong=>{
+        const bill=await issue(await enroll());
+        const part=await sell(2200);
+        expect(await collect(bill)).toMatchObject({remainingMinor:201});
+        const other='acct_fake_other';
+        // Keep the synthetic customer's payment method and record a real
+        // second capture under a different fake account. Attempts are immutable.
+        Object.assign(sb.deps.payments,{account:other});
+        let whole;
+        try {whole=await sell(900);} finally {Object.assign(sb.deps.payments,{account});}
+        expect(await query(`SELECT provider_account FROM payment_attempts
+          WHERE seller_order_id=ANY($1::uuid[]) AND status='succeeded' ORDER BY provider_account`,
+          [[part.order,whole.order]])).toEqual([{provider_account:other},{provider_account:account}]);
+        const seal=wrong==='whole'?account:other;
+        const batch=randomUUID();
+        const ids=await slices(part.payableId);
+        await withTx(db,async tx=>{
+          await tx.query(`INSERT INTO payout_batches
+            (id,maker_id,market_id,currency,version,run_date,cutoff_at,scheduled_at,run_at,item_count,offset_minor,net_minor)
+            VALUES($1,$2,$3,'USD','weekly1',$4,'2027-01-31T05:00:00Z',$5,'2027-02-01T14:00:00Z',2,0,1101)`,
+            [batch,makerId,marketId,runDate,clock.now()]);
+          await tx.query(`INSERT INTO payout_items
+            (batch_id,position,payable_id,availability_ref,amount_minor,subscription_allocation_ids)
+            VALUES($1,1,$2,$3,201,$4),($1,2,$5,$6,900,NULL)`,
+            [batch,part.payableId,part.availabilityRef,ids,whole.payableId,whole.availabilityRef]);
+          await tx.query('INSERT INTO payout_subscription_checks(batch_id,account) VALUES($1,$2)',[batch,seal]);
+          await tx.query('INSERT INTO payout_batch_bindings(batch_id) VALUES($1)',[batch]);
+        });
+        const service=sandboxBatchPayouts({...sb.deps,clock,payments:new FakePaymentProvider({account:seal})},
+          new FakePayoutProvider(seal));
+        await expect(service.scheduleWithResiduals(founderA,scope,runDate)).rejects.toThrow('payout_subscription_changed');
+        expect(await items()).toHaveLength(2);
+      });
+
+      it.each(['unbound','unbound sealed','bound unsealed'])('never adopts a whole legacy batch, %s',async kind=>{
+        await sell(900);
+        clock.set(feb);
+        const batch=await withTx(db,tx=>schedulePayout(tx,scope,runDate,()=>clock.now(),undefined,
+          kind==='unbound sealed'?account:null));
+        expect(batch).toMatchObject({netMinor:900});
+        const legacy=()=>sandboxBatchPayouts({...sb.deps,clock},fake).schedule(founderA,scope,runDate);
+        if (kind==='bound unsealed') expect(await legacy()).toEqual(batch);
+        await expect(reserve()).rejects.toThrow('payout_subscription_changed');
+        expect(await query('SELECT 1 FROM payout_batch_bindings')).toHaveLength(kind==='bound unsealed'?1:0);
+        expect(await query('SELECT 1 FROM payout_subscription_checks')).toHaveLength(kind==='unbound sealed'?1:0);
+        expect(await legacy()).toEqual(batch);
+        if (kind==='unbound sealed') expect(await reserve()).toEqual(batch);
+      });
+
+      it('keeps partial history after a later hold and outstanding refund',async()=>{
+        const bill=await issue(await enroll());
+        const part=await sell(2200);
+        await collect(bill);
+        const batch=await reserve();
+        expect(batch).toMatchObject({netMinor:201});
+        await hold(part.payableId);
+        const [{id:attemptId}]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",
+          [part.order]);
+        await withTx(db,tx=>requestRefund(tx,{attemptId,sellerOrderId:part.order,remedyKey:randomUUID(),
+          reason:'manual_refund',currency:'USD',amountMinor:1,now:clock.now()}));
+        expect(await query('SELECT 1 FROM refund_reservations WHERE settled_at IS NULL')).toHaveLength(1);
+        expect(await reserve()).toEqual(batch);
+      });
     });
 
     it('uses the combined minimum and the exact first eligible cutoff',async()=>{
