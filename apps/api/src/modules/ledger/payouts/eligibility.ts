@@ -5,6 +5,7 @@ import { safeMinor } from '../journals';
 import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
 import { payoutWindow } from './calendar';
+import { refundedChangeIds } from './cancelled-changes';
 import { lockPayoutScope, scopeArgs, type CycleVersion, type PayoutScope } from './inputs';
 
 export type PayoutMode = 'whole' | 'withResiduals';
@@ -174,6 +175,26 @@ export async function sources(
   return { payables, holds, adjustments };
 }
 
+// Both callers hold the scope, sales, attempts and payables. Only exclude
+// verified pairs from new allocations. Statement history and frozen batches
+// still read every original adjustment.
+export async function allocationSources(
+  tx: Tx, scope: PayoutScope, ids: string[], now: Date, cutoff: Date, account: string | null,
+) {
+  const source = await sources(tx, scope, ids, now, cutoff);
+  const captures = await payoutCaptures(tx, scope, ids, account);
+  const reversed = new Set(source.adjustments.filter(a => a.reason === 'order_change_reversed').map(a => a.orderId));
+  if (!account?.trim() || !reversed.size) return { ...source, captures };
+  const candidates = source.payables.flatMap(p => {
+    if (p.status !== 'reversed' || !reversed.has(p.orderId) || !p.captured || p.exception ||
+        source.holds.some(h => !h.payableId || h.payableId === p.payableId)) return [];
+    const attempts = captures.filter(c => c.orderId === p.orderId);
+    return attempts.length === 1 && !attempts[0].blocked ? attempts : [];
+  });
+  const neutral = await refundedChangeIds(tx, scope, candidates, now, account);
+  return { ...source, captures, adjustments: source.adjustments.filter(a => !neutral.has(a.adjustmentId)) };
+}
+
 /** `changeMinor` is what a price change adds. The money for an increase must be there too. */
 export function classify(p: Payable, held: boolean, enabled: boolean, cutoffAt: Date, now: Date, changeMinor = 0) {
   if (p.status !== 'earned' || !p.eligibleAt || !p.amountMinor) return { state: 'pending', reason: 'not_earned' };
@@ -319,8 +340,7 @@ export async function payoutCandidates(
   const window = payoutWindow(cycle.timezone, cycle, runDate);
   const remainders = mode === 'withResiduals'
     ? await residualCandidates(tx, scope, account, clock, window.cutoffAt) : undefined;
-  const { payables, holds, adjustments } = await sources(tx, scope, ids, now, window.cutoffAt);
-  const captures = await payoutCaptures(tx, scope, ids, account);
+  const { payables, holds, adjustments, captures } = await allocationSources(tx, scope, ids, now, window.cutoffAt, account);
   const all = payables.map(p => {
     const matches = captures.filter(c => c.orderId === p.orderId);
     const blocked = matches.some(c => c.blocked) || (account !== null && matches.length !== 1);
@@ -418,7 +438,7 @@ export async function payoutCandidates(
       return !line.holds.length && !line.exception && (a.amountMinor < 0 || a.createdAt < window.cutoffAt);
     }
     // Never silently omit a debit or seal an allocation with unmatched evidence.
-    if (a.amountMinor < 0 || a.reason === orderChangeReason ||
+    if (a.amountMinor < 0 || a.reason === orderChangeReason || a.reason === 'order_change_reversed' ||
         (account !== null && (!line || line.state === 'available'))) reviewAdjustments.push(a);
     return false;
   });

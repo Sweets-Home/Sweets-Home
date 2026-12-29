@@ -5,6 +5,7 @@ import { withTx, type Tx } from '../../src/db/pool';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
 import { sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import * as ledger from '../../src/modules/ledger/journals';
+import * as postings from '../../src/modules/ledger/postings';
 import { inspectPayout, inspectSubscriptionPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
 import { verifyDispatchEvidence } from '../../src/modules/ledger/payouts/subscription-cycle';
 import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
@@ -12,11 +13,12 @@ import { subscriptionOfferCommand } from '../../src/modules/markets/subscription
 import { subscriptionQuote } from '../../src/modules/markets/subscription-quotes';
 import * as invoices from '../../src/modules/orders/invoices';
 import { lockOrder } from '../../src/modules/orders/repo';
+import { effectiveProcessingFee } from '../../src/modules/payments/fees';
 import {
   acceptSubscriptionQuote, collectRenewalEarnings, confirmSubscriptionFunding, enrollSubscription,
   materializeRenewal, previewSubscriptionFunding,
 } from '../../src/modules/payments/subscriptions';
-import { api, drain, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
+import { api, drain, getOrderAs, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
@@ -86,15 +88,20 @@ async function earn(order: Awaited<ReturnType<typeof sale>>) {
 }
 
 // Only the sandbox worker may activate the paid change and post its split.
-async function discount(orderId: string) {
+async function changePrice(orderId: string, deltaMinor: number) {
   const base = '/v1/orders/' + orderId;
   const { body: { changeId } } = await api(sb, buyer1, 'POST', base + '/changes', { expectedVersion: 1, note: 'Synthetic' });
-  const { body: { revisionId, version } } = await api(sb, makerA, 'POST', base + '/revisions', { expectedVersion: 1, changeId, deltaMinor: -300 });
+  const { body: { revisionId, version } } = await api(sb, makerA, 'POST', base + '/revisions', { expectedVersion: 1, changeId, deltaMinor });
   for (const actor of [buyer1, makerA]) {
     expect((await api(sb, actor, 'POST', base + '/revisions/' + revisionId + '/votes',
       { expectedVersion: version, decision: 'approve' })).status).toBe(200);
   }
   await drain(sb);
+  return revisionId;
+}
+
+async function discount(orderId: string) {
+  const revisionId = await changePrice(orderId, -300);
   await tx(async c => {
     await lockOrder(c, orderId);
     const { rows: [revision] } = await c.query(`SELECT r.state,s.state AS settlement FROM order_revisions r
@@ -129,6 +136,171 @@ async function discount(orderId: string) {
     ]);
   });
 }
+
+async function cancelChangedSale(deltaMinor: number) {
+  const order = await sale();
+  const { orderId } = order;
+  sb.clock.advance(1);
+  const revisionId = await changePrice(orderId, deltaMinor);
+  expect((await sb.deps.pool.query('SELECT state FROM order_revisions WHERE id=$1', [revisionId])).rows)
+    .toEqual([{ state: 'activated' }]);
+  sb.clock.advance(1);
+  const { body: { version } } = await getOrderAs(sb, makerA, orderId);
+  expect(await api(sb, makerA, 'POST', '/v1/orders/' + orderId + '/maker-cancel',
+    { reason: 'Synthetic', disposition: 'waste', expectedVersion: version }))
+    .toMatchObject({ status: 200, body: { status: 'canceled', cancelReason: 'maker_canceled' } });
+  await drain(sb);
+  return order;
+}
+
+describe('P06-12U · maker cancellations after a paid price change', () => {
+  beforeEach(async () => {
+    ({ sb } = await freshWorld({ clockIso: jan }));
+    sb.fake.feeBps = 0;
+    sb.fake.feeFixedMinor = 0;
+    await setupPayment(sb, buyer1);
+  });
+  afterEach(async () => { await sb.app.close(); });
+
+  it.each([300, -300])('keeps the %i change and reversal in history while other sales fund renewal and payout', async delta => {
+    const issue = await enroll();
+    const first = await earn(await sale());
+    const second = await earn(await sale());
+    const whole = await earn(await sale());
+    const { orderId } = await cancelChangedSale(delta);
+    const db = sb.deps.pool;
+    const paid = await db.query(`SELECT a.amount_minor, a.fee_minor, sum(r.amount_minor)::int AS returned
+      FROM payment_attempts a JOIN refund_reservations r ON r.payment_attempt_id=a.id
+      JOIN refunds f ON f.reservation_id=r.id AND f.status='settled' AND f.settled_at=r.settled_at
+      WHERE a.seller_order_id=$1 GROUP BY a.id ORDER BY a.attempt_no`, [orderId]);
+    expect(paid.rows).toEqual((delta > 0 ? [1908, 300] : [1908]).map(n => ({ amount_minor: n, fee_minor: 0, returned: n })));
+    const collect = await issue();
+    expect(await schedule()).toBeNull();
+    const receipt = await collect();
+    expect(receipt).toMatchObject({ status: 'settled', eligibleMinor: 4536, remainingMinor: 2537,
+      portions: [{ payableId: first, amountMinor: 1512 }, { payableId: second, amountMinor: 487 }] });
+    expect(await collect()).toEqual(receipt);
+    const maker = MakerPayouts.parse((await api(sb, makerA, 'GET', '/v1/maker/payouts')).body);
+    const finance = FinancePayouts.parse((await api(sb, founderA, 'GET', `/v1/ops/markets/${marketId}/makers/${makerId}/payouts`)).body);
+    const change = Math.sign(delta) * 238;
+    for (const page of [maker, finance]) {
+      expect(page).toMatchObject({ availableMinor: 1512, scheduleReason: null, adjustments: [
+        { orderId, amountMinor: change, reason: 'order_change', batchId: null, includedInPreview: false },
+        { orderId, amountMinor: -change, reason: 'order_change_reversed', batchId: null },
+      ] });
+      expect(page.lines).toContainEqual(expect.objectContaining({ orderId, amountMinor: 0, state: 'reversed' }));
+    }
+    expect(await tx(c => inspectSubscriptionPayout(c, scope, runDate, () => sb.clock.now(), sb.fake.account)))
+      .toMatchObject({ availableMinor: 2537, adjustments: [], requiresReview: false });
+    const batch = await schedule();
+    expect(batch).toMatchObject({ netMinor: 1512, offsetMinor: 0 });
+    expect(await schedule()).toEqual(batch);
+    expect((await db.query('SELECT payable_id,adjustment_id FROM payout_items')).rows).toEqual([{ payable_id: whole, adjustment_id: null }]);
+    expect(await proof()).toMatchObject({ eligibleMinor: 1025, portions: [{ payableId: second, amountMinor: 1025 }] });
+    expect((await db.query('SELECT 1 FROM payout_execution_commands')).rows).toEqual([]);
+  });
+
+  it('requires the same account, complete settlement, no debt and no active hold or dispute', async () => {
+    await tx(c => recordPayoutCycle(c, scope, { version: 'basic1', plan: 'basic', cadence: 'fortnightly', anchor: runDate,
+      effectiveAt: new Date(jan), cutoffDaysBefore: 1, cutoffTime: '00:00', runTime: '09:00', minimumMinor: 1 }));
+    await earn(await sale());
+    const { orderId, payableId } = await cancelChangedSale(300);
+    sb.clock.set(feb);
+    await tx(async c => {
+      const inspect = (account: string) => inspectPayout(c, scope, runDate, () => sb.clock.now(), account);
+      const review = async (account = sb.fake.account) => {
+        expect(await subscriptionResiduals(c, scope, sb.clock, account)).toBeNull();
+        expect(await inspect(account)).toMatchObject({ requiresReview: true });
+      };
+      await review('other_fake_account');
+      for (const mismatch of [
+        "UPDATE payment_attempts SET fee_minor=NULL WHERE seller_order_id=$1 AND revision_settlement_id IS NOT NULL",
+        "UPDATE revision_settlements SET evidence='{}' WHERE seller_order_id=$1",
+        "UPDATE seller_orders SET cancel_reason='customer_canceled' WHERE id=$1",
+        `INSERT INTO maker_adjustments(adjustment_key,maker_id,seller_order_id,currency,amount_minor,reason,created_at)
+          SELECT 'other_debit',maker_id,id,currency,-1,'unrelated',terminal_at FROM seller_orders WHERE id=$1`,
+        `INSERT INTO payout_recovery_events(event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof)
+          SELECT 'test-dispute',a.id,o.id,o.currency,o.customer_id,o.terminal_at,
+            jsonb_build_object('id','test-dispute','kind','dispute','actor',o.customer_id,'disputeRef','test'), '{}'
+          FROM payment_attempts a JOIN seller_orders o ON o.id=a.seller_order_id
+          WHERE o.id=$1 AND a.revision_settlement_id IS NOT NULL`,
+      ]) {
+        await c.query('SAVEPOINT mismatch');
+        expect((await c.query(mismatch, [orderId])).rowCount).toBe(1);
+        await review();
+        await c.query('ROLLBACK TO SAVEPOINT mismatch');
+      }
+      const holdRef = randomUUID();
+      await recordPayoutSignal(c, scope, { kind: 'hold', payableId, reference: holdRef, reason: 'review', observedAt: sb.clock.now() });
+      await review();
+      await recordPayoutSignal(c, scope, { kind: 'release', reference: randomUUID(), holdRef, reason: 'cleared', observedAt: sb.clock.now() });
+      expect(await subscriptionResiduals(c, scope, sb.clock, sb.fake.account)).toMatchObject({ eligibleMinor: 1512 });
+      expect(await inspect(sb.fake.account)).toMatchObject({ availableMinor: 1512, requiresReview: false, adjustments: [] });
+      // A bad correction on one charge must not disappear against the other
+      // charge, even when the whole order still balances to zero.
+      await c.query('SAVEPOINT corrections');
+      const { rows: [run] } = await c.query(`INSERT INTO reconciliation_runs(provider,provider_account,environment,
+        market_id,local_date,time_zone,range_from,range_to,started_by,started_at)
+        VALUES('fake',$1,'test',$2,'2027-01-01','UTC',$3,$4,$5,$4) RETURNING id`, [sb.fake.account, marketId, jan, feb, founderA]);
+      const { rows: attempts } = await c.query<{ id: string; feeMinor: number }>(
+        'SELECT id,fee_minor AS "feeMinor" FROM payment_attempts WHERE seller_order_id=$1 ORDER BY attempt_no', [orderId]);
+      expect(attempts).toHaveLength(2);
+      for (const [index, attempt] of attempts.entries()) {
+        const amountMinor = index === 0 ? 1 : -1;
+        const { journalId } = await ledger.postJournal(c, { economicEventKey: randomUUID(), kind: 'reconciliation_correction',
+          sellerOrderId: orderId, currency: 'USD', now: sb.clock.now(), postings: [
+            { account: ACCOUNTS.processingExpense, amountMinor }, { account: ACCOUNTS.processorClearing, amountMinor: -amountMinor },
+          ] });
+        await c.query(`INSERT INTO reconciliation_exceptions(exception_key,first_run_id,last_seen_run_id,kind,market_id,
+          provider,provider_account,environment,currency,provider_object_id,movement_kind,seller_order_id,payment_attempt_id,
+          status,correction_journal_id,opened_at) SELECT $1,$2,$2,'net_mismatch',$3,provider,provider_account,environment,
+          currency,provider_object_id,'charge',seller_order_id,id,'explained',$4,$5 FROM payment_attempts WHERE id=$6`,
+        [randomUUID(), run.id, marketId, journalId, feb, attempt.id]);
+        expect(await effectiveProcessingFee(c, attempt)).toBe(amountMinor);
+      }
+      await review();
+      await c.query('ROLLBACK TO SAVEPOINT corrections');
+    });
+    expect(await schedule()).toMatchObject({ netMinor: 1512 });
+  });
+
+  it.each(['unreported fee', 'processor debt', 'first refund pending', 'second refund pending',
+    'missing reversal', 'short refund posting'] as const)(
+    'keeps %s in review', async fault => {
+      const issue = await enroll();
+      await earn(await sale());
+      if (fault === 'unreported fee') sb.fake.deferFees = true;
+      if (fault === 'processor debt') {
+        sb.fake.feeBps = 290;
+        sb.fake.feeFixedMinor = 30;
+      }
+      if (fault === 'first refund pending') sb.fake.scriptRefunds('pending', 'succeed');
+      if (fault === 'second refund pending') sb.fake.scriptRefunds('succeed', 'pending');
+      if (fault === 'missing reversal') vi.spyOn(postings, 'postMakerCancelChanges').mockResolvedValue(undefined);
+      if (fault === 'short refund posting') {
+        const post = ledger.postJournal;
+        vi.spyOn(ledger, 'postJournal').mockImplementation((c, input) => {
+          if (input.kind !== 'refund_settled' || !input.postings.some(p => p.amountMinor === 300)) return post(c, input);
+          return post(c, { ...input, postings: input.postings.map(p => ({ ...p, amountMinor: Math.sign(p.amountMinor) * 299 })) });
+        });
+      }
+      const { orderId } = await cancelChangedSale(300).finally(() => vi.restoreAllMocks());
+      if (fault === 'processor debt') {
+        expect((await sb.deps.pool.query(`SELECT amount_minor FROM maker_adjustments
+          WHERE seller_order_id=$1 AND reason='unrecovered_processor_cost'`, [orderId])).rows).toEqual([{ amount_minor: -85 }]);
+      }
+      if (fault.endsWith('pending')) {
+        expect((await sb.deps.pool.query('SELECT id FROM refund_reservations WHERE seller_order_id=$1 AND settled_at IS NULL',
+          [orderId])).rowCount).toBe(1);
+      }
+      const collect = await issue();
+      expect(await proof()).toBeNull();
+      expect(await collect()).toMatchObject({ status: 'review' });
+      expect(await schedule()).toBeNull();
+      expect((await sb.deps.pool.query('SELECT 1 FROM subscription_allocations')).rows).toEqual([]);
+    },
+  );
+});
 
 describe('P06-12O · a paid discount before handover', () => {
   beforeEach(async () => {
