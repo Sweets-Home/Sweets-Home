@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T12:50:17.095Z",
+  "updatedAt": "2026-12-29T12:55:35.645Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -94,29 +94,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T12:48:46.430Z",
       "task": "P0 verify #331 #332 main, commission fresh independent QA and remaining P06-12, no activation or merge.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
-      "id": "reem-p06-12wx-29h-01a2bad0",
-      "ownerToken": "reem-p06-12wx-29h-01a2bad0-owner",
-      "ticketId": "P06-12WX-QA29H",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12WX-QA29H",
-      "employeeId": "reem",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/reem29h",
-      "parentReservationId": "atlas-p06-verify29h-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12wx-29h/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T12:49:31.402Z",
-      "task": "P0 D5 fresh independent financial QA on current main 55f4891faed00646386cc94c9e21dd983c0ec758 and exact heads #331 f7da988df233d44df413294905cac390d65cd454 #332 1ff15a2acff4bdd486ea7d2362f593bff65b4c31. Check both PRs and integration against actual 042/045, dispute timings and recovery, no double use. Isolated PG16 synthetic only. Report regressions, remedies and blockers to Atlas. No edits or activation.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -33184,6 +33161,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Clean Atlas surrender. Await founder rule 6 for #332, founder reviews and integration of #331 and #332.",
       "releaseEvidence": "Main 55f4891faed00646386cc94c9e21dd983c0ec758 #328-330 matches verified tree, all main CI passed. #331 f7da988df233d44df413294905cac390d65cd454 signed change proof and replay, approved by Abdulrahman Ibrahim, QA 23 and CI 2 passed. #332 1ff15a2acff4bdd486ea7d2362f593bff65b4c31 fake dispute importer, timing fixes accepted QA 33 and CI 2 passed. Both ready for review. Combined 5cd0cfb0bbf869e6c81c88e436934c46ac2633fd API tsc and 489/489, independent 12 E2 E7 F9 and 5 observations. Keep 045 tied or earlier disputes in review, tied pages 409. Recheck current pair after each founder merge, finish P06-12 dispatch and integrated acceptance before P06-13. No partial sends, launch or acceptance."
+    },
+    {
+      "id": "reem-p06-12wx-29h-01a2bad0",
+      "ownerToken": "reem-p06-12wx-29h-01a2bad0-owner",
+      "ticketId": "P06-12WX-QA29H",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12WX-QA29H",
+      "employeeId": "reem",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/reem29h",
+      "parentReservationId": "atlas-p06-verify29h-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12wx-29h/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T12:49:31.402Z",
+      "task": "P0 D5 fresh independent financial QA on current main 55f4891faed00646386cc94c9e21dd983c0ec758 and exact heads #331 f7da988df233d44df413294905cac390d65cd454 #332 1ff15a2acff4bdd486ea7d2362f593bff65b4c31. Check both PRs and integration against actual 042/045, dispute timings and recovery, no double use. Isolated PG16 synthetic only. Report regressions, remedies and blockers to Atlas. No edits or activation.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T12:55:35.645Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Reem explicitly surrendered after independent review.",
+      "releaseEvidence": "f7da988df233d44df413294905cac390d65cd454 1ff15a2acff4bdd486ea7d2362f593bff65b4c31 vs 55f4891faed00646386cc94c9e21dd983c0ec758 tree 5cd0cfb0bbf869e6c81c88e436934c46ac2633fd ACCEPT. 29 PG16 plus 9 new probes. Tied dispute remains 409 under 045."
     }
   ],
   "ticketOwners": {
