@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T03:55:58.279Z",
+  "updatedAt": "2026-12-29T03:58:00.600Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -102,27 +102,25 @@
       "evidence": "Rechecks head d58958f4a58326981fc3e5c23acded35b367f1ac on base 40cfffc7b4828efe5e1d4126f5a4998e14598ad5"
     },
     {
-      "id": "noor-p06-12n-29a-01a2bad0",
-      "ownerToken": "noor-p06-12n-29a-01a2bad0-owner",
-      "ticketId": "P06-12N",
+      "id": "lina-p06-12n-29a-01a2bad0",
+      "ownerToken": "lina-p06-12n-29a-01a2bad0-owner",
+      "ticketId": "P06-12N-QA29A",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12N",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor29a",
+      "branch": "codex/P06-12N-QA29A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify29b-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/subscription-earnings/evidence.ts",
-        "apps/api/test/plan06/earnings.test.ts",
-        "docs/delivery/handoffs/P06-12N.md"
+        "docs/delivery/qa/p06-12n-29a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T03:49:52.740Z",
-      "task": "CX-3 P0 D5. Independent QA on merged #319 identified a review_at mismatch. Test first in synthetic PG16 and align existing shared allocation evidence with statement null review date requirement. Preserve valid release behavior, ordinary holds, receipt integrity and no new sends. API tsc, relevant regression suites, handoff. Independent Lina QA, rule 6 and founder merge. No #320 files or Plan 03 changes.",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T03:58:00.600Z",
+      "task": "P0 independent QA 69a5cf3d1d759b922adce42e85561d29db3a5a0f on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5. Recheck 12N shared hold validation at original and released state, real writer, ordinary evidence and no send. Verify isolated fake PG16 suite, tsc, diff. Independent acceptance to Atlas, rule 6, CI and founder merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -31521,6 +31519,41 @@
       "releasedAt": "2026-12-29T03:55:58.279Z",
       "releaseReason": "Recheck finished: ACCEPT",
       "releaseEvidence": "PR none yet head d58958f4a58326981fc3e5c23acded35b367f1ac: Final report received; earlier findings fixed; one new medium go-live item M5 (subscription payouts wait during a cheaper change)"
+    },
+    {
+      "id": "noor-p06-12n-29a-01a2bad0",
+      "ownerToken": "noor-p06-12n-29a-01a2bad0-owner",
+      "ticketId": "P06-12N",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12N",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor29a",
+      "parentReservationId": "atlas-p06-verify29b-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/subscription-earnings/evidence.ts",
+        "apps/api/test/plan06/earnings.test.ts",
+        "docs/delivery/handoffs/P06-12N.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T03:49:52.740Z",
+      "task": "CX-3 P0 D5. Independent QA on merged #319 identified a review_at mismatch. Test first in synthetic PG16 and align existing shared allocation evidence with statement null review date requirement. Preserve valid release behavior, ordinary holds, receipt integrity and no new sends. API tsc, relevant regression suites, handoff. Independent Lina QA, rule 6 and founder merge. No #320 files or Plan 03 changes.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "submission": {
+        "sessionId": "/root/noor29a",
+        "sourceCommit": "69a5cf3d1d759b922adce42e85561d29db3a5a0f",
+        "observedAt": "2026-12-29T03:58:00.600Z",
+        "branch": "codex/P06-12N"
+      },
+      "releasedAt": "2026-12-29T03:58:00.600Z",
+      "releaseKind": "submitted",
+      "releaseReason": "noor submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
+      "releaseEvidence": "69a5cf3d1d759b922adce42e85561d29db3a5a0f on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 /root/noor29a validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -33450,7 +33483,7 @@
       "ownerToken": "noor-p06-12n-29a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12N",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
