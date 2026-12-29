@@ -949,6 +949,67 @@ describe('P06-12T · frozen subscription price changes',()=>{
     expect(await query("SELECT 1 FROM journals WHERE kind='payout_paid'")).toHaveLength(1);
   });
 
+  it.each([300,-300])('requires the original charge to resolve at confirmation for %i',async delta=>{
+    const item=await changedSale(delta);
+    const batch=await reserve([item]);
+    await withTx(db,async tx=>{
+      const results=[];
+      for (const time of ['NULL',"b.scheduled_at+interval '1 second'","o.confirmed_at-interval '1 millisecond'"]) {
+        await tx.query('SAVEPOINT timing');
+        expect((await tx.query(`UPDATE payment_attempts a SET resolved_at=${time}
+          FROM seller_orders o,payout_batches b WHERE a.seller_order_id=o.id AND o.id=$1
+            AND a.revision_settlement_id IS NULL AND b.id=$2`,[item.order,batch.batchId])).rowCount).toBe(1);
+        results.push(await changeVerified(tx,batch));
+        await tx.query('ROLLBACK TO SAVEPOINT timing');
+      }
+      expect(results).toEqual([false,false,false]);
+      expect(await changeVerified(tx,batch)).toBe(true);
+    });
+  });
+
+  it.each(['empty','complete'])('does not substitute a second %s original capture for a disputed sale',async kind=>{
+    const item=await changedSale(300);
+    const batch=await reserve([item]);
+    await withTx(db,async tx=>{
+      const id=randomUUID();
+      const event={kind:'dispute',id,actor:founderA,disputeRef:randomUUID(),amountMinor:1};
+      const {rows:[original]}=await tx.query(`INSERT INTO payout_recovery_events
+        (event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof)
+        SELECT $2,id,seller_order_id,currency,$3,$4,$5,'{}' FROM payment_attempts
+        WHERE seller_order_id=$1 AND revision_settlement_id IS NULL RETURNING payment_attempt_id`,
+      [item.order,id,founderA,clock.now(),event]);
+      expect(await changeVerified(tx,batch)).toBe(false);
+      const ref='fake_duplicate_'+randomUUID();
+      const {rows:[extra]}=await tx.query(`INSERT INTO payment_attempts
+        (seller_order_id,attempt_no,operation_key,provider,provider_account,environment,provider_object_id,
+         customer_ref,payment_method_ref,amount_minor,currency,status,created_at,dispatched_at,resolved_at,updated_at)
+        SELECT seller_order_id,attempt_no+100,$2,provider,provider_account,environment,$3,customer_ref,
+          payment_method_ref,amount_minor,currency,status,created_at,dispatched_at,resolved_at,updated_at
+        FROM payment_attempts WHERE id=$1 RETURNING id,resolved_at`,[original.payment_attempt_id,randomUUID(),ref]);
+      const {rows}=await tx.query(`SELECT p.account,p.owner_id AS "ownerId",p.amount_minor AS "amountMinor"
+        FROM journals j JOIN postings p ON p.journal_id=j.id WHERE j.economic_event_key=$1`,
+      ['capture:'+original.payment_attempt_id]);
+      expect(rows.length).toBeGreaterThan(1);
+      await ledger.postJournal(tx,{economicEventKey:'capture:'+extra.id,kind:'capture',sellerOrderId:item.order,
+        currency:scope.currency,providerRef:ref,now:extra.resolved_at,postings:kind==='empty'?[]:rows});
+      await tx.query('SET CONSTRAINTS ALL IMMEDIATE');
+      expect(await changeVerified(tx,batch)).toBe(false);
+    });
+  });
+
+  it('requires the original capture split even with the right maker amount',async()=>{
+    const write=ledger.postJournal;
+    const writer=vi.spyOn(ledger,'postJournal').mockImplementation((tx,input)=>input.kind!=='capture'
+      ? write(tx,input) : write(tx,{...input,postings:input.postings.map(p=>
+        p.account===ledger.ACCOUNTS.processorClearing?{...p,ownerId:makerId}:p)}));
+    let item;
+    try {item=await changedSale(-300);}
+    finally {writer.mockRestore();}
+    const batch=await reserve([item]);
+    await expect(withTx(db,tx=>settle(tx,batch))).rejects.toThrow('unverified subscription payout correction');
+    expect(await query('SELECT 1 FROM payout_settlements')).toEqual([]);
+  });
+
   it.each([300,-300])('rejects an omitted adjustment for %i',async delta=>{
     const item=await changedSale(delta);
     const batch=await reserve([{...item,adjustment:undefined}]);

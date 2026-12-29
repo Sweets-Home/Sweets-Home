@@ -4,7 +4,9 @@ SET LOCAL lock_timeout = '5s';
 
 -- Cash only. The money behind a revision must be the linked top-up or
 -- the settled refund of this order's original charge on the same account.
-CREATE FUNCTION subscription_change_funded(s revision_settlements, acct text, sealed_at timestamptz)
+CREATE FUNCTION subscription_change_funded(
+  s revision_settlements, acct text, sealed_at timestamptz, sale payout_items
+)
 RETURNS boolean LANGUAGE sql STABLE AS $$
   SELECT EXISTS (
     SELECT FROM seller_orders o
@@ -16,11 +18,34 @@ RETURNS boolean LANGUAGE sql STABLE AS $$
       AND customer.customer_ref=original.customer_ref
     JOIN journals capture ON capture.economic_event_key='capture:'||original.id AND capture.kind='capture'
       AND capture.seller_order_id=o.id AND capture.currency=o.currency AND capture.provider_ref=original.provider_object_id
-      AND capture.posted_at<=o.confirmed_at
+      AND capture.posted_at=o.confirmed_at AND original.resolved_at=o.confirmed_at
+      AND original.dispatched_at BETWEEN original.created_at AND original.resolved_at
+      AND btrim(original.provider_object_id)<>''
     JOIN revision_settlement_links link ON link.settlement_id=s.id AND link.created_at BETWEEN s.created_at AND s.settled_at
     JOIN journals money ON money.id=s.journal_id AND money.seller_order_id=o.id AND money.currency=o.currency
     WHERE o.id=s.seller_order_id AND s.state='succeeded' AND s.settled_at<=sealed_at
       AND (s.provider,s.environment,s.provider_account)=('fake','test',acct) AND btrim(s.provider_ref)<>''
+      -- A top-up or late capture to return is not the original sale. Exactly
+      -- one capture journal must establish that sale, even before settlement.
+      AND NOT EXISTS (SELECT FROM journals other WHERE other.seller_order_id=o.id
+        AND other.kind='capture' AND other.id<>capture.id)
+      AND NOT EXISTS (
+        SELECT FROM payout_settlement_lines l JOIN payout_recovery_events e ON e.event_id=l.event_id
+        WHERE l.batch_id=sale.batch_id AND l.payable_id=sale.payable_id
+          AND e.payment_attempt_id IS DISTINCT FROM original.id)
+      -- Mirror postCaptureJournal on the cash path. The ledger omits zeros.
+      AND capture.posting_count=num_nonnulls(nullif(o.total_minor,0),nullif(o.maker_payable_minor,0),
+        nullif(o.commission_minor,0),nullif(o.service_fee_minor,0),nullif(o.tax_minor,0))
+      AND NOT EXISTS (
+        SELECT line.* FROM (VALUES
+          ('asset:processor_clearing',NULL::uuid,o.total_minor::bigint),
+          ('liability:maker_payable',o.maker_id,-o.maker_payable_minor::bigint),
+          ('revenue:commission',NULL,-o.commission_minor::bigint),
+          ('revenue:service_fee',NULL,-o.service_fee_minor::bigint),
+          ('liability:tax_payable',NULL,-o.tax_minor::bigint)
+        ) line(account,owner,amount) WHERE line.amount<>0
+        EXCEPT ALL SELECT p.account,p.owner_id,p.amount_minor FROM postings p
+          WHERE p.journal_id=capture.id AND p.currency=o.currency)
       AND money.posting_count=2
       -- Leave ambiguous or disputed funding for review. New facts after the
       -- freeze belong to recovery and cannot alter this sealed allocation.
@@ -125,7 +150,7 @@ CREATE FUNCTION subscription_order_change_matches(
           ('revenue:service_fee',NULL,-d.fee),('liability:tax_payable',NULL,-d.tax)) line(account,owner,amount)
         WHERE line.amount<>0
         EXCEPT SELECT t.account,t.owner_id,t.amount_minor FROM postings t WHERE t.journal_id=j.id)
-      AND subscription_change_funded(s,acct,b.scheduled_at)
+      AND subscription_change_funded(s,acct,b.scheduled_at,sale)
       AND 0=(SELECT coalesce(sum(t.amount_minor),0) FROM journals c JOIN postings t ON t.journal_id=c.id
         WHERE c.seller_order_id=o.id AND t.account='liability:revision_unapplied' AND c.posted_at<=b.scheduled_at
           AND (c.economic_event_key IN ('revision:'||v.id,'revision-dropped:'||v.id,a.adjustment_key)
