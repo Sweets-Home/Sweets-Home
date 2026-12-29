@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T23:09:22.136Z",
+  "updatedAt": "2026-12-29T23:23:01.729Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -60,28 +60,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T18:47:26.277Z",
       "evidence": "Continues maya-p03-12-my8z4py5 in the same session and branch; adds maker-queue.test.ts"
-    },
-    {
-      "id": "lina-p03-12a-qa-1-my98501a",
-      "ownerToken": "lina-p03-12a-qa-1-my98501a",
-      "ticketId": "P03-12A-QA-1",
-      "branch": "cl1/P03-12A-QA-1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA of P03-12A at exact head and base",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-12a-qa-1/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-29T21:34:49.845Z",
-      "evidence": "Independent review of cx3/P03-12-cancellation head e4b3a20f on main b3b19db9"
     }
   ],
   "releases": [
@@ -34085,6 +34063,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas clean surrender after P06-12 integrated QA and P06-13 publication. Founder actions pending.",
       "releaseEvidence": "09e556451307881efef9417ca0da7582c7909f79 #335 CI 52620136757 passed, tsc and 370+200 tests, independent Dana 51 E2 backend E7 PASS. #336 f03d85a17ca39ddc68458896da03a0ebea7af7ae ready, Lina 7+4 ACCEPT, 267 plus 2 and tsc, CI 52624832708 and 52624775028 passed. Rule 6 requested, GitHub review and founder merge pending. Re-admit for integrated E8 then P06-14 with registry owner. No activation."
+    },
+    {
+      "id": "lina-p03-12a-qa-1-my98501a",
+      "ownerToken": "lina-p03-12a-qa-1-my98501a",
+      "ticketId": "P03-12A-QA-1",
+      "branch": "cl1/P03-12A-QA-1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-12A at exact head and base",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-12a-qa-1/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T21:34:49.845Z",
+      "evidence": "Independent review of cx3/P03-12-cancellation head e4b3a20f on main b3b19db9",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-29T23:23:01.729Z",
+      "releaseReason": "Independent QA of P03-12A finished; reviewer has nothing running",
+      "releaseEvidence": "PR not opened yet (P03-12A) head e4b3a20fbd52aad17bc3f408dcde0a5e8de5c985: ACCEPT WITH NOTES on base b3b19db9; 37 suites, probes and 17 faults; recheck needed for the new head and base"
     }
   ],
   "ticketOwners": {
