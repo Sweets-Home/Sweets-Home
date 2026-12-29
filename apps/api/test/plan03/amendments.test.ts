@@ -997,7 +997,7 @@ describe('P03-06 amendment approvals', () => {
       await act(orderId);
       expect(await orderRow(orderId)).toMatchObject({ status, total_minor: 2620 });
       expect(await states(orderId)).toEqual(['canceled']);
-      expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: 1 });
+      expect(await slotRow(slotId)).toMatchObject({ held: 0, committed: status === 'canceled' ? 0 : 1 }); // a cancellation frees the agreed work (P03-12)
       await refused(vote(orderId, revision, P.makerA), 409, 'revision_closed');
       await refused(ask(orderId, { expectedVersion: 2 }), 409, 'change_not_available');
       await refused(propose(orderId, { changeId: revision.changeId, expectedVersion: 2, ...two(), deltaMinor: 2120 }), 409, 'change_not_available');
@@ -1048,7 +1048,7 @@ describe('P03-06 amendment approvals', () => {
       await expectStatus(vote(orderId, revision, P.makerA), 200);
       await expectStatus(command(orderId, 'cancel', P.buyer1), 200);
       expect(await states(orderId)).toEqual(['settling']);
-      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 1 });
+      expect(await slotRow(slotId)).toMatchObject({ held: 1, committed: 0 });
     });
 
     it('refuses more work from a maker who may not sell now, and still allows less', async () => {
@@ -1296,13 +1296,14 @@ describe('P03-06 amendment approvals', () => {
       const [approved, after] = await behind(onOrder(a.orderId), [finalVote(a), act(a)]);
       expect([approved.body.state, after.status]).toEqual(['settling', 200]);
       expect(await states(a.orderId)).toEqual(['settling']);
-      expect(await slotRow(a.slotId)).toMatchObject({ held: 1, committed: 1 });
+      const agreedWork = status === 'canceled' ? 0 : 1; // a cancellation frees it (P03-12)
+      expect(await slotRow(a.slotId)).toMatchObject({ held: 1, committed: agreedWork });
       const b = await halfAgreed();
       const [first, late] = await behind(onOrder(b.orderId), [act(b), finalVote(b)]);
       expect([first.status, late.status, late.body.error.code]).toEqual([200, 409, 'revision_closed']);
       expect(await orderRow(b.orderId)).toMatchObject({ status });
       expect(await states(b.orderId)).toEqual(['canceled']);
-      expect(await slotRow(b.slotId)).toMatchObject({ held: 0, committed: 1 });
+      expect(await slotRow(b.slotId)).toMatchObject({ held: 0, committed: agreedWork });
     });
 
     it('a handoff: whichever is first decides', async () => {

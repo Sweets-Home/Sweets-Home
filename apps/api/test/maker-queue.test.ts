@@ -80,13 +80,17 @@ describe('maker queue with owned PostgreSQL', () => {
   }
 
   /** A synthetic maker with no agreement/listing rows can model an ownership or market change. */
-  async function reassignToTestMaker(orderId: string): Promise<string> {
+  async function reassignToTestMaker(orderId: string, { invoiced = false } = {}): Promise<string> {
     const { rows: [maker] } = await sb.deps.pool.query<{ id: string }>(
       `INSERT INTO makers (person_id, market_id, public_name, locality, status, created_at)
        VALUES ($1, $2, 'Synthetic maker', 'Synthetic locality', 'active', $3) RETURNING id`,
       [P.support, SANDBOX_IDS.markets.pilot, sb.clock.now()],
     );
-    await sb.deps.pool.query('UPDATE seller_orders SET maker_id = $2 WHERE id = $1', [orderId, maker.id]);
+    await withTx(sb.deps.pool, async (tx) => {
+      // A cancellation writes the first invoice, which names the maker, so the database refuses this forged change. No route makes one.
+      if (invoiced) await tx.query("SET LOCAL session_replication_role = 'replica'");
+      await tx.query('UPDATE seller_orders SET maker_id = $2 WHERE id = $1', [orderId, maker.id]);
+    });
     return maker.id;
   }
 
@@ -284,7 +288,7 @@ describe('maker queue with owned PostgreSQL', () => {
     expect((await sb.deps.pool.query('SELECT response FROM commands WHERE actor_id = $1 AND idempotency_key = $2',
       [P.makerA, key])).rows[0].response).toEqual(legacy);
     expect(sb.fake.calls.createRefund).toHaveLength(2);
-    await reassignToTestMaker(id);
+    await reassignToTestMaker(id, { invoiced: true });
     expect((await request(key)).status).toBe(404);
   });
 

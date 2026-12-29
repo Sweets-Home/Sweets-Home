@@ -794,10 +794,12 @@ describe('P03-13 door-drop permission and proof', () => {
   });
 
   describe('races for the same order', () => {
-    async function ready() {
+    async function ready(claimed = true) {
       const id = await onTheWay();
-      await expectStatus(forReview(id), 200); // so that a reviewer can also finish it
-      await expectStatus(confirm(id, P.buyer1), 200); // and the maker's own confirmation
+      if (claimed) {
+        await expectStatus(forReview(id), 200); // so that a reviewer can also finish it
+        await expectStatus(confirm(id, P.buyer1), 200); // and the maker's own confirmation
+      }
       const permissionId = await granted(id);
       const mediaId = upload(id);
       const expectedVersion = await version(id);
@@ -821,18 +823,28 @@ describe('P03-13 door-drop permission and proof', () => {
     });
 
     it('gives either a cancellation or a completion, never both', async () => {
-      const one = await ready();
+      // Nobody has claimed the handoff yet. After a claim the customer cannot cancel at all (P03-12, the next test).
+      const one = await ready(false);
+      const cancelNow = (id: string, expectedVersion: number) => call(P.buyer1, 'POST', `/v1/orders/${id}/cancel`, { expectedVersion });
       const seen = await version(one.id);
-      const cancelNow = (id: string) => call(P.buyer1, 'POST', `/v1/orders/${id}/cancel`, { expectedVersion: seen });
-      const [done, refused] = await race(one.id, one.send, () => cancelNow(one.id));
+      const [done, refused] = await race(one.id, one.send, () => cancelNow(one.id, seen));
       expect([done.status, refused.status]).toEqual([200, 409]);
       await expectOneCompletion(one.id, 'door_photo');
-      const two = await ready();
-      const [canceled, late] = await race(two.id, () => call(P.buyer1, 'POST', `/v1/orders/${two.id}/cancel`, { expectedVersion: seen }), two.send);
+      const two = await ready(false);
+      const before = await version(two.id);
+      const [canceled, late] = await race(two.id, () => cancelNow(two.id, before), two.send);
       expect(canceled.status, JSON.stringify(canceled.body)).toBe(200);
       expect(late).toMatchObject({ status: 409, body: { error: { code: 'handoff_not_available', status: 'canceled' } } });
       expect(await rows('SELECT 1 FROM handoffs WHERE seller_order_id = $1', two.id)).toEqual([]);
       expect(await rows('SELECT status FROM payables WHERE seller_order_id = $1', two.id)).toEqual([{ status: 'reversed' }]);
+    });
+
+    it('lets no customer cancel once a side has claimed the handoff, and the photo still completes it', async () => {
+      const claimed = await ready();
+      const refused = await cancel(claimed.id);
+      expect(refused).toMatchObject({ status: 409, body: { error: { code: 'cancel_needs_support', reason: 'handoff_started' } } });
+      await expectStatus(claimed.send(), 200);
+      await expectOneCompletion(claimed.id, 'door_photo');
     });
 
     it('obeys the order in which the revocation and the photo arrive', async () => {
@@ -1125,14 +1137,12 @@ describe('P03-13 door-drop permission and proof', () => {
       await expectStatus(evidence(other, P.support, query(caseId)), 404);
     });
 
-    it.each([
-      ['the customer', cancel],
-      ['the maker', makerCancel],
-    ])('closes the review door when %s cancels the order', async (_name, close) => {
+    it('stays open when the customer tries to cancel, and closes when the maker cancels the order', async () => {
       const listed = async () => (await expectStatus(call(P.support, 'GET', `/v1/ops/handoff-reviews?marketId=${M.pilot}`), 200)).handoffReviews.some((row: Row) => row.sellerOrderId === id);
+      expect((await expectStatus(cancel(id), 409)).error.code).toBe('cancel_needs_support'); // the maker says it was handed over (P03-12)
       await expectStatus(evidence(id), 200);
       expect(await listed()).toBe(true);
-      await expectStatus(close(id), 200);
+      await expectStatus(makerCancel(id), 200);
       expect(await listed()).toBe(false);
       expect((await rows('SELECT status FROM seller_orders WHERE id = $1', id))[0].status).toBe('canceled');
       expect((await expectStatus(evidence(id), 404)).error.code).toBe('order_not_found');
@@ -1272,7 +1282,7 @@ describe('P03-13 door-drop permission and proof', () => {
 
       it.each([
         ['the role is revoked', () => revoke(P.buyer2)],
-        ['the customer cancels', () => expectStatus(cancel(id), 200)],
+        ['the maker cancels', () => expectStatus(makerCancel(id), 200)],
         ['the order is handed over', () => expectStatus(code(id), 200)],
       ])('gives no location when %s', async (_name, change) => {
         await holding(P.buyer2, ['SUP'], async () => {

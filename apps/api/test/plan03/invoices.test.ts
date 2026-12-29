@@ -879,7 +879,8 @@ describe('P03-08 binding agreement and invoices', () => {
       await drain(sb);
       await later(HOUR);
       expect(await states(orderId)).toEqual(['settling']);
-      expect(await rows('SELECT 1 FROM order_invoices WHERE seller_order_id = $1', orderId)).toEqual([]);
+      // None for the change. A cancellation writes the first invoice, which its decision names (P03-12).
+      expect((await invoiceRows(orderId)).map((i) => [i.version, i.revision_id])).toEqual((await orderRow(orderId)).status === 'canceled' ? [[1, null]] : []);
       expect(await recognised(orderId)).toEqual(['price_only']);
       expect(await adjustments(orderId)).toEqual([{ amount_minor: -1512 }]);
       expect(await alerts(revision)).toEqual([reason]);

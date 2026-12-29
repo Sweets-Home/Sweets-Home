@@ -710,6 +710,48 @@ describe('P03-12 cancellation', () => {
       expect(await rows('SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1 AND resolved_at IS NULL', orderId)).toEqual([]);
     });
 
+    describe('about the handoff', () => {
+      const claim = (orderId: string, person: string, how: string) => how === 'confirmation' ? confirmHandoff(orderId, person)
+        : call(person, 'POST', `/v1/orders/${orderId}/handoffs/review-request`, { reason: 'Synthetic question' });
+      async function claimed(person: string, how: string) {
+        const { orderId, from } = await dated();
+        at(from.startsAt);
+        await withTx(db, async (tx) => ensureFirstAttempt(tx, await lockOrder(tx, orderId), { actorId: null, now: sb.clock.now() }));
+        sb.clock.advance(MIN);
+        await expectStatus(claim(orderId, person, how), 200);
+        return orderId;
+      }
+      const HOW = [['confirmation'], ['review request']];
+
+      it.each(HOW)('the maker\'s own %s lets the maker cancel: everything goes back and the open attempt is closed', async (how) => {
+        const orderId = await claimed(P.makerA, how);
+        expect(await attempts(orderId)).toMatchObject([{ result: null }]);
+        expect((await view(orderId, P.makerA)).nextActions).toContain('maker_cancel');
+        await canceled(makerCancel(orderId));
+        expect(await returned(orderId)).toBe(2120);
+        expect(await attempts(orderId)).toMatchObject([{ result: 'failed', reason: 'order_canceled' }]);
+      });
+      it.each(HOW)('the customer\'s %s sends the maker to support', async (how) => {
+        const orderId = await claimed(P.buyer1, how);
+        const before = await kept(orderId);
+        expect(await refused(makerCancel(orderId), 409, 'cancel_needs_support')).toMatchObject({ reason: 'handoff_started', supportAction: 'contact_support' });
+        expect(await kept(orderId)).toEqual(before);
+      });
+      it.each(HOW.flatMap(([how]) => [['maker', how], ['customer', how]]))('the %s\'s %s sends the customer to support', async (side, how) => {
+        const orderId = await claimed(side === 'maker' ? P.makerA : P.buyer1, how);
+        const before = await kept(orderId);
+        expect(await refused(cancel(orderId), 409, 'cancel_needs_support')).toMatchObject({ reason: 'handoff_started', supportAction: 'contact_support' });
+        expect(await kept(orderId)).toEqual(before);
+      });
+      it('only the first review request is recorded, so one by the customer after the maker\'s does not stop the maker', async () => {
+        const orderId = await claimed(P.makerA, 'review request');
+        await expectStatus(claim(orderId, P.buyer1, 'review request'), 200);
+        expect(await rows('SELECT requested_by FROM handoff_review_requests WHERE seller_order_id = $1', orderId)).toEqual([{ requested_by: P.makerA }]);
+        await canceled(makerCancel(orderId));
+        expect(await returned(orderId)).toBe(2120);
+      });
+    });
+
     it('lets the time to refuse end as usual, and gives nothing after it', async () => {
       const { orderId, from } = await dated();
       at(from.startsAt, -HOUR);

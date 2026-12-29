@@ -1057,11 +1057,18 @@ describe('P03-07 revision settlement', () => {
       const snapshot = { ...await sb.fake.retrieveRefund(ref), status: 'succeeded' as const };
       expect(await withTx(db, (tx) => applyRefundSnapshot(tx, { snapshot, now: sb.clock.now() }))).toBe('mismatch');
       expect(await rows('SELECT reason, status FROM payment_reconciliation_exceptions WHERE seller_order_id = $1', orderId)).toEqual([{ reason: 'refund_success_after_failure', status: 'open' }]);
-      await refused(command(orderId, 'maker-cancel', P.makerA, { reason: 'Oven broken', disposition: 'waste' }), 409, 'refund_exceeds_capture');
-      expect(await orderRow(orderId)).toMatchObject({ status: 'confirmed' });
       const [capture] = await rows('SELECT id FROM payment_attempts WHERE seller_order_id = $1', orderId);
       expect(await withTx(db, async (tx) => remainingCash(tx, await lockOrder(tx, orderId), { id: capture.id, amountMinor: 4266 }, 'all'))).toBe(2358);
       expect(await look(orderId, revision)).toMatchObject({ state: 'failed' });
+      // A cancellation returns what is left and no more, and Finance sees the difference (P03-12).
+      const canceled = await expectStatus(command(orderId, 'maker-cancel', P.makerA, { reason: 'Oven broken', disposition: 'waste' }), 200);
+      expect(canceled).toMatchObject({ status: 'canceled', cancellation: { kind: 'maker', refundDueMinor: 2358 } });
+      expect((await rows('SELECT reason, status FROM payment_reconciliation_exceptions WHERE seller_order_id = $1 ORDER BY reason', orderId)))
+        .toEqual([{ reason: 'cancel_refund_limited', status: 'open' }, { reason: 'refund_success_after_failure', status: 'open' }]);
+      await drain(sb);
+      expect(await returned(orderId)).toBe(2358);
+      expect(1908 + await returned(orderId)).toBe(4266); // with the refund the bank paid after all: the whole payment, and not more
+      expect(await rows('SELECT status FROM payment_reconciliation_exceptions WHERE seller_order_id = $1', orderId)).toEqual([{ status: 'open' }, { status: 'open' }]);
     });
 
     it.each([['at once', 'failed'], ['at once', 'succeeded'], ['after a look-up', 'failed'], ['after a look-up', 'succeeded']] as const)('returns a first payment the bank corrected to paid while the second was open (order ends %s, second payment %s)', async (when, answer) => {
