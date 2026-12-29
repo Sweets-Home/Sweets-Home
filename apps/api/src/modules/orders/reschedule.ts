@@ -56,7 +56,7 @@ export async function windowInForce(db: Queryable, order: Pick<OrderRow, 'id' | 
   return { ...window, startsAt, cutoffAt: calendar && slotCutoffAt(calendar, { startsAt }), latestPreparationStart: leadMinutes === null ? null : latestPreparationStart({ leadMinutes }, { startsAt }) };
 }
 
-// ---- the right to cancel for free ----------------------------------------------------------------------------------------
+// ---- what the answers decide ---------------------------------------------------------------------------------------------
 
 /** Ahmed Salah's decision 8 (2026-12-23, approved by Abdulrahman Ibrahim 2026-12-24): accepting a later time ends the right. */
 export const FREE_CANCEL_UNTIL_ACCEPTED = 'free-cancel-until-accepted-v1';
@@ -70,12 +70,18 @@ interface Answer { id: string; proposalId: string; decision: Decision; decidedAt
 /** The refusal that gives the right now, or null. An order keeps the rule of its first proposal. */
 function rightOf(rule: string | null, answers: readonly Answer[]): Answer | null {
   const isRefusal = (answer: Answer) => answer.decision === 'reject';
-  if (rule === FREE_CANCEL_UNTIL_DELIVERY) return answers.find(isRefusal) ?? null;
-  // OPEN QUESTION for Ahmed Salah: a new refusal after an accepted time opens the right again. If he decides that it does not, any
-  // acceptance ends it for good: return null when `lastAccepted` is not -1.
-  const lastAccepted = answers.map((answer) => answer.decision).lastIndexOf('accept');
-  return answers.slice(lastAccepted + 1).find(isRefusal) ?? null;
+  if (rule !== FREE_CANCEL_UNTIL_DELIVERY && hasAccepted(answers)) return null; // for good: a later refusal makes the time final instead
+  return answers.find(isRefusal) ?? null;
 }
+
+const hasAccepted = (answers: readonly Answer[]) => answers.some((answer) => answer.decision === 'accept');
+/**
+ * Ahmed Salah's decision of 2026-12-29: a refusal after an accepted time ends the offers. The accepted time stays, and the maker can offer no
+ * other, under either rule above. An offer that ran out or was replaced has no answer, so it ends nothing.
+ */
+const isFinal = (answers: readonly Answer[]) => hasAccepted(answers.slice(0, answers.map((answer) => answer.decision).lastIndexOf('reject') + 1));
+/** Whether a refusal of the next offer would do that. Both sides are told before they act. */
+const refusalIsFinal = (answers: readonly Answer[]) => hasAccepted(answers) && !isFinal(answers);
 
 async function answersOf(db: Queryable, orderId: string): Promise<Answer[]> {
   return (await db.query<Answer>(
@@ -169,6 +175,7 @@ export async function proposeWindow({ tx, actor, deps }: TxContext, orderId: str
   await assertMovable(tx, order);
   const agreed = await windowInForce(tx, order);
   if (!agreed?.slotId) throw err.conflict('window_not_available', { status: order.status, reason: 'no_agreed_window' });
+  if (isFinal(await answersOf(tx, orderId))) throw err.conflict('window_final', { window: { startsAt: agreed.startsAt, endsAt: agreed.endsAt } });
   await assertNothingSettling(tx, orderId);
   const { start: startsAt, end: endsAt } = input;
   if (+startsAt === +agreed.startsAt && +endsAt === +agreed.endsAt) throw err.invalid('window_unchanged');
@@ -206,7 +213,7 @@ export async function respondToWindow({ tx, actor, deps }: TxContext, orderId: s
   if (!proposal) throw err.notFound('window_proposal_not_found');
   const result = async (current: OrderRow) => {
     const window = await windowInForce(tx, current);
-    return { proposalId, decision, freeCancel: await freeCancelRight(tx, current) !== null, version: current.version,
+    return { proposalId, decision, freeCancel: await freeCancelRight(tx, current) !== null, final: isFinal(await answersOf(tx, orderId)), version: current.version,
       window: window && { proposalId: window.proposalId, startsAt: window.startsAt, endsAt: window.endsAt } };
   };
   if (proposal.decision) {
@@ -227,9 +234,11 @@ export async function respondToWindow({ tx, actor, deps }: TxContext, orderId: s
   else await tx.query('UPDATE order_agreements SET first_refusal_at = $2, version = version + 1, updated_at = $2 WHERE seller_order_id = $1 AND first_refusal_at IS NULL', [orderId, now]);
   const updated = await nextVersion(tx, orderId);
   const kind = decision === 'accept' ? 'order.window_accepted' : 'order.window_refused';
-  await recordAudit(tx, { actorId: actor.personId, action: kind, subjectType: 'seller_order', subjectId: orderId, marketId: order.marketId, after: { proposalId, ...(decision === 'accept' ? { startsAt, endsAt } : {}) }, at: now });
-  await notify(tx, { recipientId: await makerPersonId(tx, order.makerId), eventKey: `${kind}:${proposalId}`, kind, payload: { orderId, proposalId, ...(decision === 'accept' ? { startsAt, endsAt } : {}) }, now });
-  return result(updated);
+  const outcome = await result(updated);
+  const details = decision === 'accept' ? { startsAt, endsAt } : { final: outcome.final };
+  await recordAudit(tx, { actorId: actor.personId, action: kind, subjectType: 'seller_order', subjectId: orderId, marketId: order.marketId, after: { proposalId, ...details }, at: now });
+  await notify(tx, { recipientId: await makerPersonId(tx, order.makerId), eventKey: `${kind}:${proposalId}`, kind, payload: { orderId, proposalId, ...details }, now });
+  return outcome;
 }
 
 /** Locks everything a move touches in one sorted step, and checks that the new window is still offered. Returns the time after the locks. */
@@ -278,11 +287,12 @@ export const handleWindowExpiry: JobHandler = async (job, deps, lease) => {
 
 // ---- reads ---------------------------------------------------------------------------------------------------------------
 
-const openView = ({ proposalId, startsAt, endsAt, expiresAt }: Proposal) => ({ proposalId, startsAt, endsAt, expiresAt });
+const openView = ({ proposalId, startsAt, endsAt, expiresAt }: Proposal, answers: readonly Answer[]) =>
+  ({ proposalId, startsAt, endsAt, expiresAt, refusalIsFinal: refusalIsFinal(answers) });
 async function openProposal(db: Queryable, order: OrderRow, now: Date): Promise<ReturnType<typeof openView> | null> {
   if (order.status !== 'confirmed' || !await revisionsReady(db)) return null;
   const { rows: [newest] } = await db.query<Proposal>(`${PROPOSALS} ORDER BY p.sequence DESC LIMIT 1`, [order.id]);
-  return newest && stateOf(newest, true, now) === 'open' && !await notMovable(db, order) ? openView(newest) : null;
+  return newest && stateOf(newest, true, now) === 'open' && !await notMovable(db, order) ? openView(newest, await answersOf(db, order.id)) : null;
 }
 
 /** For the order screen: the time that waits for an answer, and the right to cancel for free. Each is there only while it holds. */
@@ -291,7 +301,7 @@ export async function rescheduleView(db: Queryable, order: OrderRow, now: Date) 
   return { ...(windowProposal ? { windowProposal } : {}), ...(refusal ? { freeCancel: rightView(refusal) } : {}) };
 }
 
-/** One page of the history. There is no limit on how many times a maker can offer. */
+/** One page of the history. Until a refusal makes a time final, there is no limit on how many times a maker can offer. */
 const PAGE = 20;
 const HistoryQuery = z.strictObject({ before: z.coerce.number().int().min(1).max(2_000_000_000).optional() });
 
@@ -303,6 +313,8 @@ async function listWindows({ tx, actor, now }: TxContext, orderId: string, { bef
   const movable = known && !await notMovable(tx, order);
   const window = await windowInForce(tx, order);
   const shown = rows.slice(0, PAGE).reverse();
+  const answers = known ? await answersOf(tx, orderId) : [];
+  const final = isFinal(answers);
   return {
     orderId, window: window && { proposalId: window.proposalId, startsAt: window.startsAt, endsAt: window.endsAt, zone: window.zone },
     proposals: shown.map((proposal) => ({
@@ -310,7 +322,8 @@ async function listWindows({ tx, actor, now }: TxContext, orderId: string, { bef
       state: stateOf(proposal, movable, now), expiresAt: proposal.expiresAt, createdAt: proposal.createdAt, decidedAt: proposal.decidedAt,
     })),
     older: rows.length > PAGE ? shown[0].sequence : null, open: await openProposal(tx, order, now), freeCancel: rightView(await freeCancelRight(tx, order)),
-    ...(role === 'maker' ? { canPropose: movable && !!window?.slotId && (await openChange(tx, orderId))?.state !== 'settling' } : {}), serverNow: now,
+    final, refusalIsFinal: refusalIsFinal(answers),
+    ...(role === 'maker' ? { canPropose: movable && !final && !!window?.slotId && (await openChange(tx, orderId))?.state !== 'settling' } : {}), serverNow: now,
   };
 }
 
@@ -340,7 +353,7 @@ export async function cancellationSnapshot(tx: Tx, order: OrderRow, now: Date) {
     orderId: order.id, version: order.version, customerId: order.customerId, makerId: order.makerId, status: order.status, confirmedAt: order.confirmedAt,
     // An order that left before departures were recorded has only the time.
     departure: departure ?? (order.dispatchedAt ? { id: null, departedAt: order.dispatchedAt } : null), window: await windowInForce(tx, order),
-    ...agreement, refusalResponseId: refusal?.id ?? null, freeCancel: refusal !== null, settlements, change: await openChange(tx, order.id) ?? null,
+    ...agreement, refusalResponseId: refusal?.id ?? null, freeCancel: refusal !== null, windowFinal: isFinal(await answersOf(tx, order.id)), settlements, change: await openChange(tx, order.id) ?? null,
   };
 }
 

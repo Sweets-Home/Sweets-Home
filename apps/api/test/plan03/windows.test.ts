@@ -255,16 +255,16 @@ describe('P03-11 replacement windows', () => {
       sb.clock.advance(MIN);
       const refusedAt = sb.clock.now();
       expect(await expectStatus(respond(orderId, first.proposalId, 'reject'), 200))
-        .toEqual({ proposalId: first.proposalId, decision: 'reject', freeCancel: true, version: start + 2, window: { proposalId: null, ...span(from) } });
+        .toEqual({ proposalId: first.proposalId, decision: 'reject', freeCancel: true, final: false, version: start + 2, window: { proposalId: null, ...span(from) } });
       expect(await agreement(orderId)).toMatchObject({ first_refusal_at: refusedAt, reschedule_rule_version: UNTIL_ACCEPTED, current_window_id: null, active_invoice_version: 1 });
       expect(await slotRow(from.id)).toMatchObject({ held: 0, committed: 1 });
       expect(await view(orderId)).toMatchObject({ schedule: { slotId: from.id }, freeCancel: { entitled: true, available: false, since: refusedAt.toISOString() } });
       expect((await view(orderId)).windowProposal).toBeUndefined();
-      expect(await notices(orderId, 'order.window_refused')).toEqual([{ recipient_id: P.makerA, payload: { orderId, proposalId: first.proposalId } }]);
+      expect(await notices(orderId, 'order.window_refused')).toEqual([{ recipient_id: P.makerA, payload: { orderId, proposalId: first.proposalId, final: false } }]);
 
       sb.clock.advance(MIN);
       const second = await answered(orderId, two, 'accept');
-      expect(second).toEqual({ proposalId: second.proposalId, decision: 'accept', freeCancel: false, version: start + 4, window: { proposalId: second.proposalId, ...span(two) } });
+      expect(second).toEqual({ proposalId: second.proposalId, decision: 'accept', freeCancel: false, final: false, version: start + 4, window: { proposalId: second.proposalId, ...span(two) } });
       expect(await agreement(orderId)).toMatchObject({ first_refusal_at: refusedAt, current_window_id: second.proposalId });
       expect([await slotRow(from.id), await slotRow(one.id), await slotRow(two.id)]).toMatchObject([{ held: 0, committed: 0 }, { held: 0, committed: 0 }, { held: 0, committed: 1 }]);
       expect((await view(orderId)).freeCancel).toBeUndefined();
@@ -495,22 +495,6 @@ describe('P03-11 replacement windows', () => {
       expect((await agreement(orderId)).first_refusal_at.toISOString()).toBe(since);
     });
 
-    // OPEN QUESTION for Ahmed (Q2). This case and `rightOf` in reschedule.ts are all that change if he answers otherwise.
-    it('Q2: opens again when the customer refuses another time after an accepted one', async () => {
-      const { orderId } = await dated();
-      const firstRefusal = sb.clock.now();
-      await answered(orderId, await newPlace(), 'reject');
-      sb.clock.advance(HOUR);
-      const moved = await answered(orderId, await newPlace(), 'accept');
-      expect(moved.freeCancel).toBe(false);
-      sb.clock.advance(HOUR);
-      const since = sb.clock.now().toISOString();
-      const again = await answered(orderId, await newPlace(), 'reject');
-      expect(again).toMatchObject({ freeCancel: true, window: { proposalId: moved.proposalId } });
-      expect((await history(orderId)).freeCancel).toEqual({ entitled: true, available: false, since });
-      expect((await agreement(orderId)).first_refusal_at).toEqual(firstRefusal);
-    });
-
     it('stays until delivery under the other rule, whatever the customer accepts later', async () => {
       sb.deps.rescheduleRule = () => UNTIL_DELIVERY;
       const { orderId } = await dated();
@@ -573,6 +557,118 @@ describe('P03-11 replacement windows', () => {
       await answered(orderId, await newPlace(), 'reject');
       await refused(cancel(orderId), 409, 'free_cancel_pending');
     });
+  });
+
+  // Ahmed Salah's decision of 2026-12-29: whoever refuses a time after an accepted one keeps the accepted one, and nobody can move it again.
+  describe('a refusal after an accepted time', () => {
+    /** An order that moved once, and then a refusal of another time. */
+    async function closed(over: Row = {}) {
+      const { orderId } = await dated(over);
+      const to = await newPlace();
+      const moved = await answered(orderId, to, 'accept');
+      return { orderId, to, moved, last: await answered(orderId, await newPlace(), 'reject') };
+    }
+
+    it('makes the accepted time final and gives no right to cancel for free', async () => {
+      const { orderId } = await dated();
+      const [to, other, third] = [await newPlace(), await newPlace(), await newPlace()];
+      expect(await history(orderId, P.makerA)).toMatchObject({ final: false, refusalIsFinal: false, canPropose: true });
+      await answered(orderId, await newPlace(), 'reject'); // before any acceptance: the right, and no end to the offers
+      expect(await history(orderId, P.makerA)).toMatchObject({ final: false, refusalIsFinal: false, canPropose: true, freeCancel: { entitled: true } });
+      const moved = await answered(orderId, to, 'accept');
+      // The maker can read what a refusal will do before the next offer, and the customer before the answer.
+      for (const person of [P.makerA, P.buyer1]) expect(await history(orderId, person)).toMatchObject({ final: false, refusalIsFinal: true });
+      const id = await offered(orderId, other);
+      expect((await view(orderId)).windowProposal).toMatchObject({ proposalId: id, refusalIsFinal: true });
+      expect((await history(orderId)).open).toMatchObject({ proposalId: id, refusalIsFinal: true });
+
+      const slots = [await slotRow(to.id), await slotRow(other.id)];
+      expect(await expectStatus(respond(orderId, id, 'reject'), 200)).toMatchObject({ decision: 'reject', freeCancel: false, final: true, window: { proposalId: moved.proposalId, ...span(to) } });
+      expect([await slotRow(to.id), await slotRow(other.id)]).toEqual(slots);
+      expect((await notices(orderId, 'order.window_refused')).map((n) => n.payload.final)).toEqual([false, true]);
+      const before = await kept(orderId);
+      const error = await refused(propose(orderId, third), 409, 'window_final');
+      expect(error).toMatchObject({ window: span(to) });
+      await refused(propose(orderId, to), 409, 'window_final');
+      expect(await kept(orderId)).toEqual(before);
+      expect(await history(orderId, P.makerA)).toMatchObject({ final: true, refusalIsFinal: false, canPropose: false, window: { proposalId: moved.proposalId }, freeCancel: { entitled: false, since: null } });
+      expect((await view(orderId)).freeCancel).toBeUndefined();
+      // Repeating the answer says the same.
+      expect(await expectStatus(respond(orderId, id, 'reject'), 200)).toMatchObject({ freeCancel: false, final: true });
+      expect(await kept(orderId)).toEqual(before);
+    });
+
+    it('leaves the normal cancellation as it is for this order', async () => {
+      const { orderId } = await closed(DELIVERY);
+      expect((await view(orderId)).nextActions).toContain('cancel');
+      expect(await expectStatus(cancel(orderId), 200)).toMatchObject({ status: 'canceled' });
+      const pickup = await closed();
+      await refused(cancel(pickup.orderId), 409, 'post_confirmation_cancel_not_enabled');
+    });
+
+    it('does not close the offers when an offer ran out or was replaced', async () => {
+      const { orderId } = await dated();
+      const to = await newPlace();
+      await answered(orderId, to, 'accept');
+      await offered(orderId, await newPlace());
+      const second = await offered(orderId, await newPlace());
+      expect(await history(orderId, P.makerA)).toMatchObject({ final: false, canPropose: true });
+      at((await proposals(orderId)).find((p) => p.id === second)!.expires_at);
+      await drain(sb);
+      expect(await history(orderId, P.makerA)).toMatchObject({ final: false, refusalIsFinal: true, canPropose: true });
+      expect(await answered(orderId, await newPlace(), 'accept')).toMatchObject({ final: false });
+      expect(await answered(orderId, await newPlace(), 'reject')).toMatchObject({ final: true });
+    });
+
+    it('is final under the other rule too, where the free right stays', async () => {
+      sb.deps.rescheduleRule = () => UNTIL_DELIVERY;
+      const { orderId } = await dated();
+      const since = sb.clock.now().toISOString();
+      await answered(orderId, await newPlace(), 'reject');
+      const to = await newPlace();
+      await answered(orderId, to, 'accept');
+      expect(await answered(orderId, await newPlace(), 'reject')).toMatchObject({ freeCancel: true, final: true, window: span(to) });
+      expect(await history(orderId)).toMatchObject({ final: true, freeCancel: { entitled: true, since } });
+      await refused(propose(orderId, await newPlace()), 409, 'window_final');
+    });
+
+    it('takes the first of the refusal and a new offer that would replace the refused one', async () => {
+      for (const refusalFirst of [true, false]) {
+        const { orderId } = await dated();
+        await answered(orderId, await newPlace(), 'accept');
+        const third = await newPlace();
+        const id = await offered(orderId, await newPlace());
+        const version = await versionOf(orderId);
+        // The one that comes second knows the version the first one leaves, so only the rule itself can refuse it.
+        const reject = () => respond(orderId, id, 'reject', { expectedVersion: version + (refusalFirst ? 0 : 1) });
+        const offer = () => propose(orderId, third, { expectedVersion: version + (refusalFirst ? 1 : 0) });
+        expect(seen(await behind(onOrder(orderId), refusalFirst ? [reject, offer] : [offer, reject]))).toEqual(refusalFirst ? [200, '409 window_final'] : [201, '409 window_replaced']);
+        expect(await history(orderId, P.makerA)).toMatchObject({ final: refusalFirst, canPropose: !refusalFirst });
+        expect((await answers(orderId)).map((r) => r.decision)).toEqual(refusalFirst ? ['accept', 'reject'] : ['accept']);
+      }
+    });
+
+    it('still changes the food and still hands it over at the final time', async () => {
+      const { orderId, to } = await closed(DELIVERY);
+      await changed(orderId, { ...cakes(2), deltaMinor: 2120 });
+      expect(await slotRow(to.id)).toMatchObject({ held: 0, committed: 2 });
+      at(to.startsAt);
+      expect(await expectStatus(depart(orderId), 200)).toMatchObject({ delivery: { agreedWindow: span(to) } });
+      await handOver(orderId);
+      expect(await outcome(orderId)).toBe('complete');
+    });
+
+    // The rule says the maker needs support for this. Today no dated order can be cancelled by its maker at all, which P03-12 changes.
+    it.each([['pickup', {}], ['delivery', DELIVERY], ['order that takes no work', { candle: true }], ['changed order', { changed: true }]] as [string, Row][])(
+      'cannot be cancelled by the maker alone: %s', async (_name, { changed: grows, candle, ...over }) => {
+        const lines = candle ? { lines: [{ listingVersionId: cake, optionKey: 'candle', quantity: 1 }] } : {};
+        const { orderId } = await closed({ ...over, ...lines });
+        if (grows) await changed(orderId, { ...cakes(2), deltaMinor: 2120 });
+        const before = await kept(orderId);
+        for (const disposition of ['waste', 'return_to_stock']) await refused(makerCancel(orderId, { disposition }), 409, 'maker_cancel_stock_unavailable');
+        expect(await kept(orderId)).toEqual(before);
+        expect(await rows('SELECT 1 FROM reservations WHERE seller_order_id = $1', orderId)).toEqual([]);
+      });
   });
 
   describe('the work in the kitchen', () => {
@@ -919,7 +1015,7 @@ describe('P03-11 replacement windows', () => {
     it('gives the terms, the right, the departure and the money in one place', async () => {
       const { orderId, from } = await dated(DELIVERY);
       expect(await snapshot(orderId)).toMatchObject({ orderId, version: await versionOf(orderId), customerId: P.buyer1, makerId: C.makers.a, confirmedAt: expect.any(Date), departure: null,
-        window: { proposalId: null, slotId: from.id }, firstRefusalAt: null, refusalResponseId: null, rule: null, freeCancel: false, change: null, settlements: [],
+        window: { proposalId: null, slotId: from.id }, firstRefusalAt: null, refusalResponseId: null, rule: null, freeCancel: false, windowFinal: false, change: null, settlements: [],
         invoice: { version: 1, productMinor: 2000, serviceFeeMinor: 120, deliveryMinor: 500, taxMinor: 0, totalMinor: 2620 } });
       await changed(orderId, { ...cakes(2), deltaMinor: 2120 });
       const refusedAt = sb.clock.now();
@@ -937,7 +1033,17 @@ describe('P03-11 replacement windows', () => {
         settlements: [{ state: 'succeeded', amountMinor: 2120, revisionState: 'activated', operationId: expect.any(String), payments: [{ status: 'succeeded', amountMinor: 2120, providerRef: expect.any(String) }] }] });
       expect(found.invoice.lines).toHaveLength(1);
       await handOver(orderId);
-      expect(await snapshot(orderId)).toMatchObject({ freeCancel: false, refusalResponseId: null });
+      expect(await snapshot(orderId)).toMatchObject({ freeCancel: false, refusalResponseId: null, windowFinal: false });
+    });
+
+    it('says that the time is final', async () => {
+      const { orderId } = await dated();
+      const refusedAt = sb.clock.now();
+      await answered(orderId, await newPlace(), 'reject');
+      const moved = await answered(orderId, await newPlace(), 'accept');
+      expect(await snapshot(orderId)).toMatchObject({ windowFinal: false, freeCancel: false });
+      await answered(orderId, await newPlace(), 'reject');
+      expect(await snapshot(orderId)).toMatchObject({ windowFinal: true, window: { proposalId: moved.proposalId }, freeCancel: false, refusalResponseId: null, firstRefusalAt: refusedAt });
     });
   });
 });
