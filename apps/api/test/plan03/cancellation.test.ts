@@ -501,6 +501,9 @@ describe('P03-12 cancellation', () => {
       await discounted(orderId, total);
     });
     async function discounted(orderId: string, total: number) {
+      // Nothing of the discount was sent yet. The screen counts it all the same: that part is not kept.
+      expect(await refundsOf(orderId)).toEqual([]);
+      expect((await view(orderId)).cancelPreview).toEqual({ refundDueMinor: 0, keptMinor: total - 300 });
       await canceled(cancel(orderId));
       expect(await returned(orderId)).toBe(300);
       expect(await split(orderId)).toMatchObject({ returned: 300, owed: 0, waiting: 0, kept: total - 300 });
@@ -678,6 +681,11 @@ describe('P03-12 cancellation', () => {
       expect(await view(orderId)).not.toHaveProperty('cancelPreview');
     });
 
+    async function disputed(orderId: string, paymentId: string) {
+      const event = { id: randomUUID(), actor: P.founderA, kind: 'dispute', disputeRef: randomUUID() };
+      await forge(`INSERT INTO payout_recovery_events (event_id, payment_attempt_id, seller_order_id, currency, actor_id, recorded_at, event, proof) VALUES ($1, $2, $3, 'USD', $4, $5, $6, '{}')`,
+        event.id, paymentId, orderId, P.founderA, sb.clock.now(), JSON.stringify(event));
+    }
     it('refuses everyone while the bank disputes a payment, and does not tell the maker about it', async () => {
       const { orderId } = await dated(DELIVERY);
       await answered(orderId, 'reject');
@@ -685,9 +693,7 @@ describe('P03-12 cancellation', () => {
       const [shown, listed] = await seenByMaker();
       expect(shown.nextActions).toContain('maker_cancel');
       const [payment] = await rows('SELECT id FROM payment_attempts WHERE seller_order_id = $1', orderId);
-      const event = { id: randomUUID(), actor: P.founderA, kind: 'dispute', disputeRef: randomUUID() };
-      await forge(`INSERT INTO payout_recovery_events (event_id, payment_attempt_id, seller_order_id, currency, actor_id, recorded_at, event, proof) VALUES ($1, $2, $3, 'USD', $4, $5, $6, '{}')`,
-        event.id, payment.id, orderId, P.founderA, sb.clock.now(), JSON.stringify(event));
+      await disputed(orderId, payment.id);
       const before = await kept(orderId);
       expect(await refused(cancel(orderId), 409, 'cancel_needs_support')).toMatchObject({ reason: 'payment_disputed', supportAction: 'contact_support' });
       const told = await refused(makerCancel(orderId), 409, 'cancel_needs_support');
@@ -697,6 +703,22 @@ describe('P03-12 cancellation', () => {
       expect(await view(orderId)).toMatchObject({ freeCancel: { entitled: true, available: false } });
       // The maker's screens differ in one thing only: the button is gone.
       expect(await seenByMaker()).toEqual([{ ...shown, nextActions: shown.nextActions.filter((action: string) => action !== 'maker_cancel') }, listed]);
+    });
+
+    it('refuses everyone also when the bank disputes only the extra payment of a change', async () => {
+      const { orderId } = await dated(DELIVERY);
+      await changed(orderId, { deltaMinor: 300 });
+      expect(await view(orderId)).toMatchObject({ cancelPreview: { refundDueMinor: 800, keptMinor: 2420 } });
+      const [extra] = await rows('SELECT id FROM payment_attempts WHERE seller_order_id = $1 AND revision_settlement_id IS NOT NULL', orderId);
+      await disputed(orderId, extra.id);
+      const before = await kept(orderId);
+      expect(await refused(cancel(orderId), 409, 'cancel_needs_support')).toMatchObject({ reason: 'payment_disputed' });
+      expect(await refused(makerCancel(orderId), 409, 'cancel_needs_support')).toMatchObject({ reason: 'needs_review' });
+      expect(await kept(orderId)).toEqual(before);
+      const [customer, maker] = [await view(orderId), await view(orderId, P.makerA)];
+      expect(customer).not.toHaveProperty('cancelPreview');
+      expect(customer.nextActions).not.toContain('cancel');
+      expect(maker.nextActions).not.toContain('maker_cancel');
     });
 
     it.each([['confirmed by the maker', false], ['put to a review by the maker', true]])('lets the customer refuse a time after the handoff was %s, and keeps the right', async (_name, review) => {
@@ -795,7 +817,7 @@ describe('P03-12 cancellation', () => {
       });
     });
 
-    it('lets the time to refuse end as usual, and gives nothing after it', async () => {
+    it('lets the time to refuse end as usual, tells both sides once, and gives nothing after it', async () => {
       const { orderId, from } = await dated();
       at(from.startsAt, -HOUR);
       const id = await offered(orderId);
@@ -804,6 +826,8 @@ describe('P03-12 cancellation', () => {
       at(expires_at);
       await refused(respond(orderId, id, 'reject'), 409, 'window_expired');
       expect((await view(orderId)).freeCancel).toBeUndefined();
+      for (const minutes of [1, 60]) { sb.clock.advance(minutes * MIN); await drain(sb); }
+      expect((await notices(orderId, 'order.window_expired')).map((n) => n.recipient_id).sort()).toEqual([P.buyer1, P.makerA].sort());
     });
 
     it('keeps the maker from a started handoff that blocks for ever: the customer can bring in support, who sees it', async () => {
