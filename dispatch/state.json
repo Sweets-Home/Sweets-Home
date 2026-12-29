@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T06:19:51.105Z",
+  "updatedAt": "2026-12-29T06:33:15.461Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,29 +74,27 @@
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     },
     {
-      "id": "salma-p06-12q-29b-01a2bad0",
-      "ownerToken": "salma-p06-12q-29b-01a2bad0-owner",
-      "ticketId": "P06-12Q",
+      "id": "lina-p06-12q-29a-01a2bad0",
+      "ownerToken": "lina-p06-12q-29a-01a2bad0-owner",
+      "ticketId": "P06-12Q-QA29A",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12Q",
-      "employeeId": "salma",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/salma29d",
+      "branch": "codex/P06-12Q-QA29A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/cancelled-changes.ts",
-        "apps/api/test/plan06/cancelled-changes.test.ts",
-        "docs/delivery/handoffs/P06-12Q.md"
+        "docs/delivery/qa/p06-12q-29a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T06:19:15.252Z",
-      "task": "CX-3 P0 D5. Merged #322 prerequisite. Test-first internal ledger proof of neutral maker cancellation price-change pairs for both payout and renewal readers. Verify committed signed journals and appliedChanges, unbatched same order, no customer cancellation, zero maker change net with one explicit reversal. Preserve fees as separate debts and never authorize money. Fake PG16 actual writer positive and negative changes, malformed controls, API tsc. No activation or shared caller edits before #320 #323 #324. Lina independent QA, founder approval and merge.",
-      "reason": "P0 accounting, finish test draft after prior run observed terminal. No prior change submitted.",
-      "evidence": "Founder permits five shared reservations and two Plan 06 roles for P06-12."
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T06:33:15.461Z",
+      "task": "P0 independent QA e72165b9c84268da77c12c33e6528506890f87d1 on f4f5885148c5e124ceb7dde29c971c0e99d18999. Verify real merged #322 writer and all five merged PRs. Check signed per-order maker price reversals, ownership and fee separation, malformed and batched rows, no activation, run PG16 synthetic cases, tsc and diff. Include integrated E2 and scoped E7 coverage as feasible. Verdict and limits.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
   ],
   "releases": [
@@ -32065,6 +32063,41 @@
       "releaseKind": "terminal",
       "releaseReason": "Observed terminal systemError after test draft. No implementation submitted.",
       "releaseEvidence": "01a2c032-58fe-7cc0-86dd-d21a04872492 errored, thread systemError. Two untracked local drafts preserved 678eb10d placeholder and 6b35146d tests. Remote and local head d12033882273a39d7cb478e533563f79cc085182"
+    },
+    {
+      "id": "salma-p06-12q-29b-01a2bad0",
+      "ownerToken": "salma-p06-12q-29b-01a2bad0-owner",
+      "ticketId": "P06-12Q",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12Q",
+      "employeeId": "salma",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/salma29d",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/cancelled-changes.ts",
+        "apps/api/test/plan06/cancelled-changes.test.ts",
+        "docs/delivery/handoffs/P06-12Q.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T06:19:15.252Z",
+      "task": "CX-3 P0 D5. Merged #322 prerequisite. Test-first internal ledger proof of neutral maker cancellation price-change pairs for both payout and renewal readers. Verify committed signed journals and appliedChanges, unbatched same order, no customer cancellation, zero maker change net with one explicit reversal. Preserve fees as separate debts and never authorize money. Fake PG16 actual writer positive and negative changes, malformed controls, API tsc. No activation or shared caller edits before #320 #323 #324. Lina independent QA, founder approval and merge.",
+      "reason": "P0 accounting, finish test draft after prior run observed terminal. No prior change submitted.",
+      "evidence": "Founder permits five shared reservations and two Plan 06 roles for P06-12.",
+      "submission": {
+        "sessionId": "/root/salma29d",
+        "sourceCommit": "e72165b9c84268da77c12c33e6528506890f87d1",
+        "observedAt": "2026-12-29T06:33:15.461Z",
+        "branch": "codex/P06-12Q"
+      },
+      "releasedAt": "2026-12-29T06:33:15.461Z",
+      "releaseKind": "submitted",
+      "releaseReason": "salma submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
+      "releaseEvidence": "e72165b9c84268da77c12c33e6528506890f87d1 on f4f5885148c5e124ceb7dde29c971c0e99d18999 /root/salma29d validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -34026,7 +34059,7 @@
       "ownerToken": "salma-p06-12q-29b-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12Q",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
