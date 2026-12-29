@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Pool } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
@@ -16,6 +16,8 @@ import { reviseListing, publishListing } from '../../src/modules/catalog/listing
 import { addStock } from '../../src/modules/inventory/stock';
 import { requestRefund } from '../../src/modules/payments/refunds';
 import { recordPayoutSignal, schedulePayout, recordPayoutCycle } from '../../src/modules/ledger/payouts';
+import * as inputs from '../../src/modules/ledger/payouts/inputs';
+import { subscriptionPayoutResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
 import { postJournal, ACCOUNTS } from '../../src/modules/ledger/journals';
 import { api, drain, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
 import { handoffCodeFor } from '../../src/modules/handoff/code';
@@ -192,6 +194,35 @@ describe('P06-08 · eligible earnings only',()=>{
       {account:'revenue:subscription',amount_minor:-1999},{account:ACCOUNTS.taxPayable,amount_minor:-120},
       {account:ACCOUNTS.makerPayable,amount_minor:2119},
     ]);
+  });
+
+  it.each([false,true])('P06-12N rejects an allocation hold with a review date, released=%s',async released=>{
+    const {invoiceId,agreementId}=await issue();
+    const {payableId}=await sell(4200);
+    // Supply the malformed observation at first write. Keep the actual
+    // collection, immutable receipt and all subsequent reads in PostgreSQL.
+    const append=inputs.recordPayoutSignal;
+    const writer=vi.spyOn(inputs,'recordPayoutSignal').mockImplementationOnce((tx,owner,signal)=>
+      append(tx,owner,signal.kind==='hold'?{...signal,reviewAt:new Date(deadline)}:signal));
+    try {
+      expect(await collect(invoiceId)).toMatchObject({status:'settled',remainingMinor:2201});
+    } finally {writer.mockRestore();}
+    const [{reference,review_at}]=await query(`SELECT h.reference,h.review_at FROM payout_signals h
+      JOIN subscription_allocations x ON h.reference='subscription-allocation:'||x.id WHERE x.payable_id=$1`,[payableId]);
+    expect(review_at).toEqual(new Date(deadline));
+    if (released) await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'release',reference:randomUUID(),
+      holdRef:reference,observedAt:clock.now(),reason:'synthetic release'}));
+    const payout=await withTx(db,tx=>subscriptionPayoutResiduals(tx,scope,clock,account,clock.now()));
+    clock.set(mar);
+    const next=await renew(agreementId,mar);
+    if (next.status!=='issued') throw Error(next.status);
+    const quote=await preview(next.invoiceId);
+    const result=await collect(next.invoiceId);
+    expect({payout:payout?.eligibleMinor??null,preview:quote.status,collection:result.status})
+      .toEqual({payout:null,preview:'review',collection:'review'});
+    expect(await query('SELECT 1 FROM subscription_allocations')).toHaveLength(1);
+    expect(await query('SELECT 1 FROM subscription_results WHERE invoice_id=$1',[next.invoiceId])).toEqual([]);
+    expect(await query('SELECT 1 FROM payout_items')).toEqual([]);
   });
 
   it('reuses the residual slice on a later renewal without taking the first cents again',async()=>{

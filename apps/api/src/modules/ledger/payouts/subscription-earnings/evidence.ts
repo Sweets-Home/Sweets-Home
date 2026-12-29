@@ -30,7 +30,7 @@ export async function allocationEvidence(tx:Tx,scope:PayoutScope,now:Date) {
         AND EXISTS(SELECT FROM payout_signals h
           WHERE h.reference='subscription-allocation:'||x.id::text AND h.kind='hold'
             AND h.payable_id=x.payable_id AND (h.maker_id,h.market_id,h.currency)=($1,$2,$3)
-            AND h.reason='subscription:'||r.invoice_id::text AND h.observed_at=x.recorded_at)
+            AND h.reason='subscription:'||r.invoice_id::text AND h.observed_at=x.recorded_at AND h.review_at IS NULL)
         -- Reservations can commit after waiting on a capture even though their
         -- timestamp predates collection. Require the same evidence as refund review.
         AND NOT EXISTS(SELECT FROM refund_reservations f
