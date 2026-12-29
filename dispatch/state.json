@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T06:38:46.021Z",
+  "updatedAt": "2026-12-29T06:44:28.846Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,26 +74,25 @@
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     },
     {
-      "id": "salma-p06-12r-29a-01a2bad0",
-      "ownerToken": "salma-p06-12r-29a-01a2bad0-owner",
-      "ticketId": "P06-12R",
+      "id": "lina-p06-12r-29a-01a2bad0",
+      "ownerToken": "lina-p06-12r-29a-01a2bad0-owner",
+      "ticketId": "P06-12R-QA29A",
       "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12R",
-      "employeeId": "salma",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/salma29d",
+      "branch": "codex/P06-12R-QA29A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
       "parentReservationId": "atlas-p06-verify29c-01a2bad0",
       "exclusiveWritePaths": [
-        "apps/api/test/plan06/pending-discounts.test.ts",
-        "docs/delivery/handoffs/P06-12R.md"
+        "docs/delivery/qa/p06-12r-29a/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T06:38:09.583Z",
-      "task": "CX-3 P0 D5 P06-12O handoff after #322 #323 #320. Test-only. Require real fake-provider invoice activation, exact applied change and -238 maker discount, remove old stand-in. Red test showing unavailable activation cannot be silently completed and integration with #320 verified residual reservation while another discounted pending sale waits. No production behavior, no policy, no wiring. Isolated PG16, tsc, Lina QA and founder merge.",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T06:44:28.846Z",
+      "task": "P0 independent QA cb050f846b7acbb2542dbe117125ff80aeaa8b2c on f4f5885148c5e124ceb7dde29c971c0e99d18999. Test-only P06-12R. Check real activation failure control and no fallback, exact refund evidence, two simultaneous $10.25 residual reservations create one item with no dispatch. PG16 fake, tsc, diff and clean surrender.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
@@ -32126,6 +32125,40 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after independent QA.",
       "releaseEvidence": "e72165b9c84268da77c12c33e6528506890f87d1 on f4f5885148c5e124ceb7dde29c971c0e99d18999 Accepted exact reader 18/18 PG16 fake, API tsc and diff. 19 scoped integrated cases on verified main tree including E2 partial $2.01, both E7 writer orders, refund on separate $23 sale and held dated cases. No full acceptance or caller."
+    },
+    {
+      "id": "salma-p06-12r-29a-01a2bad0",
+      "ownerToken": "salma-p06-12r-29a-01a2bad0-owner",
+      "ticketId": "P06-12R",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12R",
+      "employeeId": "salma",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/salma29d",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/test/plan06/pending-discounts.test.ts",
+        "docs/delivery/handoffs/P06-12R.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T06:38:09.583Z",
+      "task": "CX-3 P0 D5 P06-12O handoff after #322 #323 #320. Test-only. Require real fake-provider invoice activation, exact applied change and -238 maker discount, remove old stand-in. Red test showing unavailable activation cannot be silently completed and integration with #320 verified residual reservation while another discounted pending sale waits. No production behavior, no policy, no wiring. Isolated PG16, tsc, Lina QA and founder merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "submission": {
+        "sessionId": "/root/salma29d",
+        "sourceCommit": "cb050f846b7acbb2542dbe117125ff80aeaa8b2c",
+        "observedAt": "2026-12-29T06:44:28.846Z",
+        "branch": "codex/P06-12R"
+      },
+      "releasedAt": "2026-12-29T06:44:28.846Z",
+      "releaseKind": "submitted",
+      "releaseReason": "salma submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
+      "releaseEvidence": "cb050f846b7acbb2542dbe117125ff80aeaa8b2c on f4f5885148c5e124ceb7dde29c971c0e99d18999 /root/salma29d validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -34095,7 +34128,7 @@
       "ownerToken": "salma-p06-12r-29a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12R",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
