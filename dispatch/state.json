@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T07:27:32.655Z",
+  "updatedAt": "2026-12-29T07:29:43.783Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -74,32 +74,6 @@
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     },
     {
-      "id": "salma-p06-12t-29a-01a2bad0",
-      "ownerToken": "salma-p06-12t-29a-01a2bad0-owner",
-      "ticketId": "P06-12T",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12T",
-      "employeeId": "salma",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/salma29d",
-      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/db/migrations/045_subscription_order_changes.sql",
-        "apps/api/test/plan06/payout-settlements.test.ts",
-        "docs/delivery/agents/CX-3-payments-finance.md",
-        "docs/delivery/handoffs/P06-12T.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T07:13:21.020Z",
-      "task": "CX-3 P0 D5 after #322 & #320-324. Atlas for CX-1 explicitly assigns additive 045_subscription_order_changes.sql only to CX-3. 044 remains Plan 03. Record in CX-3 lane. Test-first upgrade subscription_adjustments_match to recognize only settled and signed proven same-sale order_change on a synthetic partial batch. Both price directions, real #322, provider scope and evidence, preserve pre-existing controls, fail closed. No edits to existing migrations, other lanes, callers or dispatch. PG16 settlement/upgrade rollback, API tsc, Lina QA, rule 6 and founder merge.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
-    },
-    {
       "id": "lina-p03-11-qa1-my8duv5b",
       "ownerToken": "lina-p03-11-qa1-my8duv5b",
       "ticketId": "P03-11-QA1",
@@ -142,6 +116,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T07:27:32.655Z",
       "evidence": "Independent review of P03-11 head f4dbe1f7a0ea8aa8a04c153bbb836307d249ffdd on base f4f58851"
+    },
+    {
+      "id": "lina-p06-12t-29a-01a2bad0",
+      "ownerToken": "lina-p06-12t-29a-01a2bad0-owner",
+      "ticketId": "P06-12T-QA29A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12T-QA29A",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12t-29a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T07:29:43.783Z",
+      "task": "P0 independent QA 38a61a4da89f3f54f0c24a6f8fb8f7f73d5e78e7 on f4f5885148c5e124ceb7dde29c971c0e99d18999. Independent financial QA. Verify additive migration 045 on PG16, both signs of real activated same-sale changes plus original controls, omission, malformed evidence, frozen backing/time, disputes, upgrade and rollback. Preserve old rows/no sends. API typecheck and diff. Report any issues, verdict and limitations.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
   ],
   "releases": [
@@ -32294,6 +32291,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after independent QA.",
       "releaseEvidence": "dab4acf86025b65b3da58c754af2bca0cde8ca29 on f4f5885148c5e124ceb7dde29c971c0e99d18999 Accepted. 48/48 unfiltered PG16 fake 158.66s including four simultaneous E7 waiters, one dispatch on response loss, API tsc and diff. Checkout issue not reproduced."
+    },
+    {
+      "id": "salma-p06-12t-29a-01a2bad0",
+      "ownerToken": "salma-p06-12t-29a-01a2bad0-owner",
+      "ticketId": "P06-12T",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12T",
+      "employeeId": "salma",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/salma29d",
+      "parentReservationId": "atlas-p06-verify29c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/db/migrations/045_subscription_order_changes.sql",
+        "apps/api/test/plan06/payout-settlements.test.ts",
+        "docs/delivery/agents/CX-3-payments-finance.md",
+        "docs/delivery/handoffs/P06-12T.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T07:13:21.020Z",
+      "task": "CX-3 P0 D5 after #322 & #320-324. Atlas for CX-1 explicitly assigns additive 045_subscription_order_changes.sql only to CX-3. 044 remains Plan 03. Record in CX-3 lane. Test-first upgrade subscription_adjustments_match to recognize only settled and signed proven same-sale order_change on a synthetic partial batch. Both price directions, real #322, provider scope and evidence, preserve pre-existing controls, fail closed. No edits to existing migrations, other lanes, callers or dispatch. PG16 settlement/upgrade rollback, API tsc, Lina QA, rule 6 and founder merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "submission": {
+        "sessionId": "/root/salma29d",
+        "sourceCommit": "38a61a4da89f3f54f0c24a6f8fb8f7f73d5e78e7",
+        "observedAt": "2026-12-29T07:29:43.783Z",
+        "branch": "codex/P06-12T"
+      },
+      "releasedAt": "2026-12-29T07:29:43.783Z",
+      "releaseKind": "submitted",
+      "releaseReason": "salma submitted and explicitly surrendered. Atlas verified clean scoped diff and published exact commit.",
+      "releaseEvidence": "38a61a4da89f3f54f0c24a6f8fb8f7f73d5e78e7 on f4f5885148c5e124ceb7dde29c971c0e99d18999 /root/salma29d validation per handoff."
     }
   ],
   "ticketOwners": {
@@ -34279,7 +34312,7 @@
       "ownerToken": "salma-p06-12t-29a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-12T",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
