@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T10:27:31.435Z",
+  "updatedAt": "2026-12-29T10:27:53.305Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -105,8 +105,8 @@
       "branch": "codex/P06-12W",
       "employeeId": "nadia",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nadia29e",
       "parentReservationId": "atlas-p06-verify29g-01a2bad0",
       "exclusiveWritePaths": [
         "apps/api/src/modules/ledger/payouts/eligibility.ts",
@@ -117,8 +117,8 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-29T10:27:10.700Z",
       "task": "P0 D5 P03-08 item 3 after #328-330. Support verified signed same-sale order changes for partial preview, new Finance sandbox reservation, frozen and paid reads and replay. Real positive/negative, retain 045 verification and account, holds, cutoff, no partial sends. Test first PG16, tsc, independent Hana QA, rule 6 and founder merge.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
