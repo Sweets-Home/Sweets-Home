@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T11:29:22.090Z",
+  "updatedAt": "2026-12-29T11:31:03.152Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -94,6 +94,29 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-29T10:26:13.016Z",
       "task": "P0 D5 verify latest main and remaining Plan 06 scope. Coordinate outstanding P06-12 with independent QA. Founder approvals and merges.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
+    },
+    {
+      "id": "hana-p06-12wx-29g-01a2bad0",
+      "ownerToken": "hana-p06-12wx-29g-01a2bad0-owner",
+      "ticketId": "P06-12WX-QA29G",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12WX-QA29G",
+      "employeeId": "hana",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify29g-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12wx-29g/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-29T11:31:03.152Z",
+      "task": "P0 D5 P03-08 integration on combined corrected #331 and #332 at 194b438bda250273533e1354b50beccaa4064ef2 vs 55f4891faed00646386cc94c9e21dd983c0ec758. Real fake dispute import before vs after partial reservation. Independent PG16 scoped probes and E2 E7 F9, no activation or acceptance. Atlas review.",
       "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
       "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
