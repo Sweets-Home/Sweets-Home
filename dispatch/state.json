@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T04:27:09.681Z",
+  "updatedAt": "2026-12-29T04:29:53.780Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -71,29 +71,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T04:26:21.056Z",
       "evidence": "Ahmed said yes on 2026-12-29 to build on P03-08 (PR 322, bd2aadf8) while it waits; P03-10 is merged"
-    },
-    {
-      "id": "lina-p06-12g-29b-01a2bad0",
-      "ownerToken": "lina-p06-12g-29b-01a2bad0-owner",
-      "ticketId": "P06-12G-QA29B",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12G-QA29B",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina29b",
-      "parentReservationId": "atlas-p06-verify29b-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-12g-29b/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-29T04:26:40.239Z",
-      "task": "P0 D5 independent P06-12G confirmation on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 with P03-08 bd2aadf8353cd4f23e33be8a086ad029d45fbf2e, P06-12M 3f037504b8ee44bc1e21075db6faceb643554478 and P06-12N 69a5cf3d1d759b922adce42e85561d29db3a5a0f combined tree 05868acda1071ffea9db38de202c1dbdadf68ece. Confirm use of real agreement activation on normal discount and renewal instead of stand-in, rollback evidence, focused fake PG16, no external action, no integrated acceptance. Report to Atlas.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained."
     }
   ],
   "releases": [
@@ -31637,6 +31614,33 @@
         "observedAt": "2026-12-29T04:23:43.994Z",
         "branch": "cx2/P03-08-invoices"
       }
+    },
+    {
+      "id": "lina-p06-12g-29b-01a2bad0",
+      "ownerToken": "lina-p06-12g-29b-01a2bad0-owner",
+      "ticketId": "P06-12G-QA29B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12G-QA29B",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina29b",
+      "parentReservationId": "atlas-p06-verify29b-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-12g-29b/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-29T04:26:40.239Z",
+      "task": "P0 D5 independent P06-12G confirmation on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 with P03-08 bd2aadf8353cd4f23e33be8a086ad029d45fbf2e, P06-12M 3f037504b8ee44bc1e21075db6faceb643554478 and P06-12N 69a5cf3d1d759b922adce42e85561d29db3a5a0f combined tree 05868acda1071ffea9db38de202c1dbdadf68ece. Confirm use of real agreement activation on normal discount and renewal instead of stand-in, rollback evidence, focused fake PG16, no external action, no integrated acceptance. Report to Atlas.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "Founder permits five shared for P06-12 only, at most two Plan 06 roles. Plan 03 paths retained.",
+      "releasedAt": "2026-12-29T04:29:53.780Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered independent P06-12G candidate verification.",
+      "releaseEvidence": "05868acda1071ffea9db38de202c1dbdadf68ece on 40cfffc7b4828efe5e1d4126f5a4998e14598ad5 with 3f037504b8ee44bc1e21075db6faceb643554478 69a5cf3d1d759b922adce42e85561d29db3a5a0f bd2aadf8353cd4f23e33be8a086ad029d45fbf2e. PG16 fake passed 7 discount cases 20.78s and 3 invoice controls 10.14s. Real order-change job posts 238 maker share once, 2786 available minus renewal 1999 leaves 787. Invoice rollback confirmed. Malformed/late controls still synthetic. Candidate only, no integrated or Plan 3 acceptance."
     }
   ],
   "ticketOwners": {
