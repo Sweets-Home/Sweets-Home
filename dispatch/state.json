@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-29T22:18:10.399Z",
+  "updatedAt": "2026-12-29T23:09:22.136Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -82,29 +82,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T21:34:49.845Z",
       "evidence": "Independent review of cx3/P03-12-cancellation head e4b3a20f on main b3b19db9"
-    },
-    {
-      "id": "atlas-p06-verify29k-01a2bad0",
-      "ownerToken": "atlas-p06-verify29k-01a2bad0-owner",
-      "ticketId": "P06-VERIFY29K",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY29K",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify29k/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-29T21:44:08.671Z",
-      "task": "P0 verify integrated #335 main and synthetic PG16 E2 E7 with fresh Dana QA. Coordinate P06-12 fixes or P06-13 after verification, independent reviewer and founder signoff and merge.",
-      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
   ],
   "releases": [
@@ -34081,6 +34058,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after independent QA and verified local and GitHub head/base.",
       "releaseEvidence": "f03d85a17ca39ddc68458896da03a0ebea7af7ae vs 09e556451307881efef9417ca0da7582c7909f79 ACCEPT 7/7 isolated PG16 and 4 independent probes. Confirmed per-week replay, carry displacement, effective closure, unresolved to settled, no activation. Named rule 6 and founder merge outstanding."
+    },
+    {
+      "id": "atlas-p06-verify29k-01a2bad0",
+      "ownerToken": "atlas-p06-verify29k-01a2bad0-owner",
+      "ticketId": "P06-VERIFY29K",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY29K",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify29k/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-29T21:44:08.671Z",
+      "task": "P0 verify integrated #335 main and synthetic PG16 E2 E7 with fresh Dana QA. Coordinate P06-12 fixes or P06-13 after verification, independent reviewer and founder signoff and merge.",
+      "reason": "P0 D5 subscription and payout correctness. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "releasedAt": "2026-12-29T23:09:22.136Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas clean surrender after P06-12 integrated QA and P06-13 publication. Founder actions pending.",
+      "releaseEvidence": "09e556451307881efef9417ca0da7582c7909f79 #335 CI 52620136757 passed, tsc and 370+200 tests, independent Dana 51 E2 backend E7 PASS. #336 f03d85a17ca39ddc68458896da03a0ebea7af7ae ready, Lina 7+4 ACCEPT, 267 plus 2 and tsc, CI 52624832708 and 52624775028 passed. Rule 6 requested, GitHub review and founder merge pending. Re-admit for integrated E8 then P06-14 with registry owner. No activation."
     }
   ],
   "ticketOwners": {
