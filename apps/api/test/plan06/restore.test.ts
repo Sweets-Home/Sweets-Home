@@ -4,7 +4,10 @@ import { runRestoreDrill } from '../../scripts/restore-drill';
 import { withTx, type Queryable } from '../../src/db/pool';
 import { jobHandlers } from '../../src/jobs/registry';
 import { ACCOUNTS, postJournal } from '../../src/modules/ledger/journals';
+import { recordPayoutSignal } from '../../src/modules/ledger/payouts';
+import { allocationEvidence } from '../../src/modules/ledger/payouts/subscription-earnings/evidence';
 import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provider';
+import { collectRenewalEarnings, materializeRenewal } from '../../src/modules/payments/subscriptions';
 import * as controls from '../../src/ops/control-totals';
 import { captureSubscriptionState } from '../../src/ops/subscription-restore';
 import { drainJobs, runDueJobs } from '../../src/platform/jobs';
@@ -12,11 +15,14 @@ import { queueSubscriptionSweep, subscriptionHandlers } from '../../src/platform
 import { checkoutOne, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshSandbox } from '../helpers/sandbox';
+import { prepare } from '../payments/partial-refunds/fixture';
 import { makerId, policy, seed } from './benefits/world';
 import { enroll } from './workers/world';
 
 describe('P06-14B · subscription evidence on an isolated PostgreSQL restore', () => {
+  const scope = { makerId, marketId: SANDBOX_IDS.markets.pilot, currency: 'USD' };
   let sb: Sandbox;
+  let paid: Awaited<ReturnType<typeof enroll>>;
 
   beforeEach(async () => {
     ({ sb } = await freshSandbox({ clockIso: '2027-01-01T05:00:00Z' }));
@@ -25,7 +31,7 @@ describe('P06-14B · subscription evidence on an isolated PostgreSQL restore', (
     const gateway = new FakeSubscriptionGateway(sb.clock);
     const worker = { ...sb.deps, subscriptionWorker: { version: 'sandbox-v1' as const, gateway, policy } };
     const handlers = { ...jobHandlers, ...subscriptionHandlers };
-    const paid = await enroll(sb, gateway, { ar: true });
+    paid = await enroll(sb, gateway, { ar: true });
     expect(paid.status).toBe('settled');
     await queueSubscriptionSweep(worker, randomUUID());
     await drainJobs(worker, handlers);
@@ -47,6 +53,24 @@ describe('P06-14B · subscription evidence on an isolated PostgreSQL restore', (
   });
 
   afterEach(async () => { vi.restoreAllMocks(); await sb.app.close(); });
+
+  async function settleFromEarnings() {
+    const { clock, deps: { pool } } = sb;
+    await paid.choose('earnings');
+    const sale = await prepare(sb, [{ unitPriceMinor: 5000, quantity: 1 }], 0, 0, 0);
+    await sale.complete();
+    const { rows: [payable] } = await pool.query(
+      'SELECT id,amount_minor,eligible_at FROM payables WHERE seller_order_id=$1', [sale.orderId]);
+    expect(payable.amount_minor).toBe(4200);
+    await withTx(pool, tx => recordPayoutSignal(tx, scope, { kind: 'available', reference: randomUUID(),
+      payableId: payable.id, observedAt: payable.eligible_at, amountMinor: payable.amount_minor }));
+    clock.set('2027-02-01T05:00:00Z');
+    const renewal = await withTx(pool, tx => materializeRenewal(tx, paid.agreementId, clock.now(), clock, policy));
+    if (renewal.status !== 'issued') throw Error(renewal.status);
+    expect(await withTx(pool, tx => collectRenewalEarnings(tx, renewal.invoiceId, clock, policy, sb.fake.account)))
+      .toMatchObject({ status: 'settled', remainingMinor: 2201 });
+    return payable.id;
+  }
 
   async function queueFoodWork() {
     const buyer = SANDBOX_IDS.people.buyer1;
@@ -114,6 +138,39 @@ describe('P06-14B · subscription evidence on an isolated PostgreSQL restore', (
     });
   });
 
+  it('detects a missing allocation hold but ignores a separate food hold on the same payable', async () => {
+    const payableId = await settleFromEarnings();
+    await withTx(sb.deps.pool, async tx => {
+      const baseline = await captureSubscriptionState(tx);
+      await tx.query('SAVEPOINT original');
+      await recordPayoutSignal(tx, scope, { kind: 'hold', reference: randomUUID(), reason: 'food review',
+        payableId, observedAt: sb.clock.now() });
+      expect(await baseline.matches(tx)).toBe(true);
+      expect(await allocationEvidence(tx, scope, sb.clock.now())).not.toBeNull();
+      await tx.query(`CREATE TEMP VIEW payout_signals AS SELECT * FROM public.payout_signals
+        WHERE NOT starts_with(reference,'subscription-allocation:')`);
+      expect(await allocationEvidence(tx, scope, sb.clock.now())).toBeNull();
+      expect(await baseline.matches(tx)).toBe(false);
+      await tx.query('ROLLBACK TO original');
+      expect(await baseline.matches(tx)).toBe(true);
+    });
+  });
+
+  it('detects a changed allocation hold even when the signal count is unchanged', async () => {
+    await settleFromEarnings();
+    await withTx(sb.deps.pool, async tx => {
+      const baseline = await captureSubscriptionState(tx);
+      await tx.query('SAVEPOINT original');
+      await tx.query(`CREATE TEMP VIEW payout_signals AS
+        SELECT (jsonb_populate_record(s, '{"reason":"changed"}')).* FROM public.payout_signals s
+          WHERE starts_with(reference,'subscription-allocation:')
+        UNION ALL SELECT * FROM public.payout_signals WHERE NOT starts_with(reference,'subscription-allocation:')`);
+      expect((await captureSubscriptionState(tx)).counts).toEqual(baseline.counts);
+      expect(await baseline.matches(tx)).toBe(false);
+      await tx.query('ROLLBACK TO original');
+    });
+  });
+
   it('refuses oversized rehearsals instead of comparing a partial sample', async () => {
     await withTx(sb.deps.pool, async tx => {
       // A transaction-local view exercises the cap without persisting a large fixture.
@@ -135,6 +192,19 @@ describe('P06-14B · subscription evidence on an isolated PostgreSQL restore', (
       return totals(copy);
     });
   }
+
+  it('rejects a release linked only by hold_ref in the restored archive before boot', async () => {
+    const payableId = await settleFromEarnings();
+    onCopy(async copy => {
+      expect((await copy.query(`INSERT INTO payout_signals
+        (maker_id,market_id,currency,reference,observed_at,kind,hold_ref,reason)
+        SELECT maker_id,market_id,currency,gen_random_uuid()::text,observed_at,'release',reference,'synthetic'
+        FROM payout_signals WHERE payable_id=$1 AND kind='hold' AND starts_with(reference,'subscription-allocation:')`,
+      [payableId])).rowCount).toBe(1);
+    });
+    expect(await runRestoreDrill(sb.deps.config)).toMatchObject({ pass: false, api: null, worker: null,
+      differences: [], subscriptions: { archiveMatches: false, counts: { allocations: 1, payoutSignals: 1 } } });
+  }, 60_000);
 
   it('rejects a replaced lease token in the archive before boot, with every count unchanged', async () => {
     onCopy(async copy => {

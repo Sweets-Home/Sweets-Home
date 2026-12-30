@@ -20,6 +20,9 @@ const sources = {
   grantPeriods: 'subscription_periods r WHERE settlement_id IS NULL',
   closures: 'subscription_closures r',
   allocations: 'subscription_allocations r',
+  // A release can have an unrelated reference of its own and identify the hold only by hold_ref.
+  payoutSignals: `payout_signals r WHERE starts_with(reference,'subscription-allocation:')
+    OR starts_with(hold_ref,'subscription-allocation:')`,
   payoutItems: 'payout_items r WHERE subscription_allocation_ids IS NOT NULL',
   payoutChecks: 'payout_subscription_checks r',
   journals: `journals r WHERE ${journal}`,
