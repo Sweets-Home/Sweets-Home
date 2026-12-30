@@ -37,7 +37,7 @@ const WAITING = { en: 'Waiting for confirmation', ar: 'بانتظار التأك
 export type Result = 'no_show' | 'refused' | 'failed';
 export type Fault = 'customer' | 'maker' | 'unclear';
 export type Basis = 'photo' | 'customer_confirmed' | 'pickup_place';
-type Missing = 'in_time' | 'notice' | 'contact' | 'photo' | 'site';
+type Missing = 'in_time' | 'notice' | 'contact' | 'photo' | 'site' | 'report' | 'agreed_start' | 'customer_word';
 
 /**
  * `failed` is never the customer's fault: that would keep the maker's money without the proof that a no-show needs.
@@ -71,7 +71,10 @@ export interface Attempt {
   holdUntil: Date | null;
   /** Sides that confirmed the handoff. */
   confirmedBy: string[];
+  /** How many refusals and problems each side reported, and how many of them were refusals. */
+  reports: Reports; refusals: number;
 }
+export interface Reports { customer: number; maker: number }
 
 /** Every attempt of these orders, the latest last. A database from before migration 029 has none. */
 export async function attemptsOf(db: Queryable, orderIds: readonly string[]): Promise<Attempt[]> {
@@ -82,8 +85,12 @@ export async function attemptsOf(db: Queryable, orderIds: readonly string[]): Pr
        (SELECT jsonb_build_object('result', e.details->>'result', 'fault', e.details->>'fault', 'reviewerId', e.actor_id) FROM attempt_events e
          WHERE e.attempt_id = a.id AND e.kind = 'reviewed' LIMIT 1) AS decided,
        (SELECT min((e.details->>'holdUntil')::timestamptz) FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind IN ('reviewed', 'hold')) AS "holdUntil",
-       ARRAY(SELECT c.party FROM handoff_confirmations c WHERE c.seller_order_id = a.seller_order_id ORDER BY 1) AS "confirmedBy"
-     FROM handoff_attempts a JOIN seller_orders o ON o.id = a.seller_order_id WHERE a.seller_order_id = ANY($1::uuid[]) ORDER BY a.seller_order_id, a.sequence`, [orderIds])).rows;
+       ARRAY(SELECT c.party FROM handoff_confirmations c WHERE c.seller_order_id = a.seller_order_id ORDER BY 1) AS "confirmedBy",
+       r.refusals, jsonb_build_object('customer', r.customer, 'maker', r.maker) AS reports
+     FROM handoff_attempts a JOIN seller_orders o ON o.id = a.seller_order_id
+     CROSS JOIN LATERAL (SELECT count(*) FILTER (WHERE e.kind = 'refusal')::int AS refusals, count(*) FILTER (WHERE e.actor_id = o.customer_id)::int AS customer,
+       count(*) FILTER (WHERE e.actor_id <> o.customer_id)::int AS maker FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind IN ('refusal', 'problem')) r
+     WHERE a.seller_order_id = ANY($1::uuid[]) ORDER BY a.seller_order_id, a.sequence`, [orderIds])).rows;
 }
 /** Which of these attempts have a photo that says where it was taken. Read on its own: a handover or a cancellation has no business with photos. */
 export const locatedAttempts = async (db: Queryable, attempts: readonly Attempt[]): Promise<ReadonlySet<string>> => new Set((await db.query<{ id: string }>(
@@ -252,7 +259,17 @@ async function shortenHold({ tx, order, personId, now }: AuthorizedHandoff, atte
 
 // ---- support decides -------------------------------------------------------------------------------------------------------
 
-export interface ReviewInput { result: Result; fault: Fault; site?: { basis: 'photo'; proofId: string } | { basis: 'customer_confirmed' | 'pickup_place' }; note: string }
+/** How and when the customer told a reviewer that they had said no or had not been there. */
+export interface Confirmed { channel: 'phone' | 'chat' | 'email'; at: string }
+export interface ReviewInput {
+  result: Result; fault: Fault; note: string;
+  site?: { basis: 'photo'; proofId: string } | { basis: 'customer_confirmed'; confirmed?: Confirmed } | { basis: 'pickup_place' };
+}
+const NOT_SHOWN: Record<Result, string> = { no_show: 'no_show_not_proven', refused: 'refusal_not_proven', failed: 'confirmation_missing' };
+
+/** What a refusal by the customer still needs, apart from the place: the maker was there with the food, someone reported a refusal, and it was time. */
+const refusalFacts = (attempt: Attempt, now: Date): Missing[] => [...(attempt.notifiedAt ? [] : ['notice' as const]), ...(attempt.refusals ? [] : ['report' as const]),
+  ...(attempt.agreedStartsAt && now < attempt.agreedStartsAt ? ['agreed_start' as const] : [])];
 
 /**
  * One support person records what happened. The place is their judgement: the server only checks that what they name is there. It never decides
@@ -273,15 +290,20 @@ export async function reviewAttempt(ctx: AuthorizedHandoff, id: string, input: R
 
   const proof = site?.basis === 'photo' ? await requireProof(tx, attempt, site.proofId) : null;
   const placeShown = !!site && (!proof || proof.located);
+  // The customer's word counts only if it can be traced: their own report in the app, or how and when they told the reviewer.
+  const confirmed = site?.basis === 'customer_confirmed' ? site.confirmed : undefined;
+  if (confirmed && (new Date(confirmed.at) > now || (attempt.notifiedAt && new Date(confirmed.at) < attempt.notifiedAt))) throw err.invalid('invalid_confirmation');
+  const untraced = site?.basis === 'customer_confirmed' && !confirmed && !attempt.reports.customer;
   if (result === 'no_show' && attempt.eligibleAt && now < attempt.eligibleAt) throw err.conflict('too_early', { eligibleAt: attempt.eligibleAt.toISOString() });
+  const missing: Missing[] = untraced ? ['customer_word'] : [];
   if (fault === 'customer') { // the place is asked for apart from the other facts, because the customer may admit it without a photo
-    const missing: Missing[] = [...(result === 'no_show' ? missingFacts(attempt, new Set([attempt.id])) : []), ...(placeShown ? [] : [delivery ? 'photo' as const : 'site' as const])];
-    if (missing.length) throw err.conflict(result === 'no_show' ? 'no_show_not_proven' : 'refusal_not_proven', { missing });
+    missing.unshift(...(result === 'no_show' ? missingFacts(attempt, new Set([attempt.id])) : refusalFacts(attempt, now)), ...(placeShown ? [] : [delivery ? 'photo' as const : 'site' as const]));
   }
+  if (missing.length) throw err.conflict(NOT_SHOWN[result], { missing });
 
   const holdUntil = await holdEnds(tx, order, attempt, now);
   await addEvent(tx, attempt, order, { kind: 'reviewed', actorId: personId, evidenceId: site?.basis === 'photo' ? site.proofId : undefined,
-    details: { result, fault, basis: site?.basis ?? null, holdUntil: holdUntil.toISOString() }, now });
+    details: { result, fault, basis: site?.basis ?? null, ...(confirmed ? { confirmed } : {}), holdUntil: holdUntil.toISOString() }, now });
   await tx.query('UPDATE handoff_attempts SET site_verified = $2, site_note = $3, updated_at = $4 WHERE id = $1', [attempt.id, placeShown ? true : null, input.note, now]);
   if (delivery) await closeAttempt(tx, attempt.id, { result, fault }, now);
   await queueExpiry(tx, attempt, holdUntil, now); // at once when it is after closing
@@ -357,6 +379,14 @@ function nextActions(order: OrderRow, attempt: Attempt | undefined, maker: boole
   if (maker && attempt?.notifiedAt && !attempt.contactedAt && now < attempt.eligibleAt!) actions.push('contact');
   if (maker && attempt?.arrivedAt && !photoSent) actions.push('send_photo'); // the photo route of P03-13
   return [...actions, 'report_refusal', 'report_problem'];
+}
+
+/** Every decision with its reviewer and on what it rests, for the logged evidence view of support. */
+export async function decisionsOf(db: Queryable, orderId: string) {
+  return (await db.query<{ attempt: number; result: Result; fault: Fault; basis: Basis | null; confirmed: Confirmed | null; reviewerId: string; note: string | null; at: Date }>(
+    `SELECT a.sequence AS attempt, e.details->>'result' AS result, e.details->>'fault' AS fault, e.details->>'basis' AS basis, e.details->'confirmed' AS confirmed,
+       e.actor_id AS "reviewerId", a.site_note AS note, e.occurred_at AS at
+     FROM attempt_events e JOIN handoff_attempts a ON a.id = e.attempt_id WHERE e.seller_order_id = $1 AND e.kind = 'reviewed' ORDER BY a.sequence, e.occurred_at, e.id`, [orderId])).rows;
 }
 
 /** What both sides reported, with their words, for the logged evidence view of support. */

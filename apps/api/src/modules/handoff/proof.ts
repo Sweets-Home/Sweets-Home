@@ -9,7 +9,7 @@ import { hasRole, loadActor, type Actor } from '../identity/actor';
 import { viewRoles } from '../operations/cases/records';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { getOrder, lockOrder, makerPersonId, resolveViewer, type OrderRow } from '../orders/repo';
-import { latestAttempt, reportsOf } from './attempts';
+import { decisionsOf, latestAttempt, reportsOf } from './attempts';
 import {
   completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, windowOpensAt, type AuthorizedHandoff, type Method,
 } from './handoff';
@@ -404,7 +404,7 @@ export async function supportEvidence(ctx: TxContext, orderId: string, q: Suppor
   await log('handoff.evidence_viewed', { proofs: proofs.length });
   return {
     ...await handoffState(ctx.tx, order), dispatchedAt: order.dispatchedAt ?? null,
-    reports: await reportsOf(ctx.tx, order), reviewNote: (await latestAttempt(ctx.tx, order.id))?.siteNote ?? null,
+    reports: await reportsOf(ctx.tx, order), decisions: await decisionsOf(ctx.tx, order.id), reviewNote: (await latestAttempt(ctx.tx, order.id))?.siteNote ?? null,
     proofs: proofs.map((proof) => ({ ...forParties(proof), attempt: proof.attempt, location: proof.latitude === null ? null
       : { latitude: proof.latitude, longitude: proof.longitude, accuracyMeters: proof.accuracyMeters } })),
   };

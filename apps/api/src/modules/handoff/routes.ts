@@ -47,7 +47,9 @@ const attemptEvent = z.union([
 ]);
 const attemptReview = z.strictObject({
   result: z.enum(['no_show', 'refused', 'failed']), fault: z.enum(['customer', 'maker', 'unclear']), note: reviewEvidence,
-  site: z.union([z.strictObject({ basis: z.literal('photo'), proofId: uuid }), z.strictObject({ basis: z.enum(['customer_confirmed', 'pickup_place']) })]).optional(),
+  site: z.union([z.strictObject({ basis: z.literal('photo'), proofId: uuid }), z.strictObject({ basis: z.literal('pickup_place') }),
+    // The channel is a list, so that no phone number or address is written here.
+    z.strictObject({ basis: z.literal('customer_confirmed'), confirmed: z.strictObject({ channel: z.enum(['phone', 'chat', 'email']), at: z.iso.datetime() }).optional() })]).optional(),
 });
 const marketQuery = z.strictObject({ marketId: uuid });
 const supportQuery = z.strictObject({ purpose: z.string().trim().regex(/^[^\u0000]{1,200}$/u).optional(), supportCaseId: uuid.optional() });
