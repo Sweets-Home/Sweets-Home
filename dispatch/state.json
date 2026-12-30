@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T01:00:57.883Z",
+  "updatedAt": "2026-12-30T01:01:04.978Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,8 +92,8 @@
       "branch": "codex/P06-14",
       "employeeId": "atlas",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
       "parentReservationId": "atlas-p06-verify30a-01a2bad0",
       "exclusiveWritePaths": [
         "apps/api/src/modules/payments/subscriptions/website-evidence.ts",
@@ -102,8 +102,8 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
       "observedAt": "2026-12-30T01:00:49.423Z",
       "task": "P0 P06-14 carry forward exact Salma source ca377e4b8a25a523796b91e023bd5573b7b8abc3 from a2eaa03cb8dc7d8b702b902eea92b8eb1c424ff9 after confirmed terminal. Atlas local regression verification, handoff and commit only, no functional edits. Independent Lina xhigh financial QA and founder signoff/merge required.",
       "reason": "High for documentation and integration verification of existing source. Same observed coordinator session, counted a second time during closeout.",
