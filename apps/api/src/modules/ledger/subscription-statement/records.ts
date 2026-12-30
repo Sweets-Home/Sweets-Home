@@ -5,6 +5,7 @@ import { coverage } from '../../orders/subscription-entitlements/history';
 import { uuid } from '../../payments/subscriptions/acceptance';
 import { scopeArgs, type PayoutScope } from '../payouts/inputs';
 import { allocations } from './allocations';
+import { resultInScope, validResultLink } from './result-link';
 
 type Route = 'earnings' | 'website';
 interface InvoiceRecord {
@@ -41,8 +42,9 @@ export async function history(tx: Tx, scope: PayoutScope, now: Date, invoiceId?:
     SELECT i.id AS "invoiceId", i.agreement_id AS "agreementId", i.kind, a.timezone,
       i.due_at AS due, i.deadline_at AS deadline, i.ends_at AS ends, p.closed_at AS closed,
       i.amount_minor AS "dueMinor", i.tax_minor AS "taxMinor", p.id AS "periodId",
-      attempt.route AS "attemptRoute", attempt.outcome, attempt.decided_at AS decided,
-      CASE WHEN attempt.outcome='settled' THEN attempt.result END AS "settlementId",
+      attempt.route AS "attemptRoute", CASE WHEN attempt.intact THEN attempt.outcome END AS outcome,
+      CASE WHEN attempt.intact THEN attempt.decided_at END AS decided,
+      CASE WHEN attempt.intact AND attempt.outcome='settled' THEN attempt.result END AS "settlementId",
       (SELECT min(c.effective_at) FROM subscription_consents c WHERE c.agreement_id=i.agreement_id
         AND c.route='cancel' AND c.terms#>>'{choice,action}'='cancel'
         AND c.recorded_at>=i.due_at AND c.recorded_at<i.deadline_at) AS canceled,
@@ -65,13 +67,14 @@ export async function history(tx: Tx, scope: PayoutScope, now: Date, invoiceId?:
             THEN (e.payload->>'eligibleMinor')::bigint<=9007199254740991
               AND (e.payload->>'remainingMinor')::bigint+i.amount_minor=(e.payload->>'eligibleMinor')::bigint END
       ) AS remaining,
-      EXISTS(SELECT FROM subscription_events e JOIN subscription_exceptions x ON x.event_id=e.id
+      attempt.intact IS FALSE OR EXISTS(SELECT FROM subscription_events e JOIN subscription_exceptions x ON x.event_id=e.id
         WHERE e.invoice_id=i.id AND x.state<>'resolved' AND NOT EXISTS (
           SELECT FROM subscription_exceptions n WHERE n.event_id=x.event_id AND n.version>x.version)) AS review
     FROM subscription_invoices i JOIN subscription_agreements a ON a.id=i.agreement_id
     LEFT JOIN subscription_periods p ON p.invoice_id=i.id
     LEFT JOIN LATERAL (
-      SELECT t.route,t.request_ref,r.outcome,r.id AS result,r.journal_id,r.decided_at,r.recorded_at
+      SELECT t.route,t.request_ref,r.outcome,r.id AS result,r.journal_id,r.decided_at,r.recorded_at,
+        ${validResultLink} AS intact
       FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id
       WHERE t.invoice_id=i.id ORDER BY t.number DESC LIMIT 1
     ) attempt ON true
@@ -127,13 +130,16 @@ export async function timeline(tx: Tx, scope: PayoutScope, now: Date) {
   const { rows } = await tx.query<{ invoiceId: string | null; at: Date; status: string }>(`
     WITH bills AS (
       SELECT * FROM subscription_invoices WHERE (maker_id,market_id,currency)=($1,$2,$3)
+    ), decisions AS (
+      SELECT r.* FROM bills i JOIN subscription_attempts t ON t.invoice_id=i.id
+        JOIN subscription_results r ON r.attempt_id=t.id WHERE ${resultInScope}
     ), entries AS (
       SELECT id AS "invoiceId", recorded_at AS at,
         CASE kind WHEN 'grant' THEN 'grant_scheduled' ELSE 'invoiced' END AS status FROM bills
       UNION ALL SELECT i.id, r.decided_at, CASE WHEN r.outcome='settled' THEN 'paid' ELSE 'failed' END
-        FROM bills i JOIN subscription_results r ON r.invoice_id=i.id
+        FROM bills i JOIN decisions r ON r.invoice_id=i.id
       UNION ALL SELECT i.id,t.started_at,'pending' FROM bills i JOIN subscription_attempts t ON t.invoice_id=i.id
-        WHERE NOT EXISTS (SELECT FROM subscription_results r WHERE r.attempt_id=t.id)
+        WHERE NOT EXISTS (SELECT FROM decisions r WHERE r.attempt_id=t.id)
       UNION ALL SELECT i.id,p.starts_at,'granted' FROM bills i JOIN subscription_periods p ON p.invoice_id=i.id
         WHERE i.kind='grant'
       UNION ALL SELECT i.id,coalesce(p.closed_at,p.ends_at),'period_ended' FROM bills i
@@ -147,7 +153,7 @@ export async function timeline(tx: Tx, scope: PayoutScope, now: Date) {
       -- Effective payment stays at decided_at. A later confirmation can
       -- correct the fallback even when both were recorded in the same tick.
       UNION ALL SELECT i.id,e.recorded_at,'correction' FROM bills i
-        JOIN subscription_results r ON r.invoice_id=i.id AND r.outcome='settled'
+        JOIN decisions r ON r.invoice_id=i.id AND r.outcome='settled'
         JOIN subscription_events e ON e.invoice_id=i.id AND e.agreement_id=i.agreement_id
           AND e.source='subscription.website' AND e.kind='correction' AND e.event_ref='correction:'||r.attempt_id
           AND e.payload->>'resultId'=r.id::text AND e.payload->>'attemptId'=r.attempt_id::text

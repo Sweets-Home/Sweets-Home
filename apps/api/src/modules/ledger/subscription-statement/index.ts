@@ -59,10 +59,14 @@ export async function makerSubscriptionStatement(
   const invoices = selected.map(bill => {
     const line = invoiceView(bill, now);
     const active = state?.activeInvoice?.invoiceId === bill.invoiceId ? state.activeInvoice : null;
+    // Manual payment is still on the website after a revocation or a spent
+    // one-off choice. Only this invoice's active election can use earnings.
+    const unpaid = line.status === 'grace' && active?.status === 'unpaid' && !line.review;
+    const currentRoute = active?.route ?? (unpaid ? 'website' : null);
+    const authorized = !unpaid ? null : currentRoute === 'earnings' ? eligibleMinor : 0;
     const shortfallMinor = line.status === 'paid' ? 0
-      : line.status === 'grace' && active?.route === 'earnings' && eligibleMinor !== null
-        ? Math.max(0, line.dueMinor - eligibleMinor) : null;
-    return { ...line, shortfallMinor, currentRoute: active?.route ?? null };
+      : authorized === null ? null : Math.max(0, line.dueMinor - authorized);
+    return { ...line, currentRoute, eligibleMinor: authorized, shortfallMinor };
   });
   const deductions = invoices.filter(i => i.route === 'earnings').map(i => ({
     invoiceId: i.invoiceId, at: i.paidAt, amountMinor: -i.earningsDeductedMinor,

@@ -1,4 +1,5 @@
 import type { Tx } from '../../../db/pool';
+import { resultInScope } from './result-link';
 import { scopeArgs, type PayoutScope } from '../payouts/inputs';
 
 interface Allocation {
@@ -20,7 +21,7 @@ export async function allocations(tx: Tx, scope: PayoutScope, invoiceId?: string
     SELECT r.invoice_id AS "invoiceId", x.id AS "allocationId", x.payable_id AS "payableId", p.seller_order_id AS "orderId",
       x.amount_minor AS "amountMinor", x.offset_minor AS "offsetMinor",
       b.id AS "batchId", CASE WHEN b.id IS NOT NULL THEN item.amount_minor END AS "payoutMinor",
-      (r.outcome='settled' AND t.route='earnings' AND x.recorded_at=r.decided_at
+      (${resultInScope} AND r.outcome='settled' AND t.route='earnings' AND x.recorded_at=r.decided_at
         AND e.payload->>'journalId'=r.journal_id::text AND e.recorded_at=r.recorded_at
         AND e.agreement_id=t.agreement_id AND e.occurred_at=r.decided_at
         AND EXISTS (SELECT FROM payout_signals s WHERE s.payable_id=p.id AND s.kind='available'
@@ -37,6 +38,7 @@ export async function allocations(tx: Tx, scope: PayoutScope, invoiceId?: string
             SELECT array_agg(y.id ORDER BY y.offset_minor),p.amount_minor-sum(y.amount_minor)
             FROM subscription_allocations y WHERE y.payable_id=p.id)))) IS TRUE AS verified
     FROM subscription_allocations x JOIN subscription_results r ON r.id=x.settlement_id
+    JOIN subscription_invoices i ON i.id=r.invoice_id AND (i.maker_id,i.market_id,i.currency)=($1,$2,$3)
     JOIN subscription_attempts t ON t.id=r.attempt_id JOIN payables p ON p.id=x.payable_id
     LEFT JOIN subscription_events e ON e.event_ref=t.request_ref AND e.source='subscription.earnings'
       AND e.invoice_id=r.invoice_id AND e.payload->>'settlementId'=r.id::text AND e.kind='settled'

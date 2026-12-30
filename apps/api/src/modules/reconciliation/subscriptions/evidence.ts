@@ -1,5 +1,6 @@
 import type { Tx } from '../../../db/pool';
 import { safeMinor } from '../../ledger/journals';
+import { resultInScope, validResultLink } from '../../ledger/subscription-statement/result-link';
 import { scopeArgs, type PayoutScope } from '../../ledger/payouts/inputs';
 
 interface Attempt {
@@ -13,6 +14,7 @@ interface Attempt {
   validConsent: boolean;
   validJournal: boolean;
   validClaim: boolean;
+  validResult: boolean;
   expires: Date | null;
   outcome: 'settled' | 'failed' | null;
   resultId: string | null;
@@ -67,6 +69,7 @@ export async function attempts(tx: Tx, scope: PayoutScope, at: Date, invoiceId?:
             ELSE e.source='subscription.website' AND e.kind='claimed' AND t.request_ref='fake:website:'||t.id
               AND e.payload->>'requestRef'=t.request_ref AND e.payload->>'account'='fake-subscriptions' END)
         END) IS TRUE AS "validClaim",
+      ${validResultLink} AS "validResult",
       (r.outcome IS DISTINCT FROM 'settled' OR EXISTS (
         SELECT FROM postings p WHERE p.journal_id=j.id AND p.currency=i.currency
         HAVING count(*)=j.posting_count AND sum(p.amount_minor)=0
@@ -123,8 +126,9 @@ export async function totals(tx: Tx, scope: PayoutScope, invoiceId: string,
       WHERE j.currency=$3 AND p.currency=$3 AND (
         (j.kind='capture' AND o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3
           AND j.posted_at>=$4 AND j.posted_at<$5)
-        OR j.id=(SELECT journal_id FROM subscription_results WHERE invoice_id=$6 AND outcome='settled'
-          AND (maker_id,market_id,currency)=($1,$2,$3)))
+        OR j.id IN (SELECT r.journal_id FROM subscription_invoices i JOIN subscription_attempts t ON t.invoice_id=i.id
+          JOIN subscription_results r ON r.attempt_id=t.id WHERE i.id=$6 AND r.outcome='settled'
+            AND (i.maker_id,i.market_id,i.currency)=($1,$2,$3) AND ${resultInScope}))
     )
     SELECT
       -sum(amount_minor) FILTER (WHERE food AND account='liability:maker_payable' AND owner_id=$1) AS food,

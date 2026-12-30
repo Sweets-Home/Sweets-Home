@@ -13,6 +13,7 @@ import type { WebsiteGateway } from '../../src/modules/payments/provider';
 import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provider';
 import {
   acceptSubscriptionQuote, enrollSubscription, collectRenewalEarnings, materializeRenewal,
+  confirmSubscriptionFunding, previewSubscriptionFunding,
   paySubscriptionWebsite, reconcileSubscriptionWebsite, runSubscriptionGrace, type FakeEnrollmentGateway,
 } from '../../src/modules/payments/subscriptions';
 import { api, type Sandbox } from '../../src/sandbox/driver';
@@ -98,7 +99,7 @@ describe('P06-15 · subscription statements and staff investigations', () => {
     expect(await maker(invoiceId)).toMatchObject({
       ...scope, plan: 'premium', period: { invoiceId, kind: 'grace', endsAt: deadline },
       renewal: { route: 'earnings' }, eligibleMinor: 900,
-      invoices: [{ invoiceId, status: 'grace', dueMinor: 1999, shortfallMinor: 1099, collectedMinor: 0,
+      invoices: [{ invoiceId, status: 'grace', dueMinor: 1999, eligibleMinor: 900, shortfallMinor: 1099, collectedMinor: 0,
         deadlineAt: deadline, deadlineLocal: '2027-02-04T00:00:00.000-05:00' }],
     });
     expect((await finance(first.invoiceId)).totals).toMatchObject({
@@ -700,5 +701,129 @@ describe('P06-15 · subscription statements and staff investigations', () => {
           THEN jsonb_build_object('${field}','${value}') ELSE '{}'::jsonb END) s`);
     expect(report).toMatchObject({ review: true, attempts: [{ attemptId: receipt.attemptId, verified: false }],
       exceptions: [{ reason: 'unmatched_claim', evidenceId: receipt.attemptId }] });
+  });
+
+  it('QA14 separates website grace from next month’s earnings choice and the live payout balance', async () => {
+    const first = await enroll(sb, gateway);
+    await first.choose('website');
+    await (await sale(2200)).release();
+    sb.clock.set(feb);
+    const bill = await tx(c => materializeRenewal(c, first.agreementId, new Date(feb), sb.clock, policy));
+    if (bill.status !== 'issued') throw Error(bill.status);
+    const { invoiceId } = bill;
+    await first.choose('earnings');
+    const reminder = await tx(c => runSubscriptionGrace(c, invoiceId, sb.clock, policy, sb.fake.account));
+    expect(reminder).toMatchObject({ status: 'grace', route: 'website', eligibleMinor: 0, shortfallMinor: 1999 });
+    expect(await maker(invoiceId)).toMatchObject({ eligibleMinor: 2200,
+      renewal: { route: 'earnings', dueAt: '2027-03-01T05:00:00.000Z' },
+      invoices: [{ status: 'grace', currentRoute: 'website', eligibleMinor: 0, shortfallMinor: 1999,
+        deadlineAt: deadline, collectedMinor: 0 }] });
+    await first.choose('earnings', invoiceId);
+    expect((await maker(invoiceId)).invoices).toMatchObject([
+      { currentRoute: 'earnings', eligibleMinor: 2200, shortfallMinor: 0, collectedMinor: 0 },
+    ]);
+    await first.choose('cancel');
+    expect((await maker(invoiceId)).invoices).toMatchObject([
+      { status: 'canceled', eligibleMinor: null, shortfallMinor: null },
+    ]);
+  });
+
+  it('QA14 shows a manual shortfall after revocation and suppresses it on a pending claim', async () => {
+    const { first, invoiceId, pay } = await renew(async () => { await (await sale(2200)).release(); });
+    await first.choose('earnings', invoiceId);
+    const preview = await tx(c => previewSubscriptionFunding(c, makerA, sb.clock, policy,
+      { agreementId: first.agreementId, action: 'revoke' }));
+    await tx(c => confirmSubscriptionFunding(c, makerA, sb.clock, policy, randomUUID(), { preview, accepted: true }));
+    expect(await tx(c => runSubscriptionGrace(c, invoiceId, sb.clock, policy, sb.fake.account)))
+      .toMatchObject({ status: 'grace', route: 'website', eligibleMinor: 0, shortfallMinor: 1999 });
+    expect(await maker(invoiceId)).toMatchObject({ renewal: null, eligibleMinor: 2200,
+      invoices: [{ currentRoute: 'website', eligibleMinor: 0, shortfallMinor: 1999 }] });
+    loseWebsiteReply();
+    expect((await pay()).status).toBe('pending');
+    expect((await maker(invoiceId)).invoices).toMatchObject([
+      { status: 'pending', currentRoute: 'website', eligibleMinor: null, shortfallMinor: null },
+    ]);
+  });
+
+  it('QA14 shows the unpaid amount after a failed one-off payment until a dispute opens', async () => {
+    const { invoiceId, pay } = await renew(async () => { await (await sale(2200)).release(); });
+    const website: WebsiteGateway = gateway;
+    vi.spyOn(website, 'charge').mockImplementationOnce(async request => ({
+      ...request, evidenceRef: 'fake:declined', outcome: 'failed', decidedAt: request.startedAt,
+    }));
+    const receipt = await pay();
+    expect(receipt.status).toBe('failed');
+    expect(await maker(invoiceId)).toMatchObject({ eligibleMinor: 2200, renewal: { route: 'earnings' },
+      invoices: [{ status: 'grace', currentRoute: 'website', eligibleMinor: 0, shortfallMinor: 1999 }] });
+    vi.spyOn(website, 'lookup').mockImplementationOnce(async request => ({
+      ...request, evidenceRef: 'fake:disputed', outcome: 'settled', decidedAt: request.startedAt,
+    }));
+    expect((await reconcileSubscriptionWebsite(sb.deps.pool, receipt.attemptId, sb.clock, gateway)).status).toBe('review');
+    expect((await maker(invoiceId)).invoices).toMatchObject([
+      { review: true, eligibleMinor: null, shortfallMinor: null },
+    ]);
+  });
+
+  function restoredResult(attemptId: string, field: string, value: string | number) {
+    return `CREATE TEMP VIEW subscription_results AS
+      SELECT s.* FROM public.subscription_results r CROSS JOIN LATERAL jsonb_populate_record(
+        NULL::public.subscription_results, to_jsonb(r)||CASE WHEN r.attempt_id='${attemptId}'
+          THEN jsonb_build_object('${field}','${value}') ELSE '{}'::jsonb END) s`;
+  }
+
+  it.each([
+    ['currency', 'GBP'], ['market_id', SANDBOX_IDS.markets.london], ['maker_id', CATALOG_IDS.makers.b],
+    ['number', 2],
+  ])('QA15 flags a result with a mismatched %s in both Finance readers', async (field, value) => {
+    const { invoiceId, pay } = await renew();
+    const receipt = await pay();
+    expect(receipt.status).toBe('settled');
+    const { report, statement } = await restored(invoiceId, restoredResult(receipt.attemptId, String(field), value), true);
+    expect(report).toMatchObject({ review: true, balanced: false,
+      attempts: [{ attemptId: receipt.attemptId, verified: false, journalId: null, resultId: null }] });
+    expect(report.exceptions).toContainEqual(expect.objectContaining({
+      invoiceId, evidenceId: receipt.attemptId, reason: 'unmatched_success',
+    }));
+    expect(statement?.invoices).toMatchObject([{ review: true, paidAt: null, collectedMinor: 0 }]);
+  });
+
+  it('QA15 withholds a result pointing at another maker’s invoice without hiding the attempt', async () => {
+    const { invoiceId } = await enroll(sb, gateway);
+    const { invoiceId: other } = await enroll(sb, gateway, { other: true });
+    const [{ attemptId }] = (await finance(invoiceId)).attempts;
+    const { report, statement } = await restored(invoiceId, restoredResult(attemptId, 'invoice_id', other), true);
+    expect(report).toMatchObject({ review: true, balanced: false,
+      attempts: [{ attemptId, verified: false, resultId: null, journalId: null }] });
+    expect(report.exceptions).toContainEqual(expect.objectContaining({
+      invoiceId, evidenceId: attemptId, reason: 'unmatched_success',
+    }));
+    expect(statement?.invoices).toMatchObject([{ review: true, paidAt: null, collectedMinor: 0 }]);
+    expect(JSON.stringify([report, statement])).not.toContain(other);
+  });
+
+  it('QA15 withholds a deduction against a different attempt number', async () => {
+    const invoiceId = await deduction();
+    const [{ attemptId }] = (await finance(invoiceId)).attempts;
+    const { report, statement } = await restored(invoiceId, restoredResult(attemptId, 'number', 2), true);
+    expect(report).toMatchObject({ review: true, balanced: false, attempts: [{ attemptId, verified: false }],
+      totals: { earningsDeductedMinor: 0 }, allocations: [{ verified: false }] });
+    expect(report.exceptions).toContainEqual(expect.objectContaining({
+      invoiceId, evidenceId: attemptId, reason: 'unmatched_success',
+    }));
+    expect(statement).toMatchObject({ deductions: [], eligibleMinor: null, invoices: [{ review: true }] });
+  });
+
+  it.each(['maker_id', 'attempt_id'])('QA15 retains a failed attempt with the wrong result %s', async field => {
+    const { invoiceId, pay } = await renew();
+    const website: WebsiteGateway = gateway;
+    vi.spyOn(website, 'charge').mockImplementationOnce(async request => ({
+      ...request, evidenceRef: 'fake:declined', outcome: 'failed', decidedAt: request.startedAt,
+    }));
+    const receipt = await pay();
+    expect(receipt.status).toBe('failed');
+    const value = field === 'maker_id' ? CATALOG_IDS.makers.b : randomUUID();
+    const { report } = await restored(invoiceId, restoredResult(receipt.attemptId, field, value));
+    expect(report).toMatchObject({ review: true, attempts: [{ attemptId: receipt.attemptId, verified: false }],
+      exceptions: [{ invoiceId, reason: 'unmatched_claim', evidenceId: receipt.attemptId }] });
   });
 });

@@ -82,6 +82,14 @@ export async function reconcile(tx: Tx, scope: PayoutScope, now: Date, invoiceId
   for (const t of claims) {
     const { invoiceId: id, attemptId, started, outcome } = t;
     if (!t.validConsent) add(id, attemptId, 'stale_consent', started);
+    if (!t.validResult) {
+      // Retain the scoped attempt and its own event, never a foreign receipt.
+      if (outcome === 'settled' && t.evidenceId) {
+        matched.add(t.evidenceId);
+        add(id, attemptId, 'unmatched_success', started);
+      } else add(id, attemptId, 'unmatched_claim', started);
+      continue;
+    }
     if (!t.validClaim || (!outcome && t.route === 'earnings')) add(id, attemptId, 'unmatched_claim', started);
     if (!outcome && t.expires && t.expires <= now) add(id, attemptId, 'expired_uncertainty', t.expires);
     if (outcome === 'settled') {
@@ -119,13 +127,14 @@ export function publicFinding(f: Finding, now: Date) {
 
 export async function report(tx: Tx, scope: PayoutScope, now: Date, invoiceId: string) {
   const { bills: [bill], spans, claims, slices, findings, investigations } = await reconcile(tx, scope, now, invoiceId);
-  const periods = spans?.filter(s => s.evidence.invoice === invoiceId).map(s => ({
+  const linked = claims.every(t => t.validResult);
+  const periods = !linked ? null : spans?.filter(s => s.evidence.invoice === invoiceId).map(s => ({
     kind: s.kind, startsAt: new Date(s.from).toISOString(), endsAt: new Date(s.to).toISOString(),
     proofId: s.evidence.proof, closureId: s.evidence.closure,
   })) ?? null;
   const amounts = await totals(tx, scope, invoiceId, periods);
   const line = invoiceView(bill, now);
-  const balanced = line.earningsDeductedMinor === amounts.earningsDeductedMinor && line.websiteMinor === amounts.websiteMinor
+  const balanced = linked && line.earningsDeductedMinor === amounts.earningsDeductedMinor && line.websiteMinor === amounts.websiteMinor
     && line.collectedMinor === amounts.subscriptionRevenueMinor + amounts.subscriptionTaxMinor
     && amounts.subscriptionTaxMinor === (bill.settlementId ? bill.taxMinor : 0)
     && !bill.allocationMismatch && claims.every(t => t.validJournal);
@@ -133,8 +142,9 @@ export async function report(tx: Tx, scope: PayoutScope, now: Date, invoiceId: s
     makerId: scope.makerId, marketId: scope.marketId, currency: scope.currency,
     ...line, review: line.review || findings.length > 0 || !balanced, periodId: bill.periodId, periods,
     totals: amounts, balanced, allocations: slices,
-    attempts: claims.map(({ started, decided, validClaim, validConsent, validJournal, matched, expires, ...t }) => ({
-      ...t, startedAt: started.toISOString(), decidedAt: decided?.toISOString() ?? null,
+    attempts: claims.map(({ started, decided, validClaim, validConsent, validJournal, validResult, matched, expires, ...t }) => ({
+      ...t, ...(!validResult && { outcome: null, resultId: null, journalId: null, evidenceId: null }),
+      startedAt: started.toISOString(), decidedAt: validResult && decided ? decided.toISOString() : null,
       verified: !!t.outcome && validClaim && validConsent && validJournal && matched && balanced && !!spans,
     })),
     exceptions: findings.map(f => publicFinding(f, now)), investigations,
