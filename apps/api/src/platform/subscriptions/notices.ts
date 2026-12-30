@@ -2,7 +2,7 @@ import type { Tx } from '../../db/pool';
 import { lockPayoutScope } from '../../modules/ledger/payouts/inputs';
 import { localWithOffset } from '../../modules/markets/subscription-quotes/calendar';
 import { coverage } from '../../modules/orders/subscription-entitlements/history';
-import { currentGraceReminder } from '../../modules/payments/subscriptions';
+import { currentGraceReminder, readSubscriptionTransition } from '../../modules/payments/subscriptions';
 import { RetryLater } from '../jobs';
 import { notifyOnce } from '../notifications';
 import { source, type Source } from './events';
@@ -37,13 +37,15 @@ async function payment(tx: Tx, worker: Worker, s: Source) {
   const { rows: [period] } = await tx.query<{ id: string; end: Date; month: number; stopped: boolean }>(`
     SELECT r.id,coalesce(p.closed_at,p.ends_at) AS end,
       (SELECT count(*) FROM subscription_invoices WHERE agreement_id=$2 AND starts_at<=p.starts_at) AS month,
-      EXISTS (SELECT FROM subscription_consents WHERE agreement_id=$2 AND invoice_id IS NULL
-        AND route='cancel' AND recorded_at>=p.starts_at) AS stopped
+      coalesce((SELECT route='cancel' FROM subscription_consents
+        WHERE agreement_id=$2 AND invoice_id IS NULL AND recorded_at<=$4
+          AND recorded_at<p.ends_at AND effective_at<=p.ends_at
+        ORDER BY version DESC LIMIT 1),false) AS stopped
     FROM subscription_periods p JOIN subscription_results r ON r.id=p.settlement_id
     JOIN subscription_events e ON e.id=$3 AND e.invoice_id=p.invoice_id
     WHERE p.invoice_id=$1 AND r.outcome='settled'
       AND coalesce(e.payload->>'resultId',e.payload->>'settlementId')=r.id::text`,
-  [s.invoiceId, s.agreementId, s.eventId]);
+  [s.invoiceId, s.agreementId, s.eventId, worker.clock.now()]);
   if (!period) throw Error('subscription payment evidence missing');
   const paid = amount(s, s.amount);
   await send(tx, worker, s, period.id, 'payment', 'Premium payment received for ' + paid + '.',
@@ -66,10 +68,10 @@ async function payment(tx: Tx, worker: Worker, s: Source) {
 
 async function funding(tx: Tx, worker: Worker, s: Source) {
   const { rows: [current] } = await tx.query(`SELECT FROM subscription_consents c
-    WHERE c.id=$1 AND NOT EXISTS (SELECT FROM subscription_consents newer WHERE newer.agreement_id=c.agreement_id
-      AND newer.version>c.version AND (newer.invoice_id IS NOT DISTINCT FROM c.invoice_id OR newer.route='cancel'))
-    AND (c.invoice_id IS NULL OR NOT EXISTS (SELECT FROM subscription_results WHERE invoice_id=c.invoice_id AND outcome='settled'))`,
-  [s.eventId]);
+    WHERE c.id=$1 AND c.recorded_at<=$2 AND NOT EXISTS (
+      SELECT FROM subscription_consents newer WHERE newer.agreement_id=c.agreement_id
+        AND newer.version>c.version AND (newer.invoice_id IS NOT DISTINCT FROM c.invoice_id OR newer.route='cancel'))`,
+  [s.eventId, worker.clock.now()]);
   if (!current) return;
   const local = localWithOffset(s.effective, s.timezone);
   if (s.reason === 'cancel') {
@@ -80,11 +82,23 @@ async function funding(tx: Tx, worker: Worker, s: Source) {
     return send(tx, worker, s, s.eventId, 'route', 'Automatic payment is off as of ' + local + '.',
       'تم إيقاف الدفع التلقائي اعتبارًا من ' + local + '.', { effectiveLocal: local, route: s.route });
   }
+  // The latest consent in each scope still needs a live agreement or an
+  // unused invoice instruction. Read both under the maker lock at delivery.
+  const state = await readSubscriptionTransition(tx, s.recipient, worker.clock, s.agreementId);
+  if (!state.coverageEndsAt || state.status === 'ended') return;
+  if (s.invoiceId) {
+    if (state.activeInvoice?.invoiceId !== s.invoiceId || state.activeInvoice.route !== s.route ||
+        state.canStillSettle !== s.route || worker.clock.now() < s.effective) return;
+  } else if (state.futureRoute !== s.route || state.futureEffectiveAt !== s.effective.toISOString()) return;
+
+  // Before issuance coverageEndsAt is the prior due instant. The original
+  // 72 elapsed hours still bound a delayed delivery, including sink waits.
+  const until = new Date(Date.parse(state.coverageEndsAt) + (state.status === 'awaiting_invoice' ? 72 * 3600_000 : 0));
   const name = s.route === 'earnings' ? ['eligible earnings', 'الأرباح المؤهلة'] : ['website payment', 'الدفع عبر الموقع'];
   const scope = s.invoiceId ? ['This invoice uses ', 'هذه الفاتورة'] : ['Future renewals use ', 'التجديدات القادمة'];
   await send(tx, worker, s, s.eventId, 'route', scope[0] + name[0] + ' from ' + local + '.',
     scope[1] + ' عبر ' + name[1] + ' اعتبارًا من ' + local + '.',
-    { effectiveLocal: local, route: s.route }, s.deadline ?? undefined);
+    { effectiveLocal: local, route: s.route }, until);
 }
 
 async function expired(tx: Tx, worker: Worker, target: Target, end: Date) {

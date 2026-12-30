@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx } from '../../src/db/pool';
 import { jobHandlers } from '../../src/jobs/registry';
 import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provider';
-import { paySubscriptionWebsite } from '../../src/modules/payments/subscriptions';
+import { paySubscriptionWebsite, readSubscriptionTransition } from '../../src/modules/payments/subscriptions';
 import { FencedPaymentProvider } from '../../src/ops/fenced-provider';
 import { claimJobs, drainJobs, enqueueJob, runDueJobs } from '../../src/platform/jobs';
 import { listNotifications } from '../../src/platform/notifications';
@@ -180,6 +180,146 @@ describe('P06-14 · explicit isolated subscription worker', () => {
     expect(await w.rows('SELECT * FROM subscription_attempts')).toHaveLength(1);
   });
 
+  describe('funding notices', () => {
+    const transition = (id: string) => withTx(sb.deps.pool, tx => readSubscriptionTransition(tx, makerA, sb.clock, id));
+    const routes = async () => (await notices()).filter(n => n.kind === 'subscription.route');
+
+    it('suppresses the standing route when the first sweep runs at final lapse without an invoice', async () => {
+      const first = await enroll(sb, gateway);
+      await first.choose('website');
+      sb.clock.set(deadline);
+      await sweep();
+      await poll();
+      expect(await transition(first.agreementId)).toMatchObject({ status: 'ended', futureRoute: null, activeInvoice: null });
+      expect(await w.rows("SELECT FROM subscription_invoices WHERE kind='renewal'")).toEqual([]);
+      expect(await routes()).toEqual([]);
+      expect((await notices()).filter(n => n.kind === 'subscription.expiry')).toHaveLength(1);
+    });
+
+    it.each([0, 1])('rechecks the maker lock %i ms after the last valid instant before invoice issuance', async elapsed => {
+      const first = await enroll(sb, gateway);
+      await first.choose('website');
+      sb.clock.set(due);
+      const standing = await first.choose('earnings');
+      sb.clock.set(deadline);
+      sb.clock.advance(-1);
+      expect(await transition(first.agreementId)).toMatchObject({ status: 'awaiting_invoice', activeInvoice: null,
+        futureRoute: 'earnings', coverageEndsAt: due });
+      // Deliver just this event while the due worker has yet to issue the invoice.
+      const id = await w.event('subscription_funding.confirmed', standing.consentId);
+      const now = sb.clock.now();
+      await enqueueJob(sb.deps.pool, { kind: 'subscription.event', operationKey: 'subscription.event:' + id,
+        payload: { id }, dueAt: now, now });
+      await untilReminder();
+      const blocker = await sb.deps.pool.connect();
+      try {
+        await blocker.query('BEGIN');
+        await blocker.query("SELECT pg_advisory_xact_lock(hashtextextended('payout:'||$1,0))", [makerId]);
+        const attempt = poll();
+        let waiting = false;
+        for (let i = 0; i < 200 && !waiting; i++) {
+          waiting = !!(await blocker.query(`SELECT FROM pg_locks WHERE locktype='advisory' AND NOT granted
+            AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`)).rowCount;
+          if (!waiting) await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        sb.clock.advance(elapsed);
+        await blocker.query('COMMIT');
+        await attempt;
+        expect(waiting).toBe(true);
+        expect((await jobs()).every(j => j.status === 'done')).toBe(true);
+        expect(await routes()).toMatchObject(elapsed ? [] : [{ payload: { route: 'earnings', locale: 'en',
+          effectiveLocal: '2027-03-01T00:00:00.000-05:00' } }]);
+      } finally {
+        await blocker.query('ROLLBACK');
+        blocker.release();
+      }
+    });
+
+    it('drops a future election made during grace when delivery follows expiry', async () => {
+      const first = await enroll(sb, gateway, { ar: true });
+      await first.choose('earnings');
+      await sweep();
+      await poll();
+      sb.clock.set(due);
+      await poll();
+      sb.clock.advance(2_000);
+      await first.choose('website');
+      expect(await transition(first.agreementId)).toMatchObject({ status: 'grace', futureRoute: 'website',
+        activeInvoice: { route: 'earnings' } });
+      sb.clock.set(deadline);
+      await poll();
+      await sweep();
+      await poll();
+      expect(await transition(first.agreementId)).toMatchObject({ status: 'ended', futureRoute: null, activeInvoice: null });
+      expect(await routes()).toMatchObject([{ payload: { route: 'earnings', locale: 'ar' } }]);
+    });
+
+    it('announces the current Arabic route and next amount after re-election before the first sweep', async () => {
+      const first = await enroll(sb, gateway, { ar: true });
+      await first.choose('website');
+      sb.clock.advance(1_000);
+      await first.choose('cancel');
+      sb.clock.advance(1_000);
+      const standing = await first.choose('earnings');
+      await sweep();
+      await poll();
+      expect(await transition(first.agreementId)).toMatchObject({ status: 'paid', futureRoute: 'earnings' });
+      expect(await routes()).toMatchObject([{ eventKey: 'subscription.route:' + standing.consentId,
+        payload: { route: 'earnings', locale: 'ar', message: expect.stringContaining('الأرباح المؤهلة') } }]);
+      expect((await notices()).filter(n => n.kind === 'subscription.cancellation')).toEqual([]);
+      expect((await notices()).filter(n => n.kind === 'subscription.next_amount')).toMatchObject([
+        { payload: { locale: 'ar', amountMinor: 1999, currency: 'USD', dueLocal: '2027-02-01T00:00:00.000-05:00',
+          message: expect.stringContaining('الدفعة التالية') } },
+      ]);
+    });
+
+    it('suppresses a consumed one-use choice but allows a new invoice choice independent of future funding', async () => {
+      const first = await enroll(sb, gateway);
+      await first.choose('earnings');
+      await sweep();
+      await poll();
+      sb.clock.set(due);
+      await poll();
+      const [invoice] = await w.rows("SELECT id FROM subscription_invoices WHERE kind='renewal'");
+      sb.clock.advance(2_000);
+      const choice = await first.choose('website', invoice.id);
+      const receipt = await paySubscriptionWebsite(sb.deps.pool, makerA, sb.clock, policy, randomUUID(),
+        { invoiceId: invoice.id, consentId: choice.consentId },
+        { mode: 'fake', account: gateway.account, lookup: gateway.lookup.bind(gateway),
+          charge: async request => ({ ...request, decidedAt: sb.clock.now().toISOString(),
+            evidenceRef: 'fake:' + randomUUID(), outcome: 'failed' }) });
+      expect(receipt.status).toBe('failed');
+      sb.clock.advance(5_000);
+      await sweep();
+      await poll();
+      expect(await transition(first.agreementId)).toMatchObject({ status: 'grace', canStillSettle: 'manual',
+        futureRoute: 'earnings', activeInvoice: { invoiceId: invoice.id, route: null } });
+      expect(await routes()).toMatchObject([{ payload: { route: 'earnings', locale: 'en' } }]);
+      const retry = await first.choose('website', invoice.id);
+      const future = await first.choose('earnings');
+      await sweep();
+      await poll();
+      const messages = await routes();
+      expect(messages).toHaveLength(3);
+      expect(messages).toContainEqual(expect.objectContaining({ eventKey: 'subscription.route:' + retry.consentId,
+        payload: expect.objectContaining({ message: expect.stringContaining('This invoice uses website payment') }) }));
+      expect(messages).toContainEqual(expect.objectContaining({ eventKey: 'subscription.route:' + future.consentId,
+        payload: expect.objectContaining({ message: expect.stringContaining('Future renewals use eligible earnings') }) }));
+      expect(await w.rows('SELECT FROM subscription_attempts WHERE invoice_id=$1', [invoice.id])).toHaveLength(1);
+    });
+
+    it('keeps next amount suppressed if the latest standing choice cancels renewal', async () => {
+      const first = await enroll(sb, gateway);
+      await first.choose('website');
+      await first.choose('cancel');
+      await sweep();
+      await poll();
+      expect((await notices()).map(n => n.kind).sort()).toEqual([
+        'subscription.activation', 'subscription.cancellation', 'subscription.payment',
+      ]);
+    });
+  });
+
   it('starts and ends a dated grant without any charge, debt or fictitious payment', async () => {
     const grant = await enroll(sb, gateway, { grant: true });
     expect(grant.status).toBe('granted');
@@ -199,12 +339,17 @@ describe('P06-14 · explicit isolated subscription worker', () => {
     expect(await w.rows("SELECT * FROM subscription_events WHERE kind='fallback'")).toHaveLength(1);
   });
 
-  it('rolls back a reminder that crossed its exact deadline while waiting for the local sink', async () => {
+  it.each(['reminder', 'future route'])('rolls back a %s that crossed its exact deadline while waiting for the local sink', async kind => {
     const first = await enroll(sb, gateway);
     await first.choose('website');
     await sweep();
     await poll();
     sb.clock.set(due);
+    if (kind === 'future route') {
+      await poll();
+      await first.choose('earnings');
+      await sweep();
+    }
     await untilReminder();
     sb.clock.set(deadline);
     sb.clock.advance(-1);
@@ -227,7 +372,11 @@ describe('P06-14 · explicit isolated subscription worker', () => {
         j.status === 'ready' && j.last_error === 'subscription alert outdated')).toBe(true);
       sb.clock.advance(10_000);
       await poll();
-      expect((await notices()).filter(n => n.kind === 'subscription.website')).toEqual([]);
+      if (kind === 'future route') {
+        expect((await notices()).filter(n => n.kind === 'subscription.route' && n.payload.route === 'earnings')).toEqual([]);
+      } else {
+        expect((await notices()).filter(n => n.kind === 'subscription.website')).toEqual([]);
+      }
       expect((await notices()).filter(n => n.kind === 'subscription.expiry')).toHaveLength(1);
     } finally {
       await blocker.query('ROLLBACK');
