@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T09:00:23.902Z",
+  "updatedAt": "2026-12-30T09:03:43.141Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,9 +89,9 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T09:00:23.902Z",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T09:03:43.141Z",
       "task": "P0 CX-1 after #340 and Plan 03 release. Append subscriptionHandlers to registry, prove production defaults off and compatible sandbox via real registry. Preserve missing registry tests. PG16 workers, restore, typecheck, independent Lina QA, CI and founder review. No worker-deps changes.",
       "reason": "P0 subscription worker registration and restore integrity after #340. Preserve default off.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
