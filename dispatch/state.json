@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T05:44:59.184Z",
+  "updatedAt": "2026-12-30T05:45:07.729Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,6 +81,33 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-30T05:35:50.633Z",
       "task": "P0 verify merged #339 on main with CI and fresh Reem PG16 QA. Dispatch P06-14 findings and shared registration upon release, preserve dependencies and founder review.",
+      "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
+    },
+    {
+      "id": "zain-p06-14b-30g-01a2bad0",
+      "ownerToken": "zain-p06-14b-30g-01a2bad0-owner",
+      "ticketId": "P06-14B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14B",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify30g-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/scripts/restore-drill.ts",
+        "apps/api/src/ops/subscription-restore.ts",
+        "apps/api/test/plan06/restore.test.ts",
+        "docs/runbooks/P06-14.md",
+        "docs/delivery/handoffs/P06-14B.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T05:45:07.729Z",
+      "task": "P0 CX-1 P06-14 after integrated #339. Verify restored subscription jobs, receipts and settlement/period data unchanged across real archive and API/worker startup, default off. Add PG16 red/green tests including drift and real drill. No registry, activation, platform policy, cleanup or credential changes. Hana QA, CI and founder review.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
@@ -36848,6 +36875,14 @@
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-14A",
       "status": "released"
+    },
+    "P06-14B": {
+      "epoch": 1,
+      "reservationId": "zain-p06-14b-30g-01a2bad0",
+      "ownerToken": "zain-p06-14b-30g-01a2bad0-owner",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14B",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
