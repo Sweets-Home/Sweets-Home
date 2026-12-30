@@ -4,6 +4,7 @@ import { withTx, type Pool, type Tx } from '../../../db/pool';
 import type { Clock } from '../../../platform/clock';
 import { err } from '../../../platform/errors';
 import { digest } from '../../../platform/idempotency';
+import type { JobLease } from '../../../platform/jobs';
 import { lockPayoutScope } from '../../ledger/payouts/inputs';
 import { coverage } from '../../orders/subscription-entitlements/history';
 import type { WebsiteGateway, WebsiteRequest } from '../provider';
@@ -72,10 +73,14 @@ async function current(tx:Tx,attemptId:string) {
     FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id WHERE t.id=$1`,[attemptId])).rows[0];
 }
 
+function evidenceTx<T>(db:Pool,lease:JobLease|undefined,fn:(tx:Tx)=>Promise<T>) {
+  return lease ? lease.withLease(fn) : withTx(db,fn);
+}
+
 /** The initial response and later authoritative reads converge here. A conflicting
  * observation is an exception, never a replacement for an immutable result. */
-export function observe(db:Pool,attemptId:string,clock:Clock,body:unknown):Promise<WebsiteReceipt> {
-  return withTx(db,async tx=>{
+export function observe(db:Pool,attemptId:string,clock:Clock,body:unknown,lease?:JobLease):Promise<WebsiteReceipt> {
+  return evidenceTx(db,lease,async tx=>{
     const {bill,request}=await claim(tx,attemptId);
     const {invoiceId,deadline}=bill;
     const reply=(status:WebsiteReceipt['status'])=>({attemptId:request.attemptId,invoiceId,status});
@@ -143,11 +148,12 @@ export function observe(db:Pool,attemptId:string,clock:Clock,body:unknown):Promi
 
 /** Internal callback/recovery entry. A browser redirect is only a prompt to look up
  * a known claim. The provider call holds no transaction or payout lock. */
-export async function reconcileSubscriptionWebsite(db:Pool,attemptId:string,clock:Clock,gateway:WebsiteGateway) {
+export async function reconcileSubscriptionWebsite(db:Pool,attemptId:string,clock:Clock,gateway:WebsiteGateway,lease?:JobLease) {
   requireFake(gateway);
-  const {request}=await withTx(db,tx=>claim(tx,attemptId));
+  const {request}=await evidenceTx(db,lease,tx=>claim(tx,attemptId));
   let body:unknown;
+  if (lease) await lease.assertLease();
   try { body=await gateway.lookup(request); }
   catch { /* A failed lookup is not a failed payment. */ }
-  return observe(db,attemptId,clock,body);
+  return observe(db,attemptId,clock,body,lease);
 }
