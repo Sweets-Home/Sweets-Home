@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T04:34:56.395Z",
+  "updatedAt": "2026-12-30T04:35:29.386Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,16 +92,16 @@
       "branch": "codex/P06-14A-QA30F",
       "employeeId": "hana",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/hana30f",
       "parentReservationId": "atlas-p06-verify30f-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-14a-30f/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-30T04:34:48.227Z",
       "task": "P0 CL-1 independent QA #339 93c771eaca209cac494fbc62a1a84e0163475666 on 27dec7caf2a2adf6009b902581878e416e25fa0a after #338. Verify 4-file diff and PG16 application delivery, billing integrity, crash recovery, replay, restored DB and deadlines. No shared paths. Atlas records before rule 6 founder review.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
