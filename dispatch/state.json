@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T07:32:12.637Z",
+  "updatedAt": "2026-12-30T07:40:32.847Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -103,32 +103,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-30T07:22:04.969Z",
       "task": "P0 CX-1 verify #340 merge and CI, obtain Reem independent QA on 5611e2acb2418c145d5befbf38cb4d7a9164717d, coordinate corrections and P06-14 registration only upon P03-12 path release. No production or merge authority.",
-      "reason": "P0 subscription worker and restore integrity after #340. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "zain-p06-14c-30i-01a2bad0",
-      "ownerToken": "zain-p06-14c-30i-01a2bad0-owner",
-      "ticketId": "P06-14C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14C",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/zain30i",
-      "parentReservationId": "atlas-p06-verify30i-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/ops/subscription-restore.ts",
-        "apps/api/test/plan06/restore.test.ts",
-        "docs/runbooks/P06-14.md",
-        "docs/delivery/handoffs/P06-14C.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-30T07:31:14.765Z",
-      "task": "P0 CX-1 P06-14 after integrated #340. Fix Reem tier replay finding: compare subscription-linked tier receipts, audits & correction lines across archive and boot. Keep food-only tier work independent. Add PG16 red/green tests including drift and real drill. No registry, activation, platform policy, cleanup or credential changes. Hana QA, CI and founder review.",
       "reason": "P0 subscription worker and restore integrity after #340. Founders approve and merge.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
@@ -35030,6 +35004,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Reem clean surrender, all commands stopped.",
       "releaseEvidence": "5611e2acb2418c145d5befbf38cb4d7a9164717d BLOCK #340 integrated restore check. Missing and duplicated tier recalculation audit both break replay while drill passes. 38/38 related, 4/4 extra signal probes, tsc clean."
+    },
+    {
+      "id": "zain-p06-14c-30i-01a2bad0",
+      "ownerToken": "zain-p06-14c-30i-01a2bad0-owner",
+      "ticketId": "P06-14C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14C",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/zain30i",
+      "parentReservationId": "atlas-p06-verify30i-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/ops/subscription-restore.ts",
+        "apps/api/test/plan06/restore.test.ts",
+        "docs/runbooks/P06-14.md",
+        "docs/delivery/handoffs/P06-14C.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T07:31:14.765Z",
+      "task": "P0 CX-1 P06-14 after integrated #340. Fix Reem tier replay finding: compare subscription-linked tier receipts, audits & correction lines across archive and boot. Keep food-only tier work independent. Add PG16 red/green tests including drift and real drill. No registry, activation, platform policy, cleanup or credential changes. Hana QA, CI and founder review.",
+      "reason": "P0 subscription worker and restore integrity after #340. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "submission": {
+        "sessionId": "/root/zain30i",
+        "sourceCommit": "2caa4e3692d13f5881f1be3d3426eeaf76202050",
+        "observedAt": "2026-12-30T07:40:32.847Z",
+        "branch": "codex/P06-14C"
+      },
+      "releasedAt": "2026-12-30T07:40:32.847Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Explicit clean surrender. Published unchanged scoped source.",
+      "releaseEvidence": "2caa4e3692d13f5881f1be3d3426eeaf76202050 vs 5611e2acb2418c145d5befbf38cb4d7a9164717d PG16 restore evidence per handoff. No shared integration or runtime change."
     }
   ],
   "ticketOwners": {
@@ -37119,7 +37129,7 @@
       "ownerToken": "zain-p06-14c-30i-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-14C",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
