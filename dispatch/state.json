@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T01:01:04.978Z",
+  "updatedAt": "2026-12-30T01:03:56.974Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -82,31 +82,6 @@
       "observedAt": "2026-12-30T00:23:49.724Z",
       "task": "Verify #336 with independent Reem E8 PG16, coordinate corrections or P0 P06-14 worker integrity, separate QA and founder approval/merge.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "atlas-p06-14-checks-30a-01a2bad0",
-      "ownerToken": "atlas-p06-14-checks-30a-01a2bad0-owner",
-      "ticketId": "P06-14",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14",
-      "employeeId": "atlas",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
-      "parentReservationId": "atlas-p06-verify30a-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/subscriptions/website-evidence.ts",
-        "apps/api/test/plan06/website.test.ts",
-        "docs/delivery/handoffs/P06-14.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-30T01:00:49.423Z",
-      "task": "P0 P06-14 carry forward exact Salma source ca377e4b8a25a523796b91e023bd5573b7b8abc3 from a2eaa03cb8dc7d8b702b902eea92b8eb1c424ff9 after confirmed terminal. Atlas local regression verification, handoff and commit only, no functional edits. Independent Lina xhigh financial QA and founder signoff/merge required.",
-      "reason": "High for documentation and integration verification of existing source. Same observed coordinator session, counted a second time during closeout.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
   ],
@@ -34261,6 +34236,41 @@
       "releaseKind": "terminal",
       "releaseReason": "Confirmed terminal systemError, final failure, test runner 42676 exited. Existing financial implementation preserved for verification.",
       "releaseEvidence": "a2eaa03cb8dc7d8b702b902eea92b8eb1c424ff9 working diff ca377e4b8a25a523796b91e023bd5573b7b8abc3 by /root/salma30a session 01a2c471-d4b3-7173-844d-df27554fc052. Two RED tests, API typecheck passed. No commit or independent acceptance."
+    },
+    {
+      "id": "atlas-p06-14-checks-30a-01a2bad0",
+      "ownerToken": "atlas-p06-14-checks-30a-01a2bad0-owner",
+      "ticketId": "P06-14",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14",
+      "employeeId": "atlas",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+      "parentReservationId": "atlas-p06-verify30a-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/subscriptions/website-evidence.ts",
+        "apps/api/test/plan06/website.test.ts",
+        "docs/delivery/handoffs/P06-14.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-30T01:00:49.423Z",
+      "task": "P0 P06-14 carry forward exact Salma source ca377e4b8a25a523796b91e023bd5573b7b8abc3 from a2eaa03cb8dc7d8b702b902eea92b8eb1c424ff9 after confirmed terminal. Atlas local regression verification, handoff and commit only, no functional edits. Independent Lina xhigh financial QA and founder signoff/merge required.",
+      "reason": "High for documentation and integration verification of existing source. Same observed coordinator session, counted a second time during closeout.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "submission": {
+        "sessionId": "01a2bad0-6299-7ed0-8555-edaaf1316bb9",
+        "sourceCommit": "36159627bc4bab1870ae5f3d5db2a68a78cccadc",
+        "observedAt": "2026-12-30T01:03:56.974Z",
+        "branch": "codex/P06-14"
+      },
+      "releasedAt": "2026-12-30T01:03:56.974Z",
+      "releaseKind": "submitted",
+      "releaseReason": "01a2bad0-6299-7ed0-8555-edaaf1316bb9 explicitly surrendered. Scoped clean diff. Published exact revision.",
+      "releaseEvidence": "36159627bc4bab1870ae5f3d5db2a68a78cccadc vs 094d2fa779ca1ceecb5dff9410467ddf1fd63186 01a2bad0-6299-7ed0-8555-edaaf1316bb9 isolated PG16 results per handoff."
     }
   ],
   "ticketOwners": {
@@ -36318,7 +36328,7 @@
       "ownerToken": "atlas-p06-14-checks-30a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-14",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
