@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T22:45:55.263Z",
+  "updatedAt": "2026-12-30T23:00:01.445Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,6 +89,40 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T22:42:16.957Z",
       "evidence": "Review of head a8f84979a457cc9a55e2dc9453c90464638e895d on main 1dbc76d42de55b0175b0928e7dc6588542417733"
+    },
+    {
+      "id": "nadia-p06-12aa-30v-01a2c629",
+      "ownerToken": "nadia-p06-12aa-30v-01a2c629-owner",
+      "ticketId": "P06-12AA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AA",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-30s-01a2c629",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/",
+        "apps/api/src/modules/ledger/execution/",
+        "apps/api/src/modules/ledger/desk/",
+        "apps/api/src/modules/ledger/payout-retry.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/modules/ledger/journals.ts",
+        "apps/api/src/db/migrations/046_subscription_cancellation_payouts.sql",
+        "apps/api/test/plan03/cancel-payouts.test.ts",
+        "apps/api/test/plan06/cancellation-payouts.test.ts",
+        "apps/api/test/plan06/cancellation-payouts/",
+        "apps/api/test/payments/payouts/",
+        "docs/delivery/handoffs/P06-12AA.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T23:00:01.445Z",
+      "task": "P0 financial integrity. P03-12 and 12B assign cancellation payout cases to Plan06 after P06-12Z. Founder directs deduct verified costs once from same maker eligible payout and carry any shortfall forward. Cover nine cases, replay, holds, bridge and regression PG16. Independent Lina QA, Rule 6 and founder merge.",
+      "reason": "Founder approved cost rule in this session. Prevent missed retained proceeds or improper release in P03 cancellation payouts. Sandbox only.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
     }
   ],
   "releases": [
@@ -38364,6 +38398,14 @@
       "branch": "codex/P06-16",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P06-12AA": {
+      "epoch": 1,
+      "reservationId": "nadia-p06-12aa-30v-01a2c629",
+      "ownerToken": "nadia-p06-12aa-30v-01a2c629-owner",
+      "branch": "codex/P06-12AA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
