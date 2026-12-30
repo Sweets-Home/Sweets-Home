@@ -32,7 +32,10 @@ function validSummary(s: Summary) {
   if (!ownsAgreement(s.owner, a, s.asOf) || !matchesAgreement(i, a, s.asOf)) return false;
   if (i.status === 'grace' && !i.review && i.currentRoute === 'earnings' && s.eligibleMinor !== i.eligibleMinor) return false;
   if (i.status === 'grace' && i.eligibleMinor === null && actions.length) return false;
-  const grace = (i.status === 'pending' || i.status === 'grace') && i.deadlineAt && now < Date.parse(i.deadlineAt);
+  // Cancellation cuts off unpaid grace before the website claim is resolved.
+  // Revocation alone also clears renewal, but keeps the Premium grace period.
+  const stopped = i.status === 'pending' && i.kind === 'renewal' && s.plan === 'basic' && !renewal && !actions.length;
+  const grace = !stopped && (i.status === 'pending' || i.status === 'grace') && i.deadlineAt && now < Date.parse(i.deadlineAt);
   const active = grace || (['paid','grant'].includes(i.status) && now < Date.parse(i.closedAt ?? i.endsAt));
   if (s.plan !== 'review' && !!active !== !!p) return false;
   if (p && (p.invoiceId !== i.invoiceId || now < Date.parse(p.startsAt) || now >= Date.parse(p.endsAt)

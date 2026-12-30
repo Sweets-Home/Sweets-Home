@@ -15,6 +15,11 @@ const exceptions = '/v1/ops/subscription-exceptions';
 const target = (a: S.SupportTarget | S.FinanceTarget) => '/v1/ops/markets/' + a.marketId + '/makers/' + a.makerId + '/subscription';
 const digest = (value: unknown) => bytesToHex(sha256(JSON.stringify(value)));
 const invoiceIdentity = (a: S.Agreement, i: S.InvoiceLine) => digest([a, i.invoiceId, i.month]);
+type RecoveryGuard = { identity: string; version: number } & ({ consentId: string } | { stop: S.Summary });
+function stopGuard(s: S.Summary, c: S.Choice): RecoveryGuard | undefined {
+  if ((c.action === 'cancel' || c.action === 'revoke') && s.agreement && s.invoice)
+    return { identity: invoiceIdentity(s.agreement, s.invoice), version: s.version, stop: s };
+}
 type Owner = S.Maker | S.CatalogTarget | S.FinanceTarget | S.SupportTarget;
 export type SubscriptionRecovery = Pick<Map<string, string>, 'get' | 'set' | 'delete'>;
 type Get = <T>(path: string, schema: z.ZodType<T>) => Promise<T>;
@@ -60,39 +65,72 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
   const busy = active.get(store) ?? new Set<string>();
   active.set(store, busy);
   const slot = (o: Owner) => digest(['subscription', o.actorId]);
+  const outstanding = (key: string) => store.get(key)?.replace(/^read\//, '');
+
+  // Serialize requests per actor, but never replace a lost payment with a
+  // cancellation. Each can have its own outstanding receipt on reopen.
+  function maySend(actor: string, pending: string, stop?: S.Summary) {
+    if (busy.has(actor)) return false;
+    const stopping = store.get(actor + '/stop');
+    if (stopping !== undefined) return !!stop && stopping === 'read/' + pending;
+    const prior = store.get(actor);
+    if (prior === undefined) return true;
+    if (!stop) return prior === 'read/' + pending;
+    const payment = outstanding(actor);
+    return store.get(actor + '/invoice') === digest([payment, stop.agreement, stop.invoice])
+      && store.get(actor + '/summary') === digest([payment, stop]);
+  }
+
   async function read<T extends { owner: Owner }>(o: Owner, path: string, schema: z.ZodType<T>,
     matches: (v: T) => boolean = () => true, recoverable: (v: T) => boolean = () => true,
-    recoveryIdentity?: (value: T, identity: string, minVersion: number) => boolean) {
-    const k = slot(o);
-    const prior = busy.has(k) ? undefined : store.get(k)?.replace(/^read\//, '');
+    evidence?: (v: T) => Pick<S.Summary, 'agreement' | 'invoice' | 'version'>) {
+    const actor = slot(o);
+    const before = busy.has(actor) ? [] : [actor, actor + '/stop'].map(key => [key, outstanding(key)] as const);
     try {
       const value = checked(o, await get(path, z.union([schema, S.Unavailable])), matches);
-      if (prior && !busy.has(k) && prior === store.get(k)?.replace(/^read\//, '') && prior.startsWith(digest([o, path]) + '/')) {
-        store.set(k, prior);
-        const [, , identity, minVersion] = prior.split('/');
-        if (identity && (!recoveryIdentity || !recoveryIdentity(value, identity, Number(minVersion))))
-          throw new ApiError(0, 'response_identity_mismatch');
-        if (recoverable(value)) store.set(k, 'read/' + prior);
+      for (const [key, prior] of before) {
+        if (!prior || busy.has(actor) || prior !== outstanding(key)) continue;
+        const [resource, , identity, minVersion] = prior.split('/');
+        const stopping = key !== actor;
+        // Bind a permitted stop to the actual summary and matching invoice
+        // observed after payment loss. Neither read alone authorizes a stop.
+        if (!stopping && identity && path === root) store.set(actor + '/summary', digest([prior, value]));
+        if (resource !== digest([o, path])) continue;
+        store.set(key, prior);
+        if (identity) {
+          if (!stopping) store.delete(actor + '/invoice');
+          const current = evidence?.(value);
+          if (!current?.agreement || !current.invoice || !(current.version >= Number(minVersion))
+            || invoiceIdentity(current.agreement, current.invoice) !== identity)
+            throw new ApiError(0, 'response_identity_mismatch');
+          if (!stopping) store.set(actor + '/invoice', digest([prior, current.agreement, current.invoice]));
+        }
+        // A pending claim still blocks payment replay. The original stop
+        // command can be recovered from its own fresh, scoped summary.
+        if (stopping || recoverable(value)) store.set(key, 'read/' + prior);
       }
       return value;
     } catch (e) { throw sanitized(e); }
   }
   async function send<T extends { owner: Owner }>(o: Owner, path: string, resource: string, body: unknown,
     schema: z.ZodType<T>, call: CommandOptions, matches: (v: T) => boolean, observed?: unknown,
-    invoice?: { identity: string; version: number; consentId: string }) {
+    guard?: RecoveryGuard) {
     const key = call?.idempotencyKey;
     validateKey(key);
     if (!token()) throw new ApiError(401, 'unauthenticated');
-    const k = slot(o);
+    const actor = slot(o);
+    const stop = guard && 'stop' in guard ? guard.stop : undefined;
+    const k = stop ? actor + '/stop' : actor;
     const binding = digest([o, path, key, body, observed]);
-    const pending = digest([o, resource]) + '/' + binding + (invoice ? '/' + invoice.identity + '/' + invoice.version : '');
-    const prior = store.get(k);
-    if (busy.has(k) || (prior !== undefined && prior !== 'read/' + pending)) throw new ApiError(409, 'subscription_read_required');
-    const consent = invoice && digest(['subscription-website', o, invoice.consentId]);
+    const pending = digest([o, resource]) + '/' + binding + (guard ? '/' + guard.identity + '/' + guard.version : '');
+    if (!maySend(actor, pending, stop)) throw new ApiError(409, 'subscription_read_required');
+    const consent = guard && 'consentId' in guard ? digest(['subscription-website', o, guard.consentId]) : undefined;
     const spent = consent && store.get(consent);
     if (spent !== undefined && spent !== binding) throw new ApiError(409, 'subscription_consent_used');
+    if (consent) store.delete(actor + '/invoice');
+    if (consent || (stop && path !== funding + '/preview')) store.delete(actor + '/summary');
     store.set(k, pending);
-    busy.add(k);
+    busy.add(actor);
     try {
       const result = checked(o, await post(path, z.union([schema, S.Unavailable]), body, { idempotencyKey: key }, [200,201]), matches);
       if (consent) store.set(consent, binding);
@@ -103,19 +141,19 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       if ([403,404,409,422].includes(error.status) && !['subscription_unknown','subscription_reconcile','subscription_pending'].includes(error.code))
         store.delete(k);
       throw error;
-    } finally { busy.delete(k); }
+    } finally { busy.delete(actor); }
   }
   return {
     get: async (maker: S.Maker) => read(parse(S.Maker, maker), root, S.Summary, undefined,
       v => v.plan !== 'review' && !v.invoice?.review && v.invoice?.status !== 'pending'
-        && (v.invoice?.status !== 'grace' || v.invoice.eligibleMinor !== null)),
+        && (v.invoice?.status !== 'grace' || v.invoice.eligibleMinor !== null), v => v),
     statement: async (maker: S.Maker) => read(parse(S.Maker, maker), root + '/statement', S.Statement),
     notices: async (maker: S.Maker) => read(parse(S.Maker, maker), root + '/notices', S.Notices),
     invoice: async (maker: S.Maker, invoiceId: string) => {
       const ref = parse(id, invoiceId);
       return read(parse(S.Maker, maker), invoices + ref, S.Invoice, v => v.invoice.invoiceId === ref,
         v => !v.invoice.review && v.invoice.status !== 'pending' && (v.invoice.status !== 'grace' || v.invoice.eligibleMinor !== null),
-        (v, identity, minVersion) => v.invoice.version >= minVersion && invoiceIdentity(v.agreement, v.invoice) === identity);
+        v => ({ ...v, version: v.invoice.version }));
     },
     quote: async (maker: S.Maker, selection: S.Selection, call: CommandOptions) => {
       const body = parse(S.Selection, selection);
@@ -138,7 +176,7 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       const c = parse(S.Choice, choice);
       input(same(s.owner, o) && matchesChoice(s, c));
       return send(o, funding + '/preview', root, { ...c, expectedVersion: s.version }, S.FundingPreview, call,
-        v => same(v.preview.choice, c) && matchesPreview(s, v));
+        v => same(v.preview.choice, c) && matchesPreview(s, v), undefined, stopGuard(s, c));
     },
     confirm: async (maker: S.Maker, observed: S.Summary, displayed: S.FundingPreview, consent: S.Confirm, call: CommandOptions) => {
       const o = parse(S.Maker, maker);
@@ -149,7 +187,7 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       const path = p.choice.action === 'cancel' ? root + '/cancellations' : funding;
       const body = { ...p.choice, previewId: p.id, expectedVersion: p.expectedVersion, agreementVersion: p.agreementVersion,
         coverageEndsAt: p.transition.coverageEndsAt, effective: p.effective, ...parse(S.Confirm, consent) };
-      return send(o, path, root, body, S.FundingReceipt, call, r => matchesConfirmation(v, r), p);
+      return send(o, path, root, body, S.FundingReceipt, call, r => matchesConfirmation(v, r), p, stopGuard(s, p.choice));
     },
     payWebsite: async (maker: S.Maker, displayed: S.Invoice, call: CommandOptions) => {
       const o = parse(S.Maker, maker);

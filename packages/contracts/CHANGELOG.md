@@ -5,6 +5,7 @@
 - `Subscriptions`, `subscriptionFixtures` and `createApiClient(options).subscriptions` expose the proposed sandbox reads and commands to web and mobile. The existing client and `ApiError` exports remain compatible.
 - Maker examples cover Basic, dated grants, paid and reactivated terms, current and future consent, review, website claims, earnings deductions and scheduled net payouts. Staff examples separate scoped proposals, Owner decisions, Finance investigation and minimized Support history.
 - A lost command requires a fresh read of its resource and the original key and payload. Reuse the optional `subscriptionRecovery` store across client instances. Apps must retain the original request separately and serialize cross-tab commands. No subscription route or billing is enabled.
+- Web and mobile can preview and confirm a permitted cancellation or revocation after matching invoice and summary reads, even when a lost website payment remains pending past the deadline. Keep both commands for separate receipt recovery. The summary and statement can show Basic with no active period or renewal while the original claim is still pending.
 
 ## Unreleased · P03-FIX-8 agreed price changes on payout pages
 

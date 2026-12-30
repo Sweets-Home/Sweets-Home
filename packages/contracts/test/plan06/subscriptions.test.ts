@@ -313,3 +313,137 @@ describe.each(['web','mobile'] as const)('%s replay integrity', surface => {
     expect(sent.filter(r => r.method === 'POST')).toHaveLength(2);
   });
 });
+
+// A website attempt is still in flight. The provider can confirm an earlier
+// success after coverage stopped, even if the deadline has since passed.
+function pendingStop(action: 'cancel' | 'revoke', overdue = false) {
+  const { receipt: _, expectedVersion: __, ...invoice } = f.pending;
+  const deadline = invoice.invoice.deadlineAt!;
+  const asOf = overdue ? '2027-02-04T05:00:01.000Z' : invoice.asOf;
+  invoice.asOf = asOf;
+  const basic = { plan: 'basic' as const, benefits: [], period: null };
+  const summary: S.Summary = { ...f.summary, ...invoice, version: 3, ...(overdue && basic),
+    renewal: { ...f.summary.renewal!, pendingReconciliation: true }, actions: ['cancel','revoke'] };
+  const change = f.changes.find(c => c.view.preview.choice.action === action)!;
+  const p = change.view.preview;
+  const cutoff = action === 'cancel' && !overdue;
+  const transition: S.FundingPreview['preview']['transition'] = { ...p.transition, canStillSettle: 'reconcile',
+    coverageAfter: cutoff ? 'immediate' : deadline,
+    activeInvoice: { ...p.transition.activeInvoice!, status: 'pending', route: 'website', attempt: 1 } };
+  const preview = { ...p, expectedVersion: summary.version, transition,
+    validUntil: overdue ? '2027-02-04T05:05:01.000Z' : deadline };
+  const view: S.FundingPreview = { owner: f.owner, asOf, preview };
+  const confirmation: S.FundingReceipt = { owner: f.owner, receipt: { ...change.confirmation.receipt, ...preview,
+    effectiveAt: asOf, recordedAt: asOf, version: 4,
+    transition: { ...transition, effectiveAt: asOf, coverageAfter: cutoff ? asOf : deadline } } };
+  const stopped: S.Summary = { ...summary, ...(cutoff && basic), renewal: null, actions: [], version: 4,
+    asOf: new Date(Date.parse(asOf) + 1000).toISOString() };
+  return { invoice, summary, stopped, view, confirmation };
+}
+
+describe.each(['web','mobile'] as const)('%s stopping renewal with a pending website claim', surface => {
+  const previewKey = { idempotencyKey: 'preview-stop' };
+  const stopKey = { idempotencyKey: 'confirm-stop' };
+  const blocked = { status: 409, code: 'subscription_read_required' };
+
+  it('reads stopped Basic coverage and the pending invoice together in summary and statement', async () => {
+    const { stopped, summary } = pendingStop('cancel');
+    const statement = { ...f.grace, ...stopped, invoices: [stopped.invoice, f.enrollment.invoice],
+      timeline: [...f.grace.timeline, { invoiceId: null, at: summary.asOf, status: 'renewal_stopped' }] };
+    const { api } = transport(surface, [stopped, statement, pendingStop('revoke').stopped]);
+    expect(await api.get(f.owner)).toEqual(stopped);
+    expect(await api.statement(f.owner)).toEqual(statement);
+    expect((await api.get(f.owner)).period?.kind).toBe('grace');
+    for (const bad of [{ renewal: summary.renewal }, { actions: ['cancel'] }, { benefits: summary.benefits },
+      { period: summary.period }, { invoice: f.invoice.invoice }])
+      expect(S.Summary.safeParse({ ...stopped, ...bad }).success).toBe(false);
+  });
+
+  it.each([['cancel',false], ['cancel',true], ['revoke',false]] as const)(
+    'permits %s after both matching reads (overdue %s) without losing payment recovery', async (action, overdue) => {
+      const { invoice, summary, view, confirmation } = pendingStop(action, overdue);
+      const recovery = new Map<string,string>();
+      const start = transport(surface, [new Error('payment reply lost')], recovery);
+      await expect(start.api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ status: 0 });
+      const settled = { ...invoice, invoice: { ...f.payment.invoice, version: 4 } };
+      const payment = { ...f.payment, ...settled, receipt: f.pending.receipt };
+      const otherAttempt = { ...summary, invoice: { ...invoice.invoice, collection: {
+        ...invoice.invoice.collection!, attemptId: f.owner.marketId } } };
+      const { api, sent } = transport(surface, [invoice, otherAttempt, summary, view, confirmation, invoice, settled, payment], recovery);
+      const read = () => api.invoice(f.owner, invoice.invoice.invoiceId);
+      const pay = () => api.payWebsite(f.owner, f.authorized, call);
+      const preview = (s: S.Summary) => api.preview(f.owner, s, view.preview.choice, previewKey);
+      await read();
+      await expect(preview(summary)).rejects.toMatchObject(blocked);
+      await expect(preview(await api.get(f.owner))).rejects.toMatchObject(blocked);
+      const observed = await api.get(f.owner);
+      await expect(preview({ ...observed, version: 4 })).rejects.toMatchObject(blocked);
+      await expect(api.quote(f.owner, { locale: 'en' }, call)).rejects.toMatchObject(blocked);
+      await expect(pay()).rejects.toMatchObject(blocked);
+      const displayed = await preview(observed);
+      expect(displayed).toEqual(view);
+      expect(await api.confirm(f.owner, observed, displayed, { accepted: true }, stopKey)).toEqual(confirmation);
+      await expect(pay()).rejects.toMatchObject(blocked);
+      await read();
+      await expect(pay()).rejects.toMatchObject(blocked);
+      await read();
+      await expect(api.payWebsite(f.owner, f.authorized, stopKey)).rejects.toMatchObject(blocked);
+      expect(sent.map(x => x.method)).toEqual(['GET','GET','GET','POST','POST','GET','GET']);
+      expect(sent[4].path).toBe(action === 'cancel' ? '/maker/subscription/cancellations' : '/plan/renewal-preference');
+      expect(await pay()).toEqual(payment);
+      expect(sent.at(-1)).toEqual(start.sent[0]);
+    });
+
+  it('recovers a lost cancellation receipt separately on reopen, even while the payment is pending', async () => {
+    const { invoice, summary, stopped, view, confirmation } = pendingStop('cancel');
+    const recovery = new Map<string,string>();
+    const start = transport(surface, [new Error('lost'), summary, invoice, view, new Error('lost')], recovery);
+    await expect(start.api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ status: 0 });
+    const s = await start.api.get(f.owner);
+    await expect(start.api.preview(f.owner, s, view.preview.choice, previewKey)).rejects.toMatchObject(blocked);
+    await start.api.invoice(f.owner, invoice.invoice.invoiceId);
+    const preview = await start.api.preview(f.owner, s, view.preview.choice, previewKey);
+    await expect(start.api.confirm(f.owner, s, preview, { accepted: true }, stopKey)).rejects.toMatchObject({ status: 0 });
+    const canceled: S.Invoice = { ...invoice, asOf: stopped.asOf, invoice: { ...f.failed.invoice, version: 4,
+      status: 'canceled', currentRoute: null, eligibleMinor: null, shortfallMinor: null } };
+    const { api, sent } = transport(surface, [f.summary, stopped, confirmation, invoice, canceled,
+      { ...f.failed, ...canceled }], recovery);
+    const retry = (key = stopKey) => api.confirm(f.owner, s, preview, { accepted: true }, key);
+    await expect(retry()).rejects.toMatchObject(blocked);
+    await expect(api.get(f.owner)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
+    await expect(retry()).rejects.toMatchObject(blocked);
+    await api.get(f.owner);
+    await expect(retry(previewKey)).rejects.toMatchObject(blocked);
+    expect(await retry()).toEqual(confirmation);
+    expect(sent[2]).toEqual(start.sent[4]);
+    await api.invoice(f.owner, invoice.invoice.invoiceId);
+    await expect(api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject(blocked);
+    await api.invoice(f.owner, invoice.invoice.invoiceId);
+    expect(sent.map(x => x.method)).toEqual(['GET','GET','POST','GET','GET']);
+    expect((await api.payWebsite(f.owner, f.authorized, call)).invoice.status).toBe('canceled');
+    expect(sent.at(-1)).toEqual(start.sent[0]);
+    await expect(api.payWebsite(f.owner, f.authorized, previewKey)).rejects.toMatchObject({ code: 'subscription_consent_used' });
+  });
+
+  it('can stop renewal after settlement without replaying payment or cutting the paid term short', async () => {
+    const { agreement, owner, invoice, asOf } = f.payment;
+    const paid = { agreement, owner, invoice, asOf };
+    const summary: S.Summary = { ...f.summary, ...paid, period: f.website.period, actions: ['cancel'], version: 3 };
+    const change = f.changes.find(c => c.view.preview.choice.action === 'cancel')!;
+    const end = invoice.endsAt;
+    const preview: S.FundingPreview['preview'] = { ...change.view.preview, expectedVersion: 3,
+      period: f.changes[0].view.preview.period, validUntil: end, grace: false, deadlineAt: null, affectedInvoiceId: null,
+      transition: { ...change.view.preview.transition, coverageEndsAt: end, coverageAfter: end, activeInvoice: null } };
+    const receipt = { ...change.confirmation.receipt, ...preview, version: 4, effectiveAt: asOf, recordedAt: asOf,
+      transition: { ...preview.transition, effectiveAt: asOf } };
+    const { api, sent } = transport(surface, [new Error('lost'), paid, summary, { owner, asOf, preview }, { owner, receipt }]);
+    await expect(api.payWebsite(owner, f.authorized, call)).rejects.toMatchObject({ status: 0 });
+    await api.invoice(owner, invoice.invoiceId);
+    const observed = await api.get(owner);
+    const displayed = await api.preview(owner, observed, preview.choice, previewKey);
+    const result = await api.confirm(owner, observed, displayed, { accepted: true }, stopKey);
+    expect(result.receipt.transition.coverageAfter).toBe(end);
+    await expect(api.payWebsite(owner, f.authorized, stopKey)).rejects.toMatchObject(blocked);
+    expect(sent.filter(s => s.path.endsWith('/web-payment'))).toHaveLength(1);
+  });
+});
