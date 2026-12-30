@@ -179,6 +179,21 @@ describe('inventory with owned PostgreSQL', () => {
     expect(await availability()).toMatchObject({ onHand: returned, available: returned });
   });
 
+  it('records someone who acts for the maker as the one who acted, and only for food of the maker they name', async () => {
+    const orderId = randomUUID();
+    await reserve(orderId);
+    await commit(orderId);
+    const forMaker = (makerId?: string) => withTx(sb.deps.pool, (tx) => recordDisposition(tx, {
+      sellerOrderId: orderId, disposition: 'waste', actorId: people.support, makerId, reason: 'Synthetic decision', now: now() }));
+    await expect(forMaker()).rejects.toMatchObject({ code: 'stock_reservation_not_found' });
+    await expect(forMaker(CATALOG_IDS.makers.b)).rejects.toMatchObject({ code: 'stock_reservation_not_found' });
+    expect(await forMaker(CATALOG_IDS.makers.a)).toBe(1);
+    expect(await forMaker(CATALOG_IDS.makers.a)).toBe(0);
+    expect((await sb.deps.pool.query("SELECT kind, quantity, actor_id FROM stock_movements WHERE seller_order_id = $1 AND kind <> 'sale_commit'", [orderId])).rows)
+      .toEqual([{ kind: 'waste', quantity: 1, actor_id: people.support }]);
+    expect(await availability()).toMatchObject({ onHand: 0, available: 0 });
+  });
+
   it('adds stock for the owner only, rejects invalid quantities and replays a command', async () => {
     const url = `/v1/listings/${listings.brownies}/stock`;
     const body = { quantity: 2, reason: 'Synthetic morning batch' };

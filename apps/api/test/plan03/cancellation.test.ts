@@ -588,6 +588,20 @@ describe('P03-12 cancellation', () => {
       expect(await view(own.orderId)).toMatchObject({ cancelReason: 'maker_canceled', cancellation: { kind: 'maker' } });
     });
 
+    it('is not shown to staff as the maker\'s cancellation in the timeline', async () => {
+      const timeline = async (orderId: string) => (await expectStatus(call(P.support, 'GET', `/v1/ops/orders/${orderId}/timeline`), 200)).entries as Row[];
+      const refundReasons = async (orderId: string) => (await timeline(orderId)).filter((entry) => entry.source === 'refund').map((entry) => entry.reason);
+      const [free, own, late] = [await dated(), await dated(), await dated(DELIVERY)];
+      await answered(free.orderId, 'reject');
+      await canceled(cancel(free.orderId));
+      await canceled(makerCancel(own.orderId));
+      await canceled(cancel(late.orderId));
+      expect(await refundReasons(free.orderId)).toEqual(['customer_free_right']);
+      expect(JSON.stringify(await timeline(free.orderId))).not.toContain('maker_canceled');
+      expect(await refundReasons(own.orderId)).toEqual(['maker_canceled']);
+      expect(await refundReasons(late.orderId)).toEqual(['customer_delivery_canceled_before_dispatch']);
+    });
+
     it('counts for the customer in the maker\'s score and the tiers, and the maker\'s own cancellation for the maker', async () => {
       const [free, own] = [await dated(DELIVERY), await dated(DELIVERY)];
       for (const { orderId } of [free, own]) {

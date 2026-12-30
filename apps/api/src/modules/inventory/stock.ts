@@ -262,6 +262,8 @@ async function soldOnOrder(tx: Tx, sellerOrderId: string, bought: readonly Reser
 
 export async function recordDisposition(tx: Tx, input: {
   sellerOrderId: string; disposition: 'return_to_stock' | 'waste'; actorId: string; reason: string; now: Date;
+  /** Whose food it is, when someone else acts for the maker. The caller has checked that they may. Without it, the maker is the one who acts. */
+  makerId?: string;
 }): Promise<number> {
   assertReason(input.reason);
   const sellerOrderId = parseId(input.sellerOrderId, 'invalid_seller_order');
@@ -269,10 +271,10 @@ export async function recordDisposition(tx: Tx, input: {
   if (!committed.length) return 0;
 
   const actorId = parseId(input.actorId, 'invalid_stock_actor');
-  const maker = await getMakerByPerson(tx, actorId);
+  const makerId = input.makerId ?? (await getMakerByPerson(tx, actorId))?.id;
   const sold = await soldOnOrder(tx, sellerOrderId, committed);
   const stock = await lockStockItems(tx, sold.map((row) => row.stockItemId));
-  if (!maker || sold.some((row) => stock.get(row.stockItemId)?.makerId !== maker.id)) {
+  if (!makerId || sold.some((row) => stock.get(row.stockItemId)?.makerId !== makerId)) {
     throw err.notFound('stock_reservation_not_found');
   }
 
