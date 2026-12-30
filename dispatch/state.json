@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T07:42:21.612Z",
+  "updatedAt": "2026-12-30T07:48:08.377Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -105,29 +105,6 @@
       "task": "P0 CX-1 verify #340 merge and CI, obtain Reem independent QA on 5611e2acb2418c145d5befbf38cb4d7a9164717d, coordinate corrections and P06-14 registration only upon P03-12 path release. No production or merge authority.",
       "reason": "P0 subscription worker and restore integrity after #340. Founders approve and merge.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "hana-p06-14c-30i-01a2bad0",
-      "ownerToken": "hana-p06-14c-30i-01a2bad0-owner",
-      "ticketId": "P06-14C-QA30I",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14C-QA30I",
-      "employeeId": "hana",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/hana30i",
-      "parentReservationId": "atlas-p06-verify30i-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-14c-30i/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-30T07:41:15.558Z",
-      "task": "P0 CL-1 independent QA of 2caa4e3692d13f5881f1be3d3426eeaf76202050 against 5611e2acb2418c145d5befbf38cb4d7a9164717d in PR for P06-14C. Review Reem tier replay repros, receipt and audit/correction linkage, source/restored/boot parity, real entrypoint PG16 tests, preserved food-only checks, no runtime policy changes. Atlas records review before founder merge.",
-      "reason": "P0 subscription worker and restore integrity after #340. Founders approve and merge.",
-      "evidence": "Founder allows five shared reservations for P06-14. At most two Plan 06 roles. No file transfer, spending or merge authority."
     }
   ],
   "releases": [
@@ -35063,6 +35040,33 @@
       "releaseKind": "submitted",
       "releaseReason": "Explicit clean surrender. Published unchanged scoped source.",
       "releaseEvidence": "2caa4e3692d13f5881f1be3d3426eeaf76202050 vs 5611e2acb2418c145d5befbf38cb4d7a9164717d PG16 restore evidence per handoff. No shared integration or runtime change."
+    },
+    {
+      "id": "hana-p06-14c-30i-01a2bad0",
+      "ownerToken": "hana-p06-14c-30i-01a2bad0-owner",
+      "ticketId": "P06-14C-QA30I",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14C-QA30I",
+      "employeeId": "hana",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/hana30i",
+      "parentReservationId": "atlas-p06-verify30i-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-14c-30i/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T07:41:15.558Z",
+      "task": "P0 CL-1 independent QA of 2caa4e3692d13f5881f1be3d3426eeaf76202050 against 5611e2acb2418c145d5befbf38cb4d7a9164717d in PR for P06-14C. Review Reem tier replay repros, receipt and audit/correction linkage, source/restored/boot parity, real entrypoint PG16 tests, preserved food-only checks, no runtime policy changes. Atlas records review before founder merge.",
+      "reason": "P0 subscription worker and restore integrity after #340. Founders approve and merge.",
+      "evidence": "Founder allows five shared reservations for P06-14. At most two Plan 06 roles. No file transfer, spending or merge authority.",
+      "releasedAt": "2026-12-30T07:48:08.377Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Hana clean surrender after all checks.",
+      "releaseEvidence": "2caa4e3692d13f5881f1be3d3426eeaf76202050 vs 5611e2acb2418c145d5befbf38cb4d7a9164717d BLOCK #341 ambiguous entitlement event missed. 17+2+3 pass. Collision makes replay fail while restore passes."
     }
   ],
   "ticketOwners": {
