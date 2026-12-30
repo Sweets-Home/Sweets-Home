@@ -164,3 +164,5 @@ export async function economicsStatement(tx: Tx, maker: MakerRow, input: Filter,
   }
   return { ...summary, orders, adjustments, nextCursor };
 }
+
+export { makerSubscriptionStatement } from './subscription-statement';
