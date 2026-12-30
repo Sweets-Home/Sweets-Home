@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T10:16:15.446Z",
+  "updatedAt": "2026-12-30T10:41:24.227Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -67,35 +67,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-30T10:05:37.582Z",
       "task": "P0 verify #341 #343 integrated worker safety with fresh independent QA and CI, then dispatch P1 P06-15 in paths independent of Plan 03. Founder signoff and merge.",
-      "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
-    },
-    {
-      "id": "nadia-p06-15-30n-01a2c629",
-      "ownerToken": "nadia-p06-15-30n-01a2c629-owner",
-      "ticketId": "P06-15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-15",
-      "employeeId": "nadia",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/nadia30n",
-      "parentReservationId": "atlas-p06-30n-01a2c629",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/statement.ts",
-        "apps/api/src/modules/ledger/subscription-statement/",
-        "apps/api/src/modules/operations/subscriptions/",
-        "apps/api/src/modules/reconciliation/subscriptions/",
-        "apps/api/test/plan06/reconciliation.test.ts",
-        "apps/api/test/plan06/reconciliation/",
-        "docs/delivery/handoffs/P06-15.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-30T10:16:15.446Z",
-      "task": "P1 CX-3 after integrated 10-14. Implement P06-15 maker statement, reconciliation and scoped Finance investigation, minimized Support timeline per D6 E2/E3/E9/E10. Preserve holds, no money actions or permission grants, no migration or shared routes. TDD isolated PG16 reconciliation, regressions and API typecheck. Reem independent QA, CI, named approval and founder merge.",
       "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
     }
@@ -35484,6 +35455,45 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina clean surrender after integrated P06-14 independent technical ACCEPT.",
       "releaseEvidence": "Thread 01a2c66a-822e-70c2-af04-37dcf58e4bfa. #343 fd5e612952cf272c914c89887e5daf80fbeaa6d1 over ef3b51337009801bc0574c6da94c32b5f1028840 integrated a74e4dee6350bf04e9b9265492abba50849b3f3a PG16 71/71 and 6/6 plus API tsc. No blocking finding for P06-15."
+    },
+    {
+      "id": "nadia-p06-15-30n-01a2c629",
+      "ownerToken": "nadia-p06-15-30n-01a2c629-owner",
+      "ticketId": "P06-15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-15",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/nadia30n",
+      "parentReservationId": "atlas-p06-30n-01a2c629",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/statement.ts",
+        "apps/api/src/modules/ledger/subscription-statement/",
+        "apps/api/src/modules/operations/subscriptions/",
+        "apps/api/src/modules/reconciliation/subscriptions/",
+        "apps/api/test/plan06/reconciliation.test.ts",
+        "apps/api/test/plan06/reconciliation/",
+        "docs/delivery/handoffs/P06-15.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T10:16:15.446Z",
+      "task": "P1 CX-3 after integrated 10-14. Implement P06-15 maker statement, reconciliation and scoped Finance investigation, minimized Support timeline per D6 E2/E3/E9/E10. Preserve holds, no money actions or permission grants, no migration or shared routes. TDD isolated PG16 reconciliation, regressions and API typecheck. Reem independent QA, CI, named approval and founder merge.",
+      "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge.",
+      "releasedAt": "2026-12-30T10:41:24.227Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Nadia cleanly surrendered for Atlas publication.",
+      "releaseEvidence": "a6cf7fcc47840946cfa394f14edb2b7f09d70568 vs a74e4dee6350bf04e9b9265492abba50849b3f3a PG16 and API tsc per handoff. Reem independent review and founder approval required.",
+      "submission": {
+        "sessionId": "/root/nadia30n",
+        "sourceCommit": "a6cf7fcc47840946cfa394f14edb2b7f09d70568",
+        "observedAt": "2026-12-30T10:41:24.227Z",
+        "branch": "codex/P06-15"
+      }
     }
   ],
   "ticketOwners": {
@@ -37597,7 +37607,7 @@
       "reservationId": "nadia-p06-15-30n-01a2c629",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-15",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
