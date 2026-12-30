@@ -13,12 +13,12 @@ import {
 import { ORDER_POLICY } from '../../src/policy';
 import { checkoutOne, getOrderAs, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
+import { createWorkerDeps } from '../../src/worker-deps';
 import { freshSandbox } from '../helpers/sandbox';
 import { makerId, policy, seed, world } from './benefits/world';
 import { enroll, releaseEarnings, seedSecondMaker } from './workers/world';
 
 const { makerA, makerB } = SANDBOX_IDS.people;
-const handlers = { ...jobHandlers, ...subscriptionHandlers };
 const jan = '2027-01-01T05:00:00.000Z';
 const due = '2027-02-01T05:00:00.000Z';
 const deadline = '2027-02-04T05:00:00.000Z';
@@ -28,7 +28,7 @@ describe('P06-14 · explicit isolated subscription worker', () => {
   let w: ReturnType<typeof world>;
   let gateway: FakeSubscriptionGateway;
   const worker = () => ({ ...sb.deps, subscriptionWorker: { version: 'sandbox-v1' as const, gateway, policy } });
-  const poll = () => drainJobs(worker(), handlers, { maxRounds: 60 });
+  const poll = () => drainJobs(worker(), jobHandlers, { maxRounds: 60 });
   const sweep = (id = randomUUID(), size = 5) => queueSubscriptionSweep(worker(), id, size);
   const jobs = () => w.rows("SELECT * FROM jobs WHERE kind LIKE 'subscription.%' ORDER BY id");
   const notices = () => listNotifications(sb.deps.pool, makerA);
@@ -43,10 +43,41 @@ describe('P06-14 · explicit isolated subscription worker', () => {
   });
   afterEach(async () => { vi.restoreAllMocks(); await sb.app.close(); });
 
+  it.each(['test', 'sandbox'] as const)('requires explicit capability on the registered %s worker', async APP_ENV => {
+    const defaults = await createWorkerDeps({ ...sb.deps.config, APP_ENV }, sb.clock);
+    try {
+      expect(defaults.subscriptionWorker).toBeUndefined();
+      await expect(queueSubscriptionSweep(defaults, randomUUID())).rejects.toThrow('subscription execution fenced');
+      expect(await jobs()).toEqual([]);
+
+      await sweep();
+      const queued = await jobs();
+      expect(queued).toHaveLength(2);
+      expect(await runDueJobs(defaults, jobHandlers)).toBe(0);
+      expect(await jobs()).toEqual(queued);
+
+      const enabled = { ...defaults, subscriptionWorker: worker().subscriptionWorker };
+      expect(await runDueJobs(enabled, jobHandlers)).toBe(2);
+      expect(await jobs()).toMatchObject([
+        { kind: 'subscription.sweep', status: 'done', attempts: 1 },
+        { kind: 'subscription.sweep', status: 'done', attempts: 1 },
+      ]);
+    } finally {
+      await defaults.pool.end();
+    }
+  });
+
   it('holds every new kind before LIMIT on disabled, stale, partial, spoofed, fenced and restored workers', async () => {
     const kinds = Object.keys(subscriptionHandlers);
+    expect(kinds).toHaveLength(12);
     expect(kinds).toContain('subscription.reconcile');
-    expect(kinds.some(k => Object.hasOwn(jobHandlers, k))).toBe(false);
+    for (const kind of kinds) {
+      expect(Object.getOwnPropertyDescriptor(jobHandlers, kind)?.value, kind).toBe(subscriptionHandlers[kind]);
+    }
+    const missing = Object.fromEntries(Object.entries(jobHandlers).filter(([k]) => !k.startsWith('subscription.')));
+    expect(kinds.some(k => Object.hasOwn(missing, k))).toBe(false);
+    const partial = { ...jobHandlers };
+    delete partial['subscription.reconcile'];
     expect(await jobs()).toHaveLength(0);
     const now = sb.clock.now();
     for (const kind of [...kinds, 'subscription.future']) {
@@ -55,22 +86,23 @@ describe('P06-14 · explicit isolated subscription worker', () => {
     const before = await jobs();
     expect(await claimJobs(sb.deps.pool, { now })).toEqual([]);
     const deps = worker();
-    const replaced = { ...handlers, 'subscription.reconcile': vi.fn() };
+    const replaced = { ...jobHandlers, 'subscription.reconcile': vi.fn() };
     const restored = { ...deps, config: { ...deps.config, RESTORE_FENCE: '1' as const },
       payments: new FencedPaymentProvider() };
     const lookup = vi.spyOn(gateway, 'lookup');
     for (const incompatible of [sb.deps, restored, { ...deps, payments: new FencedPaymentProvider() },
       { ...deps, config: { ...deps.config, PAYMENT_PROVIDER: 'stripe' as const } },
       { ...deps, subscriptionWorker: { ...deps.subscriptionWorker, gateway: { ...gateway } as FakeSubscriptionGateway } }]) {
-      expect(await drainJobs(incompatible, handlers)).toBe(0);
+      expect(await drainJobs(incompatible, jobHandlers)).toBe(0);
       await expect(queueSubscriptionSweep(incompatible, randomUUID())).rejects.toThrow();
     }
-    expect(await drainJobs(deps, handlers, { fenced: true })).toBe(0);
-    expect(await drainJobs(deps, jobHandlers)).toBe(0);
+    expect(await drainJobs(deps, jobHandlers, { fenced: true })).toBe(0);
+    expect(await drainJobs(deps, missing)).toBe(0);
+    expect(await drainJobs(deps, partial)).toBe(0);
     expect(await drainJobs(deps, replaced)).toBe(0);
-    expect(await drainJobs(deps, Object.create(handlers))).toBe(0);
+    expect(await drainJobs(deps, Object.create(jobHandlers))).toBe(0);
     expect(await drainJobs({ ...deps, subscriptionWorker: { ...deps.subscriptionWorker,
-      version: 'sandbox-v0' as 'sandbox-v1' } }, handlers)).toBe(0);
+      version: 'sandbox-v0' as 'sandbox-v1' } }, jobHandlers)).toBe(0);
     expect(replaced['subscription.reconcile']).not.toHaveBeenCalled();
     expect(lookup).not.toHaveBeenCalled();
     expect(await listNotifications(restored.pool, makerA)).toEqual([]);
@@ -80,9 +112,9 @@ describe('P06-14 · explicit isolated subscription worker', () => {
       listingVersionId: CATALOG_IDS.versions.brownies, expectedTotalMinor: 2120 });
     expect(checkout.status).toBe(201);
     sb.clock.advance(ORDER_POLICY.bufferMs);
-    expect(await runDueJobs(restored, handlers, { limit: 1 })).toBe(1);
+    expect(await runDueJobs(restored, jobHandlers, { limit: 1 })).toBe(1);
     expect(await w.rows("SELECT FROM jobs WHERE kind='checkout.admit' AND status='done'")).toHaveLength(1);
-    expect(await runDueJobs(restored, handlers, { limit: 1 })).toBe(1);
+    expect(await runDueJobs(restored, jobHandlers, { limit: 1 })).toBe(1);
     expect(await w.rows("SELECT FROM jobs WHERE kind='order.release_buffer' AND status='done'")).toHaveLength(1);
     expect((await getOrderAs(sb, buyer, checkout.body.orders[0].sellerOrderId)).body.status).toBe('maker_pending');
     expect(await jobs()).toEqual(before);
@@ -148,7 +180,7 @@ describe('P06-14 · explicit isolated subscription worker', () => {
   async function untilReminder() {
     for (let i = 0; i < 20; i++) {
       if ((await jobs()).some(j => j.kind === 'subscription.notice' && j.status === 'ready' && j.due_at <= sb.clock.now())) return;
-      await runDueJobs(worker(), handlers, { limit: 1 });
+      await runDueJobs(worker(), jobHandlers, { limit: 1 });
     }
     throw Error('missing reminder job');
   }
@@ -516,7 +548,7 @@ describe('P06-14 · explicit isolated subscription worker', () => {
     const crashed = await w.rows(`UPDATE jobs SET status='leased',lease_token=gen_random_uuid(),lease_expires_at=$1
       WHERE kind IN ('subscription.reconcile','subscription.notice') AND status='done' RETURNING id`, [sb.clock.now()]);
     const before = await jobs();
-    expect(await drainJobs(sb.deps, handlers)).toBe(0);
+    expect(await drainJobs(sb.deps, jobHandlers)).toBe(0);
     expect(await jobs()).toEqual(before);
     expect(await poll()).toBe(crashed.length);
     expect(await notices()).toEqual(alreadySent);
