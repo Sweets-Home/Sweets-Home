@@ -13,7 +13,7 @@ import type { WebsiteGateway } from '../../src/modules/payments/provider';
 import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provider';
 import {
   acceptSubscriptionQuote, enrollSubscription, collectRenewalEarnings, materializeRenewal,
-  paySubscriptionWebsite, reconcileSubscriptionWebsite, runSubscriptionGrace,
+  paySubscriptionWebsite, reconcileSubscriptionWebsite, runSubscriptionGrace, type FakeEnrollmentGateway,
 } from '../../src/modules/payments/subscriptions';
 import { api, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
@@ -611,5 +611,94 @@ describe('P06-15 · subscription statements and staff investigations', () => {
     await expect(explain(input, key, buyer1)).rejects.toMatchObject({ httpStatus: 409 });
     await expect(explain(input, key, founderA)).rejects.toMatchObject({ httpStatus: 409 });
     expect((await finance(invoiceId)).investigations).toHaveLength(1);
+  });
+
+  async function rejoin() {
+    const quote = await tx(c => subscriptionQuote(c, makerA, sb.clock, policy.quote, randomUUID()));
+    const acceptance = await tx(c => acceptSubscriptionQuote(c, makerA, sb.clock, policy, randomUUID(),
+      { quote, accepted: true, route: 'website', agreementVersion: policy.agreementVersion }));
+    const next = await enrollSubscription(sb.deps.pool, makerA, sb.clock, policy, randomUUID(),
+      { acceptanceId: acceptance.id }, gateway.enrollment);
+    expect(next.status).toBe('settled');
+    return next.invoiceId;
+  }
+
+  it.each(['cancel', 'expire'])('QA11 counts food once across grace, %s and reactivation', async reason => {
+    const { invoiceId, first } = await renew();
+    await sale(1300, 73);
+    if (reason === 'cancel') await first.choose('cancel');
+    else {
+      sb.clock.set(deadline);
+      expect(await tx(c => runSubscriptionGrace(c, invoiceId, sb.clock, policy, sb.fake.account)))
+        .toMatchObject({ status: 'expired' });
+    }
+    const end = sb.clock.now().toISOString();
+    const until = '2028-01-01T05:00:00.000Z';
+    const offer = { marketId, makerId: null, offerRef: randomUUID(), reason: 'synthetic' };
+    const terms = { kind: 'paid', opensAt: feb, endsAt: until, qualifiesFrom: feb, qualifiesUntil: until,
+      currency: 'USD', regularMinor: 2999, introMinor: 1999, introMonths: 3 };
+    for (const action of ['draft', 'approve', 'publish']) {
+      await tx(c => subscriptionOfferCommand(c, action === 'draft' ? founderA : founderB, sb.clock, randomUUID(),
+        { ...offer, action, ...(action === 'draft' ? { terms, expectedVersion: 0 } : { expectedVersion: 1 }) }));
+    }
+    const next = await rejoin();
+    await sale(900, 61);
+    expect(await finance(next)).toMatchObject({ startsAt: end, totals: { foodPayableMinor: 900, foodTaxMinor: 61 } });
+    expect(await finance(invoiceId)).toMatchObject({ periods: [{ kind: 'grace', startsAt: feb, endsAt: end }],
+      totals: { foodPayableMinor: 1300, foodTaxMinor: 73 } });
+  });
+
+  it('QA11 excludes a failed initial claim from the next paid term food and tax', async () => {
+    const initial: FakeEnrollmentGateway = gateway.enrollment;
+    vi.spyOn(initial, 'charge').mockImplementationOnce(async request => ({
+      ...request, outcome: 'failed', evidenceRef: randomUUID(), decidedAt: request.startedAt,
+    }));
+    const failed = await enroll(sb, gateway);
+    expect(failed.status).toBe('failed');
+    sb.clock.advance(1000);
+    const next = await rejoin();
+    await sale(900, 61);
+    expect(await finance(next)).toMatchObject({ totals: { foodPayableMinor: 900, foodTaxMinor: 61 } });
+    expect(await finance(failed.invoiceId)).toMatchObject({ periods: [], totals: { foodPayableMinor: 0, foodTaxMinor: 0 } });
+  });
+
+  it.each(['settled', 'failed', 'canceled'])('QA12 keeps the choice conditional until %s', async result => {
+    const { pay, invoiceId, first } = await renew();
+    loseWebsiteReply();
+    const pending = await pay();
+    expect(pending.status).toBe('pending');
+    sb.clock.set(deadline);
+    const choice = { route: 'earnings', dueAt: '2027-03-01T05:00:00.000Z', amountMinor: 1999 };
+    expect(await maker(invoiceId)).toMatchObject({ plan: 'basic', period: null,
+      renewal: { ...choice, pendingReconciliation: true },
+      invoices: [{ status: 'pending', currentRoute: 'website', collectedMinor: 0 }] });
+    if (result === 'canceled') {
+      await first.choose('cancel');
+      expect((await maker(invoiceId)).renewal).toBeNull();
+    }
+    if (result === 'failed') {
+      const website: WebsiteGateway = gateway;
+      vi.spyOn(website, 'lookup').mockImplementationOnce(async request => ({
+        ...request, evidenceRef: 'fake:declined', outcome: 'failed', decidedAt: request.startedAt,
+      }));
+    }
+    const resolved = await reconcileSubscriptionWebsite(sb.deps.pool, pending.attemptId, sb.clock, gateway);
+    expect(resolved.status).toBe(result === 'failed' ? 'failed' : 'settled');
+    expect(await maker(invoiceId)).toMatchObject({ plan: result === 'failed' ? 'basic' : 'premium',
+      renewal: result === 'settled' ? { ...choice, pendingReconciliation: false } : null });
+  });
+
+  it.each([
+    ['amount_minor', 123], ['currency', 'GBP'], ['agreement_id', '00000000-0000-4000-8000-000000000001'],
+  ])('QA13 keeps a restored attempt with the wrong %s visible and unverified', async (field, value) => {
+    const { invoiceId, pay } = await renew();
+    const receipt = await pay();
+    expect(receipt.status).toBe('settled');
+    const { report } = await restored(invoiceId, `CREATE TEMP VIEW subscription_attempts AS
+      SELECT s.* FROM public.subscription_attempts t CROSS JOIN LATERAL jsonb_populate_record(
+        NULL::public.subscription_attempts, to_jsonb(t)||CASE WHEN t.id='${receipt.attemptId}'
+          THEN jsonb_build_object('${field}','${value}') ELSE '{}'::jsonb END) s`);
+    expect(report).toMatchObject({ review: true, attempts: [{ attemptId: receipt.attemptId, verified: false }],
+      exceptions: [{ reason: 'unmatched_claim', evidenceId: receipt.attemptId }] });
   });
 });

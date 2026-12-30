@@ -41,7 +41,10 @@ export async function makerSubscriptionStatement(
     route: due.route, canStillSettle: state!.canStillSettle, deadlineAt: deadline.toISOString(),
     deadlineLocal: localWithOffset(deadline, current.timezone),
   } : null;
-  const renewal = state?.futureRoute && state.status !== 'ended' ? {
+  // Grace may have ended while an earlier claim still awaits a decision.
+  // Only the transition can say whether the maker retained a future choice.
+  const renewal = state?.futureRoute ? {
+    pendingReconciliation: state.canStillSettle === 'reconcile',
     route: state.futureRoute, effectiveAt: state.futureEffectiveAt,
     dueAt: (waiting ? billingDue(current.anchor, current.month + 2) : current.ends).toISOString(),
     amountMinor: amount(current.month + (waiting ? 2 : 1)),

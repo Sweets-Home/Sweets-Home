@@ -119,16 +119,16 @@ export function publicFinding(f: Finding, now: Date) {
 
 export async function report(tx: Tx, scope: PayoutScope, now: Date, invoiceId: string) {
   const { bills: [bill], spans, claims, slices, findings, investigations } = await reconcile(tx, scope, now, invoiceId);
-  const amounts = await totals(tx, scope, bill);
+  const periods = spans?.filter(s => s.evidence.invoice === invoiceId).map(s => ({
+    kind: s.kind, startsAt: new Date(s.from).toISOString(), endsAt: new Date(s.to).toISOString(),
+    proofId: s.evidence.proof, closureId: s.evidence.closure,
+  })) ?? null;
+  const amounts = await totals(tx, scope, invoiceId, periods);
   const line = invoiceView(bill, now);
   const balanced = line.earningsDeductedMinor === amounts.earningsDeductedMinor && line.websiteMinor === amounts.websiteMinor
     && line.collectedMinor === amounts.subscriptionRevenueMinor + amounts.subscriptionTaxMinor
     && amounts.subscriptionTaxMinor === (bill.settlementId ? bill.taxMinor : 0)
     && !bill.allocationMismatch && claims.every(t => t.validJournal);
-  const periods = spans?.filter(s => s.evidence.invoice === invoiceId).map(s => ({
-    kind: s.kind, startsAt: new Date(s.from).toISOString(), endsAt: new Date(s.to).toISOString(),
-    proofId: s.evidence.proof, closureId: s.evidence.closure,
-  })) ?? null;
   return {
     makerId: scope.makerId, marketId: scope.marketId, currency: scope.currency,
     ...line, review: line.review || findings.length > 0 || !balanced, periodId: bill.periodId, periods,

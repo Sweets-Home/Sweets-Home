@@ -1,7 +1,6 @@
 import type { Tx } from '../../../db/pool';
 import { safeMinor } from '../../ledger/journals';
 import { scopeArgs, type PayoutScope } from '../../ledger/payouts/inputs';
-import type { Invoice } from '../../ledger/subscription-statement/records';
 
 interface Attempt {
   invoiceId: string;
@@ -57,7 +56,9 @@ export async function attempts(tx: Tx, scope: PayoutScope, at: Date, invoiceId?:
            AND c.terms#>>'{choice,invoiceId}'=i.id::text AND c.terms->>'expectedAttempt'=(t.number-1)::text
            AND c.terms#>>'{period,totalMinor}'=i.amount_minor::text AND c.terms#>>'{period,currency}'=i.currency
            AND c.terms#>>'{period,taxMinor}'=i.tax_minor::text END END) IS TRUE AS "validConsent",
-      (t.recorded_at=t.started_at AND t.started_at<=$5 AND CASE WHEN t.route='earnings'
+      -- Keep a damaged claim visible by matching its terms here, outside the join.
+      ((t.agreement_id,t.amount_minor,t.currency)=(i.agreement_id,i.amount_minor,i.currency)
+        AND t.recorded_at=t.started_at AND t.started_at<=$5 AND CASE WHEN t.route='earnings'
         THEN t.request_ref='internal:earnings:'||i.id||':'||t.number
         ELSE EXISTS (SELECT FROM subscription_events e WHERE e.invoice_id=i.id AND e.agreement_id=a.id
           AND e.actor_id=a.actor_id AND e.occurred_at=t.started_at AND e.payload->>'attemptId'=t.id::text
@@ -65,7 +66,7 @@ export async function attempts(tx: Tx, scope: PayoutScope, at: Date, invoiceId?:
             THEN e.source='subscription.enroll' AND e.kind='first_claimed' AND t.request_ref='fake:first:'||i.id
             ELSE e.source='subscription.website' AND e.kind='claimed' AND t.request_ref='fake:website:'||t.id
               AND e.payload->>'requestRef'=t.request_ref AND e.payload->>'account'='fake-subscriptions' END)
-        END) AS "validClaim",
+        END) IS TRUE AS "validClaim",
       (r.outcome IS DISTINCT FROM 'settled' OR EXISTS (
         SELECT FROM postings p WHERE p.journal_id=j.id AND p.currency=i.currency
         HAVING count(*)=j.posting_count AND sum(p.amount_minor)=0
@@ -110,10 +111,11 @@ export async function attempts(tx: Tx, scope: PayoutScope, at: Date, invoiceId?:
     ORDER BY i.id,t.number`, [...scopeArgs(scope), invoiceId, at])).rows;
 }
 
-// Sum sealed postings independently of the invoice and allocations. Food
-// capture totals describe sales posted during the half-open invoice window,
-// not the older released sales which may have funded this renewal.
-export async function totals(tx: Tx, scope: PayoutScope, invoice: Invoice) {
+// An invoice covers a grant, a paid term, or grace followed immediately by
+// any paid remainder. Use the same half-open window as the reported periods.
+// A failed first claim has no coverage. Settlement stays linked by invoice ID.
+export async function totals(tx: Tx, scope: PayoutScope, invoiceId: string,
+  periods: { startsAt: string; endsAt: string }[] | null) {
   const { rows: [row] } = await tx.query(`
     WITH lines AS (
       SELECT p.*,j.kind='capture' AS food FROM journals j JOIN postings p ON p.journal_id=j.id
@@ -131,9 +133,10 @@ export async function totals(tx: Tx, scope: PayoutScope, invoice: Invoice) {
       sum(amount_minor) FILTER (WHERE NOT food AND account='asset:processor_clearing') AS website,
       -sum(amount_minor) FILTER (WHERE NOT food AND account='liability:tax_payable') AS tax,
       -sum(amount_minor) FILTER (WHERE NOT food AND account='revenue:subscription') AS revenue
-    FROM lines`, [...scopeArgs(scope), invoice.due, invoice.ends, invoice.invoiceId]);
+    FROM lines`, [...scopeArgs(scope), periods?.[0]?.startsAt, periods?.at(-1)?.endsAt, invoiceId]);
   return {
-    foodPayableMinor: safeMinor(row.food ?? '0'), foodTaxMinor: safeMinor(row.food_tax ?? '0'),
+    foodPayableMinor: periods ? safeMinor(row.food ?? '0') : null,
+    foodTaxMinor: periods ? safeMinor(row.food_tax ?? '0') : null,
     earningsDeductedMinor: safeMinor(row.earnings ?? '0'), websiteMinor: safeMinor(row.website ?? '0'),
     subscriptionTaxMinor: safeMinor(row.tax ?? '0'), subscriptionRevenueMinor: safeMinor(row.revenue ?? '0'),
   };
