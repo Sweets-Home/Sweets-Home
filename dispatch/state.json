@@ -4,9 +4,48 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T15:41:31.704Z",
+  "updatedAt": "2026-12-30T15:47:47.059Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
-  "activeReservations": [],
+  "activeReservations": [
+    {
+      "id": "omar-p03-14-myab6t8a",
+      "ownerToken": "omar-p03-14-myab6t8a",
+      "ticketId": "P03-14",
+      "branch": "cx2/P03-14-attempts",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "omar",
+      "task": "P03-14 wait clocks, refusal and redelivery",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/handoff/attempts.ts",
+        "apps/api/src/modules/handoff/wait-jobs.ts",
+        "apps/api/src/modules/handoff/routes.ts",
+        "apps/api/src/modules/handoff/handoff.ts",
+        "apps/api/src/modules/handoff/proof.ts",
+        "apps/api/src/modules/inventory/stock.ts",
+        "apps/api/src/modules/payments/cancellation-effects.ts",
+        "apps/api/src/modules/operations/trust/outcomes.ts",
+        "apps/api/src/modules/operations/timeline.ts",
+        "apps/api/src/modules/operations/inbox.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/jobs/registry.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/test/plan03/attempts.test.ts",
+        "apps/api/test/plan03/proof.test.ts",
+        "apps/api/test/plan03/support-cancel.test.ts",
+        "docs/delivery/handoffs/P03-14.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T15:47:47.059Z",
+      "evidence": "Ahmed Salah started it 2026-12-30; stacked on PR 345 head 30b3f7362d57f279aaf8fdefac0f2ab54a05d98b; design first"
+    }
+  ],
   "releases": [
     {
       "id": "legacy-sweets-cto2-qa-mx2ogm59",
@@ -37995,6 +38034,14 @@
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-15",
       "status": "released"
+    },
+    "P03-14": {
+      "epoch": 1,
+      "reservationId": "omar-p03-14-myab6t8a",
+      "ownerToken": "omar-p03-14-myab6t8a",
+      "branch": "cx2/P03-14-attempts",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
