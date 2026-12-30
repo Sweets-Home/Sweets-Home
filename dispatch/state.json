@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T23:32:53.035Z",
+  "updatedAt": "2026-12-30T23:33:17.303Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -98,8 +98,8 @@
       "branch": "codex/P06-16CI-QA30V",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina16ci",
       "parentReservationId": "atlas-p06-30s-01a2c629",
       "exclusiveWritePaths": [
         "docs/delivery/qa/lina-p06-16ci-30v-01a2c629/"
@@ -108,7 +108,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-30T23:32:53.035Z",
+      "observedAt": "2026-12-30T23:33:17.303Z",
       "task": "P0 independent #347 dependency compatibility and workspace test review on 0c427e23fa0e27ce36f2ec958698b50ae6bc1e91 vs 1dbc76d42de55b0175b0928e7dc6588542417733 for Atlas before any protected merge.",
       "reason": "P0 independent #347 dependency compatibility and workspace test review on 0c427e23fa0e27ce36f2ec958698b50ae6bc1e91 vs 1dbc76d42de55b0175b0928e7dc6588542417",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
