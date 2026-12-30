@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T00:35:28.466Z",
+  "updatedAt": "2026-12-30T00:52:03.368Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -82,35 +82,6 @@
       "observedAt": "2026-12-30T00:23:49.724Z",
       "task": "Verify #336 with independent Reem E8 PG16, coordinate corrections or P0 P06-14 worker integrity, separate QA and founder approval/merge.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "zain-p06-14-30a-01a2bad0",
-      "ownerToken": "zain-p06-14-30a-01a2bad0-owner",
-      "ticketId": "P06-14",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/zain30a",
-      "parentReservationId": "atlas-p06-verify30a-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/platform/subscriptions/",
-        "apps/api/test/plan06/workers.test.ts",
-        "apps/api/test/plan06/workers/",
-        "apps/api/src/platform/jobs.ts",
-        "apps/api/src/platform/deps.ts",
-        "docs/runbooks/P06-14.md",
-        "docs/delivery/handoffs/P06-14.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-30T00:33:45.187Z",
-      "task": "P0 CX-1 P06-14 after integrated #336. Fenced dormant subscription handlers, bounded explicit catch-up and EN/AR local notices. No registry or worker-deps while held. PG16 test first A(workers), lease, replay, restore, fairness, tsc. Lina independent QA and rule 6 before founder merge.",
-      "reason": "P0 job and earnings integrity, xhigh.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
   ],
@@ -34168,6 +34139,45 @@
       "releaseKind": "surrendered",
       "releaseReason": "Reem independently verified integrated E8 and explicitly surrendered.",
       "releaseEvidence": "094d2fa779ca1ceecb5dff9410467ddf1fd63186 E8 PASS. 7 benefits, 9 badge, 6 supplemental PG16. Activation $48/$42 to $36, corrected $42 after refund. No double credit, all journals balanced. No activation."
+    },
+    {
+      "id": "zain-p06-14-30a-01a2bad0",
+      "ownerToken": "zain-p06-14-30a-01a2bad0-owner",
+      "ticketId": "P06-14",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/zain30a",
+      "parentReservationId": "atlas-p06-verify30a-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/platform/subscriptions/",
+        "apps/api/test/plan06/workers.test.ts",
+        "apps/api/test/plan06/workers/",
+        "apps/api/src/platform/jobs.ts",
+        "apps/api/src/platform/deps.ts",
+        "docs/runbooks/P06-14.md",
+        "docs/delivery/handoffs/P06-14.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T00:33:45.187Z",
+      "task": "P0 CX-1 P06-14 after integrated #336. Fenced dormant subscription handlers, bounded explicit catch-up and EN/AR local notices. No registry or worker-deps while held. PG16 test first A(workers), lease, replay, restore, fairness, tsc. Lina independent QA and rule 6 before founder merge.",
+      "reason": "P0 job and earnings integrity, xhigh.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "submission": {
+        "sessionId": "/root/zain30a",
+        "sourceCommit": "a2eaa03cb8dc7d8b702b902eea92b8eb1c424ff9",
+        "observedAt": "2026-12-30T00:52:03.368Z",
+        "branch": "codex/P06-14"
+      },
+      "releasedAt": "2026-12-30T00:52:03.368Z",
+      "releaseKind": "submitted",
+      "releaseReason": "/root/zain30a explicitly surrendered. Scoped clean diff. Local source retained for next admitted lease followup before publication.",
+      "releaseEvidence": "a2eaa03cb8dc7d8b702b902eea92b8eb1c424ff9 vs 094d2fa779ca1ceecb5dff9410467ddf1fd63186 /root/zain30a isolated PG16 results per handoff."
     }
   ],
   "ticketOwners": {
@@ -36225,7 +36235,7 @@
       "ownerToken": "zain-p06-14-30a-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-14",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
