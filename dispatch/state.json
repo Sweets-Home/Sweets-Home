@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T03:28:02.973Z",
+  "updatedAt": "2026-12-30T03:28:36.773Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,16 +92,16 @@
       "branch": "codex/P06-14-QA30C",
       "employeeId": "reem",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/reem30c",
       "parentReservationId": "atlas-p06-verify30c-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-14-main30c/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-30T03:27:18.538Z",
       "task": "P0 CL-1 independent review integrated #337 eb6944f3f5540d9a2005acca93ecc2a93a4e20d0 versus 094d2fa779ca1ceecb5dff9410467ddf1fd63186. Verify PG16 subscription workers, website, local delivery deadlines, retry, replay and lease. No shared wiring while held. Report findings to Atlas.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
