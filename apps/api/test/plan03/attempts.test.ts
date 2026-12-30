@@ -2,6 +2,7 @@ import { basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Pool } from '../../src/db/pool';
+import { handleFoodExpiry } from '../../src/modules/handoff/wait-jobs';
 import type { MediaFacts, ProofDeps } from '../../src/modules/handoff/proof';
 import { settleAdmissions } from '../../src/modules/orders/checkout';
 import { accept, api, drain, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
@@ -689,9 +690,10 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       if (change && settled) { await repriced(made.orderId, change); await drain(sb); }
       if (change && !settled) await repriced(made.orderId, change);
       if (delivery) await depart(made.orderId);
-      if (ends === 'late cancel') await expectStatus(cancel(made.orderId), 200);
-      else {
-        // Not drained on the way, so an agreed discount is still open when the order ends.
+      const stillOpen = async () => { // the discount was agreed and nothing of it was sent
+        if (change && !settled) expect(await rows('SELECT r.state, (SELECT count(*)::int FROM refund_reservations f WHERE f.seller_order_id = $1) AS sent FROM order_revisions r WHERE r.seller_order_id = $1', made.orderId)).toEqual([{ state: 'settling', sent: 0 }]);
+      };
+      if (ends === 'late cancel') { await stillOpen(); await expectStatus(cancel(made.orderId), 200); } else {
         at(made.startsAt);
         await did(made.orderId, delivery ? 'arrival' : 'ready');
         await did(made.orderId, 'contact');
@@ -699,9 +701,14 @@ describe('P03-14 wait clocks, refusal and held food', () => {
         at(delivery ? made.startsAt : made.endsAt, 30 * MIN);
         await expectStatus(review(made.orderId, { result: ends === 'no-show' ? 'no_show' : 'refused', fault: 'customer', ...(delivery ? SAID : HERE) }), 200);
         at(today('18:00'));
+        await stillOpen();
+        // This job alone, before the one that would send the discount.
+        const [job] = await rows("SELECT * FROM jobs WHERE kind = 'handoff.food_expiry' AND payload->>'orderId' = $1", made.orderId);
+        await handleFoodExpiry(job as any, sb.deps as any, { withLease: (write: Parameters<typeof withTx>[1]) => withTx(db, write), assertLease: async () => undefined } as any);
       }
-      await drain(sb);
       expect(await statusOf(made.orderId)).toBe('canceled');
+      await drain(sb);
+      if (change && !settled) expect((await books(made.orderId)).refunds).toEqual([expect.objectContaining({ amount_minor: -change })]);
       return books(made.orderId);
     }
     it.each<[string, boolean, number | null, boolean]>([
