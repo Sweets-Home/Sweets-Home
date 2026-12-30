@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T11:25:34.071Z",
+  "updatedAt": "2026-12-30T11:25:41.506Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -58,6 +58,47 @@
       "task": "P0 Finance integrity corrections for Reem #344 findings on 78e7642af0a6186e14818cb72d9b32023d466eb9. QA14/15: present manual renewal shortfall and identify result scope mismatches on invoice and Finance queue. Preserve scopes, PG16 red green, typecheck, independent fresh Reem review and founder merge.",
       "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
+    },
+    {
+      "id": "maya-p03-12b-mya1trdf",
+      "ownerToken": "maya-p03-12b-mya1trdf",
+      "ticketId": "P03-12B",
+      "branch": "cx3/P03-12B-support-cancel",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "P03-12 part B: support cancels for the maker, maker outcome recorded, payout tests",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/support-cancel.ts",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/reschedule.ts",
+        "apps/api/src/modules/payments/cancellation-effects.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/src/modules/operations/inbox.ts",
+        "apps/api/src/modules/operations/timeline.ts",
+        "apps/api/src/modules/operations/trust/outcomes.ts",
+        "apps/api/src/modules/handoff/handoff.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/test/plan03/support-cancel.test.ts",
+        "apps/api/test/plan03/cancel-payouts.test.ts",
+        "apps/api/test/plan03/cancellation.test.ts",
+        "apps/api/test/plan03/windows.test.ts",
+        "docs/delivery/handoffs/P03-12B.md",
+        "apps/api/src/modules/inventory/stock.ts",
+        "apps/api/test/inventory.test.ts"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T11:25:41.506Z",
+      "evidence": "Same work as maya-p03-12b-my9vk7hu, plus test/inventory.test.ts; head d06824ad4f69a77fa1730d9537b7138468a4de52; support permission awaits Abdulrahman Ibrahim"
     }
   ],
   "releases": [
@@ -37786,12 +37827,12 @@
       "status": "released"
     },
     "P03-12B": {
-      "epoch": 2,
-      "reservationId": "maya-p03-12b-my9vk7hu",
-      "ownerToken": "maya-p03-12b-my9vk7hu",
+      "epoch": 3,
+      "reservationId": "maya-p03-12b-mya1trdf",
+      "ownerToken": "maya-p03-12b-mya1trdf",
       "branch": "cx3/P03-12B-support-cancel",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P06-15": {
       "epoch": 4,
