@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T04:15:33.533Z",
+  "updatedAt": "2026-12-30T04:16:07.512Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,16 +92,16 @@
       "branch": "codex/P06-14A-QA30E",
       "employeeId": "reem",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/reem30e",
       "parentReservationId": "atlas-p06-verify30e-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-14a-30e/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-30T04:15:21.339Z",
       "task": "P0 fresh CL-1 QA #339 692358378923881bd1b7f1da81cfaeb1329ce118 vs eb6944f3f5540d9a2005acca93ecc2a93a4e20d0, and combined tree dc877d73 with CI repair #338. PG16 original failures and new multi-period, retry and stale tests. No shared registry edits. Atlas records verdict before rule 6 and founder merge.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
