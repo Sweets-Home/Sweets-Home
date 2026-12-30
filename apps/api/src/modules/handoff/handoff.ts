@@ -30,6 +30,9 @@ export interface AuthorizedHandoff {
   reviewer: Actor | null;
 }
 
+/** How many photos the maker has sent for an order, in SQL. A number only: it says nothing about what a photo shows. */
+export const photoCount = (orderId: string) => `(SELECT count(*)::int FROM handoff_proofs p WHERE p.seller_order_id = ${orderId})`;
+
 export function canHandoff(order: OrderRow): boolean {
   return order.status === 'confirmed' && hasPaidOrder(order) && (order.method !== 'delivery' || !!order.dispatchedAt);
 }

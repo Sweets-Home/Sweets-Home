@@ -1,4 +1,5 @@
 import type { Tx } from '../../db/pool';
+import { photoCount } from '../handoff/handoff';
 import { hasRole, lockActorAuthority, requireAnyRole, type Actor } from '../identity/actor';
 import { withoutDropped } from '../orders/repo';
 import { listExceptions } from '../reconciliation/reconcile';
@@ -18,7 +19,7 @@ export async function listHandoffReviews(tx: Tx, actor: Actor, marketId: string,
   requireAnyRole(actor, handoffReviewRoles, marketId);
   const { rows: handoffReviews } = await tx.query<{ sellerOrderId: string; requestedAt: Date; photos: number }>(
     `SELECT r.seller_order_id AS "sellerOrderId", r.requested_at AS "requestedAt",
-       (SELECT count(*)::int FROM handoff_proofs p WHERE p.seller_order_id = r.seller_order_id) AS photos
+       ${photoCount('r.seller_order_id')} AS photos
      FROM handoff_review_requests r JOIN seller_orders o ON o.id = r.seller_order_id
      WHERE o.market_id = $1 AND o.status = 'confirmed' AND r.resolved_at IS NULL
      ORDER BY r.requested_at, r.seller_order_id LIMIT 100`, [marketId]);

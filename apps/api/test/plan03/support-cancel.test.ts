@@ -1,8 +1,9 @@
 import { basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { withTx, type Pool } from '../../src/db/pool';
+import { withTx, type Pool, type Tx } from '../../src/db/pool';
 import { ensureFirstAttempt } from '../../src/modules/handoff/handoff';
+import type { MediaFacts, ProofDeps } from '../../src/modules/handoff/proof';
 import { settleAdmissions } from '../../src/modules/orders/checkout';
 import { lockOrder } from '../../src/modules/orders/repo';
 import { timeIsFinal, windowIsFinal } from '../../src/modules/orders/reschedule';
@@ -127,6 +128,13 @@ describe('P03-12B support cancels for the maker', () => {
   const confirmHandoff = (orderId: string, who: string) => call(who, 'POST', `/v1/orders/${orderId}/handoffs/confirm`, {});
   const askReview = (orderId: string, who: string) => call(who, 'POST', `/v1/orders/${orderId}/handoffs/review-request`, { reason: 'Nobody is here' });
   const completeReview = (orderId: string, who: string = P.founderB) => call(who, 'POST', `/v1/ops/orders/${orderId}/handoffs/complete-review`, { evidenceNote: 'Synthetic evidence' });
+  /** The maker sends a photo for a review. TEST FAKE for the private media store, which the product does not have yet. */
+  const uploads = new Map<string, MediaFacts>();
+  async function sendPhoto(orderId: string) {
+    const mediaId = randomUUID();
+    uploads.set(mediaId, { ref: `private/synthetic/${mediaId}`, ownerId: P.makerA, orderId, state: 'ready', uploadedAt: sb.clock.now(), byteLength: 8 });
+    await expectStatus(call(P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/photo`, { expectedVersion: await versionOf(orderId), mediaId, location: { latitude: 39.302155, longitude: -76.441733, accuracyMeters: 12.5 } }), 200);
+  }
   async function handOver(orderId: string) {
     const { code } = await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/handoff-code`), 200);
     return call(P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/code`, { code });
@@ -175,6 +183,7 @@ describe('P03-12B support cancels for the maker', () => {
   beforeAll(async () => {
     ({ sb } = await freshWorld({ clockIso: '2027-01-04T15:00:00.000Z' }));
     db = sb.deps.pool;
+    (sb.deps as ProofDeps).proofMedia = { inspect: async (id) => uploads.get(id) ?? null, read: async () => null };
     BOX.lines = [{ listingVersionId: C.versions.maamoul, quantity: 1 }];
     await setupPayment(sb, P.buyer1);
     await setupPayment(sb, P.support);
@@ -231,6 +240,32 @@ describe('P03-12B support cancels for the maker', () => {
       expect(await rows(`SELECT kind, quantity, actor_id, reason FROM stock_movements WHERE seller_order_id = $1 AND kind <> 'sale_commit'`, orderId))
         .toEqual([{ kind: 'waste', quantity: 1, actor_id: P.support, reason: 'support_canceled_for_maker' }]);
       expect(await onHand()).toBe(before);
+    });
+
+    it('a delivery that the maker says was handed over and sent photos of: support sees how many, and can still cancel, once', async () => {
+      const orderId = await readyDelivery();
+      await depart(orderId);
+      expect(await expectStatus(preview(orderId), 200)).toMatchObject({ allowed: true, photos: 0 });
+      await expectStatus(confirmHandoff(orderId, P.makerA), 200);
+      for (let i = 0; i < 2; i += 1) await sendPhoto(orderId);
+      const [shown, row] = [await expectStatus(preview(orderId), 200), await listed(orderId)];
+      expect(shown).toMatchObject({ allowed: true, blockedBy: null, refundDueMinor: 2358, confirmedBy: ['maker'], photos: 2 });
+      expect(row).toMatchObject({ why: ['handoff_review'], photos: 2 });
+      expect((await expectStatus(call(P.support, 'GET', `/v1/ops/handoff-reviews?marketId=${MARKET}`), 200)).handoffReviews).toContainEqual(expect.objectContaining({ sellerOrderId: orderId, photos: 2 }));
+
+      const version = await versionOf(orderId);
+      await canceled(cancelFor(orderId));
+      await refused(cancelFor(orderId, { expectedVersion: version }), 409, 'support_cancel_not_available');
+      await drain(sb);
+      expect(await returned(orderId)).toBe(2358);
+      expect(await rows('SELECT amount_minor FROM refund_reservations WHERE seller_order_id = $1', orderId)).toEqual([{ amount_minor: 2358 }]);
+      const audit = await rows(`SELECT after FROM audit_events WHERE subject_id = $1 AND action = 'order.canceled_for_maker'`, orderId);
+      expect(audit).toMatchObject([{ after: { handoffConfirmedBy: ['maker'], photos: 2 } }]);
+      // A number only: nothing that names a photo or says where it was taken.
+      const proofs = await rows('SELECT id, media_id, media_ref FROM handoff_proofs WHERE seller_order_id = $1', orderId);
+      expect(proofs).toHaveLength(2);
+      const told = JSON.stringify([shown, row, audit]);
+      for (const secret of [...proofs.flatMap((proof) => Object.values(proof)), '39.302155', '76.441733']) expect(told).not.toContain(secret);
     });
 
     it('not once the customer has confirmed the receipt, also when a review is open', async () => {
@@ -423,7 +458,7 @@ describe('P03-12B support cancels for the maker', () => {
       const [{ dispatched_at: left }] = await rows('SELECT dispatched_at FROM seller_orders WHERE id = $1', orderId);
       await canceled(cancelFor(orderId));
       expect(await rows(`SELECT after FROM audit_events WHERE subject_id = $1 AND action LIKE 'order.canceled%'`, orderId)).toEqual([
-        { after: { role: 'SUP', disposition: 'waste', handoffConfirmedBy: ['maker'], reviewRequestedBy: 'customer', dispatchedAt: left.toISOString() } }]);
+        { after: { role: 'SUP', disposition: 'waste', handoffConfirmedBy: ['maker'], reviewRequestedBy: 'customer', dispatchedAt: left.toISOString(), photos: 0 } }]);
     });
   });
 
@@ -446,8 +481,8 @@ describe('P03-12B support cancels for the maker', () => {
       await expectStatus(askReview(review, P.buyer1), 200);
       expect(await listed(free)).toBeUndefined();
       const found = await listed(final);
-      expect(found).toEqual({ sellerOrderId: final, version: await versionOf(final), why: ['time_final'], agreedWindow: { startsAt: expect.any(String), endsAt: expect.any(String) }, reviewRequestedAt: null });
-      expect(await listed(review)).toEqual({ sellerOrderId: review, version: await versionOf(review), why: ['handoff_review'], agreedWindow: null, reviewRequestedAt: expect.any(String) });
+      expect(found).toEqual({ sellerOrderId: final, version: await versionOf(final), why: ['time_final'], agreedWindow: { startsAt: expect.any(String), endsAt: expect.any(String) }, reviewRequestedAt: null, photos: 0 });
+      expect(await listed(review)).toEqual({ sellerOrderId: review, version: await versionOf(review), why: ['handoff_review'], agreedWindow: null, reviewRequestedAt: expect.any(String), photos: 0 });
       await canceled(cancelFor(final, { expectedVersion: found!.version }));
       expect(await listed(final)).toBeUndefined();
       // The customer has the food: support can complete the order, not cancel it. The review list still has it.
@@ -460,8 +495,53 @@ describe('P03-12B support cancels for the maker', () => {
       const orderId = await finalTime();
       const abroad = await person(['SUP', LONDON], ['SUP', MARKET]);
       expect((await expectStatus(list(abroad), 200)).orders.map((order: Row) => order.sellerOrderId)).toContain(orderId);
-      expect(await expectStatus(list(abroad, LONDON), 200)).toEqual({ orders: [] });
+      expect(await expectStatus(list(abroad, LONDON), 200)).toEqual({ orders: [], more: false });
       expect((await call(P.support, 'GET', '/v1/ops/maker-cancellations')).status).toBe(422);
+    });
+
+    it('leaves out an order whose payment is not settled, as the command does', async () => {
+      const orderId = await readyPickup();
+      await expectStatus(askReview(orderId, P.buyer1), 200);
+      expect(await listed(orderId)).toMatchObject({ why: ['handoff_review'] });
+      // SYNTHETIC: a confirmed order is always paid today. The list must not depend on that.
+      const paid = (status: string) => db.query('UPDATE seller_orders SET payment_status = $2 WHERE id = $1', [orderId, status]);
+      for (const status of ['none', 'processing', 'definite_failure', 'unknown', 'action_required']) {
+        await paid(status);
+        expect(await listed(orderId), status).toBeUndefined();
+        expect(await expectStatus(preview(orderId), 200), status).toMatchObject({ allowed: false, blockedBy: 'order_not_open' });
+      }
+      await paid('succeeded');
+      expect(await listed(orderId)).toMatchObject({ why: ['handoff_review'] });
+    });
+
+    it('shows the 100 that wait longest, and says when there are more', async () => {
+      const source = await readyPickup();
+      const staff = await person(['SUP', LONDON]);
+      const at = sb.clock.now().getTime();
+      const ids = Array.from({ length: 101 }, () => randomUUID());
+      const bulk = (work: (tx: Tx) => Promise<unknown>) => withTx(db, async (tx) => { await tx.query("SET LOCAL session_replication_role = 'replica'"); await work(tx); });
+      /** SYNTHETIC: copies of one order in an empty market, each with an open review, one second apart. */
+      const add = (from: number, to: number) => bulk(async (tx) => {
+        for (let i = from; i < to; i += 1) {
+          await tx.query(`INSERT INTO seller_orders SELECT (jsonb_populate_record(NULL::seller_orders, to_jsonb(o) || jsonb_build_object('id', $2::text, 'market_id', $3::text))).* FROM seller_orders o WHERE o.id = $1`, [source, ids[i], LONDON]);
+          await tx.query(`INSERT INTO handoff_review_requests (seller_order_id, requested_by, reason, requested_at) VALUES ($1, $2, 'Synthetic', $3)`, [ids[i], P.buyer1, new Date(at + i * 1000)]);
+        }
+      });
+      const shown = async () => {
+        const { orders, more } = await expectStatus(list(staff, LONDON), 200);
+        return { orders: orders.map((order: Row) => order.sellerOrderId), more };
+      };
+      try {
+        await add(0, 100);
+        expect(await shown()).toEqual({ orders: ids.slice(0, 100), more: false });
+        await add(100, 101);
+        expect(await shown()).toEqual({ orders: ids.slice(0, 100), more: true });
+      } finally {
+        await bulk(async (tx) => {
+          await tx.query('DELETE FROM handoff_review_requests WHERE seller_order_id = ANY($1)', [ids]);
+          await tx.query('DELETE FROM seller_orders WHERE id = ANY($1)', [ids]);
+        });
+      }
     });
 
     it('means the same by a final time as the rest of the server, for every row of up to four answers', async () => {

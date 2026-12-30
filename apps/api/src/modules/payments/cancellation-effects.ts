@@ -5,7 +5,7 @@ import { recordAudit } from '../../platform/audit';
 import { DomainError, err } from '../../platform/errors';
 import { notify } from '../../platform/notifications';
 import { appendOutbox } from '../../platform/outbox';
-import { ensureFirstAttempt } from '../handoff/handoff';
+import { ensureFirstAttempt, photoCount } from '../handoff/handoff';
 import { lockRevisionResources, releaseCommittedWork } from '../inventory/slots';
 import { recordDisposition } from '../inventory/stock';
 import { reversePayable } from '../ledger/payables';
@@ -140,10 +140,12 @@ export const makerMayCancel = async (db: Queryable, order: OrderRow) =>
 /** What support is told when they cannot cancel for the maker. */
 const forSupport = (blocked: 'handoff_started' | 'payment_disputed') => (blocked === 'handoff_started' ? 'customer_confirmed_receipt' : blocked);
 
-/** What support sees before they cancel for the maker: whether they can, what goes back, and what each side has said about the handoff. */
+const photosSent = async (db: Queryable, orderId: string) => (await db.query<{ photos: number }>(`SELECT ${photoCount('$1')} AS photos`, [orderId])).rows[0].photos;
+
+/** What support sees before they cancel for the maker: whether they can, what goes back, what each side has said about the handoff, and the number of photos. */
 export async function supportCancelPreview(db: Queryable, order: OrderRow) {
   const { confirmedBy, reviewRequestedBy } = await handoffClaims(db, order.id);
-  const facts = { timeFinal: await windowIsFinal(db, order), confirmedBy, reviewRequestedBy };
+  const facts = { timeFinal: await windowIsFinal(db, order), confirmedBy, reviewRequestedBy, photos: await photosSent(db, order.id) };
   const no = (blockedBy: string) => ({ allowed: false, blockedBy, refundDueMinor: null, ...facts });
   if (!cancellable(order)) return no('order_not_open');
   const blocked = await cancelBlocked(db, order, 'support');
@@ -257,7 +259,7 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
   } else if (by.role === 'support') {
     await say(order.customerId, 'order.canceled_for_maker', `order.canceled_for_maker:${order.id}:${order.customerId}`, { refundMinor });
     await say(maker, 'order.canceled_for_maker', `order.canceled_for_maker:${order.id}:${maker}`, {});
-    await recordAudit(tx, { ...audit, action: 'order.canceled_for_maker', reason: by.reason, after: { role: by.staffRole, ...seen } });
+    await recordAudit(tx, { ...audit, action: 'order.canceled_for_maker', reason: by.reason, after: { role: by.staffRole, ...seen, photos: await photosSent(tx, order.id) } });
   } else if (kind === 'customer_free') {
     for (const person of [order.customerId, maker]) await say(person, 'order.canceled_free', `order.canceled_free:${order.id}:${person}`, { refundMinor });
     await recordAudit(tx, { ...audit, action: 'order.canceled_free', reason: FREE_REASON, after: { refundMinor, refusalResponseId: facts.refusalResponseId } });
