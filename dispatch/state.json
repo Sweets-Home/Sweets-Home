@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T12:35:52.400Z",
+  "updatedAt": "2026-12-30T14:56:03.192Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -47,28 +47,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T11:26:03.208Z",
       "evidence": "Same work as maya-p03-12b-my9vk7hu, plus test/inventory.test.ts; head d06824ad4f69a77fa1730d9537b7138468a4de52; support permission awaits Abdulrahman Ibrahim"
-    },
-    {
-      "id": "lina-p03-12b-qa-1-mya1udh6",
-      "ownerToken": "lina-p03-12b-qa-1-mya1udh6",
-      "ticketId": "P03-12B-QA-1",
-      "branch": "cl1/P03-12B-QA-1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA of P03-12B",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-12b-qa-1/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T11:26:23.338Z",
-      "evidence": "Head d06824ad4f69a77fa1730d9537b7138468a4de52 on main a74e4dee6350bf04e9b9265492abba50849b3f3a"
     }
   ],
   "releases": [
@@ -35816,6 +35794,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas clean surrender. P06-15 awaiting protected GitHub review and founder merge.",
       "releaseEvidence": "#341 and #343 merged in sequence, 77 integrated checks on a74e4dee6350bf04e9b9265492abba50849b3f3a. PR #344 06cfb85e0912a8127cf6caa50cd4050782743a37 vs a74e4dee6350bf04e9b9265492abba50849b3f3a Reem QA accepted 47+16, API tsc, 628/628 Plan 06 tests, both hosted tests passed. Abdulrahman Ibrahim approved exact revision under Rule 6, comment 8220901898. Recheck live pair, verify integration after merge then reserve P06-16. No activation or acceptance claims."
+    },
+    {
+      "id": "lina-p03-12b-qa-1-mya1udh6",
+      "ownerToken": "lina-p03-12b-qa-1-mya1udh6",
+      "ticketId": "P03-12B-QA-1",
+      "branch": "cl1/P03-12B-QA-1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-12B",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-12b-qa-1/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T11:26:23.338Z",
+      "evidence": "Head d06824ad4f69a77fa1730d9537b7138468a4de52 on main a74e4dee6350bf04e9b9265492abba50849b3f3a",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-30T14:56:03.192Z",
+      "releaseReason": "Independent QA of P03-12B finished; nothing running",
+      "releaseEvidence": "PR not opened yet (P03-12B) head d06824ad4f69a77fa1730d9537b7138468a4de52: ACCEPT WITH NOTES on base a74e4dee; 46 files, 1565 tests, 19 of 21 faults caught"
     }
   ],
   "ticketOwners": {
