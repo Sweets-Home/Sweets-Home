@@ -17,6 +17,7 @@ import { isDeepStrictEqual, promisify } from 'node:util';
 import type { Config } from '../src/config';
 import type { Pool } from '../src/db/pool';
 import type { ControlTotals } from '../src/ops/control-totals';
+import type { SubscriptionCounts } from '../src/ops/subscription-restore';
 
 type DatabaseEndpoint = { host: string; port: number };
 type Transport = 'fetch' | 'http' | 'https' | 'http2' | 'tcp';
@@ -268,6 +269,7 @@ interface RestoreEvidence {
   archiveTransport: ClientTools['transport'];
   differences: string[];
   totals: ControlTotals;
+  subscriptions: { counts: SubscriptionCounts; archiveMatches: boolean; afterPollsMatch?: boolean };
   pendingProviderJobs: Partial<Record<PendingKind, number>>;
   syntheticJobs: PendingKind[];
   externalJobsChanged: boolean;
@@ -286,6 +288,7 @@ export async function runRestoreDrill(config: Config): Promise<RestoreEvidence> 
   }
   const { createPool } = await import('../src/db/pool');
   const { controlTotals, diffTotals } = await import('../src/ops/control-totals');
+  const { captureSubscriptionState } = await import('../src/ops/subscription-restore');
   const { enqueueJob } = await import('../src/platform/jobs');
   const { assertRunIdentity, ownRun, RUN_DB_PATTERN } = await import('../src/ops/truncate');
   const ownedTest = RUN_DB_PATTERN.test(sourceUrl.pathname.slice(1));
@@ -314,6 +317,7 @@ export async function runRestoreDrill(config: Config): Promise<RestoreEvidence> 
   try {
     const sourceSession = await source.connect();
     let totals: ControlTotals;
+    let subscriptions: Awaited<ReturnType<typeof captureSubscriptionState>>;
     try {
       const { rows: [version] } = await sourceSession.query<{ server_version_num: string }>('SHOW server_version_num');
       if (!/^16[0-9]{4}$/.test(version.server_version_num)) throw new Error('restore drill requires PostgreSQL 16');
@@ -324,6 +328,7 @@ export async function runRestoreDrill(config: Config): Promise<RestoreEvidence> 
       if (!people.seeded || !people.synthetic) throw new Error('restore drill requires the synthetic seed and synthetic persons');
       const { rows: [snapshot] } = await sourceSession.query<{ id: string }>('SELECT pg_export_snapshot() AS id');
       totals = await controlTotals(sourceSession);
+      subscriptions = await captureSubscriptionState(sourceSession);
       await postgresTool(clients, 'pg_dump', sourceUrl, ['--format=custom', '--snapshot=' + snapshot.id,
         '--exclude-table=public.test_run_identity'], archive);
     } finally {
@@ -341,10 +346,12 @@ export async function runRestoreDrill(config: Config): Promise<RestoreEvidence> 
       '--exit-on-error'], archive);
 
     const differences = diffTotals(totals, await controlTotals(restored));
+    const archiveMatches = await subscriptions.matches(restored);
     const evidence: RestoreEvidence = { drill: 'restore', build: config.BUILD_ID, startedAt: startedAt.toISOString(),
+      subscriptions: { counts: subscriptions.counts, archiveMatches },
       elapsedMs: 0, archiveTransport: clients.transport, differences, totals, pendingProviderJobs: {}, syntheticJobs: [], externalJobsChanged: false,
       api: null, worker: null, cleanStop: false, pass: false };
-    if (differences.length === 0) {
+    if (differences.length === 0 && archiveMatches) {
       const now = new Date();
       for (const kind of requiredPendingKinds) {
         const { rows: [pending] } = await restored.query<{ n: number }>(`
@@ -361,7 +368,9 @@ export async function runRestoreDrill(config: Config): Promise<RestoreEvidence> 
       const before = await providerJobState(restored);
       Object.assign(evidence, await bootRestored(restoredUrl, config));
       evidence.externalJobsChanged = !isDeepStrictEqual(before, await providerJobState(restored));
+      evidence.subscriptions.afterPollsMatch = await subscriptions.matches(restored);
       evidence.pass = evidence.api?.health === true && evidence.cleanStop && !evidence.externalJobsChanged
+        && evidence.subscriptions.afterPollsMatch
         && [evidence.api, evidence.worker].every(entry => entry !== null && entry.workerPolls >= 2
           && entry.outboundAttempts === 0 && entry.adapterAttempts === 0);
     }
