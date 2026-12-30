@@ -78,7 +78,7 @@
       "branch": "codex/P06-14D-QA30L",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-p06-30l-01a2c629",
       "exclusiveWritePaths": [
