@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T21:56:33.559Z",
+  "updatedAt": "2026-12-30T21:57:03.468Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,8 +76,8 @@
       "branch": "codex/P06-16-QA30T",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina16t",
       "parentReservationId": "atlas-p06-30s-01a2c629",
       "exclusiveWritePaths": [
         "docs/delivery/qa/lina-p06-16-30t-01a2c629/"
@@ -86,7 +86,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-30T21:56:33.559Z",
+      "observedAt": "2026-12-30T21:57:03.468Z",
       "task": "P1 independent functional QA #346 1718191dfa54be3bec316741258a4e530cae75ae vs 1dbc76d42de55b0175b0928e7dc6588542417733. Review application contract, examples and client tests, F9 arithmetic and recovery behavior, report to Atlas.",
       "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
