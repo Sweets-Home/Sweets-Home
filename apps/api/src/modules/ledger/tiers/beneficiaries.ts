@@ -19,11 +19,24 @@ interface Fact { id: string; plan: MakerPlan; complete: boolean; contiguous: boo
 // Include the preview instant at SQL precision, keeping the following Monday exclusive.
 async function history(tx: Tx, week: Interval, now: Date) {
   const { rows } = await tx.query<Fact>(`
-    WITH latest AS (
-      SELECT DISTINCT ON (source, entitlement_ref) *,
-        count(*) OVER (PARTITION BY source, entitlement_ref)=revision AS complete
-      FROM entitlement_facts WHERE maker_id=$1 AND recorded_at<=$4
-      ORDER BY source, entitlement_ref, revision DESC
+    WITH revisions AS (
+      SELECT f.*,a.after->'basis' AS basis FROM entitlement_facts f
+      LEFT JOIN audit_events a ON f.source='subscription' AND a.subject_type='entitlement' AND a.subject_id=f.id
+        AND a.action='subscription.entitlement_recorded' AND a.actor_kind='service' AND a.at=f.recorded_at
+        AND a.after->>'event'=f.source_event_id AND a.after->>'makerId'=f.maker_id::text
+        AND a.after->>'plan'=f.plan AND a.after->'revision'=to_jsonb(f.revision)
+      WHERE f.maker_id=$1 AND f.recorded_at<=$4
+    ), latest AS (
+      -- Closing a predecessor after this week cannot invalidate an earned
+      -- application. Preserve its proof only for the same basis and whole slice.
+      SELECT DISTINCT ON (source, entitlement_ref)
+        CASE WHEN source='subscription' AND basis IS NOT NULL THEN
+          first_value(id) OVER (PARTITION BY source,entitlement_ref,plan,basis,
+            greatest(effective_from,$2),least(effective_to,$3) ORDER BY revision)
+          ELSE id END AS id,plan,effective_from,effective_to,
+        count(*) OVER (PARTITION BY source, entitlement_ref)=revision
+          AND (source<>'subscription' OR basis IS NOT NULL) AS complete
+      FROM revisions ORDER BY source, entitlement_ref, revision DESC
     ), spans AS (
       SELECT id,plan,complete,cutoff,greatest(effective_from,$2) AS first,least(effective_to,cutoff) AS last
       FROM latest CROSS JOIN (SELECT least($3::timestamptz,$4::timestamptz+interval '1 microsecond') AS cutoff) bounds

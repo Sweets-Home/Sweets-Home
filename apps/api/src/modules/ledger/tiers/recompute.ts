@@ -12,6 +12,7 @@ import { beneficiaries, type WeekEvidence } from './beneficiaries';
 import { allocate } from './benefits';
 import { calculateWeek } from './close';
 import { classify, lockOrder } from './qualification';
+import { recheckRequested, subscriptionHeld, subscriptionWeeks } from './subscription-evidence';
 import type { WeekKey } from './weeks';
 
 const keySchema = z.strictObject({ makerId: uuid, localStart: z.iso.date() });
@@ -104,10 +105,15 @@ async function trigger(tx: Tx, key: WeekKey, week: Closed, eventId: string, now:
     if (close.rowCount !== 1) throw new RetryLater('conflicting week trigger');
   } else if (event.kind === 'qualification.changed' && event.entity === 'qualification') {
     basisOnly = await qualificationTrigger(tx, key, week, event);
+  } else if (event.kind === recheckRequested && event.entity === 'entitlement') {
+    const scope = await subscriptionWeeks(tx, eventId, now);
+    if (scope.makerId !== key.makerId || scope.currency !== week.currency || !scope.weeks.includes(key.localStart)) {
+      throw new RetryLater('unrelated entitlement recheck');
+    }
   } else {
     throw new RetryLater('unsupported tier trigger');
   }
-  return { version: event.version, basisOnly, fingerprint: digest(event) };
+  return { version: event.version, basisOnly, subscription: event.kind === recheckRequested, fingerprint: digest(event) };
 }
 
 // Check the original producer identity even when the qualifying close has since changed.
@@ -121,7 +127,11 @@ async function receipt(tx: Tx, key: WeekKey, eventId: string, input: Awaited<Ret
         AND a.after->>'triggerFingerprint'=$5) AS valid
     FROM tier_recalculations r JOIN maker_weeks w ON w.id=r.qualifying_week_id
     LEFT JOIN audit_events a ON a.subject_id=r.id AND a.subject_type='tier_recalculation' AND a.action='tier.recalculated'
-    WHERE r.trigger_event=$3`, [key.makerId, key.localStart, eventId, input.version, input.fingerprint, now]);
+    -- Only an entitlement event can cover multiple Mondays. A new close version
+    -- of the same Monday must still replay the original immutable receipt.
+    WHERE r.trigger_event=$3 AND (NOT $7 OR w.local_start=$2 OR w.maker_id<>$1
+      OR a.after->>'triggerFingerprint' IS DISTINCT FROM $5)`,
+  [key.makerId, key.localStart, eventId, input.version, input.fingerprint, now, input.subscription]);
   if (!rows.length) return;
   const [row] = rows;
   if (rows.length !== 1 || !row.valid) throw new RetryLater('conflicting tier receipt');
@@ -296,6 +306,9 @@ async function calculate(tx: Tx, key: WeekKey, eventId: string, clock: Clock) {
   const input = await trigger(tx, key, old, eventId, clock.now());
   const replay = await receipt(tx, key, eventId, input, clock.now());
   if (replay) return replay;
+  if (input.subscription && await subscriptionHeld(tx, makerId, clock.now())) {
+    throw new RetryLater('subscription payment under review');
+  }
   const priorWeek = await closed(tx, { makerId, localStart: dates.prior }, clock.now());
   const next = await closed(tx, nextKey, clock.now());
   // P05-07 takes order locks before updating qualification_current. Follow that
