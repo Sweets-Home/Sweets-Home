@@ -4,9 +4,10 @@ import { localWithOffset, type BillingAnchor } from '../../markets/subscription-
 import { coverage } from '../../orders/subscription-entitlements/history';
 import { uuid } from '../../payments/subscriptions/acceptance';
 import { scopeArgs, type PayoutScope } from '../payouts/inputs';
+import { allocations } from './allocations';
 
 type Route = 'earnings' | 'website';
-export interface Invoice {
+interface InvoiceRecord {
   invoiceId: string;
   agreementId: string;
   kind: 'grant' | 'first' | 'renewal';
@@ -27,16 +28,16 @@ export interface Invoice {
   outcome: 'failed' | 'settled' | null;
   decided: Date | null;
   remaining: string | null;
-  payoutBatchIds: string[];
   review: boolean;
 }
+export type Invoice = InvoiceRecord & { payoutBatchIds: string[]; allocationMismatch: boolean };
 
 // Caller owns the maker payout lock. Never infer settlement from a claimed
 // amount, invoice state, browser callback, or an unlinked success event.
 export async function history(tx: Tx, scope: PayoutScope, now: Date, invoiceId?: string) {
   const id = invoiceId === undefined ? null : uuid.safeParse(invoiceId);
   if (id && !id.success) throw err.notFound();
-  const { rows: bills } = await tx.query<Invoice>(`
+  const { rows } = await tx.query<InvoiceRecord>(`
     SELECT i.id AS "invoiceId", i.agreement_id AS "agreementId", i.kind, a.timezone,
       i.due_at AS due, i.deadline_at AS deadline, i.ends_at AS ends, p.closed_at AS closed,
       i.amount_minor AS "dueMinor", i.tax_minor AS "taxMinor", p.id AS "periodId",
@@ -53,34 +54,52 @@ export async function history(tx: Tx, scope: PayoutScope, now: Date, invoiceId?:
           AND e.kind='settled' AND e.event_ref=attempt.request_ref AND e.occurred_at=attempt.decided_at
           AND e.payload->>'settlementId'=attempt.result::text AND e.payload->>'journalId'=attempt.journal_id::text
           AND e.payload->>'status'='settled' AND e.payload->>'invoiceId'=i.id::text
+          AND e.recorded_at=attempt.recorded_at AND e.actor_id IS NULL
+          AND EXISTS (SELECT FROM audit_events v WHERE v.action='subscription.earnings.settled'
+            AND v.subject_type='subscription_invoice' AND v.subject_id=i.id AND v.market_id=i.market_id
+            AND v.actor_id IS NULL AND v.actor_kind='service' AND v.at=e.recorded_at
+            AND v.after=e.payload||jsonb_build_object('eventId',e.id))
+          AND jsonb_typeof(e.payload->'remainingMinor')='number' AND jsonb_typeof(e.payload->'eligibleMinor')='number'
           AND CASE WHEN (e.payload->>'remainingMinor') ~ '^[0-9]{1,16}$'
               AND (e.payload->>'eligibleMinor') ~ '^[0-9]{1,16}$'
-            THEN (e.payload->>'remainingMinor')::bigint+i.amount_minor=(e.payload->>'eligibleMinor')::bigint END
+            THEN (e.payload->>'eligibleMinor')::bigint<=9007199254740991
+              AND (e.payload->>'remainingMinor')::bigint+i.amount_minor=(e.payload->>'eligibleMinor')::bigint END
       ) AS remaining,
-      ARRAY(SELECT DISTINCT b.id FROM subscription_allocations x JOIN payout_items item
-          ON item.payable_id=x.payable_id AND x.id=ANY(item.subscription_allocation_ids)
-        JOIN payout_batches b ON b.id=item.batch_id AND (b.maker_id,b.market_id,b.currency)=($1,$2,$3)
-        WHERE x.settlement_id=attempt.result ORDER BY b.id) AS "payoutBatchIds",
       EXISTS(SELECT FROM subscription_events e JOIN subscription_exceptions x ON x.event_id=e.id
         WHERE e.invoice_id=i.id AND x.state<>'resolved' AND NOT EXISTS (
           SELECT FROM subscription_exceptions n WHERE n.event_id=x.event_id AND n.version>x.version)) AS review
     FROM subscription_invoices i JOIN subscription_agreements a ON a.id=i.agreement_id
     LEFT JOIN subscription_periods p ON p.invoice_id=i.id
     LEFT JOIN LATERAL (
-      SELECT t.route,t.request_ref,r.outcome,r.id AS result,r.journal_id,r.decided_at
+      SELECT t.route,t.request_ref,r.outcome,r.id AS result,r.journal_id,r.decided_at,r.recorded_at
       FROM subscription_attempts t LEFT JOIN subscription_results r ON r.attempt_id=t.id
       WHERE t.invoice_id=i.id ORDER BY t.number DESC LIMIT 1
     ) attempt ON true
     WHERE (i.maker_id,i.market_id,i.currency)=($1,$2,$3) AND ($4::uuid IS NULL OR i.id=$4)
     ORDER BY i.starts_at DESC`, [...scopeArgs(scope), id?.data ?? null]);
-  if (id && !bills.length) throw err.notFound();
+  if (id && !rows.length) throw err.notFound();
+  const slices = await allocations(tx, scope, id?.data);
+  const byInvoice = new Map<string, typeof slices>();
+  for (const slice of slices) {
+    const entries = byInvoice.get(slice.invoiceId) ?? [];
+    entries.push(slice);
+    byInvoice.set(slice.invoiceId, entries);
+  }
+  const bills: Invoice[] = rows.map(row => {
+    const portions = byInvoice.get(row.invoiceId) ?? [];
+    const earnings = row.settlementId !== null && row.attemptRoute === 'earnings';
+    const allocationMismatch = (earnings && row.remaining === null) || portions.some(p => !p.verified)
+      || portions.reduce((n, p) => n + BigInt(p.amountMinor), 0n) !== BigInt(earnings ? row.dueMinor : 0);
+    const payoutBatchIds = [...new Set(portions.flatMap(p => p.verified && p.batchId ? [p.batchId] : []))].sort();
+    return { ...row, payoutBatchIds, allocationMismatch };
+  });
   const spans = await coverage(tx, scope.makerId, now);
   const active = spans?.find(s => s.from <= now.getTime() && now.getTime() < s.to
     && bills.some(b => b.invoiceId === s.evidence.invoice));
   const period = active ? { invoiceId: active.evidence.invoice, kind: active.kind,
     startsAt: new Date(active.from).toISOString(), endsAt: new Date(active.to).toISOString() } : null;
   const plan = !spans ? 'review' : period ? 'premium' : 'basic';
-  return { bills, spans, plan, period };
+  return { bills, spans, plan, period, slices };
 }
 
 export function invoiceView(bill: Invoice, at: Date) {
@@ -99,7 +118,7 @@ export function invoiceView(bill: Invoice, at: Date) {
     paidAt: route ? bill.decided!.toISOString() : null, collectedMinor: route ? dueMinor : 0,
     websiteMinor: route === 'website' ? dueMinor : 0, earningsDeductedMinor: route === 'earnings' ? dueMinor : 0,
     remainingAfterDeductionMinor: Number.isSafeInteger(remaining) ? remaining : null,
-    payoutBatchIds, review: bill.review || (route === 'earnings' && !Number.isSafeInteger(remaining)),
+    payoutBatchIds, review: bill.review || bill.allocationMismatch,
   };
 }
 
@@ -125,6 +144,14 @@ export async function timeline(tx: Tx, scope: PayoutScope, now: Date) {
         WHERE (a.maker_id,a.market_id,a.currency)=($1,$2,$3) AND c.terms ? 'choice'
       UNION ALL SELECT i.id,e.occurred_at,'fallback' FROM bills i JOIN subscription_events e ON e.invoice_id=i.id
         WHERE e.source='subscription.grace' AND e.kind='fallback'
-    ) SELECT * FROM entries WHERE at<=$4 ORDER BY at, "invoiceId", status`, [...scopeArgs(scope), now]);
+      -- Effective payment stays at decided_at. A later confirmation can
+      -- correct the fallback even when both were recorded in the same tick.
+      UNION ALL SELECT i.id,e.recorded_at,'correction' FROM bills i
+        JOIN subscription_results r ON r.invoice_id=i.id AND r.outcome='settled'
+        JOIN subscription_events e ON e.invoice_id=i.id AND e.agreement_id=i.agreement_id
+          AND e.source='subscription.website' AND e.kind='correction' AND e.event_ref='correction:'||r.attempt_id
+          AND e.payload->>'resultId'=r.id::text AND e.payload->>'attemptId'=r.attempt_id::text
+          AND e.occurred_at=r.decided_at AND e.recorded_at=r.recorded_at
+    ) SELECT * FROM entries WHERE at<=$4 ORDER BY at, "invoiceId", status='correction', status`, [...scopeArgs(scope), now]);
   return rows.map(({ invoiceId, at, status }) => ({ invoiceId, at: at.toISOString(), status }));
 }

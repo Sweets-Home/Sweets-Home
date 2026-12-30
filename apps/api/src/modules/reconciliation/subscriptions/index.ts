@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Tx } from '../../../db/pool';
 import { scopeArgs, type PayoutScope } from '../../ledger/payouts/inputs';
 import { history, invoiceView } from '../../ledger/subscription-statement/records';
-import { allocations, attempts, totals } from './evidence';
+import { attempts, totals } from './evidence';
 
 export const investigation = 'subscription.investigated';
 export const explanation = z.enum([
@@ -68,10 +68,9 @@ async function observations(tx: Tx, scope: PayoutScope, invoiceId?: string) {
 // Repeated reads never open or close holds. Derived discrepancies use immutable
 // evidence IDs. Their investigation history survives later confirmation.
 export async function reconcile(tx: Tx, scope: PayoutScope, now: Date, invoiceId?: string) {
-  const { bills, spans } = await history(tx, scope, now, invoiceId);
+  const { bills, spans, slices } = await history(tx, scope, now, invoiceId);
   const { findings, investigations } = await recorded(tx, scope, invoiceId);
   const claims = await attempts(tx, scope, now, invoiceId);
-  const slices = await allocations(tx, scope, invoiceId);
   const add = (invoiceId: string, evidenceId: string, reason: Reason, opened: Date) => {
     if (findings.some(f => f.invoiceId === invoiceId && f.evidenceId === evidenceId && f.reason === reason)) return;
     const version = investigations.reduce((n, i) => i.invoiceId === invoiceId && i.evidenceId === evidenceId
@@ -100,10 +99,8 @@ export async function reconcile(tx: Tx, scope: PayoutScope, now: Date, invoiceId
     if (!spans || ((b.settlementId || b.kind === 'grant') && !b.periodId)) {
       add(b.invoiceId, b.invoiceId, 'coverage_mismatch', b.due);
     }
-    const portions = slices.filter(s => s.invoiceId === b.invoiceId);
-    if (b.settlementId && b.attemptRoute === 'earnings' && (b.remaining === null || portions.some(p => !p.verified)
-        || portions.reduce((n, p) => n + BigInt(p.amountMinor), 0n) !== BigInt(b.dueMinor))) {
-      add(b.invoiceId, b.settlementId, 'allocation_mismatch', b.decided!);
+    if (b.allocationMismatch) {
+      add(b.invoiceId, b.settlementId ?? b.invoiceId, 'allocation_mismatch', b.decided ?? b.due);
     }
   }
   findings.sort((a, b) => a.opened.getTime() - b.opened.getTime() || a.evidenceId.localeCompare(b.evidenceId)
@@ -127,8 +124,7 @@ export async function report(tx: Tx, scope: PayoutScope, now: Date, invoiceId: s
   const balanced = line.earningsDeductedMinor === amounts.earningsDeductedMinor && line.websiteMinor === amounts.websiteMinor
     && line.collectedMinor === amounts.subscriptionRevenueMinor + amounts.subscriptionTaxMinor
     && amounts.subscriptionTaxMinor === (bill.settlementId ? bill.taxMinor : 0)
-    && slices.reduce((n, x) => n + BigInt(x.amountMinor), 0n) === BigInt(line.earningsDeductedMinor)
-    && slices.every(x => x.verified) && claims.every(t => t.validJournal);
+    && !bill.allocationMismatch && claims.every(t => t.validJournal);
   const periods = spans?.filter(s => s.evidence.invoice === invoiceId).map(s => ({
     kind: s.kind, startsAt: new Date(s.from).toISOString(), endsAt: new Date(s.to).toISOString(),
     proofId: s.evidence.proof, closureId: s.evidence.closure,

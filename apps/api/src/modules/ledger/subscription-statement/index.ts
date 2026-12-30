@@ -50,7 +50,9 @@ export async function makerSubscriptionStatement(
   const nextPayout = scheduled ? { batchId: scheduled.batchId, netMinor: scheduled.netMinor,
     cutoffAt: scheduled.cutoffAt.toISOString(), runAt: scheduled.runAt.toISOString(), version: scheduled.version } : null;
   const payoutCycle = payouts.cycle ? { cadence: payouts.cycle.cadence, version: payouts.cycle.version } : null;
-  const eligibleMinor = residuals?.eligibleMinor ?? null;
+  // Even a historical deduction can affect today's pool. A released hold
+  // never restores the spent amount or invalidates a sound original receipt.
+  const eligibleMinor = bills.some(b => b.allocationMismatch) ? null : residuals?.eligibleMinor ?? null;
   const invoices = selected.map(bill => {
     const line = invoiceView(bill, now);
     const active = state?.activeInvoice?.invoiceId === bill.invoiceId ? state.activeInvoice : null;

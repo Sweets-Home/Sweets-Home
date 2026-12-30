@@ -9,9 +9,11 @@ import { lockPayoutScope } from '../../src/modules/ledger/payouts/inputs';
 import {
   explainSubscriptionException, subscriptionExceptions, subscriptionReconciliation, supportSubscriptionHistory,
 } from '../../src/modules/operations/subscriptions';
+import type { WebsiteGateway } from '../../src/modules/payments/provider';
 import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provider';
 import {
-  acceptSubscriptionQuote, enrollSubscription, collectRenewalEarnings, materializeRenewal, paySubscriptionWebsite, reconcileSubscriptionWebsite,
+  acceptSubscriptionQuote, enrollSubscription, collectRenewalEarnings, materializeRenewal,
+  paySubscriptionWebsite, reconcileSubscriptionWebsite, runSubscriptionGrace,
 } from '../../src/modules/payments/subscriptions';
 import { api, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
@@ -419,5 +421,195 @@ describe('P06-15 · subscription statements and staff investigations', () => {
     expect([...one.items, ...rest.items]).toEqual(all.items);
     expect(await queue()).toEqual(all);
     await expect(queue({ cursor: randomUUID() })).rejects.toMatchObject({ httpStatus: 404 });
+  });
+
+  // A temporary view simulates an incomplete restore on this connection only.
+  // Keep the immutable evidence and every other reader's search path intact.
+  async function restored(invoiceId: string, view: string, inspectMaker = false) {
+    const conn = await sb.deps.pool.connect();
+    try {
+      await conn.query('BEGIN');
+      await conn.query(view);
+      const report = await subscriptionReconciliation(conn, founderA, sb.clock, target, invoiceId);
+      const page = await subscriptionExceptions(conn, founderA, sb.clock, target);
+      expect(page.items).toEqual(report.exceptions);
+      const statement = inspectMaker
+        ? await makerSubscriptionStatement(conn, makerA, sb.clock, sb.fake.account, invoiceId) : null;
+      return { report, statement };
+    } finally { await conn.query('ROLLBACK'); conn.release(); }
+  }
+
+  function loseWebsiteReply() {
+    const issue = gateway.charge.bind(gateway);
+    vi.spyOn(gateway, 'charge').mockImplementationOnce(async request => {
+      await issue(request);
+      throw Error('lost');
+    });
+  }
+
+  it.each([0, 1000])('QA1 shows confirmation %i ms after fallback while preserving payment time', async delay => {
+    const { pay, invoiceId } = await renew();
+    loseWebsiteReply();
+    sb.clock.advance(7000);
+    const effective = sb.clock.now().toISOString();
+    const pending = await pay();
+    expect(pending.status).toBe('pending');
+    sb.clock.set(deadline);
+    expect(await tx(c => runSubscriptionGrace(c, invoiceId, sb.clock, policy, sb.fake.account)))
+      .toMatchObject({ status: 'pending', plan: 'basic' });
+    sb.clock.advance(delay);
+    const recorded = sb.clock.now().toISOString();
+    expect((await reconcileSubscriptionWebsite(sb.deps.pool, pending.attemptId, sb.clock, gateway)).status).toBe('settled');
+    expect((await finance(invoiceId)).attempts).toMatchObject([{ verified: true }]);
+    const statement = await maker(invoiceId);
+    expect(statement).toMatchObject({ plan: 'premium', invoices: [{ paidAt: effective }] });
+    expect(statement.timeline).toContainEqual({ invoiceId, at: effective, status: 'paid' });
+    const last = [{ at: deadline, status: 'fallback' }, { at: recorded, status: 'correction' }];
+    const history = await tx(c => supportSubscriptionHistory(c, support, sb.clock, target));
+    expect.soft(history.timeline.slice(-2)).toEqual(last);
+    expect(statement.timeline.slice(-2)).toEqual(last.map(item => ({ invoiceId, ...item })));
+  });
+
+  it.each(['settled', 'pending'])('QA2/QA8 keeps the %s attempt when one-off consent is missing', async outcome => {
+    const { pay, invoiceId } = await renew();
+    if (outcome === 'pending') loseWebsiteReply();
+    const receipt = await pay();
+    expect(receipt.status).toBe(outcome);
+    sb.clock.set(deadline);
+    const [before] = (await finance(invoiceId)).attempts;
+    const { report } = await restored(invoiceId, `CREATE TEMP VIEW subscription_consents AS
+      SELECT * FROM public.subscription_consents WHERE terms#>>'{choice,action}' IS DISTINCT FROM 'invoice'`);
+    expect.soft(report.attempts).toMatchObject([{ attemptId: receipt.attemptId, consentId: before.consentId,
+      consentVersion: null, verified: false }]);
+    expect(report.review).toBe(true);
+    expect(report.exceptions.map(item => item.reason)).toEqual(outcome === 'pending'
+      ? ['stale_consent', 'expired_uncertainty'] : ['stale_consent']);
+    expect(report.exceptions.every(item => item.evidenceId === receipt.attemptId)).toBe(true);
+  });
+
+  async function deduction() {
+    const { invoiceId, collect } = await renew(async () => { await (await sale(2200)).release(); });
+    expect(await collect()).toMatchObject({ status: 'settled', remainingMinor: 201 });
+    expect(await finance(invoiceId)).toMatchObject({ balanced: true, review: false, remainingAfterDeductionMinor: 201 });
+    return invoiceId;
+  }
+
+  it.each([
+    ['contradictory', `CREATE TEMP VIEW subscription_events AS
+      SELECT id,source,event_ref,agreement_id,invoice_id,actor_id,kind,
+        CASE WHEN source='subscription.earnings' AND kind='settled'
+          THEN payload||'{"eligibleMinor":51999,"remainingMinor":50000}'::jsonb ELSE payload END AS payload,
+        occurred_at,recorded_at FROM public.subscription_events`],
+    ['missing', `CREATE TEMP VIEW audit_events AS
+      SELECT * FROM public.audit_events WHERE action<>'subscription.earnings.settled'`],
+  ])('QA3 withholds a balance with a %s audit receipt', async (_, view) => {
+    const invoiceId = await deduction();
+    const { report, statement } = await restored(invoiceId, view, true);
+    expect.soft(report).toMatchObject({ review: true, balanced: false, remainingAfterDeductionMinor: null,
+      attempts: [{ verified: false }], exceptions: [{ reason: 'allocation_mismatch' }] });
+    expect(statement).toMatchObject({ eligibleMinor: null, deductions: [{ amountMinor: -1999, remainingMinor: null }],
+      invoices: [{ review: true, remainingAfterDeductionMinor: null }] });
+  });
+
+  it('QA4 checks that the original availability signal backed the gross payable', async () => {
+    const invoiceId = await deduction();
+    for (const amount of [0, 1999]) {
+      const { report } = await restored(invoiceId, `CREATE TEMP VIEW payout_signals AS
+        SELECT s.* FROM public.payout_signals p CROSS JOIN LATERAL jsonb_populate_record(
+          NULL::public.payout_signals, to_jsonb(p)||CASE WHEN p.kind='available'
+            THEN jsonb_build_object('amount_minor',${amount}) ELSE '{}'::jsonb END) s`);
+      expect(report).toMatchObject({ balanced: false, allocations: [{ verified: false }],
+        exceptions: [{ reason: 'allocation_mismatch' }] });
+    }
+  });
+
+  it('QA5 withholds live eligibility after the exact allocation hold is released', async () => {
+    const invoiceId = await deduction();
+    const [slice] = (await finance(invoiceId)).allocations;
+    const holdRef = 'subscription-allocation:' + slice.allocationId;
+    await tx(c => recordPayoutSignal(c, scope, { kind: 'release', reference: randomUUID(), holdRef,
+      observedAt: sb.clock.now(), reason: 'synthetic' }));
+    expect((await queue()).items).toMatchObject([{ invoiceId, reason: 'allocation_mismatch' }]);
+    expect(await maker(invoiceId)).toMatchObject({ eligibleMinor: null, invoices: [{ review: true }],
+      deductions: [{ amountMinor: -1999, remainingMinor: 201 }] });
+    expect((await maker()).eligibleMinor).toBeNull();
+  });
+
+  it.each(['failed', 'canceled'])('QA6 keeps historical deductions after a %s website attempt', async outcome => {
+    const { invoiceId, first, pay, collect } = await renew(async () => { await (await sale(5800)).release(); });
+    const website: WebsiteGateway = gateway;
+    vi.spyOn(website, 'charge').mockImplementationOnce(async request => ({
+      ...request, evidenceRef: 'fake:declined', outcome, decidedAt: sb.clock.now().toISOString(),
+    }));
+    expect((await pay()).status).toBe('failed');
+    await first.choose('earnings', invoiceId);
+    expect(await collect()).toMatchObject({ status: 'settled', remainingMinor: 3801 });
+    expect(await finance(invoiceId)).toMatchObject({ balanced: true, review: false, attempts: [
+      { route: 'website', outcome: 'failed', verified: true }, { route: 'earnings', outcome: 'settled', verified: true },
+    ] });
+    const march = '2027-03-01T05:00:00.000Z';
+    sb.clock.set(march);
+    const third = await tx(c => materializeRenewal(c, first.agreementId, new Date(march), sb.clock, policy));
+    if (third.status !== 'issued') throw Error(third.status);
+    expect(await tx(c => collectRenewalEarnings(c, third.invoiceId, sb.clock, policy, sb.fake.account)))
+      .toMatchObject({ status: 'settled', remainingMinor: 1802 });
+    expect((await maker()).deductions).toMatchObject([
+      { invoiceId: third.invoiceId, remainingMinor: 1802, amountMinor: -1999 },
+      { invoiceId, remainingMinor: 3801, amountMinor: -1999 },
+    ]);
+    expect((await queue()).items).toEqual([]);
+  });
+
+  it('QA7 rejects a website success contradicting its observed outcome', async () => {
+    const { pay, invoiceId } = await renew();
+    const receipt = await pay();
+    expect(receipt.status).toBe('settled');
+    const { report } = await restored(invoiceId, `CREATE TEMP VIEW subscription_events AS
+      SELECT id,source,event_ref,agreement_id,invoice_id,actor_id,kind,
+        CASE WHEN source='subscription.website' AND kind='settled'
+          THEN payload||'{"observed":"failed"}'::jsonb ELSE payload END AS payload,
+        occurred_at,recorded_at FROM public.subscription_events`);
+    expect(report).toMatchObject({ review: true, attempts: [{ verified: false }],
+      exceptions: [{ reason: 'unmatched_success', evidenceId: receipt.attemptId }] });
+  });
+
+  it('QA9 rejects an extra allocation ID on a frozen payout item', async () => {
+    await tx(c => recordPayoutCycle(c, scope, { version: 'weekly1', plan: 'premium', cadence: 'weekly',
+      anchor: '2027-02-03', effectiveAt: new Date(jan), cutoffDaysBefore: 1, cutoffTime: '00:00',
+      runTime: '09:00', minimumMinor: 1 }));
+    const invoiceId = await deduction();
+    sb.clock.set('2027-02-03T05:00:00.000Z');
+    const scheduled = await api(sb, founderA, 'POST', '/v1/ops/payout-runs',
+      { action: 'schedule', makerId, runDate: '2027-02-03' }, { idempotencyKey: randomUUID() });
+    expect(scheduled.status).toBe(200);
+    expect((await finance(invoiceId)).allocations).toMatchObject([{ verified: true, payoutMinor: 201 }]);
+    const { report } = await restored(invoiceId, `CREATE TEMP VIEW payout_items AS
+      SELECT s.* FROM public.payout_items p CROSS JOIN LATERAL jsonb_populate_record(
+        NULL::public.payout_items, to_jsonb(p)||jsonb_build_object('subscription_allocation_ids',
+          array_append(p.subscription_allocation_ids,'00000000-0000-4000-8000-000000000001'::uuid))) s`);
+    expect(report).toMatchObject({ balanced: false, allocations: [{ verified: false }],
+      exceptions: [{ reason: 'allocation_mismatch' }] });
+  });
+
+  it('QA10 denies replay under a replacement grant or a different signer', async () => {
+    const { invoiceId, pay } = await renew();
+    const db = sb.deps.pool;
+    loseWebsiteReply();
+    const pending = await pay();
+    sb.clock.set(deadline);
+    const grant = (at: string) => db.query(
+      "INSERT INTO role_grants(person_id,role,market_id,granted_at) VALUES ($1,'FIN',$2,$3)", [buyer1, marketId, at]);
+    await grant(jan);
+    const key = randomUUID();
+    const input = { invoiceId, evidenceId: pending.attemptId, reason: 'expired_uncertainty', expectedVersion: 1,
+      explanation: 'checking_consent' };
+    const original = await explain(input, key, buyer1);
+    expect(await explain(input, key, buyer1)).toEqual(original);
+    await db.query(`UPDATE role_grants SET revoked_at=$2,revoked_by=$3,revoke_reason='synthetic'
+      WHERE person_id=$1 AND role='FIN'`, [buyer1, sb.clock.now(), founderB]);
+    await grant(sb.clock.now().toISOString());
+    await expect(explain(input, key, buyer1)).rejects.toMatchObject({ httpStatus: 409 });
+    await expect(explain(input, key, founderA)).rejects.toMatchObject({ httpStatus: 409 });
+    expect((await finance(invoiceId)).investigations).toHaveLength(1);
   });
 });
