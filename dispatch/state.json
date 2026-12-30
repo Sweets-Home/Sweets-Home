@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T11:35:37.873Z",
+  "updatedAt": "2026-12-30T11:36:01.874Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -101,8 +101,8 @@
       "branch": "codex/P06-15-QA30R",
       "employeeId": "reem",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/reem30r",
       "parentReservationId": "atlas-p06-30n-01a2c629",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-15-30r/"
@@ -111,7 +111,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-30T11:35:37.873Z",
+      "observedAt": "2026-12-30T11:36:01.874Z",
       "task": "P1 independent QA of Sweets-Home/Sweets-Home PR #344 P06-15 06cfb85e0912a8127cf6caa50cd4050782743a37 vs a74e4dee6350bf04e9b9265492abba50849b3f3a after P06-14 integrated. Re-run all 16 original and additional Reem controls and verify corrections. Validate maker and staff scopes, separate food and tax totals, consent, idempotence, hold integrity and time boundaries. PG16 reconciliation plus independent checks and API typecheck. Report to Atlas for founder review.",
       "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
