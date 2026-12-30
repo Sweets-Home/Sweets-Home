@@ -66,3 +66,7 @@ Object.assign(jobHandlers, { 'revision.backlog': handleRevisionBacklog });
 import { handleWindowExpiry } from '../modules/orders/reschedule';
 
 Object.assign(jobHandlers, { 'order.window_expiry': handleWindowExpiry });
+
+import { subscriptionHandlers } from '../platform/subscriptions';
+
+Object.assign(jobHandlers, subscriptionHandlers);
