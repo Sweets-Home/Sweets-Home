@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T11:36:31.730Z",
+  "updatedAt": "2026-12-30T11:39:59.459Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,29 +92,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T11:26:23.338Z",
       "evidence": "Head d06824ad4f69a77fa1730d9537b7138468a4de52 on main a74e4dee6350bf04e9b9265492abba50849b3f3a"
-    },
-    {
-      "id": "reem-p06-15-30r-01a2c629",
-      "ownerToken": "reem-p06-15-30r-01a2c629-owner",
-      "ticketId": "P06-15-QA30R",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-15-QA30R",
-      "employeeId": "reem",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/reem30r",
-      "parentReservationId": "atlas-p06-30n-01a2c629",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-15-30r/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-30T11:36:31.730Z",
-      "task": "P1 independent QA of Sweets-Home/Sweets-Home PR #344 P06-15 06cfb85e0912a8127cf6caa50cd4050782743a37 vs a74e4dee6350bf04e9b9265492abba50849b3f3a after P06-14 integrated. Re-run all 16 original and additional Reem controls and verify corrections. Validate maker and staff scopes, separate food and tax totals, consent, idempotence, hold integrity and time boundaries. PG16 reconciliation plus independent checks and API typecheck. Report to Atlas for founder review.",
-      "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
     }
   ],
   "releases": [
@@ -35808,6 +35785,33 @@
         "observedAt": "2026-12-30T11:35:10.843Z",
         "branch": "codex/P06-15"
       }
+    },
+    {
+      "id": "reem-p06-15-30r-01a2c629",
+      "ownerToken": "reem-p06-15-30r-01a2c629-owner",
+      "ticketId": "P06-15-QA30R",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-15-QA30R",
+      "employeeId": "reem",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/reem30r",
+      "parentReservationId": "atlas-p06-30n-01a2c629",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-15-30r/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T11:36:31.730Z",
+      "task": "P1 independent QA of Sweets-Home/Sweets-Home PR #344 P06-15 06cfb85e0912a8127cf6caa50cd4050782743a37 vs a74e4dee6350bf04e9b9265492abba50849b3f3a after P06-14 integrated. Re-run all 16 original and additional Reem controls and verify corrections. Validate maker and staff scopes, separate food and tax totals, consent, idempotence, hold integrity and time boundaries. PG16 reconciliation plus independent checks and API typecheck. Report to Atlas for founder review.",
+      "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge.",
+      "releasedAt": "2026-12-30T11:39:59.459Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Reem independent ACCEPT all QA1-15 after corrections and explicit clean surrender.",
+      "releaseEvidence": "Thread 01a2c6bc-4449-7b22-9fff-ddb91b1b0cd6. PR #344 06cfb85e0912a8127cf6caa50cd4050782743a37 vs a74e4dee6350bf04e9b9265492abba50849b3f3a. 47/47 PG16 reconciliation, 16/16 independent controls, API tsc. No blockers. Founder signoff, GitHub review, hosted CI and merge gates separate."
     }
   ],
   "ticketOwners": {
