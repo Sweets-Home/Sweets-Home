@@ -5,7 +5,7 @@ import { jobHandlers } from '../../src/jobs/registry';
 import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provider';
 import { paySubscriptionWebsite, readSubscriptionTransition } from '../../src/modules/payments/subscriptions';
 import { FencedPaymentProvider } from '../../src/ops/fenced-provider';
-import { claimJobs, drainJobs, enqueueJob, runDueJobs } from '../../src/platform/jobs';
+import { claimJobs, completeJob, drainJobs, enqueueJob, runDueJobs } from '../../src/platform/jobs';
 import { listNotifications } from '../../src/platform/notifications';
 import {
   queueSubscriptionEligibility, queueSubscriptionSweep, subscriptionHandlers,
@@ -183,6 +183,116 @@ describe('P06-14 · explicit isolated subscription worker', () => {
   describe('funding notices', () => {
     const transition = (id: string) => withTx(sb.deps.pool, tx => readSubscriptionTransition(tx, makerA, sb.clock, id));
     const routes = async () => (await notices()).filter(n => n.kind === 'subscription.route');
+
+    describe('suppressed notice recovery', () => {
+      const messages = async (topic: string) => (await notices()).filter(n => n.kind === 'subscription.' + topic);
+      const delivery = async (event: string) => w.rows(`SELECT j.id,j.status,j.attempts FROM jobs j
+        JOIN outbox o ON o.id::text=j.payload->>'id' WHERE j.kind='subscription.notice' AND o.aggregate_id=$1`, [event]);
+
+      async function suppressReminder(route: 'earnings' | 'website') {
+        const first = await enroll(sb, gateway, { ar: true });
+        await first.choose(route);
+        await sweep();
+        await poll();
+        sb.clock.set(due);
+        await untilReminder();
+        const [intent] = await w.rows("SELECT id,invoice_id FROM subscription_events WHERE kind='reminder'");
+        const [job] = await delivery(intent.id);
+        expect(job).toMatchObject({ status: 'ready', attempts: 0 });
+        sb.clock.advance(2_000);
+        await first.choose(route === 'earnings' ? 'website' : 'earnings', intent.invoice_id);
+        await poll();
+        expect(await delivery(intent.id)).toEqual([{ id: job.id, status: 'done', attempts: 1 }]);
+        expect(await messages('shortfall')).toEqual([]);
+        expect(await messages('website')).toEqual([]);
+        return { first, intent, job };
+      }
+
+      it.each(['earnings', 'website'] as const)('recovers one live reminder when the invoice returns to %s', async route => {
+        const { first, intent, job } = await suppressReminder(route);
+        const topic = route === 'earnings' ? 'shortfall' : 'website';
+        // Exercise both a delivered interim reminder and two choices between sweeps.
+        if (route === 'earnings') {
+          await sweep();
+          await poll();
+          expect(await messages('website')).toHaveLength(1);
+          expect(await delivery(intent.id)).toEqual([{ id: job.id, status: 'done', attempts: 1 }]);
+        }
+        sb.clock.advance(2_000);
+        await first.choose(route, intent.invoice_id);
+        await Promise.all([sweep(), sweep()]);
+        await Promise.all([poll(), poll()]);
+        await sweep();
+        await poll();
+        expect(await messages(topic)).toMatchObject([{ eventKey: 'subscription.' + topic + ':' + intent.id,
+          payload: { locale: 'ar', dueMinor: 1999, shortfallMinor: 1999, deadlineLocal: '2027-02-04T00:00:00.000-05:00' } }]);
+        expect(await delivery(intent.id)).toEqual([{ id: job.id, status: 'done', attempts: 2 }]);
+        expect(await w.rows('SELECT FROM subscription_attempts WHERE invoice_id=$1', [intent.invoice_id])).toEqual([]);
+      });
+
+      it('leaves the original exhausted reminder for investigation', async () => {
+        const { first, intent, job } = await suppressReminder('website');
+        await w.rows("UPDATE jobs SET attempts=max_attempts,status='dead' WHERE id=$1", [job.id]);
+        await first.choose('website', intent.invoice_id);
+        await sweep();
+        await poll();
+        expect(await messages('website')).toEqual([]);
+        expect(await delivery(intent.id)).toEqual([{ id: job.id, status: 'dead', attempts: 8 }]);
+      });
+
+      it('catches up after a re-election races the original notice lease completion', async () => {
+        const first = await enroll(sb, gateway);
+        await first.choose('earnings');
+        await first.choose('cancel');
+        await sweep();
+        await poll();
+        await sweep();
+        await poll();
+        const [paid] = await w.rows("SELECT id FROM subscription_events WHERE kind='first_settled'");
+        const [job] = await delivery(paid.id);
+        expect(job).toMatchObject({ status: 'done', attempts: 1 });
+        // Restore the instant after the sink transaction committed but before completeJob.
+        const leaseToken = randomUUID();
+        await w.rows(`UPDATE jobs SET status='leased',lease_token=$2,lease_expires_at=$3 WHERE id=$1`,
+          [job.id, leaseToken, new Date(+sb.clock.now() + 60_000)]);
+        sb.clock.advance(1_000);
+        await first.choose('website');
+        await sweep();
+        await poll();
+        expect(await messages('next_amount')).toEqual([]);
+        expect(await delivery(paid.id)).toEqual([{ id: job.id, status: 'leased', attempts: 1 }]);
+        expect(await completeJob(sb.deps.pool, { id: job.id, leaseToken }, sb.clock.now())).toBe(true);
+        await sweep();
+        await poll();
+        expect(await messages('next_amount')).toHaveLength(1);
+        expect(await delivery(paid.id)).toEqual([{ id: job.id, status: 'done', attempts: 2 }]);
+      });
+
+      it('recovers the paid period’s conditional amount after cancellation and a later re-election', async () => {
+        const first = await enroll(sb, gateway);
+        await first.choose('earnings');
+        sb.clock.advance(1_000);
+        await first.choose('cancel');
+        await sweep();
+        await poll();
+        expect(await messages('next_amount')).toEqual([]);
+        const [paid] = await w.rows("SELECT id FROM subscription_events WHERE kind='first_settled'");
+        const [job] = await delivery(paid.id);
+        expect(job).toMatchObject({ status: 'done', attempts: 1 });
+        sb.clock.advance(1_000);
+        await first.choose('website');
+        await sweep();
+        await poll();
+        await sweep();
+        await poll();
+        expect(await messages('route')).toMatchObject([{ payload: { route: 'website' } }]);
+        expect(await messages('next_amount')).toMatchObject([{ eventKey: 'subscription.next_amount:' + first.invoiceId,
+          payload: { locale: 'en', amountMinor: 1999, currency: 'USD', dueLocal: '2027-02-01T00:00:00.000-05:00' } }]);
+        expect(await delivery(paid.id)).toEqual([{ id: job.id, status: 'done', attempts: 2 }]);
+        for (const topic of ['activation', 'payment', 'cancellation']) expect(await messages(topic)).toHaveLength(1);
+        expect(await w.rows('SELECT FROM subscription_results')).toHaveLength(1);
+      });
+    });
 
     it('suppresses the standing route when the first sweep runs at final lapse without an invoice', async () => {
       const first = await enroll(sb, gateway);
