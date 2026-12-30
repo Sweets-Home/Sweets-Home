@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T05:48:39.279Z",
+  "updatedAt": "2026-12-30T05:51:09.542Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -131,28 +131,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T05:48:18.250Z",
-      "evidence": "Recheck of P03-12A head 5d2d1ac6558dafeb4a00027d82b3debe3a8b7943 on main d49412206d417fc81d0f08c1e84bf34a86870b62"
-    },
-    {
-      "id": "nabil-p03-12a-sec-2-my9ps0y6",
-      "ownerToken": "nabil-p03-12a-sec-2-my9ps0y6",
-      "ticketId": "P03-12A-SEC-2",
-      "branch": "cl1/P03-12A-SEC-2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security recheck of P03-12A changes",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-12a-sec-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T05:48:39.279Z",
       "evidence": "Recheck of P03-12A head 5d2d1ac6558dafeb4a00027d82b3debe3a8b7943 on main d49412206d417fc81d0f08c1e84bf34a86870b62"
     }
   ],
@@ -34845,6 +34823,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Reem clean surrender, all processes stopped.",
       "releaseEvidence": "Integrated #339 d49412206d417fc81d0f08c1e84bf34a86870b62 ACCEPT isolated 39 checks. Includes 25 worker, 7 original and 7 independent including PG16 archive. Equal timestamp receipt order checked by ID. No runtime activation or registration."
+    },
+    {
+      "id": "nabil-p03-12a-sec-2-my9ps0y6",
+      "ownerToken": "nabil-p03-12a-sec-2-my9ps0y6",
+      "ticketId": "P03-12A-SEC-2",
+      "branch": "cl1/P03-12A-SEC-2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security recheck of P03-12A changes",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-12a-sec-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T05:48:39.279Z",
+      "evidence": "Recheck of P03-12A head 5d2d1ac6558dafeb4a00027d82b3debe3a8b7943 on main d49412206d417fc81d0f08c1e84bf34a86870b62",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-30T05:51:09.542Z",
+      "releaseReason": "Security recheck of P03-12A finished",
+      "releaseEvidence": "PR not opened yet (P03-12A) head 5d2d1ac6558dafeb4a00027d82b3debe3a8b7943: ACCEPT WITH NOTES on base d4941220; three low notes, no new head needed; read-only"
     }
   ],
   "ticketOwners": {
