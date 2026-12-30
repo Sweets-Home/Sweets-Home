@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T11:09:40.748Z",
+  "updatedAt": "2026-12-30T11:10:04.096Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,9 +92,9 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T11:09:40.748Z",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T11:10:04.096Z",
       "task": "P0 Finance integrity corrections for Reem #344 findings on 0beeee8e2ad2d9d65635b89e6b8a3055951a5ed5. Check QA11-13: avoid double-counting food across re-enrollment, preserve conditional pending preference and compare restored claim to invoice. Preserve scopes, PG16 red green, typecheck, independent fresh Reem review and founder merge.",
       "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
