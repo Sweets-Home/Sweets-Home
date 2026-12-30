@@ -100,6 +100,7 @@ describe('P03-14 wait clocks, refusal and held food', () => {
   // ---- what people do ----
   const event = (orderId: string, kind: string, over: Row = {}, person: string = P.makerA, id = 'current', key?: string) =>
     call(person, 'POST', `/v1/orders/${orderId}/attempts/${id}/events`, { kind, ...over }, key);
+  const attemptsOfOrder = async (orderId: string) => (await seenBy(orderId, P.buyer1)).attempts.at(-1) as Row;
   const did = (orderId: string, kind: string, over: Row = {}, person: string = P.makerA) => expectStatus(event(orderId, kind, over, person), 200);
   const seenBy = (orderId: string, person: string) => expectStatus(call(person, 'GET', `/v1/orders/${orderId}/attempts`), 200);
   const review = (orderId: string, body: Row, person: string = P.support, id = 'current') =>
@@ -711,16 +712,46 @@ describe('P03-14 wait clocks, refusal and held food', () => {
     it('can be given up earlier by the maker, and never later', async () => {
       const { orderId } = await nobodyOpened();
       await drain(sb);
-      await refused(event(orderId, 'hold', { until: today('15:00').toISOString() }), 409, 'event_not_available');
+      await refused(event(orderId, 'hold', { until: today('16:00').toISOString() }), 409, 'event_not_available');
       await expectStatus(review(orderId, noShow(said())), 200);
       await refused(event(orderId, 'hold', { until: today('18:01').toISOString() }), 422, 'hold_too_late');
-      await refused(event(orderId, 'hold', { until: sb.clock.now().toISOString() }), 422, 'hold_too_early');
-      await refused(event(orderId, 'hold', { until: today('15:00').toISOString() }, P.buyer1), 403, 'forbidden');
-      expect(await did(orderId, 'hold', { until: today('15:00').toISOString() })).toEqual({ state: 'held', holdUntil: today('15:00').toISOString() });
-      await refused(event(orderId, 'hold', { until: today('16:00').toISOString() }), 422, 'hold_too_late');
-      at(today('15:00'));
+      await refused(event(orderId, 'hold', { until: today('16:00').toISOString() }, P.buyer1), 403, 'forbidden');
+      expect(await did(orderId, 'hold', { until: today('16:00').toISOString() })).toEqual({ state: 'held', holdUntil: today('16:00').toISOString() });
+      await refused(event(orderId, 'hold', { until: today('17:00').toISOString() }), 422, 'hold_too_late');
+      at(today('16:00'));
       await drain(sb);
       expect(await statusOf(orderId)).toBe('canceled');
+    });
+
+    it('is given up only with 60 minutes for the customer, to the second', async () => {
+      const { orderId } = await nobodyOpened(); // it is 14:17
+      await expectStatus(review(orderId, noShow(said())), 200);
+      const earliest = plus(sb.clock.now(), HOUR);
+      expect(await refused(event(orderId, 'hold', { until: plus(sb.clock.now(), HOUR - SEC) }), 422, 'hold_too_early')).toMatchObject({ earliest });
+      expect(await did(orderId, 'hold', { until: earliest })).toMatchObject({ holdUntil: earliest });
+      expect(await rows(`SELECT payload FROM notifications WHERE kind = 'handoff.hold_shortened' AND payload->>'orderId' = $1`, orderId)).toEqual([{ payload: { orderId, holdUntil: earliest } }]);
+      expect((await seenBy(orderId, P.makerA)).nextActions).toEqual([]); // nothing earlier is left
+      at(earliest, -SEC);
+      await drain(sb);
+      expect(await statusOf(orderId)).toBe('confirmed');
+      sb.clock.advance(SEC);
+      await drain(sb);
+      expect(await statusOf(orderId)).toBe('canceled');
+    });
+
+    it('is given up at most three times, each by a whole minute', async () => {
+      const { orderId } = await nobodyOpened();
+      await expectStatus(review(orderId, noShow(said())), 200);
+      await refused(event(orderId, 'hold', { until: today('18:00').toISOString() }), 422, 'hold_too_late');
+      await refused(event(orderId, 'hold', { until: plus(today('17:59'), SEC) }), 422, 'hold_too_late');
+      for (const until of ['17:59', '17:58', '17:57']) {
+        expect((await seenBy(orderId, P.makerA)).nextActions).toEqual(['shorten_hold']);
+        await did(orderId, 'hold', { until: today(until).toISOString() });
+      }
+      expect((await seenBy(orderId, P.makerA)).nextActions).toEqual([]);
+      expect(await refused(event(orderId, 'hold', { until: today('17:00').toISOString() }), 409, 'hold_limit')).toMatchObject({ limit: 3 });
+      expect(await events(orderId, 'hold')).toHaveLength(3);
+      expect((await attemptsOfOrder(orderId)).holdUntil).toBe(today('17:57').toISOString());
     });
 
     it.each([['maker', 'refused'], ['unclear', 'failed']])('waits for support after a result with fault %s, in their list, and never ends by itself', async (fault, result) => {

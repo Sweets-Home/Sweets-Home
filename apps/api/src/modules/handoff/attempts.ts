@@ -30,6 +30,13 @@ export const PICKUP_WAIT_MS = 30 * MINUTE;
 export const READY_BOX_MIN_MS = 120 * MINUTE;
 /** Closing time on a day for which the maker saved no hours (Ahmed Salah, 2026-12-30). */
 export const DEFAULT_CLOSING = '20:00';
+/**
+ * The maker may give up food that spoils sooner (decision 13), but the customer keeps this long from the message about it. The number is ours
+ * until Ahmed Salah decides.
+ */
+export const HOLD_NOTICE_MS = 60 * MINUTE;
+/** How often one attempt can be shortened, each time by at least a whole minute. */
+export const HOLD_LIMIT = 3;
 /** Reports by one side on one attempt. */
 export const REPORT_LIMIT = 10;
 const WAITING = { en: 'Waiting for confirmation', ar: 'بانتظار التأكيد' } as const;
@@ -72,6 +79,8 @@ export interface Attempt {
   decided: Decided | null;
   /** The end of the hold, once a decision has set it. The shortest one counts. */
   holdUntil: Date | null;
+  /** How often the maker has shortened it. */
+  holds: number;
   /** Sides that confirmed the handoff. */
   confirmedBy: string[];
   /** How many refusals and problems each side reported, and how many of them were refusals. */
@@ -92,6 +101,7 @@ export async function attemptsOf(db: Queryable, orderIds: readonly string[]): Pr
        (SELECT jsonb_build_object('result', e.details->>'result', 'fault', e.details->>'fault', 'reviewerId', e.actor_id) FROM attempt_events e
          WHERE e.attempt_id = a.id AND e.kind = 'reviewed' LIMIT 1) AS decided,
        (SELECT min((e.details->>'holdUntil')::timestamptz) FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind IN ('reviewed', 'hold')) AS "holdUntil",
+       (SELECT count(*)::int FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind = 'hold') AS holds,
        ARRAY(SELECT c.party FROM handoff_confirmations c WHERE c.seller_order_id = a.seller_order_id ORDER BY 1) AS "confirmedBy",
        r.refusals, jsonb_build_object('customer', r.customer, 'maker', r.maker) AS reports
      FROM handoff_attempts a JOIN seller_orders o ON o.id = a.seller_order_id
@@ -252,13 +262,18 @@ async function requireProof(tx: Tx, attempt: Attempt, proofId: string): Promise<
   return proof;
 }
 
+/** The earliest end that the maker may name. A pickup is never given up before its own review time. */
+const earliestHold = (attempt: Attempt, now: Date) => later(addMs(now, HOLD_NOTICE_MS), attempt.method === 'delivery' ? null : attempt.eligibleAt);
+const canShorten = (attempt: Attempt, now: Date) => attempt.decided?.fault === 'customer' && !!attempt.holdUntil && attempt.holds < HOLD_LIMIT && earliestHold(attempt, now) <= addMs(attempt.holdUntil, -MINUTE);
+
 /** The maker cannot keep the food until closing. Only for food that the customer left: after any other decision the customer may still want it. */
 async function shortenHold({ tx, order, personId, now }: AuthorizedHandoff, attempt: Attempt, until: Date) {
   const { decided, holdUntil } = attempt;
   if (decided?.fault !== 'customer' || !holdUntil || foodExpired(attempt, now)) throw err.conflict('event_not_available');
-  if (until > holdUntil) throw err.invalid('hold_too_late', { holdUntil: holdUntil.toISOString() });
-  const earliest = order.method === 'delivery' ? null : attempt.eligibleAt;
-  if (until <= now || (earliest && until < earliest)) throw err.invalid('hold_too_early');
+  if (attempt.holds >= HOLD_LIMIT) throw err.conflict('hold_limit', { limit: HOLD_LIMIT });
+  if (until > addMs(holdUntil, -MINUTE)) throw err.invalid('hold_too_late', { holdUntil: holdUntil.toISOString() });
+  const earliest = earliestHold(attempt, now);
+  if (until < earliest) throw err.invalid('hold_too_early', { earliest: earliest.toISOString() });
   await addEvent(tx, attempt, order, { kind: 'hold', actorId: personId, details: { holdUntil: until.toISOString() }, now });
   await queueExpiry(tx, attempt, until, now);
   await notify(tx, { recipientId: order.customerId, eventKey: `handoff.hold_shortened:${attempt.id}:${until.toISOString()}`, kind: 'handoff.hold_shortened', payload: { orderId: order.id, holdUntil: until }, now });
@@ -381,7 +396,7 @@ export async function attemptsView(ctx: TxContext, orderId: string) {
 }
 
 function nextActions(order: OrderRow, attempt: Attempt | undefined, maker: boolean, photoSent: boolean, now: Date): string[] {
-  if (attempt?.decided || attempt?.result) return maker && attempt.decided?.fault === 'customer' && !foodExpired(attempt, now) ? ['shorten_hold'] : [];
+  if (attempt?.decided || attempt?.result) return maker && canShorten(attempt, now) ? ['shorten_hold'] : [];
   const actions: string[] = [];
   if (maker && !attempt?.notifiedAt) actions.push(order.method === 'delivery' ? 'report_arrival' : 'report_ready');
   if (maker && attempt?.notifiedAt && !attempt.contactedAt && now < attempt.eligibleAt!) actions.push('contact');
