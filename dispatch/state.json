@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T11:26:03.208Z",
+  "updatedAt": "2026-12-30T11:26:10.013Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -99,6 +99,28 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T11:26:03.208Z",
       "evidence": "Same work as maya-p03-12b-my9vk7hu, plus test/inventory.test.ts; head d06824ad4f69a77fa1730d9537b7138468a4de52; support permission awaits Abdulrahman Ibrahim"
+    },
+    {
+      "id": "lina-p03-12b-qa-1-mya1udh6",
+      "ownerToken": "lina-p03-12b-qa-1-mya1udh6",
+      "ticketId": "P03-12B-QA-1",
+      "branch": "cl1/P03-12B-QA-1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA of P03-12B",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-12b-qa-1/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T11:26:10.013Z",
+      "evidence": "Head d06824ad4f69a77fa1730d9537b7138468a4de52 on main a74e4dee6350bf04e9b9265492abba50849b3f3a"
     }
   ],
   "releases": [
