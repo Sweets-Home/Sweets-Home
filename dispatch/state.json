@@ -98,7 +98,7 @@
       "branch": "codex/P06-16CI",
       "employeeId": "zain",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-p06-30s-01a2c629",
       "exclusiveWritePaths": [
