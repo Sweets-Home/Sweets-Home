@@ -1366,7 +1366,8 @@ describe('P03-13 door-drop permission and proof', () => {
       expect(Object.keys(listed)).toEqual(['handoffReviews']);
       const mine = listed.handoffReviews.filter((row: Row) => [id, plain].includes(row.sellerOrderId));
       expect(mine).toEqual([
-        { sellerOrderId: id, requestedAt: expect.any(String), photos: 2 }, { sellerOrderId: plain, requestedAt: expect.any(String), photos: 0 },
+        { sellerOrderId: id, requestedAt: expect.any(String), photos: 2, attempt: { id: expect.any(String), sequence: 1, state: 'needs_decision', eligibleAt: null, result: null, fault: null, holdUntil: null,
+          missing: ['notice', 'contact'] } }, { sellerOrderId: plain, requestedAt: expect.any(String), photos: 0 },
       ]);
       expect(JSON.stringify(listed)).not.toMatch(new RegExp(`39\\.3|76\\.4|private/|${mediaId}|${proofId}|${handoffCodeFor(sb.deps.config.HANDOFF_CODE_SECRET, id)}`));
     });

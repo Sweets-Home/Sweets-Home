@@ -1,5 +1,5 @@
 import type { Tx } from '../../db/pool';
-import { attemptForSupport, attemptsOf } from '../handoff/attempts';
+import { attemptForSupport, attemptsOf, locatedAttempts } from '../handoff/attempts';
 import { photoCount } from '../handoff/handoff';
 import { hasRole, lockActorAuthority, requireAnyRole, type Actor } from '../identity/actor';
 import { withoutDropped } from '../orders/repo';
@@ -25,10 +25,11 @@ export async function listHandoffReviews(tx: Tx, actor: Actor, marketId: string,
      WHERE o.market_id = $1 AND o.status = 'confirmed' AND r.resolved_at IS NULL
      ORDER BY r.requested_at, r.seller_order_id LIMIT 100`, [marketId]);
   const latest = new Map((await attemptsOf(tx, handoffReviews.map((row) => row.sellerOrderId))).map((attempt) => [attempt.orderId, attempt]));
+  const located = await locatedAttempts(tx, [...latest.values()]);
   requireAnyRole((await lockActorAuthority(tx, actor.personId, serverNow)).actor, handoffReviewRoles, marketId);
   return { handoffReviews: handoffReviews.map((row) => {
     const attempt = latest.get(row.sellerOrderId);
-    return { ...row, ...(attempt ? { attempt: attemptForSupport(attempt) } : {}) };
+    return { ...row, ...(attempt ? { attempt: attemptForSupport(attempt, located) } : {}) };
   }) };
 }
 

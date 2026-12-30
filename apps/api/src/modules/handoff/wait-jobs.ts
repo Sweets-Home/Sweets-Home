@@ -6,7 +6,7 @@ import { RetryLater, type JobHandler } from '../../platform/jobs';
 import { lockOrder, makerPersonId, type OrderRow } from '../orders/repo';
 import { uuid } from '../orders/validation';
 import { cancelBlocked, cancelConfirmed } from '../payments/cancellation-effects';
-import { addEvent, attemptForSupport, currentAttempt, foodExpired, latestAttempt, queueExpiry, verdictOf } from './attempts';
+import { addEvent, attemptForSupport, currentAttempt, foodExpired, latestAttempt, locatedAttempts, queueExpiry, verdictOf } from './attempts';
 import { canHandoff } from './handoff';
 
 // P03-14 · The two timers. Both check everything again under the order lock, so a late, early or repeated one is harmless.
@@ -30,7 +30,7 @@ export const handleWait: JobHandler = async (job, deps, lease) => {
     const attempt = await currentAttempt(tx, order, { actorId: null, now }); // a time that moved has queued its own timer
     if (attempt.id !== attemptId || attempt.result || attempt.decided || !attempt.eligibleAt || now < attempt.eligibleAt) return;
     if ((await tx.query("SELECT 1 FROM attempt_events WHERE attempt_id = $1 AND kind = 'review_opened'", [attempt.id])).rowCount) return;
-    const { missing } = attemptForSupport(attempt);
+    const { missing } = attemptForSupport(attempt, await locatedAttempts(tx, [attempt]));
     await addEvent(tx, attempt, order, { kind: 'review_opened', actorId: null, details: { missing }, now });
     // The request needs a person. It is the maker, whose tap started the clock. The event and the audit entry say that a timer did it.
     await tx.query(`INSERT INTO handoff_review_requests (seller_order_id, requested_by, reason, requested_at) VALUES ($1, $2, 'The wait is over', $3)

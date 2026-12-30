@@ -69,8 +69,6 @@ export interface Attempt {
   decided: Decided | null;
   /** The end of the hold, once a decision has set it. The shortest one counts. */
   holdUntil: Date | null;
-  /** The maker sent a photo of this attempt that says where it was taken. */
-  located: boolean;
   /** Sides that confirmed the handoff. */
   confirmedBy: string[];
 }
@@ -83,10 +81,12 @@ export async function attemptsOf(db: Queryable, orderIds: readonly string[]): Pr
        (SELECT jsonb_build_object('result', e.details->>'result', 'fault', e.details->>'fault', 'reviewerId', e.actor_id) FROM attempt_events e
          WHERE e.attempt_id = a.id AND e.kind = 'reviewed' LIMIT 1) AS decided,
        (SELECT min((e.details->>'holdUntil')::timestamptz) FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind IN ('reviewed', 'hold')) AS "holdUntil",
-       EXISTS (SELECT 1 FROM handoff_proofs p WHERE p.attempt_id = a.id AND p.latitude IS NOT NULL) AS located,
        ARRAY(SELECT c.party FROM handoff_confirmations c WHERE c.seller_order_id = a.seller_order_id ORDER BY 1) AS "confirmedBy"
      FROM handoff_attempts a JOIN seller_orders o ON o.id = a.seller_order_id WHERE a.seller_order_id = ANY($1::uuid[]) ORDER BY a.seller_order_id, a.sequence`, [orderIds])).rows;
 }
+/** Which of these attempts have a photo that says where it was taken. Read on its own: a handover or a cancellation has no business with photos. */
+export const locatedAttempts = async (db: Queryable, attempts: readonly Attempt[]): Promise<ReadonlySet<string>> => new Set((await db.query<{ id: string }>(
+  'SELECT DISTINCT attempt_id AS id FROM handoff_proofs WHERE attempt_id = ANY($1::uuid[]) AND latitude IS NOT NULL', [attempts.map(({ id }) => id)])).rows.map(({ id }) => id));
 export const latestAttempt = async (db: Queryable, orderId: string): Promise<Attempt | undefined> => (await attemptsOf(db, [orderId])).at(-1);
 
 /**
@@ -98,15 +98,15 @@ export const foodExpired = (attempt: Attempt, now: Date): boolean =>
 
 const later = (...times: (Date | null)[]) => new Date(Math.max(...times.map((time) => time?.getTime() ?? 0)));
 
-/** What a no-show still needs. The same facts that the maker's score checks (`attemptsAt` in trust/outcomes.ts), so the two cannot disagree. */
-function missingFacts(attempt: Attempt): Missing[] {
+/** What a no-show still needs. The same facts that the maker's score checks (`attemptsAt` in trust/outcomes.ts), so the two cannot disagree. `located`: see `locatedAttempts`. */
+function missingFacts(attempt: Attempt, located: ReadonlySet<string>): Missing[] {
   const delivery = attempt.method === 'delivery';
   const said = delivery ? attempt.arrivedAt : attempt.notifiedAt;
   const missing: Missing[] = [];
   if (said && attempt.agreedEndsAt && said > attempt.agreedEndsAt) missing.push('in_time');
   if (!attempt.notifiedAt) missing.push('notice');
   if (!attempt.contactedAt || (attempt.eligibleAt && attempt.contactedAt > attempt.eligibleAt)) missing.push('contact');
-  if (delivery && !attempt.located) missing.push('photo');
+  if (delivery && !located.has(attempt.id)) missing.push('photo');
   return missing;
 }
 
@@ -204,7 +204,7 @@ export async function recordAttemptEvent(ctx: AuthorizedHandoff, id: string, eve
   }
   const waiting = async (state: string) => {
     const current = (await latestAttempt(tx, order.id))!;
-    return { state, eligibleAt: current.eligibleAt, missing: missingFacts(current) };
+    return { state, eligibleAt: current.eligibleAt, missing: missingFacts(current, await locatedAttempts(tx, [current])) };
   };
   if (event.kind === 'contact') {
     if (!attempt.notifiedAt || (!attempt.contactedAt && attempt.eligibleAt! <= now)) throw err.conflict('event_not_available');
@@ -273,8 +273,8 @@ export async function reviewAttempt(ctx: AuthorizedHandoff, id: string, input: R
   const proof = site?.basis === 'photo' ? await requireProof(tx, attempt, site.proofId) : null;
   const placeShown = !!site && (!proof || proof.located);
   if (result === 'no_show' && attempt.eligibleAt && now < attempt.eligibleAt) throw err.conflict('too_early', { eligibleAt: attempt.eligibleAt.toISOString() });
-  if (fault === 'customer') {
-    const missing: Missing[] = [...(result === 'no_show' ? missingFacts(attempt).filter((fact) => fact !== 'photo') : []), ...(placeShown ? [] : [delivery ? 'photo' as const : 'site' as const])];
+  if (fault === 'customer') { // the place is asked for apart from the other facts, because the customer may admit it without a photo
+    const missing: Missing[] = [...(result === 'no_show' ? missingFacts(attempt, new Set([attempt.id])) : []), ...(placeShown ? [] : [delivery ? 'photo' as const : 'site' as const])];
     if (missing.length) throw err.conflict(result === 'no_show' ? 'no_show_not_proven' : 'refusal_not_proven', { missing });
   }
 
@@ -300,10 +300,10 @@ export const closeAttempt = (tx: Tx, attemptId: string, decided: Pick<Decided, '
 // ---- who sees what ---------------------------------------------------------------------------------------------------------
 
 /** For support's list. An order whose food is only waiting for closing time needs nothing from them. No free text, name or address. */
-export function attemptForSupport(attempt: Attempt) {
+export function attemptForSupport(attempt: Attempt, located: ReadonlySet<string>) {
   const { id, sequence, eligibleAt, decided, holdUntil } = attempt;
   const settled = decided && verdictOf(decided).endsWhenFoodExpires && !attempt.confirmedBy.length && attempt.disposition !== 'expired';
-  return { id, sequence, state: settled ? 'held' : 'needs_decision', eligibleAt, result: attempt.result ?? decided?.result ?? null, fault: decided?.fault ?? null, holdUntil, missing: missingFacts(attempt) };
+  return { id, sequence, state: settled ? 'held' : 'needs_decision', eligibleAt, result: attempt.result ?? decided?.result ?? null, fault: decided?.fault ?? null, holdUntil, missing: missingFacts(attempt, located) };
 }
 
 /** Whether there is still something to hand over. An order without an attempt has not begun one. */
@@ -323,6 +323,7 @@ export async function attemptsView(ctx: TxContext, orderId: string) {
   const reviewing = !!(await tx.query('SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1 AND resolved_at IS NULL', [order.id])).rowCount;
   const attempts = await attemptsOf(tx, [order.id]);
   const last = attempts.at(-1);
+  const located = await locatedAttempts(tx, attempts);
   if (last?.sequence === 1 && !last.result) { // follows the agreed time before the next event writes it
     const agreed = await windowInForce(tx, order);
     Object.assign(last, { agreedStartsAt: agreed?.startsAt ?? null, agreedEndsAt: agreed?.endsAt ?? null });
@@ -341,19 +342,19 @@ export async function attemptsView(ctx: TxContext, orderId: string) {
       agreedWindow: attempt.agreedStartsAt && { startsAt: attempt.agreedStartsAt, endsAt: attempt.agreedEndsAt },
       arrivedAt: attempt.arrivedAt, notifiedAt: attempt.notifiedAt, contactedAt: attempt.contactedAt, eligibleAt: attempt.eligibleAt,
       result: attempt.result ?? attempt.decided?.result ?? null, holdUntil: attempt.holdUntil,
-      ...(viewer === 'customer' ? {} : { missing: missingFacts(attempt) }), ...(staff ? { fault: attempt.decided?.fault ?? null } : {}),
+      ...(viewer === 'customer' ? {} : { missing: missingFacts(attempt, located) }), ...(staff ? { fault: attempt.decided?.fault ?? null } : {}),
     })),
-    nextActions: staff || !canHandoff(order) ? [] : nextActions(order, last, viewer === 'maker', now),
+    nextActions: staff || !canHandoff(order) ? [] : nextActions(order, last, viewer === 'maker', !!last && located.has(last.id), now),
     label: state === 'waiting' || state === 'under_review' ? WAITING : null, serverNow: now,
   };
 }
 
-function nextActions(order: OrderRow, attempt: Attempt | undefined, maker: boolean, now: Date): string[] {
+function nextActions(order: OrderRow, attempt: Attempt | undefined, maker: boolean, photoSent: boolean, now: Date): string[] {
   if (attempt?.decided || attempt?.result) return maker && attempt.decided?.fault === 'customer' && !foodExpired(attempt, now) ? ['shorten_hold'] : [];
   const actions: string[] = [];
   if (maker && !attempt?.notifiedAt) actions.push(order.method === 'delivery' ? 'report_arrival' : 'report_ready');
   if (maker && attempt?.notifiedAt && !attempt.contactedAt && now < attempt.eligibleAt!) actions.push('contact');
-  if (maker && attempt?.arrivedAt && !attempt.located) actions.push('send_photo'); // the photo route of P03-13
+  if (maker && attempt?.arrivedAt && !photoSent) actions.push('send_photo'); // the photo route of P03-13
   return [...actions, 'report_refusal', 'report_problem'];
 }
 
