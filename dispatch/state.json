@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T03:53:42.881Z",
+  "updatedAt": "2026-12-30T03:59:43.007Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,29 +81,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-30T03:14:52.416Z",
       "task": "P0 validate #337 main with PG16 and CI, independent Reem worker QA, prioritize any fixes and P06-14 shared registration only after P03-12 release. Protect dependent P06-15 and founder review.",
-      "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "lina-p06-14a-30c-01a2bad0",
-      "ownerToken": "lina-p06-14a-30c-01a2bad0-owner",
-      "ticketId": "P06-14A-QA30C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14A-QA30C",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina30d",
-      "parentReservationId": "atlas-p06-verify30c-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-14a-30c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-30T03:52:56.918Z",
-      "task": "P0 CL-1 fresh independent QA 692358378923881bd1b7f1da81cfaeb1329ce118 vs eb6944f3f5540d9a2005acca93ecc2a93a4e20d0. Full #337 findings, dedup, recovery on current election, lease, failure, deadlines, money integrity. Report to Atlas before rule 6 founder review.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
@@ -34536,6 +34513,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered, clean worktree and all commands done.",
       "releaseEvidence": "c7216f8b04a539a834f6b2d6c724823b01702661 vs eb6944f3f5540d9a2005acca93ecc2a93a4e20d0 ACCEPT #338 original audit 0, lock checks, npm ci dry run, 3 consumer regressions. Hosted CI and GitHub review separate."
+    },
+    {
+      "id": "lina-p06-14a-30c-01a2bad0",
+      "ownerToken": "lina-p06-14a-30c-01a2bad0-owner",
+      "ticketId": "P06-14A-QA30C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14A-QA30C",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina30d",
+      "parentReservationId": "atlas-p06-verify30c-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-14a-30c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T03:52:56.918Z",
+      "task": "P0 CL-1 fresh independent QA 692358378923881bd1b7f1da81cfaeb1329ce118 vs eb6944f3f5540d9a2005acca93ecc2a93a4e20d0. Full #337 findings, dedup, recovery on current election, lease, failure, deadlines, money integrity. Report to Atlas before rule 6 founder review.",
+      "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "releasedAt": "2026-12-30T03:59:43.007Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered clean checkout, all test commands stopped.",
+      "releaseEvidence": "692358378923881bd1b7f1da81cfaeb1329ce118 vs eb6944f3f5540d9a2005acca93ecc2a93a4e20d0 ACCEPT 25/25 workers + 7/7 original cases and 10/10 independent. API TS and diff pass. Requires #338 and fresh QA when head/base changes."
     }
   ],
   "ticketOwners": {
