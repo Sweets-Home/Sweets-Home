@@ -79,7 +79,7 @@ export function matchesPreview(s: Summary, v: FundingPreview) {
   if (open !== !!b || (b && (b.invoiceId !== i.invoiceId || b.kind !== i.kind || b.amountMinor !== i.dueMinor
     || b.dueAt !== i.startsAt || b.endsAt !== i.endsAt || b.deadlineAt !== i.deadlineAt
     || b.attempt !== (i.collection?.number ?? 0) || b.status !== (i.review ? 'review' : i.status === 'pending' ? 'pending' : 'unpaid')
-    || b.route !== (i.status === 'pending' ? i.currentRoute : i.websiteConsent ? 'website' : i.currentRoute === 'earnings' ? 'earnings' : null)))) return false;
+    || b.route !== (i.status === 'pending' || i.review ? i.currentRoute : i.websiteConsent ? 'website' : i.currentRoute === 'earnings' ? 'earnings' : null)))) return false;
   if (i.status === 'pending' || i.review) return t.canStillSettle === 'reconcile';
   return c.action !== 'future' || t.canStillSettle === (wait?.canStillSettle ?? (b ? b.route ?? 'manual' : 'none'));
 }

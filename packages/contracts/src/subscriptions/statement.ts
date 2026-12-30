@@ -31,7 +31,9 @@ function validSummary(s: Summary) {
   if (!i || !a) return !i && !a && !p && !wait && !renewal && actions.every(x => x === 'quote');
   if (!ownsAgreement(s.owner, a, s.asOf) || !matchesAgreement(i, a, s.asOf)) return false;
   if (i.status === 'grace' && !i.review && i.currentRoute === 'earnings' && s.eligibleMinor !== i.eligibleMinor) return false;
-  if (i.status === 'grace' && i.eligibleMinor === null && actions.length) return false;
+  // A disputed failure hides eligibility but leaves the maker's stop rights
+  // intact. The action check below permits only cancellation or revocation.
+  if (i.status === 'grace' && !i.review && i.eligibleMinor === null && actions.length) return false;
   // Cancellation cuts off unpaid grace before the website claim is resolved.
   // Revocation alone also clears renewal, but keeps the Premium grace period.
   const stopped = i.status === 'pending' && i.kind === 'renewal' && s.plan === 'basic' && !renewal && !actions.length;
@@ -56,7 +58,7 @@ function validSummary(s: Summary) {
   const month = i.month + (wait ? 2 : 1);
   return !renewal || (!!(active || wait || i.status === 'pending') && renewal.amountMinor === price(month)
     && billingMatches(terms.anchor, month, renewal.dueAt) && Date.parse(renewal.effectiveAt) <= Date.parse(renewal.dueAt)
-    && (i.status !== 'pending' || renewal.pendingReconciliation)
+    && (renewal.pendingReconciliation || (i.status !== 'pending' && !(i.status === 'grace' && i.review)))
     && (!renewal.pendingReconciliation || i.status === 'pending' || i.review));
 }
 export const Summary = snapshot.refine(validSummary);

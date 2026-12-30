@@ -6,6 +6,8 @@
 - Maker examples cover Basic, dated grants, paid and reactivated terms, current and future consent, review, website claims, earnings deductions and scheduled net payouts. Staff examples separate scoped proposals, Owner decisions, Finance investigation and minimized Support history.
 - A lost command requires a fresh read of its resource and the original key and payload. Reuse the optional `subscriptionRecovery` store across client instances. Apps must retain the original request separately and serialize cross-tab commands. No subscription route or billing is enabled.
 - Web and mobile can preview and confirm a permitted cancellation or revocation after matching invoice and summary reads, even when a lost website payment remains pending past the deadline. Keep both commands for separate receipt recovery. The summary and statement can show Basic with no active period or renewal while the original claim is still pending.
+- During disputed grace, the maker can still cancel or revoke when the server permits it. Web and mobile show the reconciliation hold and keep collection disabled.
+- Payment responses include `originalAttempt` when a newer attempt has replaced the failed website attempt referenced by `receipt`. Show the current balance and payment state from `invoice`. Replaying the original key cannot replace a settlement observed on the recovery read.
 
 ## Unreleased · P03-FIX-8 agreed price changes on payout pages
 

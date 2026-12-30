@@ -15,6 +15,7 @@ const exceptions = '/v1/ops/subscription-exceptions';
 const target = (a: S.SupportTarget | S.FinanceTarget) => '/v1/ops/markets/' + a.marketId + '/makers/' + a.makerId + '/subscription';
 const digest = (value: unknown) => bytesToHex(sha256(JSON.stringify(value)));
 const invoiceIdentity = (a: S.Agreement, i: S.InvoiceLine) => digest([a, i.invoiceId, i.month]);
+const settlement = (i: S.InvoiceLine) => i.paidAt ? digest([i.paidAt, i.collection]) : '';
 type RecoveryGuard = { identity: string; version: number } & ({ consentId: string } | { stop: S.Summary });
 function stopGuard(s: S.Summary, c: S.Choice): RecoveryGuard | undefined {
   if ((c.action === 'cancel' || c.action === 'revoke') && s.agreement && s.invoice)
@@ -77,7 +78,7 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
     if (prior === undefined) return true;
     if (!stop) return prior === 'read/' + pending;
     const payment = outstanding(actor);
-    return store.get(actor + '/invoice') === digest([payment, stop.agreement, stop.invoice])
+    return store.get(actor + '/invoice')?.split('/')[0] === digest([payment, stop.agreement, stop.invoice])
       && store.get(actor + '/summary') === digest([payment, stop]);
   }
 
@@ -103,7 +104,10 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
           if (!current?.agreement || !current.invoice || !(current.version >= Number(minVersion))
             || invoiceIdentity(current.agreement, current.invoice) !== identity)
             throw new ApiError(0, 'response_identity_mismatch');
-          if (!stopping) store.set(actor + '/invoice', digest([prior, current.agreement, current.invoice]));
+          // Another device may have settled this invoice. A replay can
+          // advance the revision but cannot erase or replace that settlement.
+          if (!stopping) store.set(actor + '/invoice',
+            [digest([prior, current.agreement, current.invoice]), current.version, settlement(current.invoice)].join('/'));
         }
         // A pending claim still blocks payment replay. The original stop
         // command can be recovered from its own fresh, scoped summary.
@@ -194,11 +198,16 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       const { owner, invoice: i, agreement } = parse(S.Invoice, displayed);
       input(same(o, owner) && i.actions.includes('web-payment') && i.websiteConsent);
       const c = i.websiteConsent;
+      const [, readVersion, paid] = store.get(slot(o) + '/invoice')?.split('/') ?? [];
       const body = { expectedVersion: i.version, consentId: c.consentId, consentVersion: c.version };
       return send(o, '/v1/renewal-invoices/' + i.invoiceId + '/web-payment', invoices + i.invoiceId, body, S.Payment, call,
-        v => v.expectedVersion === i.version && v.invoice.invoiceId === i.invoiceId && same(v.agreement, agreement)
-          && v.invoice.month === i.month && (v.invoice.route === 'earnings' || (v.invoice.collection?.consentId === c.consentId
-            && v.invoice.collection.consentVersion === c.version && v.invoice.collection.number === c.expectedAttempt + 1)), [agreement, i],
+        v => {
+          const attempt = v.originalAttempt ?? v.invoice.collection;
+          return (!readVersion || v.invoice.version >= Number(readVersion)) && (!paid || paid === settlement(v.invoice))
+            && v.expectedVersion === i.version && v.invoice.invoiceId === i.invoiceId && same(v.agreement, agreement)
+            && v.invoice.month === i.month && !!attempt && (attempt.route === 'earnings' ||
+              (attempt.consentId === c.consentId && attempt.consentVersion === c.version && attempt.number === c.expectedAttempt + 1));
+        }, [agreement, i],
         { identity: invoiceIdentity(agreement, i), version: i.version, consentId: c.consentId });
     },
     offers: async (staff: S.CatalogTarget) => {

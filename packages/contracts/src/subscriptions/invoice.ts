@@ -96,14 +96,22 @@ export const Enrollment = z.strictObject({ ...view,
       v.invoice.status === 'pending' ? 'reconcile' : 'failed')));
 export type Enrollment = z.infer<typeof Enrollment>;
 
-// Replaying an earlier pending receipt must still show the current result.
+// The receipt belongs to the command. The invoice shows the latest attempt.
+// Only verified failure can have released the invoice for a later attempt.
 export const Payment = z.strictObject({ ...view, expectedVersion: version,
   receipt: z.strictObject({ invoiceId: id, attemptId: id, status: z.enum(['pending','settled','failed','review']) }),
+  originalAttempt: Collection.optional(),
 }).refine(v => {
-  const { invoice: i, receipt: r } = v;
-  const t = i.collection;
-  return consistent(v) && i.kind === 'renewal' && i.version > v.expectedVersion && r.invoiceId === i.invoiceId
-    && !!t && t.attemptId === r.attemptId && (t.route === 'website' || (r.status === 'settled' && i.route === 'earnings'))
-    && (r.status === 'pending' || r.status === t.status);
+  const { invoice: i, receipt: r, originalAttempt: prior } = v;
+  const latest = i.collection;
+  if (!consistent(v) || i.kind !== 'renewal' || i.version <= v.expectedVersion || r.invoiceId !== i.invoiceId
+    || !latest) return false;
+  const attempt = prior ?? latest;
+  if (attempt.attemptId !== r.attemptId || (r.status !== 'pending' && r.status !== attempt.status)) return false;
+  if (!prior) return latest.route === 'website' || (r.status === 'settled' && i.route === 'earnings');
+  return prior.invoiceId === i.invoiceId && prior.route === 'website' && prior.status === 'failed'
+    && prior.attemptId !== latest.attemptId && prior.number < latest.number
+    && prior.consentId !== latest.consentId && prior.consentVersion < latest.consentVersion
+    && prior.consentId !== i.websiteConsent?.consentId;
 });
 export type Payment = z.infer<typeof Payment>;
