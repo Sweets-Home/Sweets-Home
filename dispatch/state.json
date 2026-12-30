@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T05:37:11.523Z",
+  "updatedAt": "2026-12-30T05:44:59.184Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,29 +81,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-30T05:35:50.633Z",
       "task": "P0 verify merged #339 on main with CI and fresh Reem PG16 QA. Dispatch P06-14 findings and shared registration upon release, preserve dependencies and founder review.",
-      "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "reem-p06-14-30g-01a2bad0",
-      "ownerToken": "reem-p06-14-30g-01a2bad0-owner",
-      "ticketId": "P06-14-QA30G",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14-QA30G",
-      "employeeId": "reem",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/reem30g",
-      "parentReservationId": "atlas-p06-verify30g-01a2bad0",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-14-30g/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-30T05:36:27.632Z",
-      "task": "P0 CL-1 independent review merged #339 d49412206d417fc81d0f08c1e84bf34a86870b62. PG16 worker and notice correctness, billing, restored operations, delayed consent changes, dedup and retry. No registry or worker-deps writes. Report to Atlas.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
@@ -34770,6 +34747,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas 30F clean surrender. All reviewers surrendered, checks complete, no open commands.",
       "releaseEvidence": "27dec7caf2a2adf6009b902581878e416e25fa0a #338 merged, main CI 52679573453 4220 API. #339 93c771eaca209cac494fbc62a1a84e0163475666 refreshed with identical 4 notice files, Hana QA 6555447034 accepted 41/41, local 55/55 plus 8 Node and restart/restore, both hosted runs passed 4225 API. Abdulrahman Ibrahim approved this head under rule 6, comment 8210316604. Await GitHub approving review and founder merge. P03-12 still holds registry and worker-deps. After release and merge re-admit, verify main, P06-14 registration and worker QA before P06-15. No activation."
+    },
+    {
+      "id": "reem-p06-14-30g-01a2bad0",
+      "ownerToken": "reem-p06-14-30g-01a2bad0-owner",
+      "ticketId": "P06-14-QA30G",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14-QA30G",
+      "employeeId": "reem",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/reem30g",
+      "parentReservationId": "atlas-p06-verify30g-01a2bad0",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-14-30g/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T05:36:27.632Z",
+      "task": "P0 CL-1 independent review merged #339 d49412206d417fc81d0f08c1e84bf34a86870b62. PG16 worker and notice correctness, billing, restored operations, delayed consent changes, dedup and retry. No registry or worker-deps writes. Report to Atlas.",
+      "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "releasedAt": "2026-12-30T05:44:59.184Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Reem clean surrender, all processes stopped.",
+      "releaseEvidence": "Integrated #339 d49412206d417fc81d0f08c1e84bf34a86870b62 ACCEPT isolated 39 checks. Includes 25 worker, 7 original and 7 independent including PG16 archive. Equal timestamp receipt order checked by ID. No runtime activation or registration."
     }
   ],
   "ticketOwners": {
