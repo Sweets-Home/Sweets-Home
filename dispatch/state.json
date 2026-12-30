@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T08:01:20.297Z",
+  "updatedAt": "2026-12-30T08:10:59.823Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -60,28 +60,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-29T18:47:26.277Z",
       "evidence": "Continues maya-p03-12-my8z4py5 in the same session and branch; adds maker-queue.test.ts"
-    },
-    {
-      "id": "lina-p03-12a-qa-2-my9prjeq",
-      "ownerToken": "lina-p03-12a-qa-2-my9prjeq",
-      "ticketId": "P03-12A-QA-2",
-      "branch": "cl1/P03-12A-QA-2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA recheck of P03-12A changes",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-12a-qa-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T05:48:18.250Z",
-      "evidence": "Recheck of P03-12A head 5d2d1ac6558dafeb4a00027d82b3debe3a8b7943 on main d49412206d417fc81d0f08c1e84bf34a86870b62"
     },
     {
       "id": "atlas-p06-verify30i-01a2bad0",
@@ -35130,6 +35108,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Hana clean surrender after fresh independent checks.",
       "releaseEvidence": "33f56bb154d79c47f0f19e745af7e8f6d9d58fcb vs 5611e2acb2418c145d5befbf38cb4d7a9164717d ACCEPT #341. 18/18 plus 2/2 independent PG16 tests and tsc. Preboot ambiguity caught, replay valid after unrelated refund, post-poll collision detected."
+    },
+    {
+      "id": "lina-p03-12a-qa-2-my9prjeq",
+      "ownerToken": "lina-p03-12a-qa-2-my9prjeq",
+      "ticketId": "P03-12A-QA-2",
+      "branch": "cl1/P03-12A-QA-2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA recheck of P03-12A changes",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-12a-qa-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T05:48:18.250Z",
+      "evidence": "Recheck of P03-12A head 5d2d1ac6558dafeb4a00027d82b3debe3a8b7943 on main d49412206d417fc81d0f08c1e84bf34a86870b62",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-30T08:10:59.823Z",
+      "releaseReason": "Independent QA recheck of P03-12A finished; nothing running",
+      "releaseEvidence": "PR not opened yet (P03-12A) head 5d2d1ac6558dafeb4a00027d82b3debe3a8b7943: ACCEPT on base d4941220; 32 files, 1207 tests, 12 of 12 faults caught"
     }
   ],
   "ticketOwners": {
