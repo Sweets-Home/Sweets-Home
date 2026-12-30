@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T22:23:44.972Z",
+  "updatedAt": "2026-12-30T22:24:24.616Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -65,6 +65,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T21:20:51.250Z",
       "task": "P0 verify integrated #344 after #345 on 1dbc76d42de55b0175b0928e7dc6588542417733 with independent Lina and CI. Coordinate CX-4 P06-16 contract tests and independent QA, no founder merge.",
+      "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
+    },
+    {
+      "id": "lina-p06-16-30v-01a2c629",
+      "ownerToken": "lina-p06-16-30v-01a2c629-owner",
+      "ticketId": "P06-16-QA30V",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16-QA30V",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-30s-01a2c629",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-16-30v-01a2c629/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T22:24:24.616Z",
+      "task": "P1 independent #346 QA 6b4c78d8c257ef566a780b0426fc40825d74c3c0 vs 1dbc76d42de55b0175b0928e7dc6588542417733. Check P06-16, D2 disputes and historical receipts with web/mobile fixtures and full contracts, report verdict to Atlas.",
       "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
     }
