@@ -11,6 +11,7 @@ import { frozenPayables } from '../recovery/evidence';
 import { check } from '../recovery/replay';
 import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
+import { cancellationPositions } from './cancellation-positions';
 import { changeMinor, classify, isSaleAdjustment, payoutCaptures, sources } from './eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from './inputs';
 import { verifyDispatchEvidence, verifyResidualReservation } from './subscription-cycle';
@@ -141,20 +142,48 @@ async function readSources(tx: Tx, batchId: string, account: string, clock: () =
   }
   const corrections = items.filter(i => i.adjustmentId);
   const allocated = new Set(corrections.map(i => i.adjustmentId));
+  const reversed = new Set(payables.filter(p => p.status === 'reversed').map(p => p.orderId));
+  const canceled = corrections.filter(i => reversed.has(i.orderId));
+  if (canceled.length) {
+    // An old standalone simulation has no account seal. A partial batch
+    // must continue to satisfy the exact same-sale checks in 043 and 045.
+    check(!residual && (await tx.query('SELECT FROM payout_subscription_checks WHERE batch_id=$1 AND account=$2',
+      [batchId, account])).rowCount, 'Unbound cancellation payout');
+    if (live) {
+      const proof = await cancellationPositions(tx, b, { payables, captures, holds, adjustments }, account, now, b.cutoffAt, batchId);
+      check(proof.signed.size === canceled.length && canceled.every(i => proof.signed.has(i.adjustmentId!)),
+        'Cancellation payout held or unavailable');
+    }
+  }
+  // The cancellation proof above checks the whole group, including the
+  // neutral price pair. Include only sealed positions in the transfer.
   // Old missing-item debits remain under refund recovery. Only a tier correction or a price change
   // travels from a previously paid sale into this allocation. A price change that was posted after
   // the money left belongs to the next run and does not impede this reconciliation.
   // Only reconciliation may disregard corrections after the residual freeze.
   const relevant = residual && !live ? adjustments.filter(a => allocated.has(a.adjustmentId))
-    : adjustments.filter(a => a.reason === orderChangeReason ? live || allocated.has(a.adjustmentId)
+    : adjustments.filter(a => a.orderId && reversed.has(a.orderId) ? allocated.has(a.adjustmentId)
+    : a.reason === orderChangeReason ? live || allocated.has(a.adjustmentId)
     : !a.orderId || current.has(a.orderId) || a.reason === tierReason);
   check(corrections.length === relevant.length, 'Payout adjustments changed');
   let schedulerExpiresAt: Date | null = null;
   let carried = 0n;
+  let retained = 0n;
   const carriedOrders = new Set<string>();
   for (const item of corrections) {
     const a = relevant.find(a => a.adjustmentId === item.adjustmentId);
     check(a && a.orderId === item.orderId && a.amountMinor === item.amountMinor, 'Payout adjustment mismatch');
+    if (reversed.has(item.orderId)) {
+      // Reconciliation uses only the signed positions in the exact paid
+      // instruction. A later hold cannot resize a verified transfer.
+      check(!current.has(item.orderId) && a.backed &&
+        ['customer_late_cancel_retained', 'unrecovered_processor_cost', orderChangeReason].includes(a.reason),
+        'Unsupported cancellation payout');
+      carried += BigInt(item.amountMinor);
+      if (a.reason !== 'unrecovered_processor_cost') retained += BigInt(item.amountMinor);
+      carriedOrders.add(item.orderId);
+      continue;
+    }
     const old = !current.has(item.orderId);
     if (a.reason !== tierReason) {
       check(isSaleAdjustment(a, now) && (a.settledOrderChange || (!old && a.settledMissingItem)),
@@ -205,7 +234,7 @@ async function readSources(tx: Tx, batchId: string, account: string, clock: () =
   if (carriedOrders.size) {
     if (live) {
       const coverage = payables.filter(p => current.has(p.orderId)).reduce((n, p) => n + BigInt(p.fundsMinor ?? 0), 0n);
-      check(coverage >= BigInt(b.netMinor) + BigInt(b.offsetMinor), 'Tier funding coverage reduced');
+      check(coverage + retained >= BigInt(b.netMinor) + BigInt(b.offsetMinor), 'Tier funding coverage reduced');
     }
     for (const line of lines) {
       if (!carried) break;

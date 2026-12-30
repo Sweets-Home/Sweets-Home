@@ -2,16 +2,17 @@ import { basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { withTx, type Tx } from '../../src/db/pool';
+import { FakePayoutProvider } from '../../src/modules/ledger/execution';
+import { recordPayoutDestination, sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
+import { accountBalance, ACCOUNTS } from '../../src/modules/ledger/journals';
+import { runDueJobs } from '../../src/platform/jobs';
 import { inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
 import { accept, api, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 
-// P03-12B · What the payouts do after a cancellation. Synthetic people and food, fake payments.
-//
-// A maker has one finished sale (15.12) and one cancelled order. This file changes no payout code and approves none. The first block states
-// facts, and some of them are KNOWN FAULTS. The Plan 06 payout ticket fixes those: its tests then turn red here, and the fix changes `today`
-// of that row to what is wanted and removes `fault`. The second block must stay green before and after.
+// P03-12B / P06-12AA. One finished sale and one cancellation, in fake money.
+// Carry the verified cost once, or pay the retained adjustments, never the reversed sale.
 
 const P = SANDBOX_IDS.people;
 const MARKET = SANDBOX_IDS.markets.pilot;
@@ -27,7 +28,7 @@ const MAAMOUL = { makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId
 type Row = Record<string, any>;
 type Payout = { review: boolean; paid: number | null };
 const paid = (minor: number): Payout => ({ review: false, paid: minor });
-const WAITS: Payout = { review: true, paid: null };
+const FEE = 85; // The fake provider reports 2.9% of 1908 plus 30.
 
 interface Case {
   cancelled: string;
@@ -39,26 +40,22 @@ interface Case {
   /** What the maker keeps of the cancelled order. */
   kept: number;
   today: Payout;
-  /** Only for a fault: what should happen instead. */
-  fault?: string;
 }
-const FEE_TICKET = 'the finished sale is paid. How the bank fee is taken off is decided by the Plan 06 ticket';
-const BOTH = 'the finished sale is paid, and what the maker keeps of the cancelled order';
 const CASES: Case[] = [
   { cancelled: 'the maker, an unchanged pickup', order: 'pickup', by: 'maker', kept: 0, today: paid(SALE) },
   { cancelled: 'the maker, after a change of −3.00', order: 'pickup', change: -300, by: 'maker', kept: 0, today: paid(SALE) },
-  { cancelled: 'the maker, an unchanged pickup with a bank fee', order: 'pickup', by: 'maker', fee: true, kept: 0, today: WAITS, fault: FEE_TICKET },
-  { cancelled: 'the maker, after a change of −3.00 with a bank fee', order: 'pickup', change: -300, by: 'maker', fee: true, kept: 0, today: WAITS, fault: FEE_TICKET },
-  { cancelled: 'the maker, after a change of −3.00, and the run has no provider account', order: 'pickup', change: -300, by: 'maker', noAccount: true, kept: 0, today: WAITS, fault: 'the finished sale is paid' },
+  { cancelled: 'the maker, an unchanged pickup with a bank fee', order: 'pickup', by: 'maker', fee: true, kept: 0, today: paid(SALE - FEE) },
+  { cancelled: 'the maker, after a change of −3.00 with a bank fee', order: 'pickup', change: -300, by: 'maker', fee: true, kept: 0, today: paid(SALE - FEE) },
+  { cancelled: 'the maker, after a change of −3.00, and the run has no provider account', order: 'pickup', change: -300, by: 'maker', noAccount: true, kept: 0, today: paid(SALE) },
   { cancelled: 'support for the maker, an unchanged pickup', order: 'pickup', by: 'support_for_maker', kept: 0, today: paid(SALE) },
   { cancelled: 'support for the maker, after a change of −3.00', order: 'pickup', change: -300, by: 'support_for_maker', kept: 0, today: paid(SALE) },
-  { cancelled: 'support for the maker, an unchanged pickup with a bank fee', order: 'pickup', by: 'support_for_maker', fee: true, kept: 0, today: WAITS, fault: FEE_TICKET },
+  { cancelled: 'support for the maker, an unchanged pickup with a bank fee', order: 'pickup', by: 'support_for_maker', fee: true, kept: 0, today: paid(SALE - FEE) },
   { cancelled: 'the customer with the free right', order: 'dated', by: 'customer_free', kept: 0, today: paid(SALE) },
-  { cancelled: 'the customer with the free right, with a bank fee', order: 'dated', by: 'customer_free', fee: true, kept: 0, today: WAITS, fault: FEE_TICKET },
-  { cancelled: 'the customer, after a change of +3.00', order: 'pickup', change: 300, by: 'customer', kept: SALE + CHANGE, today: WAITS, fault: BOTH },
-  { cancelled: 'the customer, after a change of −3.00', order: 'pickup', change: -300, by: 'customer', kept: SALE - CHANGE, today: WAITS, fault: BOTH },
-  { cancelled: 'the customer, a confirmed pickup', order: 'pickup', by: 'customer', kept: SALE, today: paid(SALE), fault: BOTH },
-  { cancelled: 'the customer, a delivery before it leaves', order: 'delivery', by: 'customer', kept: SALE, today: paid(SALE), fault: BOTH },
+  { cancelled: 'the customer with the free right, with a bank fee', order: 'dated', by: 'customer_free', fee: true, kept: 0, today: paid(SALE - FEE) },
+  { cancelled: 'the customer, after a change of +3.00', order: 'pickup', change: 300, by: 'customer', kept: SALE + CHANGE, today: paid(2 * SALE + CHANGE) },
+  { cancelled: 'the customer, after a change of −3.00', order: 'pickup', change: -300, by: 'customer', kept: SALE - CHANGE, today: paid(2 * SALE - CHANGE) },
+  { cancelled: 'the customer, a confirmed pickup', order: 'pickup', by: 'customer', kept: SALE, today: paid(2 * SALE) },
+  { cancelled: 'the customer, a delivery before it leaves', order: 'delivery', by: 'customer', kept: SALE, today: paid(2 * SALE) },
 ];
 
 describe('P03-12B payouts after a cancellation', () => {
@@ -138,9 +135,10 @@ describe('P03-12B payouts after a cancellation', () => {
   const payables = (orderId: string) => rows('SELECT status FROM payables WHERE seller_order_id = $1', orderId);
 
   /** One finished sale, one cancelled order, and the state of both before a payout runs. */
-  async function world({ order, change, by, fee, kept }: Case) {
+  async function world({ order, change, by, fee, kept }: Case, feeMinor = FEE) {
     if (!fee) Object.assign(sb.fake, { feeBps: 0, feeFixedMinor: 0 });
     await finishedSale();
+    if (fee && feeMinor !== FEE) Object.assign(sb.fake, { feeBps: 0, feeFixedMinor: feeMinor });
     const orderId = order === 'pickup' ? await placeConfirmedOrder(sb, P.buyer1, MAAMOUL) : order === 'delivery' ? await delivery() : await refusedTime();
     await funds(orderId);
     if (change) await changed(orderId, change);
@@ -158,7 +156,7 @@ describe('P03-12B payouts after a cancellation', () => {
     const [booked] = await rows(`SELECT coalesce(sum(amount_minor) FILTER (WHERE reason <> 'unrecovered_processor_cost'), 0)::int AS kept,
         coalesce(sum(amount_minor) FILTER (WHERE reason = 'unrecovered_processor_cost'), 0)::int AS fee FROM maker_adjustments WHERE seller_order_id = $1`, orderId);
     expect(booked.kept).toBe(kept);
-    expect(booked.fee < 0).toBe(!!fee);
+    expect(booked.fee).toBe(fee ? -feeMinor : 0);
     return orderId;
   }
   async function run({ noAccount }: Case): Promise<Payout> {
@@ -169,14 +167,181 @@ describe('P03-12B payouts after a cancellation', () => {
     return { review: seen.requiresReview, paid: batch?.netMinor ?? null };
   }
 
-  describe('what payouts do today; the Plan 06 payout ticket changes this', () => {
+  describe('P06-12AA signed cancellation adjustments', () => {
     for (const entry of CASES) {
-      const says = entry.today.review ? 'nothing is paid and it waits for Finance' : `${(entry.today.paid! / 100).toFixed(2)} is paid`;
-      it(`${entry.fault ? 'KNOWN FAULT today' : 'today'}: cancelled by ${entry.cancelled}: ${says}${entry.fault ? `. Wanted: ${entry.fault}` : ''}`, async () => {
+      it(`cancelled by ${entry.cancelled}: ${(entry.today.paid! / 100).toFixed(2)} is paid`, async () => {
         await world(entry);
         expect(await run(entry)).toEqual(entry.today);
       });
     }
+  });
+
+  describe('P06-12AA sealed cancellation positions', () => {
+    const clock = () => sb.clock.now();
+    const cutoff = '2027-02-01T06:00:00.000Z';
+    const inspect = () => tx(c => inspectPayout(c, scope, RUN_DATE, clock, sb.fake.account));
+    const allocate = () => tx(c => schedulePayout(c, scope, RUN_DATE, clock, undefined, sb.fake.account));
+    const fee = CASES.find(c => c.fee && c.change)!;
+    const increase = CASES.find(c => c.by === 'customer' && c.change === 300)!;
+    const reduction = CASES.find(c => c.by === 'customer' && c.change === -300)!;
+    const beforeDeparture = CASES.find(c => c.order === 'delivery')!;
+
+    it.each([fee, increase, reduction, beforeDeparture])('settles once with a separate adjustment for $cancelled', async entry => {
+      const orderId = await world(entry);
+      const [{ id: payableId }] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', orderId);
+      const fake = new FakePayoutProvider(sb.fake.account);
+      const bridge = sandboxBatchPayouts(sb.deps, fake);
+      await tx(c => recordPayoutDestination(c, scope, { provider: 'fake', environment: 'test', account: sb.fake.account,
+        destination: 'fake_maker', reference: randomUUID(), observedAt: clock(), verified: true }));
+      sb.clock.set(cutoff);
+      const expected = entry.today.paid!;
+      const signed = entry.fee ? [-FEE] : [SALE, ...(entry.change ? [Math.sign(entry.change) * CHANGE] : [])];
+      const preview = await inspect();
+      expect(preview).toMatchObject({ availableMinor: expected, requiresReview: false });
+      expect(preview.adjustments.map(a => a.amountMinor).sort()).toEqual([...signed].sort());
+      const statements = () => Promise.all([ok(P.makerA, 'GET', '/v1/maker/payouts'),
+        ok(P.founderA, 'GET', `/v1/ops/markets/${MARKET}/makers/${C.makers.a}/payouts`)]);
+      for (const page of await statements()) {
+        expect(page.availableMinor).toBe(expected);
+        expect(page.lines.find((l: Row) => l.orderId === orderId)).toMatchObject({ state: 'reversed', amountMinor: 0, batchId: null });
+        expect(page.adjustments.filter((a: Row) => a.includedInPreview).map((a: Row) => a.amountMinor).sort()).toEqual([...signed].sort());
+      }
+      const reserve = () => bridge.scheduleWithResiduals(P.founderA, scope, RUN_DATE);
+      const [batch, again] = await Promise.all([reserve(), reserve()]);
+      expect(batch).toMatchObject({ netMinor: expected });
+      expect(again).toEqual(batch);
+      const items = await rows('SELECT payable_id,adjustment_id,amount_minor FROM payout_items ORDER BY position');
+      expect(items).toHaveLength(signed.length + 1);
+      expect(items[0].payable_id).not.toBe(payableId);
+      expect(items.slice(1).map(i => i.adjustment_id)).toEqual(preview.adjustments.map(a => a.adjustmentId));
+      expect((await inspect()).adjustments).toEqual([]);
+
+      sb.clock.set('2027-02-01T14:00:00Z');
+      const command = { allocationId: batch!.batchId, attemptId: randomUUID(), replaces: null };
+      const key = 'payout.send:' + command.attemptId;
+      const queue = () => bridge.queue(P.founderA, command);
+      const tick = async () => { sb.clock.advance(300_001); await runDueJobs(sb.deps, bridge.handlers); };
+      await queue();
+      const hold = async () => {
+        const reference = randomUUID();
+        await tx(c => recordPayoutSignal(c, scope, { kind: 'hold', payableId, reason: 'review', reference, observedAt: clock() }));
+        return reference;
+      };
+      const holdRef = await hold();
+      await tick();
+      expect(fake.lookup(key)).toBeUndefined();
+      await tx(c => recordPayoutSignal(c, scope, { kind: 'release', holdRef, reason: 'resolved', reference: randomUUID(), observedAt: clock() }));
+      await tick();
+      expect(fake.lookup(key)?.instruction.amountMinor).toBe(expected);
+      await hold(); // A hold after sending cannot hide a verified payment.
+      fake.report(key, { kind: 'paid', id: randomUUID() });
+      const settle = () => bridge.reconcile(P.founderA, command.attemptId);
+      await Promise.all([settle(), settle()]);
+      await settle();
+      expect(await rows('SELECT payable_id,proceeds_minor FROM payout_settlement_lines')).toEqual([
+        { payable_id: items[0].payable_id, proceeds_minor: expected },
+      ]);
+      expect(await rows("SELECT economic_event_key FROM journals WHERE kind='payout_paid'"))
+        .toEqual([{ economic_event_key: 'payout-paid:' + items[0].payable_id }]);
+      expect(await accountBalance(sb.deps.pool, ACCOUNTS.makerPayable, scope.makerId, scope.currency)).toBe(0);
+      for (const page of await statements()) {
+        expect(page.batches).toMatchObject([{ state: 'paid', netMinor: expected }]);
+        expect(page.adjustments.filter((a: Row) => a.batchId).map((a: Row) => a.amountMinor).sort()).toEqual([...signed].sort());
+      }
+    });
+
+    it('carries a negative balance only to that maker and currency until another sale covers it', async () => {
+      const highFee = 1600;
+      await world(CASES.find(c => c.fee && !c.change && c.by === 'maker')!, highFee);
+      Object.assign(sb.fake, { feeBps: 0, feeFixedMinor: 0 });
+      const other = { ...scope, makerId: C.makers.b };
+      await tx(c => recordPayoutCycle(c, other, { version: 'other', plan: 'basic', cadence: 'fortnightly', anchor: RUN_DATE,
+        effectiveAt: new Date(JAN), cutoffDaysBefore: 1, cutoffTime: '00:00', runTime: '09:00', minimumMinor: 1 }));
+      const order = await placeConfirmedOrder(sb, P.buyer1, {
+        makerId: C.makers.b, makerPersonId: P.makerB, listingVersionId: C.versions.ghorayeba, expectedTotalMinor: 1590,
+      });
+      const [{ id, amount_minor }] = await rows('SELECT id, amount_minor FROM payables WHERE seller_order_id=$1', order);
+      await tx(c => recordPayoutSignal(c, other, { kind: 'available', reference: randomUUID(), observedAt: clock(),
+        payableId: id, amountMinor: amount_minor }));
+      const { code } = await ok(P.buyer1, 'GET', `/v1/orders/${order}/handoff-code`);
+      await ok(P.makerB, 'POST', `/v1/orders/${order}/handoffs/code`, { code });
+      sb.clock.set(cutoff);
+      expect(await inspect()).toMatchObject({ requiresReview: false, availableMinor: SALE - highFee });
+      expect(await allocate()).toBeNull();
+      expect(await tx(c => schedulePayout(c, other, RUN_DATE, clock, undefined, sb.fake.account))).toMatchObject({ netMinor: amount_minor });
+      for (const wrong of [{ currency: 'EUR' }, { marketId: randomUUID() }]) {
+        await expect(tx(c => inspectPayout(c, { ...scope, ...wrong }, RUN_DATE, clock, sb.fake.account))).rejects.toThrow();
+      }
+      expect(await rows('SELECT amount_minor FROM payout_items WHERE adjustment_id IS NOT NULL')).toEqual([]);
+      await finishedSale();
+      sb.clock.set('2027-02-15T06:00:00Z');
+      expect(await tx(c => schedulePayout(c, scope, '2027-02-15', clock, undefined, sb.fake.account)))
+        .toMatchObject({ netMinor: 2 * SALE - highFee });
+      expect(await rows('SELECT amount_minor FROM payout_items WHERE adjustment_id IS NOT NULL')).toEqual([{ amount_minor: -highFee }]);
+    });
+
+    it('does not infer a neutral pair without the settled price evidence', async () => {
+      const id = await world(CASES.find(c => c.noAccount)!);
+      sb.clock.set(cutoff);
+      await tx(async c => {
+        await c.query("UPDATE revision_settlements SET evidence='{}' WHERE seller_order_id=$1", [id]);
+        expect(await inspectPayout(c, scope, RUN_DATE, clock)).toMatchObject({ requiresReview: true });
+        expect(await schedulePayout(c, scope, RUN_DATE, clock)).toBeNull();
+      });
+    });
+
+    it('stops the release if a refund is still pending at cutoff', async () => {
+      sb.fake.scriptRefunds('pending');
+      await world(beforeDeparture);
+      sb.clock.set(cutoff);
+      expect(await inspect()).toMatchObject({ requiresReview: true });
+      expect(await allocate()).toBeNull();
+    });
+
+    it('carries the entire shortfall through a below-minimum run, then freezes exactly one fee', async () => {
+      await world(fee);
+      await tx(c => recordPayoutCycle(c, scope, { version: 'threshold', plan: 'basic', cadence: 'fortnightly', anchor: RUN_DATE,
+        effectiveAt: new Date('2027-01-02T05:00:00Z'), cutoffDaysBefore: 1, cutoffTime: '00:00', runTime: '09:00', minimumMinor: SALE }));
+      sb.clock.set(cutoff);
+      expect(await inspect()).toMatchObject({ requiresReview: false, availableMinor: SALE - FEE });
+      expect(await allocate()).toBeNull();
+      expect(await rows('SELECT 1 FROM payout_items')).toEqual([]);
+      await finishedSale();
+      sb.clock.set('2027-02-15T06:00:00Z');
+      const reserve = () => tx(c => schedulePayout(c, scope, '2027-02-15', clock, undefined, sb.fake.account));
+      expect(await reserve()).toMatchObject({ netMinor: 2 * SALE - FEE });
+      expect(await reserve()).toMatchObject({ netMinor: 2 * SALE - FEE });
+      expect(await rows('SELECT amount_minor FROM payout_items WHERE adjustment_id IS NOT NULL')).toEqual([{ amount_minor: -FEE }]);
+    });
+
+    it.each([fee, increase, reduction, beforeDeparture])('requires intact evidence on $cancelled', async entry => {
+      const id = await world(entry);
+      sb.clock.set(cutoff);
+      await tx(async c => {
+        const review = async (account = sb.fake.account) => {
+          expect(await inspectPayout(c, scope, RUN_DATE, clock, account)).toMatchObject({ requiresReview: true });
+          expect(await schedulePayout(c, scope, RUN_DATE, clock, undefined, account)).toBeNull();
+        };
+        await review('other_account');
+        for (const sql of [
+          "UPDATE payment_attempts SET fee_minor=NULL WHERE seller_order_id=$1 AND revision_settlement_id IS NULL",
+          "UPDATE payment_attempts SET resolved_at=resolved_at+interval '1 second' WHERE seller_order_id=$1 AND revision_settlement_id IS NULL",
+          "UPDATE seller_orders SET cancel_reason='unknown' WHERE id=$1",
+          ...(entry.change ? ["UPDATE revision_settlements SET evidence='{}' WHERE seller_order_id=$1"] : []),
+          `INSERT INTO maker_adjustments(adjustment_key,maker_id,seller_order_id,currency,amount_minor,reason,created_at)
+            SELECT 'not-backed',maker_id,id,currency,1,'customer_late_cancel_retained',terminal_at FROM seller_orders WHERE id=$1`,
+        ]) {
+          await c.query('SAVEPOINT mismatch');
+          expect((await c.query(sql, [id])).rowCount).toBeGreaterThan(0);
+          await review();
+          await c.query('ROLLBACK TO SAVEPOINT mismatch');
+        }
+        const [{ id: payableId }] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', id);
+        await recordPayoutSignal(c, scope, { kind: 'unavailable', payableId, reference: randomUUID(), observedAt: clock(), amountMinor: 0 });
+        await review();
+      });
+      expect(await rows('SELECT 1 FROM payout_batches')).toEqual([]);
+    });
   });
 
   describe('must stay true, also after that ticket', () => {

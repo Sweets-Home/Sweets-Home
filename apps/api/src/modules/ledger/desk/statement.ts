@@ -184,7 +184,9 @@ async function readStatement(
        i.batch_id AS "batchId" FROM maker_adjustments a LEFT JOIN payout_items i ON i.adjustment_id=a.id
      WHERE a.maker_id=$1 AND a.currency=$3 AND (a.seller_order_id IS NULL OR EXISTS
        (SELECT 1 FROM seller_orders o WHERE o.id=a.seller_order_id AND o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3))
-     ORDER BY a.created_at, a.id`, scopeArgs(scope))).rows.map(a => a.reason !== tierReason && a.reason !== orderChangeReason ? a :
+     ORDER BY a.created_at, a.id`, scopeArgs(scope))).rows.map(a => ![
+    tierReason, orderChangeReason, 'customer_late_cancel_retained', 'unrecovered_processor_cost',
+  ].includes(a.reason) ? a :
     { ...a, includedInPreview: !a.batchId && included.has(a.adjustmentId) });
   const scheduleReason = reason ?? (requiresReview ? 'finance_review'
     : cycle && total < cycle.minimumMinor ? 'below_minimum' : null);
