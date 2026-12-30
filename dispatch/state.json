@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T21:52:28.908Z",
+  "updatedAt": "2026-12-30T21:56:13.467Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -65,29 +65,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T21:20:51.250Z",
       "task": "P0 verify integrated #344 after #345 on 1dbc76d42de55b0175b0928e7dc6588542417733 with independent Lina and CI. Coordinate CX-4 P06-16 contract tests and independent QA, no founder merge.",
-      "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
-    },
-    {
-      "id": "reem-p06-16-30s-01a2c629",
-      "ownerToken": "reem-p06-16-30s-01a2c629-owner",
-      "ticketId": "P06-16-QA30S",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-16-QA30S",
-      "employeeId": "reem",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/reem16s",
-      "parentReservationId": "atlas-p06-30s-01a2c629",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/reem-p06-16-30s-01a2c629/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T21:52:28.908Z",
-      "task": "P1 independent QA #346 1718191dfa54be3bec316741258a4e530cae75ae vs 1dbc76d42de55b0175b0928e7dc6588542417733. Validate contracts, F9, permission and monetary binding, replay and both transports. Report verdict to Atlas.",
       "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
     }
@@ -36029,6 +36006,33 @@
         "observedAt": "2026-12-30T21:51:07.947Z",
         "branch": "codex/P06-16"
       }
+    },
+    {
+      "id": "reem-p06-16-30s-01a2c629",
+      "ownerToken": "reem-p06-16-30s-01a2c629-owner",
+      "ticketId": "P06-16-QA30S",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16-QA30S",
+      "employeeId": "reem",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/reem16s",
+      "parentReservationId": "atlas-p06-30s-01a2c629",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/reem-p06-16-30s-01a2c629/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T21:52:28.908Z",
+      "task": "P1 independent QA #346 1718191dfa54be3bec316741258a4e530cae75ae vs 1dbc76d42de55b0175b0928e7dc6588542417733. Validate contracts, F9, permission and monetary binding, replay and both transports. Report verdict to Atlas.",
+      "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge.",
+      "releasedAt": "2026-12-30T21:56:13.467Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Runtime reported terminal error before a QA verdict. No acceptance.",
+      "releaseEvidence": "Agent status errored observed directly via list_agents, /root/reem16s thread 01a2c8f0-a417-7ea2-b1ed-777013670d0d. Automated safety flag. Worktree clean. Functional QA remains pending separately."
     }
   ],
   "ticketOwners": {
