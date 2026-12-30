@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T04:33:01.104Z",
+  "updatedAt": "2026-12-30T04:33:36.410Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -82,35 +82,6 @@
       "observedAt": "2026-12-30T04:31:25.098Z",
       "task": "P0 fresh independent financial review #339 focused on delivery recovery across worker crashes and deadline boundaries, verify #338 and P03-12 prerequisites before any integration. No activation.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "atlas-p06-14a-integration-30f-01a2bad0",
-      "ownerToken": "atlas-p06-14a-integration-30f-01a2bad0-owner",
-      "ticketId": "P06-14A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14A",
-      "employeeId": "atlas",
-      "role": "implementer",
-      "status": "reserved",
-      "sessionId": null,
-      "parentReservationId": "atlas-p06-verify30c-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/platform/subscriptions/",
-        "apps/api/test/plan06/workers.test.ts",
-        "apps/api/test/plan06/workers/",
-        "docs/delivery/handoffs/P06-14A.md",
-        "package.json",
-        "package-lock.json",
-        "docs/delivery/handoffs/P06-14CI.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T04:33:01.104Z",
-      "task": "P0 CX-1 Atlas merge verified main 27dec7caf2a2adf6009b902581878e416e25fa0a into #339 692358378923881bd1b7f1da81cfaeb1329ce118 only. Exact three dependency files and four reviewed notice files with no edits. Fresh Hana QA, CI, rule 6 and founder merge required.",
-      "reason": "Integration only of unchanged known blobs. Same confirmed coordinator session counted again.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
   ],
@@ -34650,6 +34621,39 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas clean surrender 30E. All tests stopped, Reem surrendered, no work pending under this admission.",
       "releaseEvidence": "eb6944f3f5540d9a2005acca93ecc2a93a4e20d0 unchanged. #338 c7216f8b04a539a834f6b2d6c724823b01702661 open both runs green GitHub review required. #339 692358378923881bd1b7f1da81cfaeb1329ce118 fresh Reem 6555320969 accepted 7/7 plus 32/32 combined, updated PR evidence. CI still blocked at main audit. After #338 merge re-admit for new main, update #339, refresh QA and CI, rule 6 approval and founder merge. P03-12 retains registry and worker-deps. Registration needed before P06-15. No activation."
+    },
+    {
+      "id": "atlas-p06-14a-integration-30f-01a2bad0",
+      "ownerToken": "atlas-p06-14a-integration-30f-01a2bad0-owner",
+      "ticketId": "P06-14A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14A",
+      "employeeId": "atlas",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify30c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/platform/subscriptions/",
+        "apps/api/test/plan06/workers.test.ts",
+        "apps/api/test/plan06/workers/",
+        "docs/delivery/handoffs/P06-14A.md",
+        "package.json",
+        "package-lock.json",
+        "docs/delivery/handoffs/P06-14CI.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T04:33:01.104Z",
+      "task": "P0 CX-1 Atlas merge verified main 27dec7caf2a2adf6009b902581878e416e25fa0a into #339 692358378923881bd1b7f1da81cfaeb1329ce118 only. Exact three dependency files and four reviewed notice files with no edits. Fresh Hana QA, CI, rule 6 and founder merge required.",
+      "reason": "Integration only of unchanged known blobs. Same confirmed coordinator session counted again.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "releasedAt": "2026-12-30T04:33:36.410Z",
+      "releaseKind": "no-start",
+      "releaseReason": "Atlas preflight rejected prior parent copied from original submission. No launch attempted or source written.",
+      "releaseEvidence": "Reserved record only. No launch or ambiguity. Current sole coordinator will re-admit under correct parent."
     }
   ],
   "ticketOwners": {
@@ -36723,7 +36727,7 @@
       "ownerToken": "atlas-p06-14a-integration-30f-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-14A",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
