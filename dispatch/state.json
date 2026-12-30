@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T11:26:30.486Z",
+  "updatedAt": "2026-12-30T11:26:37.353Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -131,7 +131,7 @@
       "employeeId": "nabil",
       "task": "Security review of P03-12B",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -141,7 +141,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-30T11:26:30.486Z",
+      "observedAt": "2026-12-30T11:26:37.353Z",
       "evidence": "Head d06824ad4f69a77fa1730d9537b7138468a4de52 on main a74e4dee6350bf04e9b9265492abba50849b3f3a"
     }
   ],
