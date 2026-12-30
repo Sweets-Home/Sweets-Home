@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T21:30:57.750Z",
+  "updatedAt": "2026-12-30T21:51:07.947Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -65,32 +65,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T21:20:51.250Z",
       "task": "P0 verify integrated #344 after #345 on 1dbc76d42de55b0175b0928e7dc6588542417733 with independent Lina and CI. Coordinate CX-4 P06-16 contract tests and independent QA, no founder merge.",
-      "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
-    },
-    {
-      "id": "rami-p06-16-30s-01a2c629",
-      "ownerToken": "rami-p06-16-30s-01a2c629-owner",
-      "ticketId": "P06-16",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-16",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami30s",
-      "parentReservationId": "atlas-p06-30s-01a2c629",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/",
-        "packages/contracts/test/",
-        "packages/contracts/CHANGELOG.md",
-        "docs/delivery/handoffs/P06-16.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T21:30:57.750Z",
-      "task": "P1 CX-4 after P06-02 through P06-15. Freeze strict versioned subscription contract, fixtures, client, round trips, lost response and F9 integrity. Red green and full contract suite, typechecks, changelog and handoff. Independent Reem review on exact PR pair before founder merge.",
       "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
     }
@@ -35996,6 +35970,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina clean surrender, independent integrated QA ACCEPT P06-15 on #344 after #345.",
       "releaseEvidence": "Thread 01a2c8d4-9776-7bf0-8da1-a9b4874ac753. 1dbc76d42de55b0175b0928e7dc6588542417733 API tsc, PG16 221+20 passed. Nine P03 known payout faults separately tracked, no #344 regression. No production readiness."
+    },
+    {
+      "id": "rami-p06-16-30s-01a2c629",
+      "ownerToken": "rami-p06-16-30s-01a2c629-owner",
+      "ticketId": "P06-16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami30s",
+      "parentReservationId": "atlas-p06-30s-01a2c629",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "packages/contracts/CHANGELOG.md",
+        "docs/delivery/handoffs/P06-16.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T21:30:57.750Z",
+      "task": "P1 CX-4 after P06-02 through P06-15. Freeze strict versioned subscription contract, fixtures, client, round trips, lost response and F9 integrity. Red green and full contract suite, typechecks, changelog and handoff. Independent Reem review on exact PR pair before founder merge.",
+      "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge.",
+      "releasedAt": "2026-12-30T21:51:07.947Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Rami explicitly surrendered for Atlas publication.",
+      "releaseEvidence": "Thread 01a2c8dc-f1ee-75d3-a3c6-f9605f880544. 31/31 focused, 362/362 full, typecheck and diff checks. Needs independent QA, Rule 6 and founder merge. No activation.",
+      "submission": {
+        "sessionId": "/root/rami30s",
+        "sourceCommit": "1718191dfa54be3bec316741258a4e530cae75ae",
+        "observedAt": "2026-12-30T21:51:07.947Z",
+        "branch": "codex/P06-16"
+      }
     }
   ],
   "ticketOwners": {
@@ -38125,7 +38135,7 @@
       "ownerToken": "rami-p06-16-30s-01a2c629-owner",
       "branch": "codex/P06-16",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
