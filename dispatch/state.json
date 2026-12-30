@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T08:23:35.525Z",
+  "updatedAt": "2026-12-30T08:23:44.909Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -56,6 +56,45 @@
       "task": "P0 CX-1 P06-14 after integrated #340. P03-12 released both paths. Append subscription map to registry, worker-deps read-only. Test actual default off, all workers, restore via PG16. No activation, charges or production change. Lina QA, CI and founder review.",
       "reason": "P0 subscription worker and restore integrity after #340. Founders approve and merge.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
+    },
+    {
+      "id": "maya-p03-12b-my9vbo68",
+      "ownerToken": "maya-p03-12b-my9vbo68",
+      "ticketId": "P03-12B",
+      "branch": "cx3/P03-12B-support-cancel",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "maya",
+      "task": "P03-12 part B: support cancels for the maker, maker outcome recorded, payout tests",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/orders/support-cancel.ts",
+        "apps/api/src/modules/orders/maker-cancel.ts",
+        "apps/api/src/modules/orders/lifecycle.ts",
+        "apps/api/src/modules/orders/view.ts",
+        "apps/api/src/modules/orders/routes.ts",
+        "apps/api/src/modules/orders/reschedule.ts",
+        "apps/api/src/modules/payments/cancellation-effects.ts",
+        "apps/api/src/modules/operations/routes.ts",
+        "apps/api/src/modules/operations/inbox.ts",
+        "apps/api/src/modules/operations/timeline.ts",
+        "apps/api/src/modules/operations/trust/outcomes.ts",
+        "apps/api/src/modules/handoff/handoff.ts",
+        "apps/api/src/routes.ts",
+        "apps/api/test/plan03/support-cancel.test.ts",
+        "apps/api/test/plan03/cancel-payouts.test.ts",
+        "apps/api/test/plan03/cancellation.test.ts",
+        "apps/api/test/plan03/windows.test.ts",
+        "docs/delivery/handoffs/P03-12B.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T08:23:44.909Z",
+      "evidence": "Founder said start on 2026-12-30; stacked on P03-12A PR 342 head 3844fb60; support permission awaits Abdulrahman Ibrahim"
     }
   ],
   "releases": [
@@ -37294,6 +37333,14 @@
       "ownerToken": "zain-p06-14d-30k-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-14D",
+      "status": "active"
+    },
+    "P03-12B": {
+      "epoch": 1,
+      "reservationId": "maya-p03-12b-my9vbo68",
+      "ownerToken": "maya-p03-12b-my9vbo68",
+      "branch": "cx3/P03-12B-support-cancel",
+      "repository": "Sweets-Home/Sweets-Home",
       "status": "active"
     }
   },
