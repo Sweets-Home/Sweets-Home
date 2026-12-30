@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T05:48:04.630Z",
+  "updatedAt": "2026-12-30T05:48:11.532Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -120,7 +120,7 @@
       "employeeId": "lina",
       "task": "Independent QA recheck of P03-12A changes",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -130,7 +130,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-30T05:48:04.630Z",
+      "observedAt": "2026-12-30T05:48:11.532Z",
       "evidence": "Recheck of P03-12A head 5d2d1ac6558dafeb4a00027d82b3debe3a8b7943 on main d49412206d417fc81d0f08c1e84bf34a86870b62"
     }
   ],
