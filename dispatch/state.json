@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T03:36:10.383Z",
+  "updatedAt": "2026-12-30T03:48:08.170Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -81,32 +81,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-30T03:14:52.416Z",
       "task": "P0 validate #337 main with PG16 and CI, independent Reem worker QA, prioritize any fixes and P06-14 shared registration only after P03-12 release. Protect dependent P06-15 and founder review.",
-      "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
-      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
-    },
-    {
-      "id": "zain-p06-14a-30c-01a2bad0",
-      "ownerToken": "zain-p06-14a-30c-01a2bad0-owner",
-      "ticketId": "P06-14A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14A",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/zain30d",
-      "parentReservationId": "atlas-p06-verify30c-01a2bad0",
-      "exclusiveWritePaths": [
-        "apps/api/src/platform/subscriptions/",
-        "apps/api/test/plan06/workers.test.ts",
-        "apps/api/test/plan06/workers/",
-        "docs/delivery/handoffs/P06-14A.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-30T03:35:14.544Z",
-      "task": "P0 CX-1 after merged #337. Restore skipped reminder after current invoice switches back and next amount after delivered cancellation then future re-election. No billing or registry changes. Test-first isolated PG16 including stale suppression, duplicate retry and deadline, API tsc. Independent QA and rule 6 founder review required.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
       "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
@@ -34476,6 +34450,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Reem explicitly surrendered after independent integrated review.",
       "releaseEvidence": "eb6944f3f5540d9a2005acca93ecc2a93a4e20d0 reject P06-14. 46/46 and 3/7. Missing reminders after funding reversion and next amount after re-election. P06-14A fix needed."
+    },
+    {
+      "id": "zain-p06-14a-30c-01a2bad0",
+      "ownerToken": "zain-p06-14a-30c-01a2bad0-owner",
+      "ticketId": "P06-14A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14A",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/zain30d",
+      "parentReservationId": "atlas-p06-verify30c-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/src/platform/subscriptions/",
+        "apps/api/test/plan06/workers.test.ts",
+        "apps/api/test/plan06/workers/",
+        "docs/delivery/handoffs/P06-14A.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T03:35:14.544Z",
+      "task": "P0 CX-1 after merged #337. Restore skipped reminder after current invoice switches back and next amount after delivered cancellation then future re-election. No billing or registry changes. Test-first isolated PG16 including stale suppression, duplicate retry and deadline, API tsc. Independent QA and rule 6 founder review required.",
+      "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds.",
+      "submission": {
+        "sessionId": "/root/zain30d",
+        "sourceCommit": "692358378923881bd1b7f1da81cfaeb1329ce118",
+        "observedAt": "2026-12-30T03:48:08.170Z",
+        "branch": "codex/P06-14A"
+      },
+      "releasedAt": "2026-12-30T03:48:08.170Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Zain confirmed clean surrender. Scoped source verified.",
+      "releaseEvidence": "692358378923881bd1b7f1da81cfaeb1329ce118 vs eb6944f3f5540d9a2005acca93ecc2a93a4e20d0 notice recovery, checks per handoff."
     }
   ],
   "ticketOwners": {
@@ -36549,7 +36559,7 @@
       "ownerToken": "zain-p06-14a-30c-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-14A",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
