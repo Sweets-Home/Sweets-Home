@@ -6,7 +6,6 @@ import { ensureFirstAttempt } from '../../src/modules/handoff/handoff';
 import { ACCOUNTS } from '../../src/modules/ledger/journals';
 import { readBeneficiaryQualification } from '../../src/modules/ledger/tiers/qualification';
 import { creditBalance, moveCredit } from '../../src/modules/operations/credit';
-import { recordOutcome } from '../../src/modules/operations/trust/outcomes';
 import { settleAdmissions } from '../../src/modules/orders/checkout';
 import { lockOrder } from '../../src/modules/orders/repo';
 import { applyRefundSnapshot } from '../../src/modules/payments/refunds';
@@ -175,6 +174,8 @@ describe('P03-12 cancellation', () => {
     call(person, 'POST', `/v1/orders/${orderId}/${verb}`, { expectedVersion: await versionOf(orderId), ...body }, key);
   const cancel = (orderId: string, body: Row = {}, key?: string) => command(orderId, 'cancel', P.buyer1, body, key);
   const makerCancel = (orderId: string, body: Row = {}, key?: string) => command(orderId, 'maker-cancel', P.makerA, { reason: 'Oven broken', disposition: 'waste', ...body }, key);
+  const supportCancel = async (orderId: string) => call(P.support, 'POST', `/v1/ops/orders/${orderId}/cancel-for-maker`, { expectedVersion: await versionOf(orderId), reason: 'The maker phoned: oven broken' });
+  const FOR_MAKER = [['the maker', makerCancel], ['support for the maker', supportCancel]] as [string, (orderId: string) => Promise<Reply>][];
   const depart = (orderId: string, body: Row = {}) => command(orderId, 'start-delivery', P.makerA, body);
   const confirmHandoff = (orderId: string, person: string) => call(person, 'POST', `/v1/orders/${orderId}/handoffs/confirm`, {});
   const code = async (orderId: string) => (await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/handoff-code`), 200)).code;
@@ -249,8 +250,10 @@ describe('P03-12 cancellation', () => {
     await tx.query("SET LOCAL session_replication_role = 'replica'");
     expect((await tx.query(sql, values)).rowCount).toBe(1);
   });
-  const outcome = async (orderId: string, responsibility: 'maker' | 'customer', finding: Row) => (await withTx(db, (tx) => recordOutcome(tx, sb.clock, { schemaVersion: 1, eventId: randomUUID(),
-    sellerOrderId: orderId, version: 1, decidedAt: sb.clock.now().toISOString(), responsibility, evidenceRefs: [randomUUID()], finding } as Parameters<typeof recordOutcome>[2])));
+  /** What the product recorded for the maker's score. */
+  const outcomes = (orderId: string) => rows(`SELECT version, responsibility, outcome, point_units, eligible, evidence_refs FROM fulfillment_decisions WHERE seller_order_id = $1`, orderId);
+  const COUNTS = [{ version: 1, responsibility: 'maker', outcome: 'maker_failure', point_units: 0, eligible: true }];
+  const COUNTS_NOT = [{ version: 1, responsibility: 'customer', outcome: 'customer_canceled', point_units: null, eligible: false }];
 
   beforeAll(async () => {
     ({ sb } = await freshWorld({ clockIso: '2027-01-04T15:00:00.000Z' }));
@@ -342,12 +345,12 @@ describe('P03-12 cancellation', () => {
       expect(audit).toEqual([{ actor_id: by ? P.makerA : P.buyer1 }]);
     });
 
-    it('charges the maker a bank fee that is reported only after a free cancellation, and the platform the fee of an extra payment', async () => {
+    it.each([['a free cancellation', cancel], ['support cancelled for the maker', supportCancel]] as [string, (orderId: string) => Promise<Reply>][])('charges the maker a bank fee that is reported only after %s, and the platform the fee of an extra payment', async (_name, act) => {
       sb.fake.deferFees = true;
       const { orderId } = await dated(DELIVERY).finally(() => { sb.fake.deferFees = false; });
       await answered(orderId, 'reject');
       await changed(orderId, { deltaMinor: 300 });
-      await canceled(cancel(orderId));
+      await canceled(act(orderId));
       expect(await adjustments(orderId)).toMatchObject({ order_change: 238, order_change_reversed: -238 });
       expect(await adjustments(orderId)).not.toHaveProperty('unrecovered_processor_cost');
       const [first, extra] = await rows('SELECT provider_object_id AS ref, id FROM payment_attempts WHERE seller_order_id = $1 ORDER BY attempt_no', orderId);
@@ -401,9 +404,9 @@ describe('P03-12 cancellation', () => {
       await canceled(cancel(orderId));
       expect(await split(orderId)).toMatchObject({ returned: 0, tax: 148, maker: 2480 });
     });
-    it('returns all of it when the maker cancels', async () => {
+    it.each(FOR_MAKER)('returns all of it when the order is cancelled by %s', async (_name, act) => {
       const orderId = await taxed(false);
-      await canceled(makerCancel(orderId));
+      await canceled(act(orderId));
       expect(await split(orderId)).toMatchObject({ returned: 3068, owed: 0, tax: 0, commission: 0, serviceFee: 0 });
       expect(await decisions(orderId)).toMatchObject([{ product_minor: 2000, service_fee_minor: 120, delivery_minor: 800, tax_minor: 148 }]);
     });
@@ -417,6 +420,14 @@ describe('P03-12 cancellation', () => {
       await canceled(cancel(orderId));
       expect(await refundsOf(orderId)).toMatchObject([{ amount_minor: 800, credit_minor: 0, settled: true }]);
       expect(await split(orderId)).toMatchObject({ captured: 2920, returned: 800, owed: 0, maker: 1680 });
+      expect(await balance()).toBe(before);
+    });
+    it.each(FOR_MAKER)('returns each part the way it was paid when the order is cancelled by %s', async (_name, act) => {
+      const before = await balance();
+      const { orderId } = await mixed(500, DELIVERY);
+      await canceled(act(orderId));
+      expect(await refundsOf(orderId)).toMatchObject([{ amount_minor: 2920, credit_minor: 500, settled: true }]);
+      expect(await split(orderId)).toMatchObject({ captured: 2920, returned: 2920, owed: 0, kept: 0 });
       expect(await balance()).toBe(before);
     });
     it('returns each part the way it was paid when the cancellation is free', async () => {
@@ -588,6 +599,20 @@ describe('P03-12 cancellation', () => {
       expect(await view(own.orderId)).toMatchObject({ cancelReason: 'maker_canceled', cancellation: { kind: 'maker' } });
     });
 
+    it('is not shown to staff as the maker\'s cancellation in the timeline', async () => {
+      const timeline = async (orderId: string) => (await expectStatus(call(P.support, 'GET', `/v1/ops/orders/${orderId}/timeline`), 200)).entries as Row[];
+      const refundReasons = async (orderId: string) => (await timeline(orderId)).filter((entry) => entry.source === 'refund').map((entry) => entry.reason);
+      const [free, own, late] = [await dated(), await dated(), await dated(DELIVERY)];
+      await answered(free.orderId, 'reject');
+      await canceled(cancel(free.orderId));
+      await canceled(makerCancel(own.orderId));
+      await canceled(cancel(late.orderId));
+      expect(await refundReasons(free.orderId)).toEqual(['customer_free_right']);
+      expect(JSON.stringify(await timeline(free.orderId))).not.toContain('maker_canceled');
+      expect(await refundReasons(own.orderId)).toEqual(['maker_canceled']);
+      expect(await refundReasons(late.orderId)).toEqual(['customer_delivery_canceled_before_dispatch']);
+    });
+
     it('counts for the customer in the maker\'s score and the tiers, and the maker\'s own cancellation for the maker', async () => {
       const [free, own] = [await dated(DELIVERY), await dated(DELIVERY)];
       for (const { orderId } of [free, own]) {
@@ -607,11 +632,13 @@ describe('P03-12 cancellation', () => {
         expect(await attempts(orderId)).toMatchObject([{ result: 'failed', reason: 'order_canceled', resolved_at: terminal_at }]);
       }
       expect((await attempts(moved.orderId))[0].agreed_starts_at.toISOString()).toBe(place.startsAt);
-      expect(await outcome(free.orderId, 'customer', { kind: 'customer_canceled' })).toMatchObject({ outcome: 'customer_canceled', pointUnits: null, eligible: false });
+      expect(await outcomes(free.orderId)).toMatchObject(COUNTS_NOT);
       const [refusal] = await rows('SELECT id FROM window_responses WHERE seller_order_id = $1', own.orderId);
-      expect(await outcome(own.orderId, 'maker', { kind: 'failure', missedAgreementRef: refusal.id })).toMatchObject({ outcome: 'maker_failure', pointUnits: 0 });
+      const [recorded] = await outcomes(own.orderId);
+      expect([recorded]).toMatchObject(COUNTS);
+      expect(recorded.evidence_refs).toEqual(expect.arrayContaining([`evidence:${(await decisions(own.orderId))[0].id}`, `missed:${refusal.id}`]));
       // An attempt left open, or closed with the old window, would make this `pending_review` for ever.
-      expect(await outcome(moved.orderId, 'maker', { kind: 'failure' })).toMatchObject({ outcome: 'maker_failure', pointUnits: 0 });
+      expect(await outcomes(moved.orderId)).toMatchObject(COUNTS);
       // A tier counts neither of them, for the same reason.
       for (const { orderId } of [free, own]) {
         // The commission record of Plan 05, which this world does not write.
@@ -621,6 +648,47 @@ describe('P03-12 cancellation', () => {
           FROM seller_orders WHERE id = $1 RETURNING id) INSERT INTO commission_snapshot_lines SELECT s.id, i.id, i.net_minor, i.commission_minor FROM s, item_snapshots i WHERE i.seller_order_id = $1`, orderId);
         expect(await withTx(db, async (tx) => readBeneficiaryQualification(tx, orderId, sb.clock.now()))).toMatchObject({ counts: false, reason: 'canceled' });
       }
+    });
+
+    it.each<[string, (orderId: string) => Promise<unknown>]>([
+      ['nothing before it', async () => undefined],
+      ['the maker\'s own confirmation', async (id) => { await expectStatus(depart(id), 200); await expectStatus(confirmHandoff(id, P.makerA), 200); }],
+      ['a departure', (id) => expectStatus(depart(id), 200)],
+      ['the customer\'s review request', async (id) => { await expectStatus(depart(id), 200); await expectStatus(call(P.buyer1, 'POST', `/v1/orders/${id}/handoffs/review-request`, { reason: 'Nobody is here' }), 200); }],
+      ['a refused time', (id) => answered(id, 'reject')],
+      ['an accepted time', (id) => answered(id, 'accept')],
+    ])('counts a maker\'s cancellation after %s once', async (_name, before) => {
+      const { orderId } = await dated(DELIVERY);
+      await before(orderId);
+      const [body, key] = [{ expectedVersion: await versionOf(orderId) }, randomUUID()];
+      for (let i = 0; i < 2; i++) await canceled(makerCancel(orderId, body, key));
+      expect(await outcomes(orderId)).toMatchObject(COUNTS);
+    });
+
+    it('names no refusal once a later time was accepted', async () => {
+      const { orderId } = await dated(DELIVERY);
+      await answered(orderId, 'reject');
+      await answered(orderId, 'accept');
+      await canceled(makerCancel(orderId));
+      const [recorded] = await outcomes(orderId);
+      expect([recorded]).toMatchObject(COUNTS);
+      expect(recorded.evidence_refs.filter((ref: string) => ref.startsWith('missed:'))).toEqual([]);
+    });
+
+    it('counts no cancellation of the customer, and records nothing for a ready order', async () => {
+      const late = await dated(DELIVERY);
+      await expectStatus(depart(late.orderId), 200);
+      const pickup = await dated();
+      for (const { orderId } of [late, pickup]) {
+        await canceled(cancel(orderId));
+        expect(await outcomes(orderId)).toMatchObject(COUNTS_NOT);
+      }
+      const byCustomer = await readyDelivery();
+      sb.clock.advance(31 * MIN);
+      const byMaker = await readyPickup();
+      await canceled(cancel(byCustomer));
+      await canceled(makerCancel(byMaker));
+      for (const orderId of [byCustomer, byMaker]) expect(await outcomes(orderId)).toEqual([]);
     });
 
     it('stays until delivery under the other rule, and ends for good at an acceptance under this one', async () => {
