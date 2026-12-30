@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T11:29:35.782Z",
+  "updatedAt": "2026-12-30T11:35:10.843Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -27,35 +27,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-30T10:05:37.582Z",
       "task": "P0 verify #341 #343 integrated worker safety with fresh independent QA and CI, then dispatch P1 P06-15 in paths independent of Plan 03. Founder signoff and merge.",
-      "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
-    },
-    {
-      "id": "nadia-p06-15-30r-01a2c629",
-      "ownerToken": "nadia-p06-15-30r-01a2c629-owner",
-      "ticketId": "P06-15",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-15",
-      "employeeId": "nadia",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/nadia30r",
-      "parentReservationId": "atlas-p06-30n-01a2c629",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/statement.ts",
-        "apps/api/src/modules/ledger/subscription-statement/",
-        "apps/api/src/modules/operations/subscriptions/",
-        "apps/api/src/modules/reconciliation/subscriptions/",
-        "apps/api/test/plan06/reconciliation.test.ts",
-        "apps/api/test/plan06/reconciliation/",
-        "docs/delivery/handoffs/P06-15.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T11:25:47.035Z",
-      "task": "P0 Finance integrity corrections for Reem #344 findings on 78e7642af0a6186e14818cb72d9b32023d466eb9. QA14/15: present manual renewal shortfall and identify result scope mismatches on invoice and Finance queue. Preserve scopes, PG16 red green, typecheck, independent fresh Reem review and founder merge.",
       "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
     },
@@ -35775,6 +35746,45 @@
       "releasedAt": "2026-12-30T11:29:35.782Z",
       "releaseReason": "Security review of P03-12B finished; nothing running",
       "releaseEvidence": "PR not opened yet (P03-12B) head d06824ad4f69a77fa1730d9537b7138468a4de52: ACCEPT WITH NOTES on base a74e4dee; read-only review; one medium for the sign-off, five low"
+    },
+    {
+      "id": "nadia-p06-15-30r-01a2c629",
+      "ownerToken": "nadia-p06-15-30r-01a2c629-owner",
+      "ticketId": "P06-15",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-15",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/nadia30r",
+      "parentReservationId": "atlas-p06-30n-01a2c629",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/statement.ts",
+        "apps/api/src/modules/ledger/subscription-statement/",
+        "apps/api/src/modules/operations/subscriptions/",
+        "apps/api/src/modules/reconciliation/subscriptions/",
+        "apps/api/test/plan06/reconciliation.test.ts",
+        "apps/api/test/plan06/reconciliation/",
+        "docs/delivery/handoffs/P06-15.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T11:25:47.035Z",
+      "task": "P0 Finance integrity corrections for Reem #344 findings on 78e7642af0a6186e14818cb72d9b32023d466eb9. QA14/15: present manual renewal shortfall and identify result scope mismatches on invoice and Finance queue. Preserve scopes, PG16 red green, typecheck, independent fresh Reem review and founder merge.",
+      "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge.",
+      "releasedAt": "2026-12-30T11:35:10.843Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Nadia cleanly surrendered for Atlas publication.",
+      "releaseEvidence": "06cfb85e0912a8127cf6caa50cd4050782743a37 vs a74e4dee6350bf04e9b9265492abba50849b3f3a Thread 01a2c6b2-dde7-7492-b73d-9ef211c6ec2f, PG16 and API tsc per handoff. Shared capacity hit 5 during Plan 03 admissions. No new Plan 06 launch while above limit. Reem independent review and founder approval required.",
+      "submission": {
+        "sessionId": "/root/nadia30r",
+        "sourceCommit": "06cfb85e0912a8127cf6caa50cd4050782743a37",
+        "observedAt": "2026-12-30T11:35:10.843Z",
+        "branch": "codex/P06-15"
+      }
     }
   ],
   "ticketOwners": {
@@ -37888,7 +37898,7 @@
       "reservationId": "nadia-p06-15-30r-01a2c629",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-15",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
