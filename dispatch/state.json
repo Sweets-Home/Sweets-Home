@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T10:15:47.775Z",
+  "updatedAt": "2026-12-30T10:16:15.446Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,9 +92,9 @@
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T10:15:47.775Z",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T10:16:15.446Z",
       "task": "P1 CX-3 after integrated 10-14. Implement P06-15 maker statement, reconciliation and scoped Finance investigation, minimized Support timeline per D6 E2/E3/E9/E10. Preserve holds, no money actions or permission grants, no migration or shared routes. TDD isolated PG16 reconciliation, regressions and API typecheck. Reem independent QA, CI, named approval and founder merge.",
       "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
