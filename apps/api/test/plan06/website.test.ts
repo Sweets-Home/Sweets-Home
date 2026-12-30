@@ -3,6 +3,8 @@ import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provide
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { withTx, type Pool } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
+import { enqueueJob, LeaseLost, runDueJobs, type JobLease } from '../../src/platform/jobs';
+import { subscriptionHandlers } from '../../src/platform/subscriptions';
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
 import { subscriptionOfferCommand } from '../../src/modules/markets/subscription-offers';
@@ -171,6 +173,72 @@ describe('P06-10 · one invoice across website and earnings',()=>{
     await expect(pay({invoiceId,consentId},g.provider)).rejects.toThrow();
     await expect(paySubscriptionWebsite(db,founderB,clock,policy,randomUUID(),{invoiceId,consentId},g.provider)).rejects.toThrow();
     expect(g.calls()).toBe(0);
+  });
+
+  it('checks the reconciliation lease after reading the claim and before lookup',async()=>{
+    const body=await authorize();
+    const g=gateway();
+    g.provider.charge=async()=>undefined;
+    const {attemptId}=await pay(body,g.provider);
+    const steps:string[]=[];
+    const lease:JobLease={
+      withLease:async fn=>{
+        const value=await withTx(db,fn);
+        steps.push('read');
+        return value;
+      },
+      assertLease:async()=>{steps.push('check');throw new LeaseLost();},
+    };
+    g.provider.lookup=async()=>{steps.push('lookup');};
+    await expect(reconcileSubscriptionWebsite(db,attemptId,clock,g.provider,lease)).rejects.toBeInstanceOf(LeaseLost);
+    expect(steps).toEqual(['read','check']);
+  });
+
+  it('lets only the replacement worker settle when a reconciliation lease is lost during lookup',async()=>{
+    const body=await authorize();
+    const gateway=new FakeSubscriptionGateway(clock);
+    const charge=gateway.charge.bind(gateway);
+    let charges=0;
+    gateway.charge=async request=>{charges++;await charge(request);throw Error('lost reply');};
+    const pending=await pay(body,gateway);
+    expect(pending.status).toBe('pending');
+    const kind='subscription.reconcile';
+    const operationKey=kind+':'+pending.attemptId;
+    const now=clock.now();
+    await enqueueJob(db,{kind,operationKey,payload:{id:pending.attemptId},now,dueAt:now});
+    const worker={...sb.deps,clock,subscriptionWorker:{version:'sandbox-v1' as const,gateway,policy}};
+    const poll=()=>runDueJobs(worker,subscriptionHandlers);
+    const job=()=>query('SELECT status,attempts FROM jobs WHERE operation_key=$1',[operationKey]);
+
+    // Let the replacement claim the same job but hold its reply until the former owner returns.
+    let entered!:()=>void, resume!:()=>void;
+    const started=new Promise<void>(resolve=>{entered=resolve;});
+    const paused=new Promise<void>(resolve=>{resume=resolve;});
+    const read=gateway.lookup.bind(gateway);
+    let replacement:Promise<number>|undefined;
+    gateway.lookup=async request=>{
+      if (!replacement) {
+        clock.advance(60_001);
+        replacement=poll();
+        await Promise.race([started,replacement]);
+      } else {
+        entered();
+        await paused;
+      }
+      return read(request);
+    };
+    try {
+      await poll();
+      expect(await job()).toEqual([{status:'leased',attempts:2}]);
+      expect(await query('SELECT id FROM subscription_results WHERE invoice_id=$1',[body.invoiceId])).toEqual([]);
+    } finally {
+      resume();
+      await replacement;
+    }
+    expect(await job()).toEqual([{status:'done',attempts:2}]);
+    expect(await lookup(pending.attemptId,gateway)).toEqual({...pending,status:'settled'});
+    expect(await chargeRecords(body.invoiceId)).toHaveLength(1);
+    expect(charges).toBe(1);
   });
 
   it('keeps a pre-acceptance timeout pending until authoritative failure and never retries old consent',async()=>{

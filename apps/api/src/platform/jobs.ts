@@ -2,6 +2,7 @@ import { isSandboxEnvironment } from '../config';
 import { withTx, type Pool, type Queryable, type Tx } from '../db/pool';
 import { fakeSandboxEnabled } from '../sandbox/offset-clock';
 import type { Deps } from './deps';
+import { allowedSubscriptionKinds, subscriptionHandlers } from './subscriptions';
 
 export interface Job {
   id: string;
@@ -88,6 +89,12 @@ export async function claimJobs(pool: Pool, input: {
   now: Date; limit?: number; leaseMs?: number; excludeKinds?: readonly string[]; includeKinds?: readonly string[];
   allowCaseRefunds?: boolean;
 }): Promise<Job[]> {
+  return claimEligible(pool, input, []);
+}
+
+// Only runBatch can supply a verified registry and worker capability. This also
+// holds future subscription kinds and expired leases on older registries.
+async function claimEligible(pool: Pool, input: Parameters<typeof claimJobs>[1], subscriptions: readonly string[]): Promise<Job[]> {
   const leaseUntil = new Date(input.now.getTime() + (input.leaseMs ?? 60_000));
   const r = await pool.query<Job>(
     `UPDATE jobs SET status = 'leased', lease_expires_at = $2, lease_token = gen_random_uuid(), attempts = attempts + 1, updated_at = $1
@@ -96,6 +103,7 @@ export async function claimJobs(pool: Pool, input: {
        WHERE ((status = 'ready' AND due_at <= $1) OR (status = 'leased' AND lease_expires_at <= $1))
          AND NOT (kind = ANY($4::text[]))
          AND ($5::text[] IS NULL OR kind = ANY($5::text[]))
+         AND (kind NOT LIKE 'subscription.%' OR kind = ANY($7::text[]))
          AND ($6::boolean OR kind <> 'refund.send' OR NOT EXISTS (
            SELECT 1 FROM refunds r JOIN refund_reservations rr ON rr.id = r.reservation_id
            WHERE r.operation_key IN (jobs.operation_key, 'refund.send:' || (jobs.payload->>'refundId'))
@@ -106,7 +114,7 @@ export async function claimJobs(pool: Pool, input: {
        FOR UPDATE SKIP LOCKED)
      RETURNING ${JOB_COLUMNS}`,
     [input.now, leaseUntil, input.limit ?? 10, input.excludeKinds ?? [], input.includeKinds ?? null,
-      input.allowCaseRefunds ?? false],
+      input.allowCaseRefunds ?? false, subscriptions],
   );
   return r.rows.sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
 }
@@ -161,18 +169,20 @@ async function runBatch(deps: Deps, handlers: Record<string, JobHandler>,
   const excluded = opts.fenced ? EXTERNAL_EFFECT_JOB_KINDS : fakeSandbox ? [] : ['payout.send'];
   // A provider-only fence still permits local projections on a compatible worker.
   const projections = await excludedProjections(deps, handlers);
-  const jobs = await claimJobs(deps.pool, {
+  const subscriptions = opts.fenced ? [] : await allowedSubscriptionKinds(deps, handlers);
+  const jobs = await claimEligible(deps.pool, {
     now: deps.clock.now(),
     limit: opts.limit ?? 20,
     excludeKinds: [...excluded, ...projections],
     includeKinds: deps.config.RESTORE_FENCE === '1' ? RESTORE_LOCAL_JOB_KINDS : undefined,
     allowCaseRefunds: fakeSandbox && (deps.canClaimCaseRefunds?.() ?? driver),
-  });
+  }, subscriptions);
   for (const job of jobs) {
     // A11: a batch can outlive a lease. Confirm this worker still owns the job before doing anything with it.
     if (!(await renewLease(deps.pool, job, { now: deps.clock.now(), leaseMs: 60_000 }))) continue;
     try {
-      const handler = handlers[job.kind];
+      // Never invoke a registry replacement installed during a lease wait.
+      const handler = job.kind.startsWith('subscription.') ? subscriptionHandlers[job.kind] : handlers[job.kind];
       if (!handler) throw new Error(`no handler registered for job kind ${job.kind}`);
       await handler(job, deps, leaseFor(deps, job));
       // false: the lease expired and another worker owns this job now. Its outcome stays with that worker (A11).
