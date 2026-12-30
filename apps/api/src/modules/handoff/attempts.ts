@@ -20,8 +20,9 @@ import { canHandoff, ensureFirstAttempt, requestHandoffReview, type AuthorizedHa
 //
 // An attempt is open while `result` is null. The steps in between are read from its columns and events. The review request of an order stays
 // open until the order ends, whatever was decided: support sees every such order, no time is moved while food is held, and a customer cannot
-// use a free cancellation after a no-show. A delivery gets its result at once. A pickup has no second try, so its result stays in the
-// `reviewed` event and the customer can still come, until the food has expired.
+// use a free cancellation after a no-show. What support decided stays in the `reviewed` events, and `result` is written when the order ends: it can
+// be written only once, and support may have to decide again after the customer disagreed. After the decision a delivery is over all the same.
+// A pickup is not: the customer can still come, until the food has expired.
 
 const MINUTE = 60_000;
 export const DELIVERY_WAIT_MS = 10 * MINUTE;
@@ -37,8 +38,10 @@ export const DEFAULT_CLOSING = '20:00';
 export const HOLD_NOTICE_MS = 60 * MINUTE;
 /** How often one attempt can be shortened, each time by at least a whole minute. */
 export const HOLD_LIMIT = 3;
-/** Reports by one side on one attempt. */
+/** Reports by one person on one attempt. */
 export const REPORT_LIMIT = 10;
+/** The customer can object to the first decision. The second one stands. */
+const DECISION_LIMIT = 2;
 const WAITING = { en: 'Waiting for confirmation', ar: 'بانتظار التأكيد' } as const;
 
 export type Result = 'no_show' | 'refused' | 'failed';
@@ -67,7 +70,8 @@ export function verdictOf({ result, fault }: Pick<Decided, 'result' | 'fault'>):
 
 // ---- what is known about an attempt ----------------------------------------------------------------------------------------
 
-export interface Decided { result: Result; fault: Fault; reviewerId: string }
+/** The last decision. `reports` are the numbers that its reviewer had seen. */
+export interface Decided { result: Result; fault: Fault; reviewerId: string; decision: number; reports: Reports }
 export interface Attempt {
   id: string; orderId: string; sequence: number; method: string | null; dispatchedAt: Date | null;
   agreedStartsAt: Date | null; agreedEndsAt: Date | null;
@@ -98,8 +102,8 @@ export async function attemptsOf(db: Queryable, orderIds: readonly string[]): Pr
   return (await db.query<Attempt>(
     `SELECT a.id, a.seller_order_id AS "orderId", a.sequence, o.method, o.dispatched_at AS "dispatchedAt", a.agreed_starts_at AS "agreedStartsAt", a.agreed_ends_at AS "agreedEndsAt",
        w.at AS "acceptedAt", a.arrived_at AS "arrivedAt", ${firstTap('notified_at', "'ready', 'arrival'")} AS "notifiedAt", ${firstTap('contacted_at', "'contact'")} AS "contactedAt", a.eligible_at AS "eligibleAt", a.result, a.disposition, a.site_note AS "siteNote",
-       (SELECT jsonb_build_object('result', e.details->>'result', 'fault', e.details->>'fault', 'reviewerId', e.actor_id) FROM attempt_events e
-         WHERE e.attempt_id = a.id AND e.kind = 'reviewed' LIMIT 1) AS decided,
+       (SELECT jsonb_build_object('result', e.details->'result', 'fault', e.details->'fault', 'reviewerId', e.actor_id, 'decision', e.details->'decision', 'reports', e.details->'reports') FROM attempt_events e
+         WHERE e.attempt_id = a.id AND e.kind = 'reviewed' ORDER BY (e.details->>'decision')::int DESC LIMIT 1) AS decided,
        (SELECT min((e.details->>'holdUntil')::timestamptz) FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind IN ('reviewed', 'hold')) AS "holdUntil",
        (SELECT count(*)::int FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind = 'hold') AS holds,
        ARRAY(SELECT c.party FROM handoff_confirmations c WHERE c.seller_order_id = a.seller_order_id ORDER BY 1) AS "confirmedBy",
@@ -114,6 +118,16 @@ export async function attemptsOf(db: Queryable, orderIds: readonly string[]): Pr
 export const locatedAttempts = async (db: Queryable, attempts: readonly Attempt[]): Promise<ReadonlySet<string>> => new Set((await db.query<{ id: string }>(
   'SELECT DISTINCT attempt_id AS id FROM handoff_proofs WHERE attempt_id = ANY($1::uuid[]) AND latitude IS NOT NULL', [attempts.map(({ id }) => id)])).rows.map(({ id }) => id));
 export const latestAttempt = async (db: Queryable, orderId: string): Promise<Attempt | undefined> => (await attemptsOf(db, [orderId])).at(-1);
+
+/**
+ * The customer reported something that the first decision had not seen. The order then does not end by itself, and support decides again. Numbers
+ * are compared and not times, so a report in the same moment as the decision is not lost.
+ */
+const contested = ({ decided, reports }: Attempt) => !!decided && decided.decision < DECISION_LIMIT && reports.customer > decided.reports.customer;
+/** Whether the order ends without support when the food expires. */
+export const endsByItself = (attempt: Attempt): boolean => !!attempt.decided && verdictOf(attempt.decided).endsWhenFoodExpires && !contested(attempt);
+/** Nothing of this attempt is handed over any more. The maker has taken a delivery back; a pickup waits at the maker's place. */
+export const isOver = (attempt: Attempt): boolean => !!attempt.result || (attempt.method === 'delivery' && !!attempt.decided);
 
 /**
  * The clock decides, not the job that follows it. If a side said during the hold that the food was handed over, it may really be gone: then it
@@ -170,8 +184,9 @@ async function holdEnds(db: Queryable, order: OrderRow, attempt: Attempt, now: D
 
 const queueWait = (tx: Tx, attempt: Attempt, dueAt: Date, now: Date) => enqueueJob(tx, {
   kind: 'handoff.wait', operationKey: `handoff.wait:${attempt.id}:${dueAt.toISOString()}`, payload: { orderId: attempt.orderId, attemptId: attempt.id }, dueAt, now });
-export const queueExpiry = (tx: Tx, attempt: Pick<Attempt, 'id' | 'orderId'>, dueAt: Date, now: Date) => enqueueJob(tx, {
-  kind: 'handoff.food_expiry', operationKey: `handoff.food_expiry:${attempt.id}:${dueAt.toISOString()}`, payload: { orderId: attempt.orderId, attemptId: attempt.id }, dueAt, now });
+/** A second decision may come after the first timer has run, so it gets one of its own. */
+export const queueExpiry = (tx: Tx, attempt: Pick<Attempt, 'id' | 'orderId'>, dueAt: Date, now: Date, decision = 1) => enqueueJob(tx, {
+  kind: 'handoff.food_expiry', operationKey: `handoff.food_expiry:${attempt.id}:${dueAt.toISOString()}${decision > 1 ? `:${decision}` : ''}`, payload: { orderId: attempt.orderId, attemptId: attempt.id }, dueAt, now });
 
 /**
  * The latest attempt as it stands under the order lock, created if the order has none. While it is open it follows the time both sides agreed to
@@ -217,7 +232,10 @@ export async function recordAttemptEvent(ctx: AuthorizedHandoff, id: string, eve
   const attempt = await namedAttempt(ctx, id);
   if (event.kind === 'hold') return shortenHold(ctx, attempt, new Date(event.until));
   if (attempt.result) throw err.conflict('attempt_closed', { result: attempt.result });
-  if (attempt.decided) throw err.conflict('already_reviewed', { result: attempt.decided.result });
+  if (attempt.decided) { // the customer may still object while the food is held
+    if (!report || party !== 'customer') throw err.conflict('already_reviewed', { result: attempt.decided.result });
+    if (foodExpired(attempt, now)) throw err.conflict('food_expired');
+  }
 
   if (event.kind === 'refusal' || event.kind === 'problem') {
     const { rows: [{ sent }] } = await tx.query<{ sent: number }>(
@@ -264,12 +282,12 @@ async function requireProof(tx: Tx, attempt: Attempt, proofId: string): Promise<
 
 /** The earliest end that the maker may name. A pickup is never given up before its own review time. */
 const earliestHold = (attempt: Attempt, now: Date) => later(addMs(now, HOLD_NOTICE_MS), attempt.method === 'delivery' ? null : attempt.eligibleAt);
-const canShorten = (attempt: Attempt, now: Date) => attempt.decided?.fault === 'customer' && !!attempt.holdUntil && attempt.holds < HOLD_LIMIT && earliestHold(attempt, now) <= addMs(attempt.holdUntil, -MINUTE);
+const canShorten = (attempt: Attempt, now: Date) => endsByItself(attempt) && !!attempt.holdUntil && attempt.holds < HOLD_LIMIT && earliestHold(attempt, now) <= addMs(attempt.holdUntil, -MINUTE);
 
 /** The maker cannot keep the food until closing. Only for food that the customer left: after any other decision the customer may still want it. */
 async function shortenHold({ tx, order, personId, now }: AuthorizedHandoff, attempt: Attempt, until: Date) {
-  const { decided, holdUntil } = attempt;
-  if (decided?.fault !== 'customer' || !holdUntil || foodExpired(attempt, now)) throw err.conflict('event_not_available');
+  const { holdUntil } = attempt;
+  if (!endsByItself(attempt) || !holdUntil || foodExpired(attempt, now)) throw err.conflict('event_not_available');
   if (attempt.holds >= HOLD_LIMIT) throw err.conflict('hold_limit', { limit: HOLD_LIMIT });
   if (until > addMs(holdUntil, -MINUTE)) throw err.invalid('hold_too_late', { holdUntil: holdUntil.toISOString() });
   const earliest = earliestHold(attempt, now);
@@ -286,6 +304,8 @@ async function shortenHold({ tx, order, personId, now }: AuthorizedHandoff, atte
 export interface Confirmed { channel: 'phone' | 'chat' | 'email'; at: string }
 export interface ReviewInput {
   result: Result; fault: Fault; note: string;
+  /** How many reports of each side the reviewer had seen. */
+  reports: Reports;
   site?: { basis: 'photo'; proofId: string } | { basis: 'customer_confirmed'; confirmed?: Confirmed } | { basis: 'pickup_place' };
 }
 const NOT_SHOWN: Record<Result, string> = { no_show: 'no_show_not_proven', refused: 'refusal_not_proven', failed: 'confirmation_missing' };
@@ -295,7 +315,7 @@ const refusalFacts = (attempt: Attempt, now: Date): Missing[] => [...(attempt.no
   ...(attempt.agreedStartsAt && now < attempt.agreedStartsAt ? ['agreed_start' as const] : [])];
 
 /**
- * One support person records what happened. The place is their judgement: the server only checks that what they name is there. It never decides
+ * One support person records what happened, and once more if the customer objects. The place is their judgement: the server only checks that what they name is there. It never decides
  * from a location.
  */
 export async function reviewAttempt(ctx: AuthorizedHandoff, id: string, input: ReviewInput) {
@@ -303,8 +323,10 @@ export async function reviewAttempt(ctx: AuthorizedHandoff, id: string, input: R
   const { result, fault, site } = input;
   const attempt = await namedAttempt(ctx, id);
   if (attempt.result) throw err.conflict('attempt_closed', { result: attempt.result });
-  if (attempt.decided) throw err.conflict('already_reviewed', { result: attempt.decided.result });
+  if (attempt.decided && !contested(attempt)) throw err.conflict('already_reviewed', { result: attempt.decided.result });
   if (!(await tx.query('SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1 AND resolved_at IS NULL', [order.id])).rowCount) throw err.conflict('review_not_open');
+  const { reports } = attempt;
+  if (reports.customer !== input.reports.customer || reports.maker !== input.reports.maker) throw err.conflict('reports_changed', { reports });
   if (!FAULTS[result].includes(fault)) throw err.invalid('invalid_result', { faults: FAULTS[result] });
   const delivery = order.method === 'delivery';
   if (site && site.basis !== 'customer_confirmed' && (site.basis === 'photo') !== delivery) throw err.invalid('invalid_site');
@@ -324,18 +346,20 @@ export async function reviewAttempt(ctx: AuthorizedHandoff, id: string, input: R
   }
   if (missing.length) throw err.conflict(NOT_SHOWN[result], { missing });
 
-  const holdUntil = await holdEnds(tx, order, attempt, now);
-  await addEvent(tx, attempt, order, { kind: 'reviewed', actorId: personId, evidenceId: site?.basis === 'photo' ? site.proofId : undefined,
-    details: { result, fault, basis: site?.basis ?? null, ...(confirmed ? { confirmed } : {}), holdUntil: holdUntil.toISOString() }, now });
-  await tx.query('UPDATE handoff_attempts SET site_verified = $2, site_note = $3, updated_at = $4 WHERE id = $1', [attempt.id, placeShown ? true : null, input.note, now]);
-  if (delivery) await closeAttempt(tx, attempt.id, { result, fault }, now);
-  await queueExpiry(tx, attempt, holdUntil, now); // at once when it is after closing
+  const decision = (attempt.decided?.decision ?? 0) + 1;
+  const holdUntil = attempt.holdUntil ?? await holdEnds(tx, order, attempt, now); // a second decision does not move it
+  // The column keeps the first note, where it can be blanked. An attempt takes a photo as evidence once, so a second decision only names it.
+  await addEvent(tx, attempt, order, { kind: 'reviewed', actorId: personId, evidenceId: site?.basis === 'photo' && decision === 1 ? site.proofId : undefined,
+    details: { decision, result, fault, basis: site?.basis ?? null, ...(site?.basis === 'photo' ? { proofId: site.proofId } : {}), ...(confirmed ? { confirmed } : {}), reports,
+      ...(decision > 1 ? { note: input.note } : {}), holdUntil: holdUntil.toISOString() }, now });
+  await tx.query('UPDATE handoff_attempts SET site_verified = $2, site_note = CASE WHEN $5 THEN $3 ELSE site_note END, updated_at = $4 WHERE id = $1', [attempt.id, placeShown ? true : null, input.note, now, decision === 1]);
+  await queueExpiry(tx, attempt, holdUntil, now, decision); // at once when it is after closing
   await recordAudit(tx, { actorId: personId, action: 'handoff.attempt_reviewed', subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId,
-    after: { attempt: attempt.sequence, result, fault, basis: site?.basis ?? null }, at: now });
+    after: { attempt: attempt.sequence, decision, result, fault, basis: site?.basis ?? null, reports }, at: now });
   for (const recipientId of [order.customerId, await makerPersonId(tx, order.makerId)]) {
-    await notify(tx, { recipientId, eventKey: `handoff.not_delivered:${attempt.id}`, kind: 'handoff.not_delivered', payload: { orderId: order.id, holdUntil }, now });
+    await notify(tx, { recipientId, eventKey: `handoff.not_delivered:${attempt.id}:${decision}`, kind: 'handoff.not_delivered', payload: { orderId: order.id, holdUntil }, now });
   }
-  return { result, fault, holdUntil, orderStatus: order.status };
+  return { result, fault, decision, reports, holdUntil, orderStatus: order.status };
 }
 
 /** The result of an open attempt: what support decided, or that the order was cancelled before anyone did. */
@@ -345,17 +369,20 @@ export const closeAttempt = (tx: Tx, attemptId: string, decided: Pick<Decided, '
 
 // ---- who sees what ---------------------------------------------------------------------------------------------------------
 
-/** For support's list. An order whose food is only waiting for closing time needs nothing from them. No free text, name or address. */
-export function attemptForSupport(attempt: Attempt, located: ReadonlySet<string>) {
-  const { id, sequence, eligibleAt, decided, holdUntil } = attempt;
-  const settled = decided && verdictOf(decided).endsWhenFoodExpires && !attempt.confirmedBy.length && attempt.disposition !== 'expired';
-  return { id, sequence, state: settled ? 'held' : 'needs_decision', eligibleAt, result: attempt.result ?? decided?.result ?? null, fault: decided?.fault ?? null, holdUntil, missing: missingFacts(attempt, located) };
+/**
+ * For support's list. An order whose food is only waiting for closing time needs nothing from them, unless a side disagrees or the time has
+ * passed and the order is still there. No free text, name or address.
+ */
+export function attemptForSupport(attempt: Attempt, located: ReadonlySet<string>, now: Date) {
+  const { id, sequence, eligibleAt, decided, holdUntil, reports } = attempt;
+  const settled = endsByItself(attempt) && !attempt.confirmedBy.length && !foodExpired(attempt, now);
+  return { id, sequence, state: settled ? 'held' : 'needs_decision', eligibleAt, result: attempt.result ?? decided?.result ?? null, fault: decided?.fault ?? null, holdUntil, reports, missing: missingFacts(attempt, located) };
 }
 
 /** Whether there is still something to hand over. An order without an attempt has not begun one. */
 export async function canStillHandOver(db: Queryable, order: OrderRow, now: Date): Promise<boolean> {
   const attempt = await latestAttempt(db, order.id);
-  return !attempt || (!attempt.result && !foodExpired(attempt, now));
+  return !attempt || (!isOver(attempt) && !foodExpired(attempt, now));
 }
 
 /** The attempts of an order for its two sides and for staff. Fault and what is missing are not for the customer, and notes are for nobody here. */
@@ -396,7 +423,8 @@ export async function attemptsView(ctx: TxContext, orderId: string) {
 }
 
 function nextActions(order: OrderRow, attempt: Attempt | undefined, maker: boolean, photoSent: boolean, now: Date): string[] {
-  if (attempt?.decided || attempt?.result) return maker && canShorten(attempt, now) ? ['shorten_hold'] : [];
+  if (attempt?.result || (attempt?.decided && foodExpired(attempt, now))) return [];
+  if (attempt?.decided) return !maker ? ['report_refusal', 'report_problem'] : canShorten(attempt, now) ? ['shorten_hold'] : [];
   const actions: string[] = [];
   if (maker && !attempt?.notifiedAt) actions.push(order.method === 'delivery' ? 'report_arrival' : 'report_ready');
   if (maker && attempt?.notifiedAt && !attempt.contactedAt && now < attempt.eligibleAt!) actions.push('contact');
@@ -406,10 +434,10 @@ function nextActions(order: OrderRow, attempt: Attempt | undefined, maker: boole
 
 /** Every decision with its reviewer and on what it rests, for the logged evidence view of support. */
 export async function decisionsOf(db: Queryable, orderId: string) {
-  return (await db.query<{ attempt: number; result: Result; fault: Fault; basis: Basis | null; confirmed: Confirmed | null; reviewerId: string; note: string | null; at: Date }>(
-    `SELECT a.sequence AS attempt, e.details->>'result' AS result, e.details->>'fault' AS fault, e.details->>'basis' AS basis, e.details->'confirmed' AS confirmed,
-       e.actor_id AS "reviewerId", a.site_note AS note, e.occurred_at AS at
-     FROM attempt_events e JOIN handoff_attempts a ON a.id = e.attempt_id WHERE e.seller_order_id = $1 AND e.kind = 'reviewed' ORDER BY a.sequence, e.occurred_at, e.id`, [orderId])).rows;
+  return (await db.query<{ attempt: number; decision: number; reports: Reports; result: Result; fault: Fault; basis: Basis | null; confirmed: Confirmed | null; reviewerId: string; note: string | null; at: Date }>(
+    `SELECT a.sequence AS attempt, (e.details->>'decision')::int AS decision, e.details->'reports' AS reports, e.details->>'result' AS result, e.details->>'fault' AS fault, e.details->>'basis' AS basis, e.details->'confirmed' AS confirmed,
+       e.actor_id AS "reviewerId", CASE WHEN e.details->>'decision' = '1' THEN a.site_note ELSE e.details->>'note' END AS note, e.occurred_at AS at
+     FROM attempt_events e JOIN handoff_attempts a ON a.id = e.attempt_id WHERE e.seller_order_id = $1 AND e.kind = 'reviewed' ORDER BY a.sequence, (e.details->>'decision')::int`, [orderId])).rows;
 }
 
 /** What both sides reported, with their words, for the logged evidence view of support. */

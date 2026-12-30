@@ -27,9 +27,10 @@ export async function listHandoffReviews(tx: Tx, actor: Actor, marketId: string,
   const latest = new Map((await attemptsOf(tx, handoffReviews.map((row) => row.sellerOrderId))).map((attempt) => [attempt.orderId, attempt]));
   const located = await locatedAttempts(tx, [...latest.values()]);
   requireAnyRole((await lockActorAuthority(tx, actor.personId, serverNow)).actor, handoffReviewRoles, marketId);
+  const now = serverNow();
   return { handoffReviews: handoffReviews.map((row) => {
     const attempt = latest.get(row.sellerOrderId);
-    return { ...row, ...(attempt ? { attempt: attemptForSupport(attempt, located) } : {}) };
+    return { ...row, ...(attempt ? { attempt: attemptForSupport(attempt, located, now) } : {}) };
   }) };
 }
 

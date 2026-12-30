@@ -47,6 +47,7 @@ const attemptEvent = z.union([
 ]);
 const attemptReview = z.strictObject({
   result: z.enum(['no_show', 'refused', 'failed']), fault: z.enum(['customer', 'maker', 'unclear']), note: reviewEvidence,
+  reports: z.strictObject({ customer: z.int().nonnegative(), maker: z.int().nonnegative() }), // as shown in the list
   site: z.union([z.strictObject({ basis: z.literal('photo'), proofId: uuid }), z.strictObject({ basis: z.literal('pickup_place') }),
     // The channel is a list, so that no phone number or address is written here.
     z.strictObject({ basis: z.literal('customer_confirmed'), confirmed: z.strictObject({ channel: z.enum(['phone', 'chat', 'email']), at: z.iso.datetime() }).optional() })]).optional(),

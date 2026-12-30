@@ -11,7 +11,7 @@ import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { getOrder, lockOrder, makerPersonId, resolveViewer, type OrderRow } from '../orders/repo';
 import { decisionsOf, latestAttempt, reportsOf } from './attempts';
 import {
-  completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, windowOpensAt, type AuthorizedHandoff, type Method,
+  completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, requireOpenAttempt, windowOpensAt, type AuthorizedHandoff, type Method,
 } from './handoff';
 
 // P03-13 · Door-drop permission and proof (R13.01).
@@ -191,6 +191,7 @@ function requireUsable(facts: Inspected, ctx: AuthorizedHandoff): MediaFacts & {
 
 interface OpenAttempt { id: string; sequence: number; createdAt: Date; departedAt: Date | null }
 async function openAttempt(ctx: AuthorizedHandoff): Promise<OpenAttempt> {
+  await requireOpenAttempt(ctx.tx, ctx.order.id, ctx.now);
   await ensureFirstAttempt(ctx.tx, ctx.order, { actorId: ctx.personId, now: ctx.now });
   const { rows: [open] } = await ctx.tx.query<OpenAttempt>(
     `SELECT a.id, a.sequence, a.created_at AS "createdAt", d.departed_at AS "departedAt" FROM handoff_attempts a

@@ -13,7 +13,7 @@ import { markPayableEarned } from '../ledger/payables';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
 import { windowInForce } from '../orders/reschedule';
-import { foodExpired, latestAttempt } from './attempts';
+import { foodExpired, isOver, latestAttempt } from './attempts';
 import { codesMatch, handoffCodeFor } from './code';
 
 export type Method = 'code' | 'dual_confirmation' | 'support_review' | 'door_photo';
@@ -40,12 +40,13 @@ export const photoCount = (orderId: string) => `(SELECT count(*)::int FROM hando
   (SELECT a.id FROM handoff_attempts a WHERE a.seller_order_id = ${orderId} ORDER BY a.sequence DESC LIMIT 1))`;
 
 /**
- * After a delivery has its result, there is nothing to hand over until the next one begins. An order without any attempt has not begun one. With
- * `now` it also refuses food that has expired. A reviewer who finds that it was handed over in time leaves that out.
+ * After support has decided about a delivery, there is nothing to hand over until the next one begins. An order without any attempt has not begun
+ * one. With `now` it also refuses food that has expired. A reviewer who finds that it was handed over in time leaves `now` out: they may put a
+ * decision right until the order has ended.
  */
-async function requireOpenAttempt(tx: Tx, orderId: string, now?: Date): Promise<void> {
+export async function requireOpenAttempt(tx: Tx, orderId: string, now?: Date): Promise<void> {
   const latest = await latestAttempt(tx, orderId);
-  if (latest?.result) throw err.conflict('no_open_attempt');
+  if (latest && (now ? isOver(latest) : latest.result)) throw err.conflict('no_open_attempt');
   if (latest && now && foodExpired(latest, now)) throw err.conflict('food_expired');
 }
 

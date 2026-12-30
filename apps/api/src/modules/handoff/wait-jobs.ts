@@ -6,7 +6,7 @@ import { RetryLater, type JobHandler } from '../../platform/jobs';
 import { lockOrder, makerPersonId, type OrderRow } from '../orders/repo';
 import { uuid } from '../orders/validation';
 import { cancelBlocked, cancelConfirmed } from '../payments/cancellation-effects';
-import { addEvent, attemptForSupport, currentAttempt, foodExpired, latestAttempt, locatedAttempts, queueExpiry, verdictOf } from './attempts';
+import { addEvent, attemptForSupport, currentAttempt, endsByItself, foodExpired, latestAttempt, locatedAttempts, queueExpiry } from './attempts';
 import { canHandoff } from './handoff';
 
 // P03-14 · The two timers. Both check everything again under the order lock, so a late, early or repeated one is harmless.
@@ -30,7 +30,7 @@ export const handleWait: JobHandler = async (job, deps, lease) => {
     const attempt = await currentAttempt(tx, order, { actorId: null, now }); // a time that moved has queued its own timer
     if (attempt.id !== attemptId || attempt.result || attempt.decided || !attempt.eligibleAt || now < attempt.eligibleAt) return;
     if ((await tx.query("SELECT 1 FROM attempt_events WHERE attempt_id = $1 AND kind = 'review_opened'", [attempt.id])).rowCount) return;
-    const { missing } = attemptForSupport(attempt, await locatedAttempts(tx, [attempt]));
+    const { missing } = attemptForSupport(attempt, await locatedAttempts(tx, [attempt]), now);
     await addEvent(tx, attempt, order, { kind: 'review_opened', actorId: null, details: { missing }, now });
     // The request needs a person. It is the maker, whose tap started the clock. The event and the audit entry say that a timer did it.
     await tx.query(`INSERT INTO handoff_review_requests (seller_order_id, requested_by, reason, requested_at) VALUES ($1, $2, 'The wait is over', $3)
@@ -52,7 +52,7 @@ export const handleFoodExpiry: JobHandler = async (job, deps, lease) => {
     if (now < attempt.holdUntil) throw new RetryLater('food is still held', attempt.holdUntil.getTime() - now.getTime());
     if (!foodExpired(attempt, now)) return; // one side says that it was handed over: the review is open and support decides
     if (!attempt.disposition) await tx.query("UPDATE handoff_attempts SET disposition = 'expired', updated_at = $2 WHERE id = $1", [attempt.id, now]);
-    if (!verdictOf(attempt.decided).endsWhenFoodExpires) return;
+    if (!endsByItself(attempt)) return; // support ends it, or decides again because the customer disagrees
     if (await cancelBlocked(tx, order, 'expiry')) { // the bank disputes a payment. Support sees the order, and this tries again
       await queueExpiry(tx, attempt, new Date(now.getTime() + DAY_MS), now);
       return;
