@@ -73,8 +73,9 @@ export interface Attempt {
   confirmedBy: string[];
 }
 
-/** Every attempt of these orders, the latest last. */
+/** Every attempt of these orders, the latest last. A database from before migration 029 has none. */
 export async function attemptsOf(db: Queryable, orderIds: readonly string[]): Promise<Attempt[]> {
+  if (!(await db.query<{ ready: boolean }>("SELECT to_regclass('handoff_attempts') IS NOT NULL AS ready")).rows[0].ready) return [];
   return (await db.query<Attempt>(
     `SELECT a.id, a.seller_order_id AS "orderId", a.sequence, o.method, o.dispatched_at AS "dispatchedAt", a.agreed_starts_at AS "agreedStartsAt", a.agreed_ends_at AS "agreedEndsAt",
        a.arrived_at AS "arrivedAt", a.notified_at AS "notifiedAt", a.contacted_at AS "contactedAt", a.eligible_at AS "eligibleAt", a.result, a.disposition, a.site_note AS "siteNote",
