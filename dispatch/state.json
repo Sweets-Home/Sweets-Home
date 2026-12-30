@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T06:01:29.603Z",
+  "updatedAt": "2026-12-30T06:01:41.955Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -105,6 +105,33 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T05:48:18.250Z",
       "evidence": "Recheck of P03-12A head 5d2d1ac6558dafeb4a00027d82b3debe3a8b7943 on main d49412206d417fc81d0f08c1e84bf34a86870b62"
+    },
+    {
+      "id": "zain-p06-14b-signals-30g-01a2bad0",
+      "ownerToken": "zain-p06-14b-signals-30g-01a2bad0-owner",
+      "ticketId": "P06-14B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14B",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-verify30g-01a2bad0",
+      "exclusiveWritePaths": [
+        "apps/api/scripts/restore-drill.ts",
+        "apps/api/src/ops/subscription-restore.ts",
+        "apps/api/test/plan06/restore.test.ts",
+        "docs/runbooks/P06-14.md",
+        "docs/delivery/handoffs/P06-14B.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T06:01:41.955Z",
+      "task": "P0 P06-14B CX-1 address Hana #340 finding on b0986f27c0de20f56dea50d99e42b311155c7082. Include earnings allocation payout hold and linked release in subscription restore proof. Same-count controls, live archive regression, unchanged provider guard and cap. Fresh Hana QA and founder review required.",
+      "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
+      "evidence": "At most two Plan 06 roles, preserve Plan 03 paths and shared holds."
     }
   ],
   "releases": [
@@ -36962,12 +36989,12 @@
       "status": "released"
     },
     "P06-14B": {
-      "epoch": 1,
-      "reservationId": "zain-p06-14b-30g-01a2bad0",
-      "ownerToken": "zain-p06-14b-30g-01a2bad0-owner",
+      "epoch": 2,
+      "reservationId": "zain-p06-14b-signals-30g-01a2bad0",
+      "ownerToken": "zain-p06-14b-signals-30g-01a2bad0-owner",
       "repository": "Sweets-Home/Sweets-Home",
       "branch": "codex/P06-14B",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
