@@ -293,6 +293,60 @@ describe('P03-01 upgrade', () => {
   }, 120_000);
 });
 
+// P03-12 (decision 2). The number 044 was reserved before 045 was merged, so a database can have 045 first.
+describe('044: when a preorder policy was really recorded', () => {
+  const FILE = '044_cancellation.sql';
+
+  it('first limits the wait for its lock to five seconds, as the other migrations do', async () => {
+    const statements = (await readFile(path.join(migrationsDir, FILE), 'utf8')).split(/\r?\n/).filter((line) => line.trim() && !line.startsWith('--'));
+    expect(statements[0]).toBe("SET LOCAL lock_timeout = '5s';");
+  });
+  const policy = (version: number, day: string, over: Row = {}): Row => ({ market_id: MARKET, version, effective_at: `2026-01-${day}T00:00:00Z`, manual_response_minutes: 120,
+    reply_close_margin_minutes: 10, payment_cutoff: 'latest_preparation_start', max_unpaid_total: 3, max_unpaid_per_maker: 2, author_id: P.founderA, reason: 'SANDBOX FIXTURE',
+    created_at: `2026-01-${day}T00:00:00Z`, ...over });
+  const schemaOf = async (pool: Pool) => ({
+    columns: (await pool.query(`SELECT table_name, column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_schema = 'public' ORDER BY 1, 2`)).rows,
+    constraints: (await pool.query(`SELECT conrelid::regclass::text AS t, conname, pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE connamespace = 'public'::regnamespace ORDER BY 1, 2`)).rows,
+    triggers: (await pool.query('SELECT pg_get_triggerdef(oid) AS d FROM pg_trigger WHERE NOT tgisinternal ORDER BY 1')).rows,
+    functions: (await pool.query(`SELECT p.proname, pg_get_functiondef(p.oid) AS d FROM pg_proc p JOIN pg_language l ON l.oid = p.prolang
+      WHERE p.pronamespace = 'public'::regnamespace AND p.prokind = 'f' AND l.lanname IN ('sql', 'plpgsql') ORDER BY 1, 2`)).rows,
+    indexes: (await pool.query(`SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'public' ORDER BY 1`)).rows,
+  });
+  /** Every file but this one, the policy of before it, then this one the way the runner applies it.. */
+  async function upgraded(pool: Pool, laterFiles: 'before' | 'after') {
+    await pool.query('CREATE TABLE schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
+    for (const file of (await migrationFiles()).filter((f) => f < FILE || (f > FILE && laterFiles === 'before'))) {
+      const sql = await readFile(path.join(migrationsDir, file), 'utf8');
+      await withTx(pool, async (tx) => { await tx.query(sql); await tx.query('INSERT INTO schema_migrations (id) VALUES ($1)', [file]); });
+    }
+    await withTx(pool, seedWorld);
+    const old = await insert(pool, 'preorder_policies', policy(1, '01'));
+    const applied = await migrate(pool);
+    expect(applied[0]).toBe(FILE);
+    expect(await migrate(pool)).toEqual([]);
+    return { old, applied };
+  }
+
+  it('is the same whether 045 was there first or not, and invents no time for a policy that existed', async () => {
+    const schemas: unknown[] = [];
+    for (const laterFiles of ['before', 'after'] as const) {
+      await withOwnedDatabase(async (pool) => {
+        const { old, applied } = await upgraded(pool, laterFiles);
+        expect(applied).toEqual((await migrationFiles()).filter((f) => f === FILE || (f > FILE && laterFiles === 'after')));
+        expect((await pool.query('SELECT * FROM preorder_policies')).rows).toEqual([{ ...old, recorded_at: null }]); // unknown stays unknown
+        // Entered today and dated in January: accepted as before, and the database says when.
+        const [{ now: before }] = (await pool.query('SELECT clock_timestamp() AS now')).rows;
+        const late = await insert(pool, 'preorder_policies', policy(2, '02', { recorded_at: '2026-01-02T00:00:00Z' }));
+        const none = await insert(pool, 'preorder_policies', policy(3, '03', { recorded_at: null }));
+        for (const row of [late, none]) expect(+row.recorded_at).toBeGreaterThanOrEqual(+before);
+        await refused(pool.query('UPDATE preorder_policies SET recorded_at = created_at'), 'append-only');
+        schemas.push(await schemaOf(pool));
+      });
+    }
+    expect(schemas[0]).toEqual(schemas[1]);
+  }, 180_000);
+});
+
 function makerPersonOf(order: Row): string {
   return order.maker_id === C.makers.a ? P.makerA : P.makerB;
 }

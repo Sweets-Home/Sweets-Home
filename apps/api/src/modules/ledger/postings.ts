@@ -155,6 +155,34 @@ export function postMakerCancelReversal(tx: Tx, { order, now, coveredMinor = 0 }
   });
 }
 
+/**
+ * The customer cancels a confirmed order and pays for the food. The original split stays. Only what is owed back leaves the maker's part and
+ * the tax: the delivery fee and its tax before departure, otherwise nothing. The maker's part is kept in a journal and a record of its own,
+ * which asserts no handoff and makes nothing payable.
+ */
+export async function postCustomerCancel(tx: Tx, { order, now, deliveryMinor, taxMinor, coveredMinor }: {
+  order: OrderRow; now: Date; deliveryMinor: number; taxMinor: number; coveredMinor: number;
+}): Promise<{ journalId: string; retainedMakerMinor: number }> {
+  const key = `customer-delivery-cancel:${order.id}`; // also for a pickup: the money trail and the payouts know this key
+  const retainedMakerMinor = order.makerPayableMinor - deliveryMinor;
+  const { journalId, created } = await postJournal(tx, {
+    economicEventKey: key, kind: 'customer_delivery_cancel', sellerOrderId: order.id, currency: order.currency, now,
+    postings: [
+      { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: order.makerPayableMinor },
+      { account: ACCOUNTS.makerPayable, ownerId: order.makerId, amountMinor: -retainedMakerMinor },
+      { account: ACCOUNTS.taxPayable, amountMinor: taxMinor },
+      { account: ACCOUNTS.revisionUnapplied, amountMinor: -coveredMinor },
+      { account: ACCOUNTS.refundObligation, amountMinor: coveredMinor - deliveryMinor - taxMinor },
+    ],
+  });
+  if (!created) throw new Error('customer cancellation is already posted');
+  if (retainedMakerMinor) {
+    await tx.query(`INSERT INTO maker_adjustments (adjustment_key, maker_id, seller_order_id, currency, amount_minor, reason, journal_id, created_at)
+      VALUES ($1, $2, $3, $4, $5, 'customer_late_cancel_retained', $6, $7)`, [key, order.makerId, order.id, order.currency, retainedMakerMinor, journalId, now]);
+  }
+  return { journalId, retainedMakerMinor };
+}
+
 /** The caller holds the order lock. Bring the maker's cumulative processor cost to the verified fee. */
 export async function chargeMakerProcessorCost(tx: Tx, { order, feeMinor, now, observationKey }: {
   order: OrderRow; feeMinor: number; now: Date; observationKey?: string;

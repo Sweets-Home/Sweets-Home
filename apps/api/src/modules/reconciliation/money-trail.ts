@@ -111,7 +111,7 @@ export const appliedChanges = `(
     AND CASE v.state WHEN 'activated' THEN EXISTS (SELECT 1 FROM order_invoices i WHERE i.revision_id=v.id AND ${invoice('i')}=${five('now')})
       WHEN 'settling' THEN v.delta_minor<0 AND (o.status='completed' OR (o.status='canceled'
         -- Any other cancellation already counts a part of the discount, or all of it, in what it returns.
-        AND o.cancel_reason='customer_delivery_cancel_after_dispatch')) ELSE false END
+        AND o.cancel_reason IN ('customer_delivery_cancel_after_dispatch','customer_pickup_cancel'))) ELSE false END
     -- The money itself moved.
     AND (v.delta_minor=0 OR EXISTS (SELECT 1 FROM journals c WHERE c.id=s.journal_id AND c.seller_order_id=o.id
       AND c.kind=CASE WHEN v.delta_minor>0 THEN 'revision_topup' ELSE 'revision_reduction' END))

@@ -76,7 +76,7 @@ async function newRefundAttempt(tx: Tx, reservationId: string, capture: AttemptR
 }
 
 /** What refunds already take from a payment: in all, and from the card alone. The caller holds the payment. */
-export async function reservedOn(tx: Tx, attemptId: string): Promise<{ total: string; card: string }> {
+export async function reservedOn(tx: Queryable, attemptId: string): Promise<{ total: string; card: string }> {
   const { rows: [reserved] } = await tx.query<{ total: string; card: string }>(
     `SELECT COALESCE(sum(rr.amount_minor), 0)::text AS total, COALESCE(sum(rr.amount_minor - rr.credit_minor), 0)::text AS card
      FROM refund_reservations rr WHERE rr.payment_attempt_id = $1 ${await withoutDropped(tx, 'rr.id')}`, [attemptId]);

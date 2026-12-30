@@ -351,10 +351,21 @@ async function assertChangeable(db: Queryable, order: OrderRow): Promise<void> {
   if (await handoffBegun(db, order.id)) throw err.conflict('change_not_available', { status: order.status, reason: 'handoff_started' });
 }
 
+type Side = 'customer' | 'maker';
+/** Which sides have confirmed the handoff, and which has the open request for help with it. `customer` and `maker` say either of the two. */
+export async function handoffClaims(db: Queryable, orderId: string) {
+  const { rows } = await db.query<{ party: Side; confirmed: boolean }>(
+    `SELECT party, true AS confirmed FROM handoff_confirmations WHERE seller_order_id = $1 UNION ALL
+     SELECT CASE WHEN r.requested_by = o.customer_id THEN 'customer' ELSE 'maker' END, false FROM handoff_review_requests r JOIN seller_orders o ON o.id = r.seller_order_id
+     WHERE r.seller_order_id = $1 AND r.resolved_at IS NULL`, [orderId]);
+  const by = (party: Side) => rows.some((claim) => claim.party === party);
+  return { customer: by('customer'), maker: by('maker'), confirmedBy: rows.filter((claim) => claim.confirmed).map((claim) => claim.party).sort(),
+    reviewRequestedBy: rows.find((claim) => !claim.confirmed)?.party ?? null };
+}
 /** Either side has begun to confirm the handoff, or has asked for help with it. */
 export async function handoffBegun(db: Queryable, orderId: string): Promise<boolean> {
-  return !!(await db.query(
-    `SELECT 1 FROM handoff_confirmations WHERE seller_order_id = $1 UNION ALL SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1 AND resolved_at IS NULL`, [orderId])).rowCount;
+  const { customer, maker } = await handoffClaims(db, orderId);
+  return customer || maker;
 }
 
 /** Fixed when the proposal is made: 5 minutes after the agreed window starts, or 5 minutes from now once it has started. Exclusive. */

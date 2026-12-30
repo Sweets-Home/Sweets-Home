@@ -258,7 +258,7 @@ describe('P03-11 replacement windows', () => {
         .toEqual({ proposalId: first.proposalId, decision: 'reject', freeCancel: true, final: false, version: start + 2, window: { proposalId: null, ...span(from) } });
       expect(await agreement(orderId)).toMatchObject({ first_refusal_at: refusedAt, reschedule_rule_version: UNTIL_ACCEPTED, current_window_id: null, active_invoice_version: 1 });
       expect(await slotRow(from.id)).toMatchObject({ held: 0, committed: 1 });
-      expect(await view(orderId)).toMatchObject({ schedule: { slotId: from.id }, freeCancel: { entitled: true, available: false, since: refusedAt.toISOString() } });
+      expect(await view(orderId)).toMatchObject({ schedule: { slotId: from.id }, freeCancel: { entitled: true, available: true, since: refusedAt.toISOString() } });
       expect((await view(orderId)).windowProposal).toBeUndefined();
       expect(await notices(orderId, 'order.window_refused')).toEqual([{ recipient_id: P.makerA, payload: { orderId, proposalId: first.proposalId, final: false } }]);
 
@@ -272,7 +272,8 @@ describe('P03-11 replacement windows', () => {
 
       for (const person of [P.buyer1, P.makerA]) {
         const read = await history(orderId, person);
-        expect(read).toMatchObject({ orderId, window: { proposalId: second.proposalId, ...span(two) }, open: null, freeCancel: { entitled: false, available: false, since: null }, older: null });
+        expect(read).toMatchObject({ orderId, window: { proposalId: second.proposalId, ...span(two) }, open: null, freeCancel: { entitled: false, since: null }, older: null });
+        expect(read.freeCancel).toEqual({ entitled: false, since: null, ...(person === P.buyer1 ? { available: false } : {}) }); // whether it can be used now is the customer's business
         expect(read.proposals).toMatchObject([
           { proposalId: first.proposalId, sequence: 1, old: span(from), ...span(one), state: 'refused', decidedAt: refusedAt.toISOString() },
           { proposalId: second.proposalId, sequence: 2, old: span(from), ...span(two), state: 'accepted' }]);
@@ -489,9 +490,9 @@ describe('P03-11 replacement windows', () => {
       await answered(orderId, await newPlace(), 'reject');
       sb.clock.advance(HOUR);
       await answered(orderId, await newPlace(), 'reject');
-      expect((await history(orderId)).freeCancel).toEqual({ entitled: true, available: false, since });
+      expect((await history(orderId)).freeCancel).toEqual({ entitled: true, available: true, since });
       await offered(orderId, await newPlace()); // another time on offer does not take it away
-      expect((await history(orderId, P.makerA)).freeCancel).toEqual({ entitled: true, available: false, since });
+      expect((await history(orderId, P.makerA)).freeCancel).toEqual({ entitled: true, since });
       expect((await agreement(orderId)).first_refusal_at.toISOString()).toBe(since);
     });
 
@@ -502,7 +503,7 @@ describe('P03-11 replacement windows', () => {
       await answered(orderId, await newPlace(), 'reject');
       const to = await newPlace();
       expect(await answered(orderId, to, 'accept')).toMatchObject({ freeCancel: true, window: span(to) });
-      expect((await history(orderId)).freeCancel).toEqual({ entitled: true, available: false, since });
+      expect((await history(orderId)).freeCancel).toEqual({ entitled: true, available: true, since });
       at(to.startsAt);
       await handOver(orderId);
       expect((await history(orderId)).freeCancel).toEqual({ entitled: false, available: false, since: null });
@@ -520,24 +521,26 @@ describe('P03-11 replacement windows', () => {
       expect([(await agreement(old.orderId)).reschedule_rule_version, (await agreement(fresh.orderId)).reschedule_rule_version]).toEqual([UNTIL_ACCEPTED, UNTIL_DELIVERY]);
     });
 
-    it('blocks the paid cancellation while it is open, and nothing the maker does', async () => {
+    it('replaces the paid cancellation while it is open, and changes nothing the maker does', async () => {
       const [{ orderId, from }, plain] = [await dated(DELIVERY), await dated(DELIVERY)];
       expect((await view(orderId)).nextActions).toContain('cancel');
       await answered(orderId, await newPlace(), 'reject');
       const before = await money(orderId);
-      expect((await view(orderId)).nextActions).not.toContain('cancel');
-      await refused(cancel(orderId), 409, 'free_cancel_pending');
+      expect(await view(orderId)).toMatchObject({ cancelPreview: { refundDueMinor: 2620, keptMinor: 0 }, nextActions: expect.arrayContaining(['cancel']) });
       expect(await money(orderId)).toEqual(before);
       expect(await orderRow(orderId)).toMatchObject({ status: 'confirmed', cancel_requested_at: null });
       // The maker's own actions are what they are for an order without a refusal.
       expect((await view(orderId, P.makerA)).nextActions).toEqual((await view(plain.orderId, P.makerA)).nextActions);
-      const [mine, other] = [await makerCancel(orderId), await makerCancel(plain.orderId)];
-      expect([mine.status, mine.body.error?.code]).toEqual([other.status, other.body.error?.code]);
+      const { orderId: refusedOne } = await dated(DELIVERY);
+      await answered(refusedOne, await newPlace(), 'reject');
+      const [mine, other] = [await makerCancel(refusedOne), await makerCancel(plain.orderId)];
+      expect([mine.status, mine.body.cancelReason]).toEqual([200, 'maker_canceled']);
+      expect([other.status, other.body.cancelReason]).toEqual([200, 'maker_canceled']);
       // It outlives a departure at the old time.
       at(from.startsAt);
       expect(await expectStatus(depart(orderId), 200)).toMatchObject({ delivery: { agreedWindow: span(from) } });
-      expect((await history(orderId)).freeCancel.entitled).toBe(true);
-      await refused(cancel(orderId), 409, 'free_cancel_pending');
+      expect((await history(orderId)).freeCancel).toMatchObject({ entitled: true, available: true });
+      expect((await view(orderId)).cancelPreview).toEqual({ refundDueMinor: 2620, keptMinor: 0 });
       await handOver(orderId);
       expect((await history(orderId)).freeCancel.entitled).toBe(false);
     });
@@ -551,11 +554,13 @@ describe('P03-11 replacement windows', () => {
       expect((await history(orderId)).freeCancel.entitled).toBe(false);
     });
 
-    it('answers the same for a pickup, which has no paid cancellation today', async () => {
-      const { orderId } = await dated();
-      await refused(cancel(orderId), 409, 'post_confirmation_cancel_not_enabled');
+    it('is the same for a pickup, whose paid cancellation returns nothing', async () => {
+      const [{ orderId }, paid] = [await dated(), await dated()];
+      expect((await view(orderId)).cancelPreview).toEqual({ refundDueMinor: 0, keptMinor: 2120 });
       await answered(orderId, await newPlace(), 'reject');
-      await refused(cancel(orderId), 409, 'free_cancel_pending');
+      expect((await view(orderId)).cancelPreview).toEqual({ refundDueMinor: 2120, keptMinor: 0 });
+      expect(await expectStatus(cancel(orderId), 200)).toMatchObject({ status: 'canceled', cancelReason: 'customer_free_right' });
+      expect(await expectStatus(cancel(paid.orderId), 200)).toMatchObject({ status: 'canceled', cancelReason: 'customer_pickup_cancel' });
     });
   });
 
@@ -603,7 +608,8 @@ describe('P03-11 replacement windows', () => {
       expect((await view(orderId)).nextActions).toContain('cancel');
       expect(await expectStatus(cancel(orderId), 200)).toMatchObject({ status: 'canceled' });
       const pickup = await closed();
-      await refused(cancel(pickup.orderId), 409, 'post_confirmation_cancel_not_enabled');
+      expect((await view(pickup.orderId)).cancelPreview).toEqual({ refundDueMinor: 0, keptMinor: 2120 });
+      expect(await expectStatus(cancel(pickup.orderId), 200)).toMatchObject({ status: 'canceled', cancelReason: 'customer_pickup_cancel' });
     });
 
     it('does not close the offers when an offer ran out or was replaced', async () => {
@@ -658,14 +664,14 @@ describe('P03-11 replacement windows', () => {
       expect(await outcome(orderId)).toBe('complete');
     });
 
-    // The rule says the maker needs support for this. Today no dated order can be cancelled by its maker at all, which P03-12 changes.
+    // The maker accepted this time too, and the customer has refused another. The maker needs support for this (P03-12).
     it.each([['pickup', {}], ['delivery', DELIVERY], ['order that takes no work', { candle: true }], ['changed order', { changed: true }]] as [string, Row][])(
       'cannot be cancelled by the maker alone: %s', async (_name, { changed: grows, candle, ...over }) => {
         const lines = candle ? { lines: [{ listingVersionId: cake, optionKey: 'candle', quantity: 1 }] } : {};
         const { orderId } = await closed({ ...over, ...lines });
         if (grows) await changed(orderId, { ...cakes(2), deltaMinor: 2120 });
         const before = await kept(orderId);
-        for (const disposition of ['waste', 'return_to_stock']) await refused(makerCancel(orderId, { disposition }), 409, 'maker_cancel_stock_unavailable');
+        for (const disposition of ['waste', 'return_to_stock']) await refused(makerCancel(orderId, { disposition }), 409, 'maker_cancel_needs_support');
         expect(await kept(orderId)).toEqual(before);
         expect(await rows('SELECT 1 FROM reservations WHERE seller_order_id = $1', orderId)).toEqual([]);
       });
