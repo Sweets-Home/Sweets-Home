@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T11:25:47.035Z",
+  "updatedAt": "2026-12-30T11:25:56.070Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,7 +68,7 @@
       "employeeId": "maya",
       "task": "P03-12 part B: support cancels for the maker, maker outcome recorded, payout tests",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -97,7 +97,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-30T11:25:41.506Z",
+      "observedAt": "2026-12-30T11:25:56.070Z",
       "evidence": "Same work as maya-p03-12b-my9vk7hu, plus test/inventory.test.ts; head d06824ad4f69a77fa1730d9537b7138468a4de52; support permission awaits Abdulrahman Ibrahim"
     }
   ],
