@@ -5,6 +5,7 @@ import { recordAudit } from '../../platform/audit';
 import { DomainError, err } from '../../platform/errors';
 import { notify } from '../../platform/notifications';
 import { appendOutbox } from '../../platform/outbox';
+import { closeAttempt, foodExpired, latestAttempt, verdictOf, type Attempt } from '../handoff/attempts';
 import { ensureFirstAttempt, photoCount } from '../handoff/handoff';
 import { lockRevisionResources, releaseCommittedWork } from '../inventory/slots';
 import { recordDisposition } from '../inventory/stock';
@@ -31,25 +32,34 @@ import { endCoveredReduction, financeStaff, keptExtraPayments, openReduction, ty
 //   the free right     everything, commission included       the maker owes only the bank's fee for the first payment
 //   the maker          everything, commission included       the maker owes only the bank's fee for the first payment
 //   support for them   the same as the maker
+//   food expired       nothing, as after departure or for a pickup      after a proven no-show, or a refusal by the customer (P03-14)
 //
 // Lock order: the order, its payments by id, stock by id, slots by id. The clock is read last. No provider is called here.
 
-export type CancelKind = 'customer_before_departure' | 'customer_after_departure' | 'customer_pickup' | 'customer_free' | 'maker' | 'support_for_maker';
+/** Food that the customer did not come for, or refused. No request ends such an order: the food expires. */
+type ExpiredKind = 'customer_no_show' | 'customer_undelivered';
+export type CancelKind = 'customer_before_departure' | 'customer_after_departure' | 'customer_pickup' | 'customer_free' | 'maker' | 'support_for_maker' | ExpiredKind;
 export type CancelledBy = { role: 'customer' } | { role: 'maker'; reason: string; disposition: 'return_to_stock' | 'waste' }
-  | { role: 'support'; staffRole: string; reason: string };
+  | { role: 'support'; staffRole: string; reason: string } | { role: 'expiry'; kind: ExpiredKind };
 
 const POLICY = 'cancellation-v1';
 const inFull = (kind: CancelKind) => kind === 'customer_free' || kind === 'maker' || kind === 'support_for_maker';
+/** Nothing goes back: the customer pays for the food at the price that was agreed. */
+const paysForFood = (kind: CancelKind) => !inFull(kind) && kind !== 'customer_before_departure';
 /**
  * The stored reason. A free cancellation is stored as `maker_canceled`, because the late bank fee, the payouts and the reconciliation know a
- * full refund only by it. Who really cancelled is in `cancel_decisions.trigger_kind`, and `cancellationView` shows that instead.
+ * full refund only by it. Expired food is stored as the late cancellation whose money it has, because a discount that is still open and the money
+ * trail know it only by that. What really happened is in `cancel_decisions.trigger_kind`, and `cancellationView` shows that instead.
  */
-const REASON: Record<CancelKind, string> = {
+const REASON: Record<Exclude<CancelKind, ExpiredKind>, string> = {
   customer_before_departure: 'customer_delivery_cancel_before_dispatch', customer_after_departure: 'customer_delivery_cancel_after_dispatch',
   customer_pickup: 'customer_pickup_cancel', customer_free: 'maker_canceled', maker: 'maker_canceled', support_for_maker: 'maker_canceled',
 };
+const reasonOf = (order: OrderRow, kind: CancelKind) =>
+  REASON[kind === 'customer_no_show' || kind === 'customer_undelivered' ? (order.method === 'delivery' ? 'customer_after_departure' : 'customer_pickup') : kind];
 /** The stock reason when support cancels. Their own words may name a person, and makers read stock movements. */
 const SUPPORT_STOCK_REASON = 'support_canceled_for_maker';
+const EXPIRED_STOCK_REASON = 'food_expired';
 /** The reason that people and other parts of the system are told for a free cancellation. */
 const FREE_REASON = 'customer_free_right';
 
@@ -57,11 +67,12 @@ const FREE_REASON = 'customer_free_right';
  * Why this side cannot cancel alone, or null. The customer cannot take money back once either side has confirmed the handoff or asked for help
  * with it. The maker, whose cancellation returns everything, is stopped only by the customer's own confirmation that they have the food. A
  * customer who asks for help ("nobody is here") must not lose that refund. The bank stops both. The maker is never told which one it is.
- * Support, who cancels for the maker, is stopped by the same two (Ahmed Salah, 2026-12-30) and is told which.
+ * Support, who cancels for the maker, is stopped by the same two (Ahmed Salah, 2026-12-30) and is told which. Expired food ends no order that
+ * either side says was handed over.
  */
 export async function cancelBlocked(db: Queryable, order: OrderRow, by: CancelledBy['role']): Promise<'handoff_started' | 'payment_disputed' | null> {
   const claims = await handoffClaims(db, order.id);
-  if (by === 'customer' ? claims.customer || claims.maker : claims.confirmedBy.includes('customer')) return 'handoff_started';
+  if (by === 'customer' ? claims.customer || claims.maker : by === 'expiry' ? claims.confirmedBy.length : claims.confirmedBy.includes('customer')) return 'handoff_started';
   const { rows: [bank] } = await db.query<{ disputed: boolean }>(
     `SELECT EXISTS (SELECT 1 FROM payment_attempts WHERE seller_order_id = $1 AND status = 'succeeded' AND manual_refund_disputed(id)) AS disputed`, [order.id]);
   return bank.disputed ? 'payment_disputed' : null;
@@ -103,7 +114,7 @@ async function planOf(db: Queryable, order: OrderRow, kind: CancelKind): Promise
   if (inFull(kind)) Object.assign(owed, { productMinor: inForce.netProductMinor, serviceFeeMinor: inForce.serviceFeeMinor, deliveryMinor: inForce.deliveryMinor, taxMinor: inForce.taxMinor });
   else if (kind === 'customer_before_departure') Object.assign(owed, { deliveryMinor: inForce.deliveryMinor, taxMinor: await deliveryTax(db, order, inForce.deliveryMinor) });
   const owedMinor = owed.productMinor + owed.serviceFeeMinor + owed.deliveryMinor + owed.taxMinor;
-  const reduction = await openReduction(db, order, owedMinor, kind === 'customer_after_departure' || kind === 'customer_pickup');
+  const reduction = await openReduction(db, order, owedMinor, paysForFood(kind));
 
   const capture = await remedyCapture(db, order);
   if (!capture) throw err.conflict(kind === 'maker' || kind === 'support_for_maker' ? 'maker_cancel_capture_unavailable' : 'remedy_capture_unavailable');
@@ -197,9 +208,11 @@ async function reportMissing(tx: Tx, order: OrderRow, plan: Plan, now: Date) {
 }
 
 /** The one cancellation of a confirmed order. The caller has locked it and has checked who asks and the version they saw. */
-export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: CancelledBy): Promise<OrderRow> {
+export async function cancelConfirmed(ctx: Pick<TxContext, 'tx' | 'actor'> & { deps: Pick<TxContext['deps'], 'clock'> }, order: OrderRow, by: CancelledBy): Promise<OrderRow> {
   const { tx } = ctx;
-  const actorId = ctx.actor.personId;
+  /** Nobody ends an order whose food expired. What needs a person then names the reviewer who decided before. */
+  const actorId = by.role === 'expiry' ? null : ctx.actor.personId;
+  const personId = ctx.actor.personId;
   if (!cancellable(order) && by.role === 'support') throw err.conflict('support_cancel_not_available', { reason: 'order_not_open', status: order.status });
   if (!cancellable(order)) throw err.conflict(by.role === 'maker' ? 'maker_cancel_not_available' : 'cancel_not_available', { status: order.status });
   if (by.role === 'maker' && await windowIsFinal(tx, order)) throw err.conflict('maker_cancel_needs_support', { supportAction: 'contact_support' });
@@ -208,7 +221,7 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
   const blocked = await cancelBlocked(tx, order, by.role);
   if (blocked && by.role === 'support') throw err.conflict('support_cancel_not_available', { reason: forSupport(blocked), status: order.status });
   if (blocked) throw err.conflict('cancel_needs_support', { status: order.status, reason: by.role === 'maker' ? 'needs_review' : blocked, supportAction: 'contact_support' });
-  const kind = by.role === 'maker' ? 'maker' : by.role === 'support' ? 'support_for_maker' : await customerKind(tx, order);
+  const kind = by.role === 'expiry' ? by.kind : by.role === 'maker' ? 'maker' : by.role === 'support' ? 'support_for_maker' : await customerKind(tx, order);
   const plan = await planOf(tx, order, kind);
   if (inFull(kind) && plan.owedMinor !== order.totalMinor + await appliedDelta(tx, order.id)) throw new Error('the price in force is not the price on the books');
   await lockEverythingHeld(tx, order.id);
@@ -217,10 +230,13 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
   const facts = await cancellationSnapshot(tx, order, now);
   const claims = await handoffClaims(tx, order.id); // as they were: the cancellation closes an open request
   const attemptId = await openAttempt(tx, order, now);
-  // Support has not seen the food, so for them it never goes back on sale.
-  const disposition = by.role === 'maker' ? by.disposition : 'waste';
-  if (by.role !== 'customer') {
-    const recorded = await recordDisposition(tx, { sellerOrderId: order.id, disposition, actorId, makerId: order.makerId, reason: by.role === 'maker' ? by.reason : SUPPORT_STOCK_REASON, now });
+  const attempt = await latestAttempt(tx, order.id);
+  // Support has not seen the food, so for them it never goes back on sale. Expired food never does, whatever the maker says.
+  const disposition = by.role === 'maker' && !(attempt && foodExpired(attempt, now)) ? by.disposition : 'waste';
+  if (by.role === 'expiry') {
+    await recordDisposition(tx, { sellerOrderId: order.id, disposition, actorId: personId, makerId: order.makerId, reason: EXPIRED_STOCK_REASON, now });
+  } else if (by.role !== 'customer') {
+    const recorded = await recordDisposition(tx, { sellerOrderId: order.id, disposition, actorId: personId, makerId: order.makerId, reason: by.role === 'maker' ? by.reason : SUPPORT_STOCK_REASON, now });
     if (!recorded && order.orderType === 'ready') throw err.conflict('maker_cancel_stock_unavailable'); // an order for a time has work, not stock
   }
   if (!await reversePayable(tx, { sellerOrderId: order.id, now })) throw err.conflict(by.role !== 'customer' ? 'maker_cancel_payable_unavailable' : 'cancel_payable_unavailable');
@@ -243,12 +259,12 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
       reason: inFull(kind) ? 'maker_canceled' : 'customer_delivery_canceled_before_dispatch', now });
   }
 
-  const updated = await updateOrder(tx, order.id, { status: 'canceled', cancel_reason: REASON[kind], terminal_at: now }); // also ends a proposed change and frees what it held
+  const updated = await updateOrder(tx, order.id, { status: 'canceled', cancel_reason: reasonOf(order, kind), terminal_at: now }); // also ends a proposed change and frees what it held
   await releaseCommittedWork(tx, { sellerOrderId: order.id, now });
-  if (attemptId) await tx.query("UPDATE handoff_attempts SET result = 'failed', reason = 'order_canceled', resolved_at = $2, updated_at = $2 WHERE id = $1", [attemptId, now]);
-  await tx.query('UPDATE handoff_review_requests SET resolved_at = $2, resolved_by = $3 WHERE seller_order_id = $1 AND resolved_at IS NULL', [order.id, now, actorId]);
+  if (attemptId) await closeAttempt(tx, attemptId, attempt?.decided ?? null, now); // a pickup gets the result that support decided
+  await tx.query('UPDATE handoff_review_requests SET resolved_at = $2, resolved_by = $3 WHERE seller_order_id = $1 AND resolved_at IS NULL', [order.id, now, personId]);
   const decisionId = await recordDecision(tx, order, { kind, plan, facts, journalId, actorId, event, now });
-  if (facts.window) await recordForScore(ctx, order, { byCustomer: by.role === 'customer', decisionId, missedAgreementRef: facts.lastRefusalId ?? undefined, now });
+  if (facts.window) await recordForScore(ctx, order, { byCustomer: by.role === 'customer', decided: attempt?.decided ?? null, decisionId, missedAgreementRef: facts.lastRefusalId ?? undefined, now });
   if (plan.missingMinor) await reportMissing(tx, order, plan, now);
 
   const maker = await makerPersonId(tx, order.makerId);
@@ -264,33 +280,39 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
     await say(order.customerId, 'order.canceled_for_maker', `order.canceled_for_maker:${order.id}:${order.customerId}`, { refundMinor });
     await say(maker, 'order.canceled_for_maker', `order.canceled_for_maker:${order.id}:${maker}`, {});
     await recordAudit(tx, { ...audit, action: 'order.canceled_for_maker', reason: by.reason, after: { role: by.staffRole, ...seen, photos: await photosSent(tx, order.id) } });
+  } else if (by.role === 'expiry') {
+    for (const person of [order.customerId, maker]) await say(person, 'order.ended_not_collected', `order.ended_not_collected:${order.id}:${person}`, { returnMinor: refundMinor });
+    await recordAudit(tx, { ...audit, action: 'order.ended_not_collected', reason: kind, after: { returnMinor: refundMinor, retainedMakerMinor, dispatchedAt: order.dispatchedAt ?? null } });
   } else if (kind === 'customer_free') {
     for (const person of [order.customerId, maker]) await say(person, 'order.canceled_free', `order.canceled_free:${order.id}:${person}`, { refundMinor });
     await recordAudit(tx, { ...audit, action: 'order.canceled_free', reason: FREE_REASON, after: { refundMinor, refusalResponseId: facts.refusalResponseId } });
   } else {
     for (const person of [order.customerId, maker]) await say(person, 'order.customer_late_cancel', `${event}:${person}`, { returnMinor: refundMinor });
-    await recordAudit(tx, { ...audit, action: 'order.customer_late_cancel', reason: REASON[kind], after: { returnMinor: refundMinor, retainedMakerMinor, dispatchedAt: order.dispatchedAt ?? null } });
+    await recordAudit(tx, { ...audit, action: 'order.customer_late_cancel', reason: reasonOf(order, kind), after: { returnMinor: refundMinor, retainedMakerMinor, dispatchedAt: order.dispatchedAt ?? null } });
   }
   await appendOutbox(tx, { eventType: 'order.canceled', aggregateType: 'seller_order', aggregateId: order.id, aggregateVersion: updated.version, marketId: order.marketId,
-    payload: { reason: kind === 'customer_free' ? FREE_REASON : REASON[kind] }, occurredAt: now });
+    payload: { reason: kind === 'customer_free' ? FREE_REASON : reasonOf(order, kind) }, occurredAt: now });
   return updated;
 }
 
 /**
  * The maker's reliability score (Plan 05). A cancellation by the maker, or for them, counts with 0 points. One by the customer counts for nobody.
  * Only for an order with an agreed time: a completed ready order can never count, so a cancelled one must not either. After a refusal the
- * maker still owed the time that stood, so the refusal is named. The decision is the event, so one cancellation is recorded once.
+ * maker still owed the time that stood, so the refusal is named. If support has decided whose fault a failed handoff was, that counts, whoever
+ * ends the order. The decision is the event, so one cancellation is recorded once.
  */
-async function recordForScore({ tx, deps }: Pick<TxContext, 'tx' | 'deps'>, order: OrderRow, { byCustomer, decisionId, missedAgreementRef, now }: {
-  byCustomer: boolean; decisionId: string; missedAgreementRef?: string; now: Date;
+async function recordForScore({ tx, deps }: Parameters<typeof cancelConfirmed>[0], order: OrderRow, { byCustomer, decided, decisionId, missedAgreementRef, now }: {
+  byCustomer: boolean; decided: Attempt['decided']; decisionId: string; missedAgreementRef?: string; now: Date;
 }) {
+  const { responsibility, finding } = decided ? verdictOf(decided).score
+    : byCustomer ? { responsibility: 'customer' as const, finding: { kind: 'customer_canceled' as const } } : { responsibility: 'maker' as const, finding: { kind: 'failure' as const } };
   await recordOutcome(tx, deps.clock, { schemaVersion: 1, sellerOrderId: order.id, eventId: decisionId, version: 1, decidedAt: now.toISOString(), evidenceRefs: [decisionId],
-    ...(byCustomer ? { responsibility: 'customer', finding: { kind: 'customer_canceled' } } : { responsibility: 'maker', finding: { kind: 'failure', missedAgreementRef } }) });
+    responsibility, finding: finding.kind === 'failure' ? { ...finding, missedAgreementRef } : finding });
 }
 
 /** What was decided, on which facts and rules, and the refunds that carry it out. A reduction belongs to its change and is not linked here. */
 async function recordDecision(tx: Tx, order: OrderRow, { kind, plan, facts, journalId, actorId, event, now }: {
-  kind: CancelKind; plan: Plan; facts: Awaited<ReturnType<typeof cancellationSnapshot>>; journalId: string; actorId: string; event: string; now: Date;
+  kind: CancelKind; plan: Plan; facts: Awaited<ReturnType<typeof cancellationSnapshot>>; journalId: string; actorId: string | null; event: string; now: Date;
 }): Promise<string> {
   const { owed } = plan;
   const id = randomUUID();

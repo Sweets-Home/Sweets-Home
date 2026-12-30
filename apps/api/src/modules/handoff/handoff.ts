@@ -13,11 +13,13 @@ import { markPayableEarned } from '../ledger/payables';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
 import { windowInForce } from '../orders/reschedule';
+import { foodExpired, latestAttempt } from './attempts';
 import { codesMatch, handoffCodeFor } from './code';
 
 export type Method = 'code' | 'dual_confirmation' | 'support_review' | 'door_photo';
 type Party = 'customer' | 'maker';
-export type HandoffAccess = 'maker' | 'party' | 'reviewer';
+/** `support` decides who was at fault, so it is narrower than `reviewer`: the roles that may see a photo and its location. */
+export type HandoffAccess = 'maker' | 'party' | 'reviewer' | 'support';
 
 export interface AuthorizedHandoff {
   tx: Tx;
@@ -37,11 +39,14 @@ export interface AuthorizedHandoff {
 export const photoCount = (orderId: string) => `(SELECT count(*)::int FROM handoff_proofs p WHERE p.attempt_id =
   (SELECT a.id FROM handoff_attempts a WHERE a.seller_order_id = ${orderId} ORDER BY a.sequence DESC LIMIT 1))`;
 
-/** After a delivery has its result, there is nothing to hand over until the next one begins. An order without any attempt has not begun one. */
-export async function requireOpenAttempt(tx: Tx, orderId: string): Promise<void> {
-  const { rows: [latest] } = await tx.query<{ result: string | null }>(
-    'SELECT result FROM handoff_attempts WHERE seller_order_id = $1 ORDER BY sequence DESC LIMIT 1', [orderId]);
+/**
+ * After a delivery has its result, there is nothing to hand over until the next one begins. An order without any attempt has not begun one. With
+ * `now` it also refuses food that has expired. A reviewer who finds that it was handed over in time leaves that out.
+ */
+async function requireOpenAttempt(tx: Tx, orderId: string, now?: Date): Promise<void> {
+  const latest = await latestAttempt(tx, orderId);
   if (latest?.result) throw err.conflict('no_open_attempt');
+  if (latest && now && foodExpired(latest, now)) throw err.conflict('food_expired');
 }
 
 export function canHandoff(order: OrderRow): boolean {
@@ -64,10 +69,10 @@ export async function authorizeHandoff(
   let party: Party | null = null;
   let reviewedAt: Date | undefined;
   let reviewer: Actor | null = null;
-  if (access === 'reviewer') {
+  if (access === 'reviewer' || access === 'support') {
     const maker = await makerPersonId(tx, order.makerId);
     const { actor, now } = await lockActorAuthority(tx, personId, () => deps.clock.now());
-    requireAnyRole(actor, ['OPS', 'SUP', 'LEAD'], order.marketId);
+    requireAnyRole(actor, access === 'support' ? ['SUP', 'LEAD'] : ['OPS', 'SUP', 'LEAD'], order.marketId);
     if (personId === order.customerId || personId === maker) {
       throw err.forbidden('reviewer_is_party');
     }
@@ -160,7 +165,7 @@ export async function completeHandoff(ctx: AuthorizedHandoff, method: Method, ev
 export async function submitHandoffCode(ctx: AuthorizedHandoff, code: string, secret: string): Promise<CommandResult> {
   const { tx, order, personId, now, completedMethod } = ctx;
   if (completedMethod) return ok({ status: 'completed', method: completedMethod, alreadyCompleted: true });
-  await requireOpenAttempt(tx, order.id);
+  await requireOpenAttempt(tx, order.id, now);
   const { rows: [attempts] } = await tx.query<{ failed: number; lockedUntil: Date | null }>(
     `SELECT failed_attempts AS failed, locked_until AS "lockedUntil" FROM handoff_code_attempts WHERE seller_order_id = $1`, [order.id],
   );
@@ -190,7 +195,7 @@ export async function confirmHandoff(ctx: AuthorizedHandoff) {
   const { tx, order, personId, party, now, completedMethod } = ctx;
   if (!party) throw new Error('Handoff confirmation requires party authority');
   if (!completedMethod) {
-    await requireOpenAttempt(tx, order.id);
+    await requireOpenAttempt(tx, order.id, now);
     await tx.query(`INSERT INTO handoff_confirmations (seller_order_id, party, actor_id, confirmed_at) VALUES ($1, $2, $3, $4)
       ON CONFLICT DO NOTHING`, [order.id, party, personId, now]);
   }
