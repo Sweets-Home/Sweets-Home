@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T10:05:37.582Z",
+  "updatedAt": "2026-12-30T10:06:16.938Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -67,6 +67,29 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-30T10:05:37.582Z",
       "task": "P0 verify #341 #343 integrated worker safety with fresh independent QA and CI, then dispatch P1 P06-15 in paths independent of Plan 03. Founder signoff and merge.",
+      "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
+    },
+    {
+      "id": "lina-p06-14d-30n-01a2c629",
+      "ownerToken": "lina-p06-14d-30n-01a2c629-owner",
+      "ticketId": "P06-14D-QA30N",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14D-QA30N",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-30n-01a2c629",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-14d-30n/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T10:06:16.938Z",
+      "task": "P0 independent CL-1 integrated QA of actual #343 fd5e612952cf272c914c89887e5daf80fbeaa6d1 vs #341 ef3b51337009801bc0574c6da94c32b5f1028840 on a74e4dee6350bf04e9b9265492abba50849b3f3a. Prove append-only registration default-off, restore, lease and no activation via PG16 and typecheck, report to Atlas before P06-15.",
       "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
     }
