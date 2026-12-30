@@ -31,7 +31,7 @@ const WAITS: Payout = { review: true, paid: null };
 
 interface Case {
   cancelled: string;
-  order: 'pickup' | 'delivery' | 'dated'; change?: number; by: 'maker' | 'customer' | 'customer_free';
+  order: 'pickup' | 'delivery' | 'dated'; change?: number; by: 'maker' | 'support_for_maker' | 'customer' | 'customer_free';
   /** The bank takes a fee for the payment. */
   fee?: true;
   /** The run without a provider account. */
@@ -50,6 +50,9 @@ const CASES: Case[] = [
   { cancelled: 'the maker, an unchanged pickup with a bank fee', order: 'pickup', by: 'maker', fee: true, kept: 0, today: WAITS, fault: FEE_TICKET },
   { cancelled: 'the maker, after a change of −3.00 with a bank fee', order: 'pickup', change: -300, by: 'maker', fee: true, kept: 0, today: WAITS, fault: FEE_TICKET },
   { cancelled: 'the maker, after a change of −3.00, and the run has no provider account', order: 'pickup', change: -300, by: 'maker', noAccount: true, kept: 0, today: WAITS, fault: 'the finished sale is paid' },
+  { cancelled: 'support for the maker, an unchanged pickup', order: 'pickup', by: 'support_for_maker', kept: 0, today: paid(SALE) },
+  { cancelled: 'support for the maker, after a change of −3.00', order: 'pickup', change: -300, by: 'support_for_maker', kept: 0, today: paid(SALE) },
+  { cancelled: 'support for the maker, an unchanged pickup with a bank fee', order: 'pickup', by: 'support_for_maker', fee: true, kept: 0, today: WAITS, fault: FEE_TICKET },
   { cancelled: 'the customer with the free right', order: 'dated', by: 'customer_free', kept: 0, today: paid(SALE) },
   { cancelled: 'the customer with the free right, with a bank fee', order: 'dated', by: 'customer_free', fee: true, kept: 0, today: WAITS, fault: FEE_TICKET },
   { cancelled: 'the customer, after a change of +3.00', order: 'pickup', change: 300, by: 'customer', kept: SALE + CHANGE, today: WAITS, fault: BOTH },
@@ -144,6 +147,7 @@ describe('P03-12B payouts after a cancellation', () => {
     sb.clock.advance(1);
     const body = { expectedVersion: await versionOf(orderId) };
     if (by === 'maker') await ok(P.makerA, 'POST', `/v1/orders/${orderId}/maker-cancel`, { ...body, reason: 'Oven broken', disposition: 'waste' });
+    else if (by === 'support_for_maker') await ok(P.support, 'POST', `/v1/ops/orders/${orderId}/cancel-for-maker`, { ...body, reason: 'Oven broken' });
     else await ok(P.buyer1, 'POST', `/v1/orders/${orderId}/cancel`, body);
     await drain(sb);
     // The setup is what the row says: who cancelled, what the maker keeps, and what the bank took.

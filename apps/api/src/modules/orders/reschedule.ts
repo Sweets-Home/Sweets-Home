@@ -36,6 +36,14 @@ export interface WindowInForce {
   cutoffAt: Date | null; latestPreparationStart: Date | null;
 }
 
+/** The agreed time in SQL, for one order or for a list of them. */
+export const AGREED_WINDOW = {
+  startsAt: 'coalesce(w.starts_at, d.eta_starts_at, t.receiving_starts_at)', endsAt: 'coalesce(w.ends_at, d.eta_ends_at, t.receiving_ends_at)',
+  from: `FROM seller_orders o LEFT JOIN order_schedule_terms t ON t.seller_order_id = o.id LEFT JOIN order_agreements a ON a.seller_order_id = o.id
+       LEFT JOIN window_proposals w ON w.id = a.current_window_id LEFT JOIN window_responses r ON r.proposal_id = w.id
+       LEFT JOIN LATERAL (SELECT eta_starts_at, eta_ends_at FROM delivery_terms WHERE seller_order_id = o.id ORDER BY version DESC LIMIT 1) d ON true`,
+};
+
 /**
  * The delivery or pickup time both sides agreed to last, or null for a ready order, which has none. Before a move it is the window of the
  * delivery terms, or of the schedule record for a pickup. Plan 05 starts from the same rows (`agreementAt` in trust/outcomes.ts).
@@ -44,11 +52,9 @@ export async function windowInForce(db: Queryable, order: Pick<OrderRow, 'id' | 
   if (!await revisionsReady(db)) return null;
   const { rows: [row] } = await db.query<Omit<WindowInForce, 'startsAt' | 'latestPreparationStart'> & { startsAt: Date | null; latestStart: string | null; leadMinutes: number | null }>(
     `SELECT w.id AS "proposalId", r.decided_at AS "acceptedAt", CASE WHEN w.id IS NULL THEN t.slot_id ELSE w.slot_id END AS "slotId",
-       coalesce(w.starts_at, d.eta_starts_at, t.receiving_starts_at) AS "startsAt", coalesce(w.ends_at, d.eta_ends_at, t.receiving_ends_at) AS "endsAt", t.cutoff_at AS "cutoffAt",
+       ${AGREED_WINDOW.startsAt} AS "startsAt", ${AGREED_WINDOW.endsAt} AS "endsAt", t.cutoff_at AS "cutoffAt",
        t.snapshot->>'zone' AS zone, t.snapshot->>'latestPreparationStart' AS "latestStart", (t.snapshot->>'leadMinutes')::int AS "leadMinutes"
-     FROM seller_orders o LEFT JOIN order_schedule_terms t ON t.seller_order_id = o.id LEFT JOIN order_agreements a ON a.seller_order_id = o.id
-       LEFT JOIN window_proposals w ON w.id = a.current_window_id LEFT JOIN window_responses r ON r.proposal_id = w.id
-       LEFT JOIN LATERAL (SELECT eta_starts_at, eta_ends_at FROM delivery_terms WHERE seller_order_id = o.id ORDER BY version DESC LIMIT 1) d ON true
+     ${AGREED_WINDOW.from}
      WHERE o.id = $1`, [order.id]);
   if (!row?.startsAt) return null;
   const { latestStart, leadMinutes, startsAt, ...window } = row;
@@ -81,6 +87,10 @@ const hasAccepted = (answers: readonly Answer[]) => answers.some((answer) => ans
  * other, under either rule above. An offer that ran out or was replaced has no answer, so it ends nothing.
  */
 const isFinal = (answers: readonly Answer[]) => hasAccepted(answers.slice(0, answers.map((answer) => answer.decision).lastIndexOf('reject') + 1));
+/** The same rule in SQL, for a list of orders. `orderId` is a column. */
+export const timeIsFinal = (orderId: string) => `EXISTS (SELECT 1 FROM window_responses ya JOIN window_proposals yp ON yp.id = ya.proposal_id
+  JOIN window_proposals np ON np.seller_order_id = yp.seller_order_id AND np.sequence > yp.sequence JOIN window_responses na ON na.proposal_id = np.id
+  WHERE ya.seller_order_id = ${orderId} AND ya.decision = 'accept' AND na.decision = 'reject')`;
 /** Whether a refusal of the next offer would do that. Both sides are told before they act. */
 const refusalIsFinal = (answers: readonly Answer[]) => hasAccepted(answers) && !isFinal(answers);
 

@@ -174,6 +174,8 @@ describe('P03-12 cancellation', () => {
     call(person, 'POST', `/v1/orders/${orderId}/${verb}`, { expectedVersion: await versionOf(orderId), ...body }, key);
   const cancel = (orderId: string, body: Row = {}, key?: string) => command(orderId, 'cancel', P.buyer1, body, key);
   const makerCancel = (orderId: string, body: Row = {}, key?: string) => command(orderId, 'maker-cancel', P.makerA, { reason: 'Oven broken', disposition: 'waste', ...body }, key);
+  const supportCancel = async (orderId: string) => call(P.support, 'POST', `/v1/ops/orders/${orderId}/cancel-for-maker`, { expectedVersion: await versionOf(orderId), reason: 'The maker phoned: oven broken' });
+  const FOR_MAKER = [['the maker', makerCancel], ['support for the maker', supportCancel]] as [string, (orderId: string) => Promise<Reply>][];
   const depart = (orderId: string, body: Row = {}) => command(orderId, 'start-delivery', P.makerA, body);
   const confirmHandoff = (orderId: string, person: string) => call(person, 'POST', `/v1/orders/${orderId}/handoffs/confirm`, {});
   const code = async (orderId: string) => (await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/handoff-code`), 200)).code;
@@ -343,12 +345,12 @@ describe('P03-12 cancellation', () => {
       expect(audit).toEqual([{ actor_id: by ? P.makerA : P.buyer1 }]);
     });
 
-    it('charges the maker a bank fee that is reported only after a free cancellation, and the platform the fee of an extra payment', async () => {
+    it.each([['a free cancellation', cancel], ['support cancelled for the maker', supportCancel]] as [string, (orderId: string) => Promise<Reply>][])('charges the maker a bank fee that is reported only after %s, and the platform the fee of an extra payment', async (_name, act) => {
       sb.fake.deferFees = true;
       const { orderId } = await dated(DELIVERY).finally(() => { sb.fake.deferFees = false; });
       await answered(orderId, 'reject');
       await changed(orderId, { deltaMinor: 300 });
-      await canceled(cancel(orderId));
+      await canceled(act(orderId));
       expect(await adjustments(orderId)).toMatchObject({ order_change: 238, order_change_reversed: -238 });
       expect(await adjustments(orderId)).not.toHaveProperty('unrecovered_processor_cost');
       const [first, extra] = await rows('SELECT provider_object_id AS ref, id FROM payment_attempts WHERE seller_order_id = $1 ORDER BY attempt_no', orderId);
@@ -402,9 +404,9 @@ describe('P03-12 cancellation', () => {
       await canceled(cancel(orderId));
       expect(await split(orderId)).toMatchObject({ returned: 0, tax: 148, maker: 2480 });
     });
-    it('returns all of it when the maker cancels', async () => {
+    it.each(FOR_MAKER)('returns all of it when the order is cancelled by %s', async (_name, act) => {
       const orderId = await taxed(false);
-      await canceled(makerCancel(orderId));
+      await canceled(act(orderId));
       expect(await split(orderId)).toMatchObject({ returned: 3068, owed: 0, tax: 0, commission: 0, serviceFee: 0 });
       expect(await decisions(orderId)).toMatchObject([{ product_minor: 2000, service_fee_minor: 120, delivery_minor: 800, tax_minor: 148 }]);
     });
@@ -418,6 +420,14 @@ describe('P03-12 cancellation', () => {
       await canceled(cancel(orderId));
       expect(await refundsOf(orderId)).toMatchObject([{ amount_minor: 800, credit_minor: 0, settled: true }]);
       expect(await split(orderId)).toMatchObject({ captured: 2920, returned: 800, owed: 0, maker: 1680 });
+      expect(await balance()).toBe(before);
+    });
+    it.each(FOR_MAKER)('returns each part the way it was paid when the order is cancelled by %s', async (_name, act) => {
+      const before = await balance();
+      const { orderId } = await mixed(500, DELIVERY);
+      await canceled(act(orderId));
+      expect(await refundsOf(orderId)).toMatchObject([{ amount_minor: 2920, credit_minor: 500, settled: true }]);
+      expect(await split(orderId)).toMatchObject({ captured: 2920, returned: 2920, owed: 0, kept: 0 });
       expect(await balance()).toBe(before);
     });
     it('returns each part the way it was paid when the cancellation is free', async () => {
