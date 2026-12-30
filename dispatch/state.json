@@ -53,8 +53,8 @@
       "branch": "codex/P06-VERIFY30S",
       "employeeId": "atlas",
       "role": "coordinator",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "01a2c629-1d12-7d53-b373-3b5dff50c818",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-verify30s/"
