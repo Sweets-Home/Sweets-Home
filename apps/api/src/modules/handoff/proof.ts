@@ -33,6 +33,9 @@ export const MEDIA_TIMEOUT_MS = 3_000;
 export const MAX_PICTURE_BYTES = 10 * 1024 * 1024;
 /** For one handoff attempt. A door photo is not counted, so the limit never stops a delivery from completing. */
 export const REVIEW_PHOTO_LIMIT = 10;
+/** Support is warned about a location that is rougher than this, or that does not say how rough it is. It refuses nothing. */
+export const ACCURACY_LIMIT_METERS = 50;
+const accuracyWarning = ({ accuracyMeters }: ProofRow) => (accuracyMeters === null ? 'missing' : accuracyMeters > ACCURACY_LIMIT_METERS ? 'poor' : null);
 const reviewRoles: StaffRole[] = ['SUP', 'LEAD'];
 const starts = (bytes: Uint8Array, at: number, ...expected: number[]) => expected.every((byte, i) => bytes[at + i] === byte);
 /** The types that may leave here, each with the first bytes of a real one. */
@@ -284,12 +287,12 @@ export async function submitPhoto(ctx: AuthorizedHandoff, input: PhotoInput, fac
 // ---- who can see it ------------------------------------------------------------------------------------------------------
 
 interface ProofRow {
-  proofId: string; attemptId: string; attempt: number; purpose: string; submittedAt: Date; ref: string;
+  proofId: string; attemptId: string; attempt: number; purpose: string; submittedAt: Date; arrivedAt: Date | null; ref: string;
   latitude: number | null; longitude: number | null; accuracyMeters: number | null;
 }
 async function proofsOf(db: Queryable, orderId: string, proofId: string | null = null): Promise<ProofRow[]> {
   return (await db.query<ProofRow>(
-    `SELECT p.id AS "proofId", p.attempt_id AS "attemptId", a.sequence AS attempt, p.purpose, p.created_at AS "submittedAt", p.media_ref AS ref, p.latitude, p.longitude, p.accuracy_meters AS "accuracyMeters"
+    `SELECT p.id AS "proofId", p.attempt_id AS "attemptId", a.sequence AS attempt, p.purpose, p.created_at AS "submittedAt", a.arrived_at AS "arrivedAt", p.media_ref AS ref, p.latitude, p.longitude, p.accuracy_meters AS "accuracyMeters"
      FROM handoff_proofs p JOIN handoff_attempts a ON a.id = p.attempt_id WHERE p.seller_order_id = $1 AND ($2::uuid IS NULL OR p.id = $2) ORDER BY p.created_at, p.id`, [orderId, proofId])).rows;
 }
 const forParties = ({ proofId, purpose, submittedAt }: ProofRow) => ({ proofId, purpose, submittedAt });
@@ -402,11 +405,13 @@ async function supportAccess(ctx: TxContext, orderId: string, q: SupportQuery) {
 export async function supportEvidence(ctx: TxContext, orderId: string, q: SupportQuery) {
   const { order, log } = await supportAccess(ctx, orderId, q);
   const proofs = await proofsOf(ctx.tx, order.id);
-  await log('handoff.evidence_viewed', { proofs: proofs.length });
+  const reports = await reportsOf(ctx.tx, order);
+  const reviewNote = (await latestAttempt(ctx.tx, order.id))?.siteNote ?? null;
+  await log('handoff.evidence_viewed', { proofs: proofs.length, reports: reports.length, note: reviewNote !== null });
   return {
     ...await handoffState(ctx.tx, order), dispatchedAt: order.dispatchedAt ?? null,
-    reports: await reportsOf(ctx.tx, order), decisions: await decisionsOf(ctx.tx, order.id), reviewNote: (await latestAttempt(ctx.tx, order.id))?.siteNote ?? null,
-    proofs: proofs.map((proof) => ({ ...forParties(proof), attempt: proof.attempt, location: proof.latitude === null ? null
+    reports, decisions: await decisionsOf(ctx.tx, order.id), reviewNote,
+    proofs: proofs.map((proof) => ({ ...forParties(proof), attempt: proof.attempt, arrivedAt: proof.arrivedAt, accuracyWarning: proof.latitude === null ? null : accuracyWarning(proof), location: proof.latitude === null ? null
       : { latitude: proof.latitude, longitude: proof.longitude, accuracyMeters: proof.accuracyMeters } })),
   };
 }

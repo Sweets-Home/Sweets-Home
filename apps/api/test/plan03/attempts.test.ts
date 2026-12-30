@@ -129,10 +129,10 @@ describe('P03-14 wait clocks, refusal and held food', () => {
   const cancel = async (orderId: string) => call(P.buyer1, 'POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: await versionOf(orderId) });
   /** TEST FAKE for the private photo store, which the product does not have yet. */
   const uploads = new Map<string, MediaFacts>();
-  async function doorPhoto(orderId: string): Promise<string> {
+  async function doorPhoto(orderId: string, accuracyMeters: number | undefined = SITE.accuracyMeters): Promise<string> {
     const mediaId = randomUUID();
     uploads.set(mediaId, { ref: `private/synthetic/${mediaId}`, ownerId: P.makerA, orderId, state: 'ready', uploadedAt: sb.clock.now(), byteLength: 8 });
-    expect(await expectStatus(call(P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/photo`, { expectedVersion: await versionOf(orderId), mediaId, location: SITE }), 200)).toMatchObject({ state: 'under_review' });
+    expect(await expectStatus(call(P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/photo`, { expectedVersion: await versionOf(orderId), mediaId, location: { ...SITE, accuracyMeters } }), 200)).toMatchObject({ state: 'under_review' });
     return (await rows('SELECT id FROM handoff_proofs WHERE media_id = $1', mediaId))[0].id;
   }
 
@@ -675,6 +675,7 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       expect(await rows('SELECT 1 FROM handoff_confirmations WHERE seller_order_id = $1', orderId)).toEqual([]);
       const view = await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}`), 200);
       expect(view.nextActions).toEqual([]);
+      expect(await listed(orderId)).toMatchObject({ attempt: { state: 'needs_decision' } }); // the timer should have ended it. Support sees that it did not
     });
 
     it('stays for the customer until the review time of a box that was ready late', async () => {
@@ -1198,7 +1199,26 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       await refused(call(P.support, 'GET', `/v1/ops/orders/${orderId}/handoffs/evidence`), 422, 'purpose_required');
       const seen = await expectStatus(call(P.support, 'GET', `/v1/ops/orders/${orderId}/handoffs/evidence?purpose=checking`), 200);
       expect(seen).toMatchObject({ proofs: [{ proofId, attempt: 1, location: SITE }], reports: [{ attempt: 1, by: 'maker', kind: 'problem', reason: 'cannot_reach', note: SECRET }], reviewNote: null });
-      expect(await rows("SELECT actor_id FROM audit_events WHERE subject_id = $1 AND action = 'handoff.evidence_viewed'", orderId)).toEqual([{ actor_id: P.support }]);
+      await expectStatus(review(orderId, noShow(photoOf(proofId))), 200);
+      expect((await expectStatus(call(P.support, 'GET', `/v1/ops/orders/${orderId}/handoffs/evidence?purpose=checking`), 200)).reviewNote).toBe(JUDGED);
+      expect(await rows("SELECT actor_id, after->'proofs' AS proofs, after->'reports' AS reports, after->'note' AS note FROM audit_events WHERE subject_id = $1 AND action = 'handoff.evidence_viewed' ORDER BY after->>'note'", orderId))
+        .toEqual([{ actor_id: P.support, proofs: 1, reports: 1, note: false }, { actor_id: P.support, proofs: 1, reports: 1, note: true }]);
+    });
+
+    it('warns support about a location that is too rough or says nothing about itself, and shows the arrival beside the photo', async () => {
+      const { orderId, startsAt } = await onTheWay();
+      await did(orderId, 'arrival');
+      const arrivedAt = sb.clock.now().toISOString();
+      at(startsAt, 3 * MIN);
+      for (const accuracy of [0, 50, 50.1]) { await doorPhoto(orderId, accuracy); sb.clock.advance(SEC); }
+      const mediaId = randomUUID();
+      uploads.set(mediaId, { ref: `private/synthetic/${mediaId}`, ownerId: P.makerA, orderId, state: 'ready', uploadedAt: sb.clock.now(), byteLength: 8 });
+      const { accuracyMeters: _none, ...bare } = SITE;
+      await expectStatus(call(P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/photo`, { expectedVersion: await versionOf(orderId), mediaId, location: bare }), 200);
+      const { proofs } = await expectStatus(call(P.support, 'GET', `/v1/ops/orders/${orderId}/handoffs/evidence?purpose=checking`), 200);
+      expect(proofs.map((proof: Row) => proof.accuracyWarning)).toEqual([null, null, 'poor', 'missing']);
+      expect(proofs.map((proof: Row) => [proof.submittedAt, proof.arrivedAt])).toEqual([0, 1, 2, 3].map((n) => [plus(startsAt, 3 * MIN + n * SEC), arrivedAt]));
+      for (const person of [P.buyer1, P.makerA]) expect(JSON.stringify(await expectStatus(call(person, 'GET', `/v1/orders/${orderId}/handoffs`), 200))).not.toMatch(/accuracyWarning|arrivedAt/);
     });
 
     it('tells both sides what happens next, without blame', async () => {
