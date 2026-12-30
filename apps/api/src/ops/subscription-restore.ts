@@ -30,6 +30,16 @@ const sources = {
   events: 'subscription_events r',
   exceptions: 'subscription_exceptions r',
   entitlements: "entitlement_facts r WHERE source='subscription'",
+  tierRecalculations: 'rechecks r',
+  makerWeeks: 'maker_weeks r WHERE id IN (SELECT qualifying_week_id FROM rechecks)',
+  correctionLines: 'recheck_lines r',
+  benefitApplications: 'recheck_applications r',
+  tierBenefits: 'tier_benefits r WHERE id IN (SELECT benefit_id FROM recheck_applications)',
+  // Compare every linked receipt, including duplicates and conflicting payloads.
+  tierAudits: `audit_events r WHERE
+    (subject_type='tier_recalculation' AND action='tier.recalculated' AND subject_id IN (SELECT id FROM rechecks))
+    OR (subject_type='correction_line' AND action='tier.correction_planned' AND subject_id IN (SELECT id FROM recheck_lines))
+    OR (subject_type='benefit_application' AND action='tier.benefit_applied' AND subject_id IN (SELECT id FROM recheck_applications))`,
   outbox: "outbox r WHERE starts_with(event_type,'subscription') OR starts_with(aggregate_type,'subscription')",
   audit: "audit_events r WHERE starts_with(action,'subscription') OR starts_with(subject_type,'subscription')",
   commands: "commands r WHERE starts_with(verb,'subscription')",
@@ -42,8 +52,20 @@ const maxRows = 100_000;
 // PostgreSQL 16 on both sides, built-in column types only. Binary rows retain
 // UUIDs, exact numeric values, JSONB and microseconds independently of session
 // time zones. Sort fixed-size row digests, never timestamps or physical offsets.
+// Follow the original event and immutable versions. A food refund can reprice
+// the same maker, Monday and orders later without changing the recheck receipt.
 const query = `
-  WITH evidence AS (
+  WITH rechecks AS (
+    SELECT t.* FROM tier_recalculations t JOIN outbox o ON o.id::text=t.trigger_event
+    WHERE o.event_type='subscription.entitlement_recheck_requested'
+  ), recheck_lines AS (
+    SELECT * FROM correction_lines WHERE recalculation_id IN (SELECT id FROM rechecks)
+  ), recheck_applications AS (
+    SELECT * FROM benefit_applications WHERE id IN (
+      SELECT original_application_id FROM recheck_lines
+      UNION ALL SELECT replacement_application_id FROM recheck_lines
+    )
+  ), evidence AS (
     ${Object.entries(sources).map(([category, from]) =>
       `SELECT '${category}' AS category, sha256(record_send(r)) AS digest FROM ${from}`
     ).join('\nUNION ALL\n')}
