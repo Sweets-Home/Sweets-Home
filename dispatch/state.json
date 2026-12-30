@@ -46,6 +46,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T08:30:29.523Z",
       "evidence": "Same work as maya-p03-12b-my9vbo68, plus inventory/stock.ts; stacked on PR 342; support permission awaits Abdulrahman Ibrahim"
+    },
+    {
+      "id": "atlas-p06-30l-01a2c629",
+      "ownerToken": "atlas-p06-30l-01a2c629-owner",
+      "ticketId": "P06-VERIFY30L",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY30L",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify30l/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T08:58:28.018Z",
+      "task": "P0 CX-1 resume #341 checks and P06-14D default-off registration after #340 and path release. Require independent Lina review, PG16 and CI. Founders merge.",
+      "reason": "P0 subscription worker registration and restore integrity after #340. Preserve default off.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
     }
   ],
   "releases": [
