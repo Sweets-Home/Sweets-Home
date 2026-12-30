@@ -13,7 +13,7 @@ import { LeaseLost, RetryLater, type Job, type JobLease } from '../jobs';
 import { route } from './events';
 import { requireWorker, type Kind, type Worker } from './index';
 import { deliver, deliverTermEnd } from './notices';
-import { candidatePage, enqueue, sweepPage, wakeInvoice } from './schedule';
+import { candidatePage, enqueue, resumeNotice, sweepPage, wakeInvoice } from './schedule';
 
 const identity = z.strictObject({ id: z.uuid() });
 const review = () => new RetryLater('subscription review required');
@@ -44,6 +44,10 @@ async function grace(tx: Tx, worker: Worker, id: string, kind: Kind) {
   const result = await runSubscriptionGrace(tx, id, worker.clock, worker.subscriptionWorker.policy, worker.payments.account);
   if (result.status === 'review' || result.status === 'early') throw review();
   await wakeInvoice(tx, worker, id);
+  // Grace can return the same immutable intent when the invoice route changes back.
+  if (result.status === 'grace') {
+    await resumeNotice(tx, worker, result.reminderId, 'subscription.' + result.reason + ':' + result.reminderId);
+  }
 }
 
 // The worker always supplies a lease. Before integration verify that Finance
