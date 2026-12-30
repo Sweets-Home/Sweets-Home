@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T07:23:04.783Z",
+  "updatedAt": "2026-12-30T07:23:37.654Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -114,16 +114,16 @@
       "branch": "codex/P06-14-QA30I",
       "employeeId": "reem",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/reem30i",
       "parentReservationId": "atlas-p06-verify30i-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-14-30i/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-30T07:22:53.999Z",
       "task": "P0 CL-1 independent review merged #340 5611e2acb2418c145d5befbf38cb4d7a9164717d. PG16 subscription archive and restored entrypoints, signals, no dispatch and worker regression tests. No registry or worker-deps writes. Report to Atlas.",
       "reason": "P0 subscription worker and restore integrity after #340. Founders approve and merge.",
