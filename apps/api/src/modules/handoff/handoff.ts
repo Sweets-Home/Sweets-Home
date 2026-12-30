@@ -30,8 +30,19 @@ export interface AuthorizedHandoff {
   reviewer: Actor | null;
 }
 
-/** How many photos the maker has sent for an order, in SQL. A number only: it says nothing about what a photo shows. */
-export const photoCount = (orderId: string) => `(SELECT count(*)::int FROM handoff_proofs p WHERE p.seller_order_id = ${orderId})`;
+/**
+ * How many photos the maker has sent for the latest delivery of an order, in SQL. A photo of an earlier one says nothing about this one, so it
+ * is not counted. A number only: it says nothing about what a photo shows.
+ */
+export const photoCount = (orderId: string) => `(SELECT count(*)::int FROM handoff_proofs p WHERE p.attempt_id =
+  (SELECT a.id FROM handoff_attempts a WHERE a.seller_order_id = ${orderId} ORDER BY a.sequence DESC LIMIT 1))`;
+
+/** After a delivery has its result, there is nothing to hand over until the next one begins. An order without any attempt has not begun one. */
+export async function requireOpenAttempt(tx: Tx, orderId: string): Promise<void> {
+  const { rows: [latest] } = await tx.query<{ result: string | null }>(
+    'SELECT result FROM handoff_attempts WHERE seller_order_id = $1 ORDER BY sequence DESC LIMIT 1', [orderId]);
+  if (latest?.result) throw err.conflict('no_open_attempt');
+}
 
 export function canHandoff(order: OrderRow): boolean {
   return order.status === 'confirmed' && hasPaidOrder(order) && (order.method !== 'delivery' || !!order.dispatchedAt);
@@ -120,6 +131,7 @@ export async function ensureFirstAttempt(tx: Tx, order: OrderRow, by: { actorId:
 /** The one place an order becomes handed over. `doorPermissionId` is the permission a door photo relied on. */
 export async function completeHandoff(ctx: AuthorizedHandoff, method: Method, evidenceNote?: string, doorPermissionId?: string): Promise<void> {
   const { tx, order, personId, now } = ctx;
+  await requireOpenAttempt(tx, order.id);
   await ensureFirstAttempt(tx, order, { actorId: personId, now });
   await tx.query(
     `INSERT INTO handoffs (seller_order_id, method, actor_id, evidence_note, completed_at) VALUES ($1, $2, $3, $4, $5)`,
@@ -148,6 +160,7 @@ export async function completeHandoff(ctx: AuthorizedHandoff, method: Method, ev
 export async function submitHandoffCode(ctx: AuthorizedHandoff, code: string, secret: string): Promise<CommandResult> {
   const { tx, order, personId, now, completedMethod } = ctx;
   if (completedMethod) return ok({ status: 'completed', method: completedMethod, alreadyCompleted: true });
+  await requireOpenAttempt(tx, order.id);
   const { rows: [attempts] } = await tx.query<{ failed: number; lockedUntil: Date | null }>(
     `SELECT failed_attempts AS failed, locked_until AS "lockedUntil" FROM handoff_code_attempts WHERE seller_order_id = $1`, [order.id],
   );
@@ -177,6 +190,7 @@ export async function confirmHandoff(ctx: AuthorizedHandoff) {
   const { tx, order, personId, party, now, completedMethod } = ctx;
   if (!party) throw new Error('Handoff confirmation requires party authority');
   if (!completedMethod) {
+    await requireOpenAttempt(tx, order.id);
     await tx.query(`INSERT INTO handoff_confirmations (seller_order_id, party, actor_id, confirmed_at) VALUES ($1, $2, $3, $4)
       ON CONFLICT DO NOTHING`, [order.id, party, personId, now]);
   }

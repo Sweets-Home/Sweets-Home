@@ -188,11 +188,12 @@ function requireUsable(facts: Inspected, ctx: AuthorizedHandoff): MediaFacts & {
   return { ...facts, uploadedAt };
 }
 
-interface OpenAttempt { id: string; sequence: number; createdAt: Date }
+interface OpenAttempt { id: string; sequence: number; createdAt: Date; departedAt: Date | null }
 async function openAttempt(ctx: AuthorizedHandoff): Promise<OpenAttempt> {
   await ensureFirstAttempt(ctx.tx, ctx.order, { actorId: ctx.personId, now: ctx.now });
   const { rows: [open] } = await ctx.tx.query<OpenAttempt>(
-    'SELECT id, sequence, created_at AS "createdAt" FROM handoff_attempts WHERE seller_order_id = $1 AND result IS NULL', [ctx.order.id]);
+    `SELECT a.id, a.sequence, a.created_at AS "createdAt", d.departed_at AS "departedAt" FROM handoff_attempts a
+     LEFT JOIN delivery_departures d ON d.id = a.departure_id WHERE a.seller_order_id = $1 AND a.result IS NULL`, [ctx.order.id]);
   if (!open) throw err.conflict('no_open_attempt');
   return open;
 }
@@ -226,9 +227,6 @@ const beforeWindow = (opens: Date) => err.conflict('photo_too_old', { windowStar
 async function storeProof(ctx: AuthorizedHandoff, attempt: OpenAttempt, media: MediaFacts, mediaId: string,
   purpose: 'door_photo' | 'delivery_review', at?: PhotoInput['location']): Promise<void> {
   const { tx, order, personId, now } = ctx;
-  const { rowCount: elsewhere } = await tx.query(
-    'SELECT 1 FROM handoff_proofs WHERE media_id = $1 AND attempt_id <> $2', [mediaId, attempt.id]);
-  if (elsewhere) throw err.conflict('photo_already_used');
   if (purpose === 'delivery_review') {
     // The order lock makes the count exact. A photo that is already there may be sent again.
     const { rows: [{ others }] } = await tx.query<{ others: number }>(
@@ -263,8 +261,13 @@ export async function submitPhoto(ctx: AuthorizedHandoff, input: PhotoInput, fac
   if (opens && media.uploadedAt < opens) throw beforeWindow(opens);
   const attempt = await openAttempt(ctx);
   const permission = input.permissionId ? await requirePermission(ctx, input.permissionId, attempt) : null;
-  // A photo from before the maker left, or before the customer agreed to this door, does not show the order at it.
-  if (media.uploadedAt < order.dispatchedAt! || (permission && media.uploadedAt < permission.grantedAt)) throw err.conflict('photo_too_old');
+  const { rowCount: elsewhere } = await ctx.tx.query(
+    'SELECT 1 FROM handoff_proofs WHERE media_id = $1 AND attempt_id <> $2', [input.mediaId, attempt.id]);
+  if (elsewhere) throw err.conflict('photo_already_used');
+  // A photo from before the maker left for this delivery, or before the customer agreed to this door, does not show the order at it. The order
+  // keeps only the first departure.
+  const left = attempt.departedAt ?? (attempt.sequence > 1 ? attempt.createdAt : order.dispatchedAt!);
+  if (media.uploadedAt < left || (permission && media.uploadedAt < permission.grantedAt)) throw err.conflict('photo_too_old');
 
   if (permission) {
     await storeProof(ctx, attempt, media, input.mediaId, 'door_photo');
@@ -279,12 +282,12 @@ export async function submitPhoto(ctx: AuthorizedHandoff, input: PhotoInput, fac
 // ---- who can see it ------------------------------------------------------------------------------------------------------
 
 interface ProofRow {
-  proofId: string; purpose: string; submittedAt: Date; ref: string;
+  proofId: string; attemptId: string; purpose: string; submittedAt: Date; ref: string;
   latitude: number | null; longitude: number | null; accuracyMeters: number | null;
 }
 async function proofsOf(db: Queryable, orderId: string, proofId: string | null = null): Promise<ProofRow[]> {
   return (await db.query<ProofRow>(
-    `SELECT id AS "proofId", purpose, created_at AS "submittedAt", media_ref AS ref, latitude, longitude, accuracy_meters AS "accuracyMeters"
+    `SELECT id AS "proofId", attempt_id AS "attemptId", purpose, created_at AS "submittedAt", media_ref AS ref, latitude, longitude, accuracy_meters AS "accuracyMeters"
      FROM handoff_proofs WHERE seller_order_id = $1 AND ($2::uuid IS NULL OR id = $2) ORDER BY created_at, id`, [orderId, proofId])).rows;
 }
 const forParties = ({ proofId, purpose, submittedAt }: ProofRow) => ({ proofId, purpose, submittedAt });
@@ -358,7 +361,7 @@ async function evidenceRole(tx: Tx, actor: Actor, order: OrderRow, caseId?: stri
  * A review with a photo is approved only by someone who may see that photo. Runs under the order lock, so a photo that arrived first
  * counts. The refusal is the ordinary one for a missing role and says nothing about a photo. The window holds here as well: a photo taken
  * for an earlier window does not show a delivery in the one agreed since. When a photo was received is what the record keeps, and it was
- * never uploaded later than that.
+ * never uploaded later than that. For the same reason a photo of an earlier delivery does not count for this one.
  */
 export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: string) {
   const { tx, order, reviewer } = ctx;
@@ -370,7 +373,11 @@ export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: strin
     for (const { id } of cases) role ??= await evidenceRole(tx, reviewer, order, id);
     if (!role) throw err.forbidden('missing_grant', { required: reviewRoles });
     const opens = await requireWindowOpen(ctx);
-    if (opens && photos.every(({ submittedAt }) => submittedAt < opens)) throw beforeWindow(opens);
+    const { rows: [open] } = await tx.query<{ id: string }>('SELECT id FROM handoff_attempts WHERE seller_order_id = $1 AND result IS NULL', [order.id]);
+    if (!open) throw err.conflict('no_open_attempt');
+    if (!photos.some(({ attemptId, submittedAt }) => attemptId === open.id && (!opens || submittedAt >= opens))) {
+      throw opens ? beforeWindow(opens) : err.conflict('photo_too_old');
+    }
   }
   return completeHandoffByReview(ctx, evidenceNote);
 }

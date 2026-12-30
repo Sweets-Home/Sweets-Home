@@ -203,6 +203,40 @@ describe('P03-12B support cancels for the maker', () => {
   afterAll(async () => { await sb?.app.close(); });
   beforeEach(() => { sb.clock.advance(MIN); });
 
+  describe('a second delivery', () => {
+    /** The first delivery failed with a photo, and the second one is under way. Part B of ticket 14 will do this. */
+    async function secondDelivery() {
+      const orderId = await readyDelivery();
+      await depart(orderId);
+      await sendPhoto(orderId);
+      await db.query("UPDATE handoff_attempts SET result = 'failed', resolved_at = $2, updated_at = $2 WHERE seller_order_id = $1", [orderId, sb.clock.now()]);
+      sb.clock.advance(MIN);
+      await db.query(`INSERT INTO handoff_attempts (seller_order_id, maker_id, market_id, sequence, created_at, updated_at)
+        SELECT id, maker_id, market_id, 2, $2, $2 FROM seller_orders WHERE id = $1`, [orderId, sb.clock.now()]);
+      return orderId;
+    }
+
+    it('shows support no photo while only the first delivery has one', async () => {
+      const orderId = await secondDelivery();
+      expect(await expectStatus(preview(orderId), 200)).toMatchObject({ allowed: true, photos: 0 });
+      expect(await listed(orderId)).toMatchObject({ photos: 0 });
+      await sendPhoto(orderId);
+      expect(await expectStatus(preview(orderId), 200)).toMatchObject({ photos: 1 });
+    });
+
+    it.each(['the customer', 'the maker', 'support'])('is closed when %s cancels', async (who) => {
+      const orderId = await secondDelivery();
+      await db.query('UPDATE handoff_review_requests SET resolved_at = $2, resolved_by = $3 WHERE seller_order_id = $1', [orderId, sb.clock.now(), P.support]);
+      await canceled(who === 'support' ? cancelFor(orderId) : who === 'the maker' ? makerCancel(orderId)
+        : call(P.buyer1, 'POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: await versionOf(orderId) }));
+      const [order] = await rows('SELECT terminal_at FROM seller_orders WHERE id = $1', orderId);
+      expect(await rows('SELECT sequence, result, reason, resolved_at FROM handoff_attempts WHERE seller_order_id = $1 ORDER BY sequence', orderId)).toEqual([
+        { sequence: 1, result: 'failed', reason: null, resolved_at: expect.any(Date) },
+        { sequence: 2, result: 'failed', reason: 'order_canceled', resolved_at: order.terminal_at },
+      ]);
+    });
+  });
+
   describe('when', () => {
     const CASES: [string, () => Promise<string>, paid: number][] = [
       ['a ready pickup', readyPickup, 1908],

@@ -1040,6 +1040,52 @@ describe('P03-13 door-drop permission and proof', () => {
       await expectNotCompleted(id);
     });
 
+    /** A first delivery that failed, and a second one whose driver has just left. Part B of ticket 14 will do this. */
+    async function secondAttempt(id: string) {
+      await db.query(`UPDATE handoff_attempts SET result = 'failed', resolved_at = $2 WHERE seller_order_id = $1`, [id, sb.clock.now()]);
+      sb.clock.advance(MIN);
+      const created = sb.clock.now();
+      sb.clock.advance(5 * MIN);
+      const [departure] = await rows(`INSERT INTO delivery_departures (seller_order_id, maker_id, market_id, attempt, departed_at, actor_id, created_at)
+        SELECT id, maker_id, market_id, 2, $2, $3, $2 FROM seller_orders WHERE id = $1 RETURNING id`, id, sb.clock.now(), P.makerA);
+      await db.query(`INSERT INTO handoff_attempts (seller_order_id, maker_id, market_id, sequence, departure_id, created_at, updated_at)
+        SELECT id, maker_id, market_id, 2, $3, $2, $2 FROM seller_orders WHERE id = $1`, [id, created, departure.id]);
+    }
+
+    it('approves a second delivery only with a photo of the second delivery', async () => {
+      const id = await onTheWay();
+      await expectStatus(forReview(id), 200);
+      await secondAttempt(id);
+      expect((await refusal(review(id), 409)).code).toBe('photo_too_old');
+      await expectNotCompleted(id);
+      sb.clock.advance(MIN);
+      await expectStatus(forReview(id), 200);
+      await expectStatus(review(id), 200);
+      expect(await attempts(id)).toEqual([expect.objectContaining({ sequence: 1, result: 'failed' }), expect.objectContaining({ sequence: 2, result: 'completed' })]);
+    });
+
+    it('refuses a photo taken before the second departure, although the first was long ago', async () => {
+      const id = await onTheWay();
+      await expectStatus(forReview(id), 200);
+      await secondAttempt(id);
+      const before = upload(id, { uploadedAt: new Date(sb.clock.now().getTime() - MIN) });
+      expect((await refusal(photo(id, { mediaId: before, location: SITE }), 409)).code).toBe('photo_too_old');
+      await expectStatus(forReview(id), 200);
+    });
+
+    it('hands nothing over between two deliveries, and records no claim', async () => {
+      const id = await onTheWay();
+      await expectStatus(forReview(id), 200);
+      await db.query(`UPDATE handoff_attempts SET result = 'failed', resolved_at = $2 WHERE seller_order_id = $1`, [id, sb.clock.now()]);
+      const wrong = call(P.makerA, 'POST', `/v1/orders/${id}/handoffs/code`, { code: '0000000' });
+      for (const attempt of [code(id), wrong, confirm(id, P.buyer1), confirm(id, P.makerA), review(id)]) {
+        expect((await refusal(attempt, 409)).code).toBe('no_open_attempt');
+      }
+      expect(await rows('SELECT 1 FROM handoff_confirmations WHERE seller_order_id = $1', id)).toEqual([]);
+      expect(await rows('SELECT 1 FROM handoff_code_attempts WHERE seller_order_id = $1', id)).toEqual([]);
+      await expectNotCompleted(id);
+    });
+
     it.each([
       ['a dated delivery left at the door', true],
       ['a dated pickup finished with the code', false],

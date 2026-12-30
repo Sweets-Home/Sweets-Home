@@ -168,10 +168,14 @@ async function lockEverythingHeld(tx: Tx, orderId: string) {
   await lockRevisionResources(tx, { stockItemIds: rows.flatMap((row) => row.stockItemId ?? []), slotIds: rows.flatMap((row) => row.slotId ?? []) });
 }
 
-/** The first try to hand the food over ends with the order. It gets the agreed time first: Plan 05 scores no try that is open or has another time. */
+/**
+ * The open try to hand the food over, whichever it is, ends with the order. The first one gets the agreed time before that: Plan 05 scores no try
+ * that is open or has another time. A later one keeps the time of its own terms.
+ */
 async function openAttempt(tx: Tx, order: OrderRow, now: Date): Promise<string | null> {
-  const { rows: [open] } = await tx.query<{ id: string }>('SELECT id FROM handoff_attempts WHERE seller_order_id = $1 AND sequence = 1 AND result IS NULL', [order.id]);
-  return open ? (await ensureFirstAttempt(tx, order, { actorId: null, now })).id : null;
+  const { rows: [open] } = await tx.query<{ id: string; sequence: number }>('SELECT id, sequence FROM handoff_attempts WHERE seller_order_id = $1 AND result IS NULL', [order.id]);
+  if (open?.sequence === 1) await ensureFirstAttempt(tx, order, { actorId: null, now });
+  return open?.id ?? null;
 }
 
 /**
