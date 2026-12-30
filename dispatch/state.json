@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T05:56:08.470Z",
+  "updatedAt": "2026-12-30T05:56:45.854Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -114,16 +114,16 @@
       "branch": "codex/P06-14B-QA30G",
       "employeeId": "hana",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/hana30g",
       "parentReservationId": "atlas-p06-verify30g-01a2bad0",
       "exclusiveWritePaths": [
         "docs/delivery/qa/p06-14b-30g/"
       ],
       "requestedModel": "gpt-6.3-astra",
       "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
       "observedAt": "2026-12-30T05:55:58.678Z",
       "task": "P0 CL-1 independent QA of b0986f27c0de20f56dea50d99e42b311155c7082 against d49412206d417fc81d0f08c1e84bf34a86870b62 in PR for P06-14B. Review source/restored/boot parity, real entrypoint PG16 tests, preserved food-only checks, no runtime policy changes. Atlas records review before founder merge.",
       "reason": "Commission verification and P0 renewal job integrity. Founders approve and merge.",
