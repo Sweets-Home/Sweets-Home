@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T10:08:26.799Z",
+  "updatedAt": "2026-12-30T10:14:20.440Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -67,29 +67,6 @@
       "confirmedReasoning": "high",
       "observedAt": "2026-12-30T10:05:37.582Z",
       "task": "P0 verify #341 #343 integrated worker safety with fresh independent QA and CI, then dispatch P1 P06-15 in paths independent of Plan 03. Founder signoff and merge.",
-      "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
-    },
-    {
-      "id": "lina-p06-14d-30n-01a2c629",
-      "ownerToken": "lina-p06-14d-30n-01a2c629-owner",
-      "ticketId": "P06-14D-QA30N",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14D-QA30N",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina30n",
-      "parentReservationId": "atlas-p06-30n-01a2c629",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-14d-30n/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "xhigh",
-      "observedAt": "2026-12-30T10:08:26.799Z",
-      "task": "P0 independent CL-1 integrated QA of actual #343 fd5e612952cf272c914c89887e5daf80fbeaa6d1 vs #341 ef3b51337009801bc0574c6da94c32b5f1028840 on a74e4dee6350bf04e9b9265492abba50849b3f3a. Prove append-only registration default-off, restore, lease and no activation via PG16 and typecheck, report to Atlas before P06-15.",
       "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge."
     }
@@ -35451,6 +35428,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas cleanly surrenders with P06-14 waiting for protected GitHub approval and founder merges. No active Plan 06 children.",
       "releaseEvidence": "P06-14C #341 33f56bb154d79c47f0f19e745af7e8f6d9d58fcb and P06-14D #343 fd5e612952cf272c914c89887e5daf80fbeaa6d1 both exact Rule 6 approvals recorded, head CI jobs passed on previous base. Lina accepted on 141e2726e455b37289d8041d3ce0e640f4c63c30 (55 tests and two typechecks). Combined 581/581 before #342 and 159/159 after. See #343 issuecomment-8217085775. Main run 52723703369 in progress. Next verify #341 merge and refresh #343 QA on new main, then verify integrated workers and restore before P06-15. No activation or product acceptance."
+    },
+    {
+      "id": "lina-p06-14d-30n-01a2c629",
+      "ownerToken": "lina-p06-14d-30n-01a2c629-owner",
+      "ticketId": "P06-14D-QA30N",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14D-QA30N",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina30n",
+      "parentReservationId": "atlas-p06-30n-01a2c629",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-14d-30n/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "xhigh",
+      "observedAt": "2026-12-30T10:08:26.799Z",
+      "task": "P0 independent CL-1 integrated QA of actual #343 fd5e612952cf272c914c89887e5daf80fbeaa6d1 vs #341 ef3b51337009801bc0574c6da94c32b5f1028840 on a74e4dee6350bf04e9b9265492abba50849b3f3a. Prove append-only registration default-off, restore, lease and no activation via PG16 and typecheck, report to Atlas before P06-15.",
+      "reason": "P0 verify integrated P06-14 workers after #343, then P1 subscription statements. Preserve default off.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Founder approval and protected merge.",
+      "releasedAt": "2026-12-30T10:14:20.440Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina clean surrender after integrated P06-14 independent technical ACCEPT.",
+      "releaseEvidence": "Thread 01a2c66a-822e-70c2-af04-37dcf58e4bfa. #343 fd5e612952cf272c914c89887e5daf80fbeaa6d1 over ef3b51337009801bc0574c6da94c32b5f1028840 integrated a74e4dee6350bf04e9b9265492abba50849b3f3a PG16 71/71 and 6/6 plus API tsc. No blocking finding for P06-15."
     }
   ],
   "ticketOwners": {
