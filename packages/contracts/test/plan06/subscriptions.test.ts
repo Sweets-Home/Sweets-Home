@@ -1,0 +1,315 @@
+import { describe, expect, it } from 'vitest';
+import { createApiClient, Subscriptions as S, subscriptionFixtures as f } from '../../src';
+
+const call = { idempotencyKey: 'subscription-example-01' };
+
+describe('F9 on the maker statement', () => {
+  it('proves one invoice, one grace deadline and either full-payment route', () => {
+    const [grace, earnings, website] = [f.grace, f.earnings, f.website].map(v => S.Statement.parse(v));
+    expect(grace.invoice).toMatchObject({ dueMinor: 1999, eligibleMinor: 900, shortfallMinor: 1099,
+      collectedMinor: 0, deadlineAt: '2027-02-04T05:00:00.000Z', deadlineLocal: '2027-02-04T00:00:00.000-05:00' });
+    expect(earnings.deductions).toEqual([expect.objectContaining({
+      invoiceId: grace.invoice!.invoiceId, amountMinor: -1999, remainingMinor: 201 })]);
+    expect(earnings.nextPayout?.netMinor).toBe(201);
+    expect(website.deductions).toEqual([]);
+    expect(website.invoice).toMatchObject({ invoiceId: grace.invoice!.invoiceId, websiteMinor: 1999,
+      earningsDeductedMinor: 0, remainingAfterDeductionMinor: null });
+    expect(website.nextPayout?.netMinor).toBe(2200);
+  });
+
+  it('rejects broken monetary, temporal, revision, scope and state links', () => {
+    for (const patch of [{ dueMinor: 1998 }, { shortfallMinor: 1098 }, { collectedMinor: 1 },
+      { status: 'paid' }, { deadlineAt: '2027-02-04T05:01:00.000Z' }, { deadlineLocal: '2027-02-04T05:00:00.000+00:00' },
+      { version: 0 }, { agreementId: f.owner.makerId }, { actions: ['web-payment'] }]) {
+      expect(S.Invoice.safeParse({ ...f.invoice, invoice: { ...f.invoice.invoice, ...patch } }).success).toBe(false);
+    }
+    expect(S.Invoice.safeParse({ ...f.invoice, asOf: f.invoice.invoice.deadlineAt }).success).toBe(false);
+    expect(S.Statement.safeParse({ ...f.earnings, deductions: [] }).success).toBe(false);
+    expect(S.Statement.safeParse({ ...f.website, deductions: f.earnings.deductions }).success).toBe(false);
+  });
+
+  it('preserves the accepted price schedule, tax and anchor', () => {
+    const q = S.Quote.parse(f.quote.quote);
+    expect(q.premium?.schedule.map(b => b.totalMinor)).toEqual([1999, 1999, 1999, 2999]);
+    for (const mutate of [
+      (p: S.Terms) => { p.schedule[1].totalMinor++; },
+      (p: S.Terms) => { p.anchor.anchorLocal = '2027-01-03T00:00:00.000'; },
+      (p: S.Terms) => { p.schedule[1].dueAt = p.schedule[0].dueAt; },
+      (p: S.Terms) => { p.nextRenewal = p.firstFullPriceRenewal; },
+    ]) {
+      const corrupt = structuredClone(q);
+      mutate(corrupt.premium!);
+      expect(S.Quote.safeParse(corrupt).success).toBe(false);
+    }
+  });
+});
+
+// The web harness creates a standards Request. The native harness supplies only the
+// fetch response methods consumed by the shared client, with an independent JSON copy.
+function transport(surface: 'mobile' | 'web', replies: unknown[], recovery = new Map<string, string>()) {
+  const sent: { path: string; method: string; key: string | null; body: unknown }[] = [];
+  let token: string | null = 'fixture';
+  const api = createApiClient({ baseUrl: 'https://sandbox.invalid/', getToken: () => token,
+    subscriptionRecovery: recovery,
+    fetchImpl: async (url, init) => {
+      const request = surface === 'web' ? new Request(url, init) : null;
+      const headers = request?.headers ?? new Headers(init?.headers);
+      expect(headers.get('authorization')).toBe('Bearer fixture');
+      expect(init).toMatchObject({ cache: 'no-store', redirect: 'error' });
+      const body = request ? await request.text() : init?.body as string | undefined;
+      sent.push({ method: request?.method ?? init!.method!, path: String(url).replace('https://sandbox.invalid/v1', ''),
+        key: headers.get('idempotency-key'), body: body ? JSON.parse(body) : null });
+      const reply = replies.shift();
+      if (reply instanceof Error) throw reply;
+      if (reply instanceof Response) return reply;
+      const payload = JSON.stringify(reply);
+      return request ? new Response(payload, { status: 200 }) :
+        { ok: true, status: 200, json: async () => JSON.parse(payload) } as Response;
+    } });
+  return { api: api.subscriptions, sent, signOut: () => { token = null; } };
+}
+
+describe.each(['web', 'mobile'] as const)('%s subscription client', surface => {
+  it('round trips maker examples through the actual transport and sends references only', async () => {
+    const { api, sent } = transport(surface, [f.summary, f.quote, f.enrollment, f.grace, f.invoice, f.notices]);
+    expect(await api.get(f.owner)).toEqual(f.summary);
+    const quote = await api.quote(f.owner, { locale: 'en' }, call);
+    expect(quote).toEqual(f.quote);
+    expect(await api.enroll(f.owner, quote, { accepted: true, route: 'website' }, call)).toEqual(f.enrollment);
+    expect(await api.statement(f.owner)).toEqual(f.grace);
+    expect(await api.invoice(f.owner, f.invoice.invoice.invoiceId)).toEqual(f.invoice);
+    expect(await api.notices(f.owner)).toEqual(f.notices);
+    expect(sent.map(x => x.path)).toEqual(['/maker/subscription','/maker/subscription/quotes',
+      '/maker/subscription/enrollments','/maker/subscription/statement',
+      '/maker/subscription/invoices/' + f.invoice.invoice.invoiceId, '/maker/subscription/notices']);
+    expect(sent[2]).toMatchObject({ method: 'POST', key: call.idempotencyKey });
+    expect(sent[2].body).toEqual({ quoteId: quote.quote.quoteId, expectedVersion: 1,
+      agreementVersion: quote.agreementVersion, route: 'website', accepted: true });
+  });
+
+  it('requires a bound fresh read after a lost reply, then the original identity and payload', async () => {
+    const recovery = new Map<string, string>();
+    const start = transport(surface, [new Error('lost')], recovery);
+    await expect(start.api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ status: 0 });
+    const { api, sent } = transport(surface, [f.summary, f.authorized, f.payment], recovery);
+    await api.get(f.owner);
+    await expect(api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ status: 409 });
+    await api.invoice(f.owner, f.authorized.invoice.invoiceId);
+    await expect(api.payWebsite(f.owner, f.authorized, { idempotencyKey: 'other-key' })).rejects.toMatchObject({ status: 409 });
+    expect(await api.payWebsite(f.owner, f.authorized, call)).toEqual(f.payment);
+    expect(sent.map(x => x.method)).toEqual(['GET', 'GET', 'POST']);
+    expect(sent[2]).toEqual(start.sent[0]);
+  });
+});
+
+describe.each(['web', 'mobile'] as const)('%s preference and operations', surface => {
+  it('keeps a future change distinct from a current election, immediate revocation and cancellation', async () => {
+    for (const example of f.changes) {
+      const { api, sent } = transport(surface, [example.view, example.confirmation]);
+      const choice = example.view.preview.choice;
+      const preview = await api.preview(f.owner, f.summary, choice, call);
+      expect(preview).toEqual(example.view);
+      expect(await api.confirm(f.owner, f.summary, preview, { accepted: true }, call)).toEqual(example.confirmation);
+      expect(sent[1].path).toBe(choice.action === 'cancel' ? '/maker/subscription/cancellations' : '/plan/renewal-preference');
+      expect(sent[1].body).not.toHaveProperty('period');
+      expect(sent[1].body).toMatchObject({ accepted: true, previewId: preview.preview.id, expectedVersion: f.summary.version });
+    }
+  });
+
+  it('keeps staff roles, offer stages, evidence and support disclosures separate', async () => {
+    const { api, sent } = transport(surface, [f.catalog, f.draftReceipt, f.ownerCatalog, f.approval,
+      f.exceptions, f.finance, f.explained, f.support]);
+    expect(await api.offers(f.admin)).toEqual(f.catalog);
+    expect(await api.draft(f.admin, f.draft, call)).toEqual(f.draftReceipt);
+    const list = await api.offers(f.approver);
+    expect(await api.decide(f.approver, list.items[0], { action: 'approve', reason: 'Fixture reviewed' }, call)).toEqual(f.approval);
+    const page = await api.exceptions(f.financeTarget, { limit: 20 });
+    expect(page).toEqual(f.exceptions);
+    expect(await api.reconciliation(f.financeTarget, page.items[0].invoiceId)).toEqual(f.finance);
+    expect(await api.explain(f.financeTarget, page.items[0], 'awaiting_provider_confirmation', call)).toEqual(f.explained);
+    expect(await api.history(f.supportTarget)).toEqual(f.support);
+    expect(sent[3].path).toBe('/ops/subscription-offers/' + list.items[0].offerId + '/decisions');
+    expect(sent[4].path).toContain('/ops/subscription-exceptions?marketId=');
+    expect(sent[6].body).toMatchObject({ expectedVersion: page.items[0].version });
+    expect(S.SupportHistory.safeParse({ ...f.support, timeline: [{ ...f.support.timeline[0], invoiceId: f.owner.actorId }] }).success).toBe(false);
+  });
+
+  it('refuses an unapproved action, a forged request and another actor before dispatch', async () => {
+    const { api, sent } = transport(surface, []);
+    await expect(api.payWebsite(f.owner, f.invoice, call)).rejects.toMatchObject({ status: 422 });
+    await expect(api.enroll(f.owner, f.quote, { accepted: true, route: 'grant' }, call)).rejects.toMatchObject({ status: 422 });
+    await expect(api.quote(f.owner, { locale: 'ar', ...{ amountMinor: 1 } }, call)).rejects.toMatchObject({ status: 422 });
+    await expect(api.payWebsite({ ...f.owner, actorId: f.admin.actorId }, f.authorized, call)).rejects.toMatchObject({ status: 422 });
+    await expect(api.decide({ ...f.approver, actorId: f.admin.actorId }, f.ownerCatalog.items[0],
+      { action: 'approve', reason: 'Self' }, call)).rejects.toMatchObject({ status: 422 });
+    expect(sent).toEqual([]);
+  });
+});
+
+describe.each(['web','mobile'] as const)('%s recovery and authority', surface => {
+  it('accepts a targeted grant without a claim and reactivates at full price', async () => {
+    for (const example of [f.grant, f.reactivation]) {
+      const { api, sent } = transport(surface, [example.view, example.result]);
+      const offerId = example.view.quote.premium!.offerId;
+      const displayed = await api.quote(f.owner, { locale: 'en', offerId }, call);
+      const enrolled = await api.enroll(f.owner, displayed, { accepted: true, route: example.result.agreement.route }, call);
+      expect(enrolled).toEqual(example.result);
+      expect(sent[0].body).toEqual({ locale: 'en', offerId });
+      if (enrolled.receipt.status === 'granted') {
+        expect(enrolled.invoice).toMatchObject({ status: 'scheduled', dueMinor: 0, collection: null, actions: [] });
+        expect(enrolled.agreement.quote.premium!.nextRenewal).toBeNull();
+      } else expect(enrolled.agreement.quote.premium!.schedule.map(b => b.totalMinor)).toEqual([2999,2999]);
+    }
+  });
+
+  it('publishes only through the approving Owner, retires separately and scopes grants', async () => {
+    const approved: S.Offer = { ...f.ownerCatalog.items[0], stage: 'approved', approvedBy: f.approver.actorId, actions: ['publish'] };
+    const live: S.Offer = { ...approved, stage: 'published', actions: ['retire'] };
+    const { api, sent } = transport(surface, ['publish','retire'].map(action =>
+      ({ owner: f.approver, receipt: { ...f.approval.receipt, action } })));
+    const publish = { action: 'publish' as const, reason: 'Approved example' };
+    await expect(api.decide({ ...f.approver, actorId: f.owner.actorId }, approved, publish, call)).rejects.toMatchObject({ status: 422 });
+    await expect(api.decide(f.approver, live, publish, call)).rejects.toMatchObject({ status: 422 });
+    expect((await api.decide(f.approver, approved, publish, call)).receipt.action).toBe('publish');
+    expect((await api.decide(f.approver, live, { ...publish, action: 'retire' }, call)).receipt.action).toBe('retire');
+    await expect(api.draft(f.admin, f.grantDraft, call)).rejects.toMatchObject({ status: 422 });
+    expect(sent).toHaveLength(2);
+    const admin = { ...f.admin, makerId: f.owner.makerId };
+    const granted = transport(surface, [{ ...f.draftReceipt, owner: admin }]);
+    await granted.api.draft(admin, f.grantDraft, call);
+    expect(granted.sent[0].body).toMatchObject({ action: 'draft', makerId: f.owner.makerId, terms: f.grantDraft.terms });
+  });
+
+  it('keeps pending, review and failed collection distinct from a receipt and never retries a stale choice', async () => {
+    for (const example of [f.pending, f.failed, f.review]) {
+      const { api, sent } = transport(surface, [example]);
+      expect(await api.payWebsite(f.owner, f.authorized, call)).toEqual(example);
+      const { receipt: _, expectedVersion: __, ...current } = example;
+      await expect(api.payWebsite(f.owner, current, call)).rejects.toMatchObject({ status: 422 });
+      expect(sent).toHaveLength(1);
+    }
+    const replay = { ...f.payment, receipt: f.pending.receipt };
+    const { api } = transport(surface, [replay]);
+    expect((await api.payWebsite(f.owner, f.authorized, call)).invoice.status).toBe('paid');
+  });
+
+  it('sanitizes authentication, scope, conflict, validation and unavailable outcomes', async () => {
+    for (const [status, code] of [[401,'unauthenticated'],[403,'forbidden'],[404,'not_found'],
+      [409,'refresh_subscription_quote'],[422,'invalid_request']] as const) {
+      const { api } = transport(surface, [Response.json({ error: { code, payload: f.finance } }, { status })]);
+      await expect(api.get(f.owner)).rejects.toMatchObject({ status, code, details: {} });
+    }
+    for (const outcome of ['unknown','expired','disabled','reconcile']) {
+      const { api } = transport(surface, [{ outcome }]);
+      await expect(api.get(f.owner)).rejects.toMatchObject({ code: 'subscription_' + outcome });
+    }
+    const switched = transport(surface, [f.summary]);
+    const inFlight = switched.api.get(f.owner);
+    switched.signOut();
+    await expect(inFlight).rejects.toMatchObject({ status: 401 });
+    await expect(switched.api.get(f.owner)).rejects.toMatchObject({ status: 401 });
+    expect(switched.sent).toHaveLength(1);
+  });
+
+  it('rejects valid-looking foreign, stale and altered responses without exposing their contents', async () => {
+    const switched = { ...f.owner, actorId: f.admin.actorId };
+    const { api } = transport(surface, [f.invoice, f.invoice, f.quote,
+      { ...f.finance, owner: { ...f.financeTarget, makerId: f.admin.actorId } }, { ...f.invoice, extra: f.finance },
+      { ...f.payment, expectedVersion: 1 }]);
+    await expect(api.invoice(switched, f.invoice.invoice.invoiceId)).rejects.toMatchObject({ status: 0 });
+    await expect(api.invoice(f.owner, f.owner.makerId)).rejects.toMatchObject({ status: 0 });
+    await expect(api.quote(f.owner, { locale: 'ar' }, call)).rejects.toMatchObject({ status: 0 });
+    await expect(api.reconciliation(f.financeTarget, f.finance.invoiceId)).rejects.toMatchObject({ status: 0 });
+    await expect(api.invoice(f.owner, f.invoice.invoice.invoiceId)).rejects.toMatchObject({ status: 0 });
+    const bad = transport(surface, [{ ...f.payment, expectedVersion: 1 }]);
+    await expect(bad.api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ status: 0 });
+    await expect(bad.api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('will not unlock a lost command on a failed, foreign, pending or altered read', async () => {
+    const { receipt: _, expectedVersion: __, ...pending } = f.pending;
+    const { api, sent } = transport(surface, [new Error('lost'), new Error('offline'), f.authorized, pending, f.authorized, f.payment]);
+    const ref = f.authorized.invoice.invoiceId;
+    const pay = () => api.payWebsite(f.owner, f.authorized, call);
+    await expect(pay()).rejects.toMatchObject({ status: 0 });
+    await expect(api.invoice(f.owner, ref)).rejects.toMatchObject({ status: 0 });
+    await expect(pay()).rejects.toMatchObject({ status: 409 });
+    await expect(api.invoice(f.owner, f.owner.actorId)).rejects.toMatchObject({ status: 0 });
+    await api.invoice(f.owner, ref);
+    await expect(pay()).rejects.toMatchObject({ status: 409 });
+    await api.invoice(f.owner, ref);
+    const changed = structuredClone(f.authorized);
+    changed.invoice.websiteConsent!.consentId = f.owner.marketId;
+    await expect(api.payWebsite(f.owner, changed, call)).rejects.toMatchObject({ status: 409 });
+    expect(await pay()).toEqual(f.payment);
+    expect(sent.filter(r => r.method === 'POST')).toHaveLength(2);
+  });
+});
+
+it('keeps unknown eligibility null, never collects against it, and respects elapsed grace at expiry', () => {
+  const unknown = structuredClone(f.summary);
+  Object.assign(unknown.invoice!, { eligibleMinor: null, shortfallMinor: null, actions: [] });
+  Object.assign(unknown, { eligibleMinor: null, actions: [] });
+  expect(S.Summary.parse(unknown)).toEqual(unknown);
+  expect(S.Summary.safeParse({ ...unknown, actions: ['future'] }).success).toBe(false);
+  expect(S.Summary.safeParse({ ...unknown, eligibleMinor: 0 }).success).toBe(false);
+  const ended = { ...f.summary, asOf: f.invoice.invoice.deadlineAt, plan: 'basic', benefits: [], period: null,
+    invoice: f.pending.invoice, renewal: { ...f.summary.renewal, pendingReconciliation: true }, actions: ['cancel'] };
+  expect(S.Summary.parse(ended)).toEqual(ended);
+  expect(S.Summary.safeParse({ ...ended, renewal: f.summary.renewal }).success).toBe(false);
+  expect(S.Summary.safeParse({ ...ended, actions: ['invoice'] }).success).toBe(false);
+  const expired = { ...ended, invoice: { ...f.invoice.invoice, status: 'expired', currentRoute: null,
+    actions: [], eligibleMinor: null, shortfallMinor: null }, renewal: null, actions: ['quote'] };
+  expect(S.Summary.parse(expired)).toEqual(expired);
+  expect(S.Summary.safeParse({ ...expired, asOf: '2027-02-04T04:59:59.999Z' }).success).toBe(false);
+});
+
+it('binds scope, schedule, version, invoice route, timeline and separate gross and net evidence', () => {
+  const q = f.quote.quote;
+  for (const patch of [{ currency: 'EUR' }, { version: 2 }, { timezone: 'UTC' },
+    { issuedAt: '2027-01-01T05:00:00' }, { policy: { ...q.policy, taxBps: 600 } }])
+    expect(S.Quote.safeParse({ ...q, ...patch }).success).toBe(false);
+  expect(S.QuoteView.safeParse({ ...f.quote, asOf: q.expiresAt }).success).toBe(false);
+  expect(S.QuoteView.safeParse({ ...f.quote, quote: { ...q, makerId: q.marketId } }).success).toBe(false);
+  expect(S.Quote.safeParse({ ...q, premium: null }).success).toBe(true);
+  expect(S.Agreement.safeParse({ ...f.enrollment.agreement, quote: { ...q, premium: null } }).success).toBe(false);
+  expect(S.Payment.safeParse({ ...f.payment, receipt: { ...f.payment.receipt, attemptId: q.quoteId } }).success).toBe(false);
+  expect(S.Preference.safeParse({ ...f.changes[0].confirmation.receipt, version: 9 }).success).toBe(false);
+  expect(S.Statement.safeParse({ ...f.website, timeline: [{ ...f.website.timeline[0], invoiceId: q.quoteId }] }).success).toBe(false);
+  const review = { ...f.finance, periods: null, totals: { ...f.finance.totals, foodTaxMinor: null, foodPayableMinor: null },
+    attempts: [{ ...f.finance.attempts[0], consentVersion: null, verified: false }] };
+  expect(S.Reconciliation.parse(review)).toEqual(review);
+  expect(S.Reconciliation.safeParse({ ...review, review: false }).success).toBe(false);
+  expect(S.Reconciliation.safeParse({ ...f.finance, totals: { ...f.finance.totals, websiteMinor: 2000 } }).success).toBe(false);
+  expect(S.Reconciliation.safeParse({ ...f.finance, attempts: [{ ...f.finance.attempts[0], invoiceId: q.quoteId }] }).success).toBe(false);
+  const earnings = { ...f.earnings, nextPayout: { ...f.earnings.nextPayout, netMinor: 1101 } };
+  expect(S.Statement.parse(earnings)).toEqual(earnings); // separate $9 sale shares the batch
+});
+
+describe.each(['web','mobile'] as const)('%s replay integrity', surface => {
+  it('never starts a second website attempt on a spent consent under a different key', async () => {
+    for (const reply of [f.payment, f.failed, f.pending, f.review]) {
+      const { api, sent } = transport(surface, [reply, reply]);
+      await api.payWebsite(f.owner, f.authorized, call);
+      await expect(api.payWebsite(f.owner, f.authorized, { idempotencyKey: 'next-attempt' })).rejects.toMatchObject({ status: 409 });
+      expect(sent).toHaveLength(1);
+    }
+  });
+  it('binds the recovery GET to immutable agreement and period as well as the path', async () => {
+    const differentAgreement = structuredClone(f.authorized);
+    differentAgreement.agreement.agreementId = differentAgreement.invoice.agreementId = f.owner.marketId;
+    const stale = structuredClone(f.authorized);
+    stale.invoice.version = 1;
+    const { api, sent } = transport(surface, [new Error('lost'), differentAgreement, stale, f.authorized, f.payment]);
+    const pay = () => api.payWebsite(f.owner, f.authorized, call);
+    await expect(pay()).rejects.toMatchObject({ status: 0 });
+    const read = () => api.invoice(f.owner, f.authorized.invoice.invoiceId);
+    await expect(read()).rejects.toMatchObject({ status: 0 });
+    await expect(pay()).rejects.toMatchObject({ status: 409 });
+    await expect(read()).rejects.toMatchObject({ status: 0 });
+    await expect(pay()).rejects.toMatchObject({ status: 409 });
+    await read();
+    expect(await pay()).toEqual(f.payment);
+    expect(sent.filter(r => r.method === 'POST')).toHaveLength(2);
+  });
+});

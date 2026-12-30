@@ -1,5 +1,11 @@
 # Contracts changelog
 
+## Unreleased · P06-16 subscription contract
+
+- `Subscriptions`, `subscriptionFixtures` and `createApiClient(options).subscriptions` expose the proposed sandbox reads and commands to web and mobile. The existing client and `ApiError` exports remain compatible.
+- Maker examples cover Basic, dated grants, paid and reactivated terms, current and future consent, review, website claims, earnings deductions and scheduled net payouts. Staff examples separate scoped proposals, Owner decisions, Finance investigation and minimized Support history.
+- A lost command requires a fresh read of its resource and the original key and payload. Reuse the optional `subscriptionRecovery` store across client instances. Apps must retain the original request separately and serialize cross-tab commands. No subscription route or billing is enabled.
+
 ## Unreleased · P03-FIX-8 agreed price changes on payout pages
 
 - Payout statements accept the maker's share of an agreed price change (`order_change`), with either sign and `includedInPreview`. The adjustment belongs to a sale in the statement and is never zero.
