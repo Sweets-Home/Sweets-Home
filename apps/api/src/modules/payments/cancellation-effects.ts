@@ -11,6 +11,7 @@ import { recordDisposition } from '../inventory/stock';
 import { reversePayable } from '../ledger/payables';
 import { appliedDelta, chargeMakerProcessorCost, postCustomerCancel, postMakerCancelChanges, postMakerCancelReversal } from '../ledger/postings';
 import { remainingCash, remedyCapture } from '../operations/remedy-cash';
+import { recordOutcome } from '../operations/trust/outcomes';
 import { handoffClaims } from '../orders/amendments';
 import { termsInForce } from '../orders/invoices';
 import { makerPersonId, revisionsReady, updateOrder, type OrderRow } from '../orders/repo';
@@ -212,7 +213,8 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
   await releaseCommittedWork(tx, { sellerOrderId: order.id, now });
   if (attemptId) await tx.query("UPDATE handoff_attempts SET result = 'failed', reason = 'order_canceled', resolved_at = $2, updated_at = $2 WHERE id = $1", [attemptId, now]);
   await tx.query('UPDATE handoff_review_requests SET resolved_at = $2, resolved_by = $3 WHERE seller_order_id = $1 AND resolved_at IS NULL', [order.id, now, actorId]);
-  await recordDecision(tx, order, { kind, plan, facts, journalId, actorId, event, now });
+  const decisionId = await recordDecision(tx, order, {  kind, plan, facts, journalId, actorId, event, now });
+  if (facts.window) await recordForScore(ctx, order, { byCustomer: by.role === 'customer', decisionId, missedAgreementRef: facts.lastRefusalId ?? undefined, now });
   if (plan.missingMinor) await reportMissing(tx, order, plan, now);
 
   const maker = await makerPersonId(tx, order.makerId);
@@ -236,10 +238,22 @@ export async function cancelConfirmed(ctx: TxContext, order: OrderRow, by: Cance
   return updated;
 }
 
+/**
+ * The maker's reliability score (Plan 05). A cancellation by the maker, or for them, counts with 0 points. One by the customer counts for nobody.
+ * Only for an order with an agreed time: a completed ready order can never count, so a cancelled one must not either. After a refusal the
+ * maker still owed the time that stood, so the refusal is named. The decision is the event, so one cancellation is recorded once.
+ */
+async function recordForScore({ tx, deps }: Pick<TxContext, 'tx' | 'deps'>, order: OrderRow, { byCustomer, decisionId, missedAgreementRef, now }: {
+  byCustomer: boolean; decisionId: string; missedAgreementRef?: string; now: Date;
+}) {
+  await recordOutcome(tx, deps.clock, { schemaVersion: 1, sellerOrderId: order.id, eventId: decisionId, version: 1, decidedAt: now.toISOString(), evidenceRefs: [decisionId],
+    ...(byCustomer ? { responsibility: 'customer', finding: { kind: 'customer_canceled' } } : { responsibility: 'maker', finding: { kind: 'failure', missedAgreementRef } }) });
+}
+
 /** What was decided, on which facts and rules, and the refunds that carry it out. A reduction belongs to its change and is not linked here. */
 async function recordDecision(tx: Tx, order: OrderRow, { kind, plan, facts, journalId, actorId, event, now }: {
   kind: CancelKind; plan: Plan; facts: Awaited<ReturnType<typeof cancellationSnapshot>>; journalId: string; actorId: string; event: string; now: Date;
-}) {
+}): Promise<string> {
   const { owed } = plan;
   const id = randomUUID();
   await tx.query(
@@ -252,6 +266,7 @@ async function recordDecision(tx: Tx, order: OrderRow, { kind, plan, facts, jour
     `INSERT INTO cancel_decision_refunds (decision_id, seller_order_id, market_id, currency, refund_reservation_id, actor_id, created_at)
      SELECT $1, seller_order_id, $3, currency, id, $4, $5 FROM refund_reservations WHERE seller_order_id = $2 AND remedy_key = ANY($6) ORDER BY id`,
     [id, order.id, order.marketId, actorId, now, plan.refunds.map((refund) => (refund.attemptId === plan.captureId ? event : `${event}:${refund.attemptId}`))]);
+  return id;
 }
 
 export type RefundStatus = 'due' | 'queued' | 'processing' | 'failed' | 'settled';

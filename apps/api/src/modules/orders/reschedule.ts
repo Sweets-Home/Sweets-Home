@@ -366,11 +366,15 @@ export async function cancellationSnapshot(tx: Tx, order: OrderRow, now: Date) {
          FROM payment_attempts p WHERE p.revision_settlement_id = s.id), '[]') AS payments
      FROM revision_settlements s JOIN order_revisions r ON r.id = s.revision_id WHERE s.seller_order_id = $1 ORDER BY r.version`, [order.id]);
   const refusal = await freeCancelRight(tx, order);
+  const answers = await answersOf(tx, order.id);
+  const last = answers.at(-1);
   return {
     orderId: order.id, version: order.version, customerId: order.customerId, makerId: order.makerId, status: order.status, confirmedAt: order.confirmedAt,
     // An order that left before departures were recorded has only the time.
     departure: departure ?? (order.dispatchedAt ? { id: null, departedAt: order.dispatchedAt } : null), window: await windowInForce(tx, order),
-    ...agreement, refusalResponseId: refusal?.id ?? null, freeCancel: refusal !== null, windowFinal: isFinal(await answersOf(tx, order.id)), settlements, change: await openChange(tx, order.id) ?? null,
+    ...agreement, refusalResponseId: refusal?.id ?? null, freeCancel: refusal !== null, windowFinal: isFinal(answers),
+    /** The customer's newest answer, when it is a refusal: the time that stood before it still stands. */
+    lastRefusalId: last?.decision === 'reject' ? last.id : null, settlements, change: await openChange(tx, order.id) ?? null,
   };
 }
 
