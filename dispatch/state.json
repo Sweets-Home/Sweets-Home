@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-30T23:00:01.445Z",
+  "updatedAt": "2026-12-30T23:00:39.283Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -98,8 +98,8 @@
       "branch": "codex/P06-12AA",
       "employeeId": "nadia",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nadia12aa",
       "parentReservationId": "atlas-p06-30s-01a2c629",
       "exclusiveWritePaths": [
         "apps/api/src/modules/ledger/payouts/",
@@ -119,7 +119,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-30T23:00:01.445Z",
+      "observedAt": "2026-12-30T23:00:39.283Z",
       "task": "P0 financial integrity. P03-12 and 12B assign cancellation payout cases to Plan06 after P06-12Z. Founder directs deduct verified costs once from same maker eligible payout and carry any shortfall forward. Cover nine cases, replay, holds, bridge and regression PG16. Independent Lina QA, Rule 6 and founder merge.",
       "reason": "Founder approved cost rule in this session. Prevent missed retained proceeds or improper release in P03 cancellation payouts. Sandbox only.",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
