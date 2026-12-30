@@ -40,7 +40,11 @@ const sources = {
     (subject_type='tier_recalculation' AND action='tier.recalculated' AND subject_id IN (SELECT id FROM rechecks))
     OR (subject_type='correction_line' AND action='tier.correction_planned' AND subject_id IN (SELECT id FROM recheck_lines))
     OR (subject_type='benefit_application' AND action='tier.benefit_applied' AND subject_id IN (SELECT id FROM recheck_applications))`,
-  outbox: "outbox r WHERE starts_with(event_type,'subscription') OR starts_with(aggregate_type,'subscription')",
+  // Tier replay requires a unique aggregate version across all event names.
+  outbox: `outbox r WHERE starts_with(event_type,'subscription') OR starts_with(aggregate_type,'subscription')
+    OR (aggregate_type,aggregate_id,aggregate_version) IN (
+      SELECT aggregate_type,aggregate_id,aggregate_version FROM recheck_events
+    )`,
   audit: "audit_events r WHERE starts_with(action,'subscription') OR starts_with(subject_type,'subscription')",
   commands: "commands r WHERE starts_with(verb,'subscription')",
 };
@@ -55,9 +59,11 @@ const maxRows = 100_000;
 // Follow the original event and immutable versions. A food refund can reprice
 // the same maker, Monday and orders later without changing the recheck receipt.
 const query = `
-  WITH rechecks AS (
-    SELECT t.* FROM tier_recalculations t JOIN outbox o ON o.id::text=t.trigger_event
-    WHERE o.event_type='subscription.entitlement_recheck_requested'
+  WITH recheck_events AS (
+    SELECT id,aggregate_type,aggregate_id,aggregate_version FROM outbox
+    WHERE event_type='subscription.entitlement_recheck_requested'
+  ), rechecks AS (
+    SELECT t.* FROM tier_recalculations t JOIN recheck_events o ON o.id::text=t.trigger_event
   ), recheck_lines AS (
     SELECT * FROM correction_lines WHERE recalculation_id IN (SELECT id FROM rechecks)
   ), recheck_applications AS (

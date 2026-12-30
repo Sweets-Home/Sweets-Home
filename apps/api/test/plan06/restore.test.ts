@@ -300,6 +300,34 @@ describe('P06-14C · subscription recheck evidence', () => {
     });
   }, 60_000);
 
+  it('blocks boot only on an exact recheck aggregate collision even under a different event name', async () => {
+    const baseline = await captureSubscriptionState(sb.deps.pool);
+    onCopy(async copy => {
+      const replay = () => withTx(copy, tx => reprice(tx, { makerId, localStart: monday }, eventId, sb.clock));
+      const { rows: [event] } = await copy.query(`SELECT aggregate_type,aggregate_id,aggregate_version FROM outbox
+        WHERE id=$1 AND event_type='subscription.entitlement_recheck_requested'`, [eventId]);
+      const { aggregate_type: type, aggregate_id: id, aggregate_version: version } = event;
+      async function addEvent(entity: string, subject: string, revision: number) {
+        expect((await copy.query(`INSERT INTO outbox
+          (event_type,aggregate_type,aggregate_id,aggregate_version,market_id,payload,occurred_at)
+          SELECT 'entitlement.changed',$2,$3,$4,market_id,payload,occurred_at FROM outbox WHERE id=$1`,
+        [eventId, entity, subject, revision])).rowCount).toBe(1);
+      }
+
+      await addEvent('other', id, version);
+      await addEvent(type, randomUUID(), version);
+      await addEvent(type, id, version + 1);
+      expect(await baseline.matches(copy)).toBe(true);
+      expect(await replay()).toMatchObject({ replay: true, recalculationId });
+
+      await addEvent(type, id, version);
+      await expect(replay()).rejects.toThrow('missing or ambiguous tier trigger');
+    });
+    expect(await runRestoreDrill(sb.deps.config)).toMatchObject({
+      pass: false, differences: [], api: null, worker: null, subscriptions: { archiveMatches: false },
+    });
+  }, 60_000);
+
   it('detects changed week, recalculation, correction and benefit records independently at unchanged counts', async () => {
     await w.tx(async tx => {
       const baseline = await captureSubscriptionState(tx);
