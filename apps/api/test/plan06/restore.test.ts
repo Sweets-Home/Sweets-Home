@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import pg from 'pg';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runRestoreDrill } from '../../scripts/restore-drill';
-import { withTx, type Queryable } from '../../src/db/pool';
+import { withTx } from '../../src/db/pool';
 import { jobHandlers } from '../../src/jobs/registry';
 import { ACCOUNTS, postJournal } from '../../src/modules/ledger/journals';
 import { recordPayoutSignal } from '../../src/modules/ledger/payouts';
 import { allocationEvidence } from '../../src/modules/ledger/payouts/subscription-earnings/evidence';
+import { reprice } from '../../src/modules/ledger/tiers/recompute';
 import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provider';
 import { collectRenewalEarnings, materializeRenewal } from '../../src/modules/payments/subscriptions';
 import * as controls from '../../src/ops/control-totals';
@@ -16,8 +18,20 @@ import { checkoutOne, setupPayment, type Sandbox } from '../../src/sandbox/drive
 import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshSandbox } from '../helpers/sandbox';
 import { prepare } from '../payments/partial-refunds/fixture';
-import { makerId, policy, seed } from './benefits/world';
+import { makerId, policy, seed, world } from './benefits/world';
 import { enroll } from './workers/world';
+
+// Inject faults into the throwaway copy only, during the existing food totals check.
+function onCopy(change: (copy: pg.Pool) => Promise<void>) {
+  const totals = controls.controlTotals;
+  vi.spyOn(controls, 'controlTotals').mockImplementationOnce(totals).mockImplementationOnce(async copy => {
+    if (!(copy instanceof pg.Pool)) throw Error('expected the restored pool');
+    expect((await copy.query(`SELECT current_database() ~ '^sah_restore_[a-f0-9]{24}$' AS restored`)).rows)
+      .toEqual([{ restored: true }]);
+    await change(copy);
+    return totals(copy);
+  });
+}
 
 describe('P06-14B · subscription evidence on an isolated PostgreSQL restore', () => {
   const scope = { makerId, marketId: SANDBOX_IDS.markets.pilot, currency: 'USD' };
@@ -182,17 +196,6 @@ describe('P06-14B · subscription evidence on an isolated PostgreSQL restore', (
     });
   });
 
-  // Inject faults into the throwaway copy only, during the existing food totals check.
-  function onCopy(change: (copy: Queryable) => Promise<void>) {
-    const totals = controls.controlTotals;
-    vi.spyOn(controls, 'controlTotals').mockImplementationOnce(totals).mockImplementationOnce(async copy => {
-      expect((await copy.query(`SELECT current_database() ~ '^sah_restore_[a-f0-9]{24}$' AS restored`)).rows)
-        .toEqual([{ restored: true }]);
-      await change(copy);
-      return totals(copy);
-    });
-  }
-
   it('rejects a release linked only by hold_ref in the restored archive before boot', async () => {
     const payableId = await settleFromEarnings();
     onCopy(async copy => {
@@ -235,4 +238,133 @@ describe('P06-14B · subscription evidence on an isolated PostgreSQL restore', (
       subscriptions: { archiveMatches: true, afterPollsMatch: false, counts: { inAppReceipts: 3 } },
       api: { health: true, outboundAttempts: 0 }, worker: { outboundAttempts: 0 } });
   }, 60_000);
+});
+
+describe('P06-14C · subscription recheck evidence', () => {
+  const monday = '2026-12-07';
+  let sb: Sandbox;
+  let w: ReturnType<typeof world>;
+  let eventId: string;
+  let recalculationId: string;
+  let acquired: string;
+
+  beforeEach(async () => {
+    ({ sb } = await freshSandbox({ clockIso: '2026-12-01T15:00:00Z' }));
+    await withTx(sb.deps.pool, seed);
+    w = world(sb);
+    // Earn Basic in the preceding week so each Premium correction has both application IDs.
+    await w.five();
+    sb.clock.set('2026-12-07T15:00:00Z');
+    await w.close('2026-11-30');
+    acquired = (await w.five()).acquired[0];
+    sb.clock.set('2026-12-10T18:00:00Z');
+    await w.enroll();
+    sb.clock.set('2026-12-14T15:00:00Z');
+    expect(await w.price(monday, await w.close(monday))).toMatchObject({ plan: 'basic', makerDeltaMinor: 600 });
+    const gateway = new FakeSubscriptionGateway(sb.clock);
+    const worker = { ...sb.deps, subscriptionWorker: { version: 'sandbox-v1' as const, gateway, policy } };
+    for (let i = 0; i < 2; ++i) {
+      await queueSubscriptionSweep(worker, randomUUID());
+      await drainJobs(worker, { ...jobHandlers, ...subscriptionHandlers });
+    }
+    expect(await w.rows("SELECT id FROM jobs WHERE kind='subscription.recheck' AND status='done'")).toHaveLength(1);
+    eventId = await w.event('subscription.entitlement_recheck_requested');
+    const receipt = await w.price(monday, eventId);
+    expect(receipt).toMatchObject({ replay: true, plan: 'premium' });
+    recalculationId = receipt.recalculationId;
+  });
+
+  afterEach(async () => { vi.restoreAllMocks(); await sb.app.close(); });
+
+  it.each(['missing', 'duplicate'])('blocks boot on a %s tier receipt audit that breaks replay', async fault => {
+    const baseline = await captureSubscriptionState(sb.deps.pool);
+    onCopy(async copy => {
+      expect(await baseline.matches(copy)).toBe(true);
+      const replay = () => withTx(copy, tx => reprice(tx, { makerId, localStart: monday }, eventId, sb.clock));
+      expect(await replay()).toMatchObject({ replay: true, recalculationId });
+      const audit = "action='tier.recalculated' AND subject_type='tier_recalculation' AND subject_id=$1";
+      if (fault === 'missing') {
+        // Keep the append-only table intact. The restored pool uses one connection.
+        await copy.query('CREATE TEMP TABLE audit_events AS TABLE public.audit_events');
+        expect((await copy.query('DELETE FROM pg_temp.audit_events WHERE ' + audit, [recalculationId])).rowCount).toBe(1);
+      } else {
+        expect((await copy.query(`INSERT INTO audit_events
+          (actor_id,actor_kind,action,subject_type,subject_id,market_id,before,after,reason,at)
+          SELECT actor_id,actor_kind,action,subject_type,subject_id,market_id,before,after,reason,at
+          FROM audit_events WHERE ${audit}`, [recalculationId])).rowCount).toBe(1);
+      }
+      await expect(replay()).rejects.toThrow('conflicting tier receipt');
+    });
+    expect(await runRestoreDrill(sb.deps.config)).toMatchObject({
+      pass: false, differences: [], api: null, worker: null, subscriptions: { archiveMatches: false },
+    });
+  }, 60_000);
+
+  it('blocks boot only on an exact recheck aggregate collision even under a different event name', async () => {
+    const baseline = await captureSubscriptionState(sb.deps.pool);
+    onCopy(async copy => {
+      const replay = () => withTx(copy, tx => reprice(tx, { makerId, localStart: monday }, eventId, sb.clock));
+      const { rows: [event] } = await copy.query(`SELECT aggregate_type,aggregate_id,aggregate_version FROM outbox
+        WHERE id=$1 AND event_type='subscription.entitlement_recheck_requested'`, [eventId]);
+      const { aggregate_type: type, aggregate_id: id, aggregate_version: version } = event;
+      async function addEvent(entity: string, subject: string, revision: number) {
+        expect((await copy.query(`INSERT INTO outbox
+          (event_type,aggregate_type,aggregate_id,aggregate_version,market_id,payload,occurred_at)
+          SELECT 'entitlement.changed',$2,$3,$4,market_id,payload,occurred_at FROM outbox WHERE id=$1`,
+        [eventId, entity, subject, revision])).rowCount).toBe(1);
+      }
+
+      await addEvent('other', id, version);
+      await addEvent(type, randomUUID(), version);
+      await addEvent(type, id, version + 1);
+      expect(await baseline.matches(copy)).toBe(true);
+      expect(await replay()).toMatchObject({ replay: true, recalculationId });
+
+      await addEvent(type, id, version);
+      await expect(replay()).rejects.toThrow('missing or ambiguous tier trigger');
+    });
+    expect(await runRestoreDrill(sb.deps.config)).toMatchObject({
+      pass: false, differences: [], api: null, worker: null, subscriptions: { archiveMatches: false },
+    });
+  }, 60_000);
+
+  it('detects changed week, recalculation, correction and benefit records independently at unchanged counts', async () => {
+    await w.tx(async tx => {
+      const baseline = await captureSubscriptionState(tx);
+      const { rows } = await tx.query(`SELECT r.qualifying_week_id AS week,l.id AS line,
+          a.id AS original,b.id AS replacement,b.benefit_id AS award
+        FROM tier_recalculations r JOIN correction_lines l ON l.recalculation_id=r.id
+        JOIN benefit_applications a ON a.id=l.original_application_id
+        JOIN benefit_applications b ON b.id=l.replacement_application_id
+        WHERE r.id=$1`, [recalculationId]);
+      expect(rows).toHaveLength(3);
+      const { week, line, original, replacement, award } = rows[0];
+      await tx.query('SAVEPOINT original');
+      for (const [table, id, change] of [
+        ['maker_weeks', week, 'qualifying_count=qualifying_count+1'],
+        ['tier_recalculations', recalculationId, 'input_version=input_version+1'],
+        ['correction_lines', line, "reason='changed'"],
+        ['benefit_applications', original, "candidates='[]'"],
+        ['benefit_applications', replacement, "candidates='[]'"],
+        ['tier_benefits', award, 'bps=bps+1'],
+        ...[recalculationId, line, replacement].map(id => ['audit_events', id, "reason='changed'"]),
+      ]) {
+        await tx.query(`CREATE TEMP TABLE ${table} AS TABLE public.${table}`);
+        const key = table === 'audit_events' ? 'subject_id' : 'id';
+        expect((await tx.query(`UPDATE pg_temp.${table} SET ${change} WHERE ${key}=$1`, [id])).rowCount).toBe(1);
+        expect((await captureSubscriptionState(tx)).counts).toEqual(baseline.counts);
+        expect(await baseline.matches(tx), table).toBe(false);
+        await tx.query('ROLLBACK TO original');
+        expect(await baseline.matches(tx)).toBe(true);
+      }
+    });
+  });
+
+  it('excludes a later food refund and recalculation of the same maker and local week', async () => {
+    const baseline = await captureSubscriptionState(sb.deps.pool);
+    expect(await w.price(monday, await w.refund(acquired))).toMatchObject({ replay: false, afterCount: 4 });
+    expect(await baseline.matches(sb.deps.pool)).toBe(true);
+    expect(baseline.counts).toMatchObject({ tierRecalculations: 1, makerWeeks: 1, correctionLines: 3,
+      benefitApplications: 6, tierBenefits: 2, tierAudits: 10 });
+  });
 });
