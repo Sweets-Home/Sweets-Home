@@ -1,5 +1,6 @@
 import { isOpen } from '@sah/domain';
 import type { Queryable } from '../../db/pool';
+import { canStillHandOver } from '../handoff/attempts';
 import { deliveryProgress, START_DELIVERY } from '../fulfillment/pricing';
 import { cancellationView, cancelPreview, makerMayCancel, shownReason } from '../payments/cancellation-effects';
 import { paymentSummary } from '../payments/summary';
@@ -11,8 +12,8 @@ import { rescheduleView } from './reschedule';
 
 export type Viewer = 'customer' | 'maker';
 
-/** Who acts next (README experience benchmark). Pure function of server state. `mayCancel` is about a confirmed order. */
-export function nextActions(order: OrderRow, viewer: Viewer, now: Date, mayCancel: boolean): string[] {
+/** Who acts next (README experience benchmark). Pure function of server state. `mayCancel` and `handover` are about a confirmed order. */
+export function nextActions(order: OrderRow, viewer: Viewer, now: Date, mayCancel: boolean, handover: boolean): string[] {
   const actions: string[] = [];
   if (viewer === 'customer') {
     if (order.status === 'held' || order.status === 'maker_pending') actions.push('cancel');
@@ -21,14 +22,14 @@ export function nextActions(order: OrderRow, viewer: Viewer, now: Date, mayCance
     if (order.status === 'accepted' && order.paymentStatus === 'definite_failure' && windowOpen) actions.push('retry_payment');
     if (order.status === 'accepted' && order.paymentStatus === 'action_required' && windowOpen && !order.cancelRequestedAt) actions.push('complete_payment_action');
     if (order.status === 'confirmed') {
-      if (order.method !== 'delivery' || order.dispatchedAt) actions.push('show_handoff_code', 'confirm_handoff');
+      if (handover && (order.method !== 'delivery' || order.dispatchedAt)) actions.push('show_handoff_code', 'confirm_handoff');
       if (mayCancel) actions.push('cancel');
     }
   } else {
     if (order.status === 'maker_pending') actions.push('accept', 'decline');
     if (order.status === 'confirmed') {
       if (order.method === 'delivery' && !order.dispatchedAt) actions.push('start_delivery');
-      else actions.push('enter_handoff_code', 'confirm_handoff');
+      else if (handover) actions.push('enter_handoff_code', 'confirm_handoff');
       if (mayCancel) actions.push('maker_cancel');
     }
   }
@@ -53,7 +54,7 @@ export async function orderView(db: Queryable, order: OrderRow, viewer: Viewer, 
   const preview = viewer === 'customer' ? await cancelPreview(db, order) : null;
   // A pickup returns nothing, and today's apps would cancel it without a warning. They get the amounts, and the button only while it is free.
   const mayCancel = viewer === 'maker' ? await makerMayCancel(db, order) : preview !== null && (order.method === 'delivery' || !!reschedule.freeCancel);
-  const actions = nextActions(order, viewer, now, mayCancel);
+  const actions = nextActions(order, viewer, now, mayCancel, order.status !== 'confirmed' || await canStillHandOver(db, order, now));
   const cancellation = await cancellationView(db, order);
   const payment = await paymentSummary(db, order.id, viewer === 'customer');
   const change = await pendingChange(db, order, now);

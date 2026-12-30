@@ -9,6 +9,7 @@ import { hasRole, loadActor, type Actor } from '../identity/actor';
 import { viewRoles } from '../operations/cases/records';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { getOrder, lockOrder, makerPersonId, resolveViewer, type OrderRow } from '../orders/repo';
+import { latestAttempt, reportsOf } from './attempts';
 import {
   completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, windowOpensAt, type AuthorizedHandoff, type Method,
 } from './handoff';
@@ -282,13 +283,13 @@ export async function submitPhoto(ctx: AuthorizedHandoff, input: PhotoInput, fac
 // ---- who can see it ------------------------------------------------------------------------------------------------------
 
 interface ProofRow {
-  proofId: string; attemptId: string; purpose: string; submittedAt: Date; ref: string;
+  proofId: string; attemptId: string; attempt: number; purpose: string; submittedAt: Date; ref: string;
   latitude: number | null; longitude: number | null; accuracyMeters: number | null;
 }
 async function proofsOf(db: Queryable, orderId: string, proofId: string | null = null): Promise<ProofRow[]> {
   return (await db.query<ProofRow>(
-    `SELECT id AS "proofId", attempt_id AS "attemptId", purpose, created_at AS "submittedAt", media_ref AS ref, latitude, longitude, accuracy_meters AS "accuracyMeters"
-     FROM handoff_proofs WHERE seller_order_id = $1 AND ($2::uuid IS NULL OR id = $2) ORDER BY created_at, id`, [orderId, proofId])).rows;
+    `SELECT p.id AS "proofId", p.attempt_id AS "attemptId", a.sequence AS attempt, p.purpose, p.created_at AS "submittedAt", p.media_ref AS ref, p.latitude, p.longitude, p.accuracy_meters AS "accuracyMeters"
+     FROM handoff_proofs p JOIN handoff_attempts a ON a.id = p.attempt_id WHERE p.seller_order_id = $1 AND ($2::uuid IS NULL OR p.id = $2) ORDER BY p.created_at, p.id`, [orderId, proofId])).rows;
 }
 const forParties = ({ proofId, purpose, submittedAt }: ProofRow) => ({ proofId, purpose, submittedAt });
 
@@ -396,14 +397,15 @@ async function supportAccess(ctx: TxContext, orderId: string, q: SupportQuery) {
   return { order, log };
 }
 
-/** The evidence with the maker's location. The log entry commits with the read, so a view that cannot be logged is not given. */
+/** The evidence with the maker's location, what both sides reported in their own words, and the reviewer's note. The log entry commits with the read, so a view that cannot be logged is not given. */
 export async function supportEvidence(ctx: TxContext, orderId: string, q: SupportQuery) {
   const { order, log } = await supportAccess(ctx, orderId, q);
   const proofs = await proofsOf(ctx.tx, order.id);
   await log('handoff.evidence_viewed', { proofs: proofs.length });
   return {
     ...await handoffState(ctx.tx, order), dispatchedAt: order.dispatchedAt ?? null,
-    proofs: proofs.map((proof) => ({ ...forParties(proof), location: proof.latitude === null ? null
+    reports: await reportsOf(ctx.tx, order), reviewNote: (await latestAttempt(ctx.tx, order.id))?.siteNote ?? null,
+    proofs: proofs.map((proof) => ({ ...forParties(proof), attempt: proof.attempt, location: proof.latitude === null ? null
       : { latitude: proof.latitude, longitude: proof.longitude, accuracyMeters: proof.accuracyMeters } })),
   };
 }
