@@ -64,6 +64,9 @@ export interface Decided { result: Result; fault: Fault; reviewerId: string }
 export interface Attempt {
   id: string; orderId: string; sequence: number; method: string | null; dispatchedAt: Date | null;
   agreedStartsAt: Date | null; agreedEndsAt: Date | null;
+  /** When the customer accepted the time in force, if it was ever moved. */
+  acceptedAt: Date | null;
+  /** `notifiedAt` and `contactedAt` are the first taps for the time in force. What the maker did for an earlier time says nothing about this one. */
   arrivedAt: Date | null; notifiedAt: Date | null; contactedAt: Date | null; eligibleAt: Date | null;
   result: Result | 'completed' | null; disposition: string | null; siteNote: string | null;
   decided: Decided | null;
@@ -76,18 +79,23 @@ export interface Attempt {
 }
 export interface Reports { customer: number; maker: number }
 
+/** The columns are written once, with the first tap. A tap after a later agreement is only an event, so then the events answer. */
+const firstTap = (column: string, kinds: string) => `CASE WHEN w.at IS NULL OR a.${column} > w.at THEN a.${column}
+         ELSE (SELECT min(e.occurred_at) FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind IN (${kinds}) AND e.occurred_at > w.at) END`;
+
 /** Every attempt of these orders, the latest last. A database from before migration 029 has none. */
 export async function attemptsOf(db: Queryable, orderIds: readonly string[]): Promise<Attempt[]> {
   if (!(await db.query<{ ready: boolean }>("SELECT to_regclass('handoff_attempts') IS NOT NULL AS ready")).rows[0].ready) return [];
   return (await db.query<Attempt>(
     `SELECT a.id, a.seller_order_id AS "orderId", a.sequence, o.method, o.dispatched_at AS "dispatchedAt", a.agreed_starts_at AS "agreedStartsAt", a.agreed_ends_at AS "agreedEndsAt",
-       a.arrived_at AS "arrivedAt", a.notified_at AS "notifiedAt", a.contacted_at AS "contactedAt", a.eligible_at AS "eligibleAt", a.result, a.disposition, a.site_note AS "siteNote",
+       w.at AS "acceptedAt", a.arrived_at AS "arrivedAt", ${firstTap('notified_at', "'ready', 'arrival'")} AS "notifiedAt", ${firstTap('contacted_at', "'contact'")} AS "contactedAt", a.eligible_at AS "eligibleAt", a.result, a.disposition, a.site_note AS "siteNote",
        (SELECT jsonb_build_object('result', e.details->>'result', 'fault', e.details->>'fault', 'reviewerId', e.actor_id) FROM attempt_events e
          WHERE e.attempt_id = a.id AND e.kind = 'reviewed' LIMIT 1) AS decided,
        (SELECT min((e.details->>'holdUntil')::timestamptz) FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind IN ('reviewed', 'hold')) AS "holdUntil",
        ARRAY(SELECT c.party FROM handoff_confirmations c WHERE c.seller_order_id = a.seller_order_id ORDER BY 1) AS "confirmedBy",
        r.refusals, jsonb_build_object('customer', r.customer, 'maker', r.maker) AS reports
      FROM handoff_attempts a JOIN seller_orders o ON o.id = a.seller_order_id
+     LEFT JOIN LATERAL (SELECT r.decided_at AS at FROM order_agreements g JOIN window_responses r ON r.proposal_id = g.current_window_id AND r.decision = 'accept' WHERE g.seller_order_id = a.seller_order_id) w ON true
      CROSS JOIN LATERAL (SELECT count(*) FILTER (WHERE e.kind = 'refusal')::int AS refusals, count(*) FILTER (WHERE e.actor_id = o.customer_id)::int AS customer,
        count(*) FILTER (WHERE e.actor_id <> o.customer_id)::int AS maker FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind IN ('refusal', 'problem')) r
      WHERE a.seller_order_id = ANY($1::uuid[]) ORDER BY a.seller_order_id, a.sequence`, [orderIds])).rows;
@@ -135,11 +143,11 @@ async function closingTime(db: Queryable, order: OrderRow, moment: Date): Promis
   return midnight.instant;
 }
 
-/** The first moment at which support may record a no-show, or null before the maker's tap. */
+/** The first moment at which support may record a no-show, or null before the maker's first tap. A clock that has started moves with the agreed time. */
 async function waitEnds(db: Queryable, order: OrderRow, attempt: Attempt): Promise<Date | null> {
   if (order.method === 'delivery') return attempt.arrivedAt && addMs(later(attempt.arrivedAt, attempt.agreedStartsAt), DELIVERY_WAIT_MS);
+  if (attempt.agreedEndsAt) return attempt.notifiedAt || attempt.eligibleAt ? addMs(attempt.agreedEndsAt, PICKUP_WAIT_MS) : null;
   if (!attempt.notifiedAt) return null;
-  if (attempt.agreedEndsAt) return addMs(attempt.agreedEndsAt, PICKUP_WAIT_MS);
   // Fixed when the box was ready. The maker may change their hours later.
   return attempt.eligibleAt ?? addMs(later(await closingTime(db, order, attempt.notifiedAt), addMs(attempt.notifiedAt, READY_BOX_MIN_MS)), PICKUP_WAIT_MS);
 }
@@ -218,7 +226,7 @@ export async function recordAttemptEvent(ctx: AuthorizedHandoff, id: string, eve
     if (!attempt.notifiedAt || (!attempt.contactedAt && attempt.eligibleAt! <= now)) throw err.conflict('event_not_available');
     if (!attempt.contactedAt) {
       await addEvent(tx, attempt, order, { kind: 'contact', actorId: personId, now });
-      await tx.query('UPDATE handoff_attempts SET contacted_at = $2, updated_at = $2 WHERE id = $1', [attempt.id, now]);
+      await tx.query('UPDATE handoff_attempts SET contacted_at = coalesce(contacted_at, $2), updated_at = $2 WHERE id = $1', [attempt.id, now]);
     }
     return waiting('waiting');
   }
@@ -226,14 +234,14 @@ export async function recordAttemptEvent(ctx: AuthorizedHandoff, id: string, eve
   const arrival = event.kind === 'arrival';
   if (arrival !== (order.method === 'delivery')) throw err.conflict('event_not_available');
   const state = arrival ? 'awaiting_verification' : 'waiting';
-  if (attempt.notifiedAt) return waiting(state); // the first tap counts
+  if (attempt.notifiedAt) return waiting(state); // the first tap for this time counts
   const proofId = event.kind === 'arrival' ? event.proofId : undefined;
   if (proofId) await requireProof(tx, attempt, proofId);
   await addEvent(tx, attempt, order, { kind: event.kind, actorId: personId, details: proofId ? { proofId } : {}, now });
-  await tx.query('UPDATE handoff_attempts SET arrived_at = $2, notified_at = $3, updated_at = $3 WHERE id = $1', [attempt.id, arrival ? now : null, now]);
+  await tx.query('UPDATE handoff_attempts SET arrived_at = $2, notified_at = coalesce(notified_at, $3), updated_at = $3 WHERE id = $1', [attempt.id, arrival ? now : null, now]);
   const { eligibleAt } = await currentAttempt(tx, order, { actorId: personId, now }); // starts the clock and its timer
   const name = arrival ? 'handoff.arrived' : 'handoff.ready';
-  await notify(tx, { recipientId: order.customerId, eventKey: `${name}:${attempt.id}`, kind: name, payload: { orderId: order.id, eligibleAt }, now });
+  await notify(tx, { recipientId: order.customerId, eventKey: [name, attempt.id, attempt.acceptedAt?.toISOString()].filter(Boolean).join(':'), kind: name, payload: { orderId: order.id, eligibleAt }, now });
   return waiting(state);
 }
 

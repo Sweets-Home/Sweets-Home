@@ -296,6 +296,77 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       expect(await openRequest(orderId)).toBeDefined();
     });
 
+    describe('after both sides moved the time', () => {
+      /** The food was ready for the first time, and the customer was tried. Then both sides agreed to the morning two workdays later. */
+      async function moved() {
+        const made = await dated();
+        at(made.startsAt, -5 * HOUR);
+        await did(made.orderId, 'ready');
+        sb.clock.advance(MIN);
+        await did(made.orderId, 'contact');
+        sb.clock.advance(MIN);
+        const { slots } = await expectStatus(call(P.buyer1, 'GET', `/v1/listings/${C.listings.brownies}/slots?date=${nextWorkday(2)}`), 200);
+        const { proposalId } = await expectStatus(call(P.makerA, 'POST', `/v1/orders/${made.orderId}/windows`, { expectedVersion: await versionOf(made.orderId), start: slots[0].startsAt, end: slots[0].endsAt }), 201);
+        await expectStatus(call(P.buyer1, 'POST', `/v1/orders/${made.orderId}/windows/${proposalId}/respond`, { expectedVersion: await versionOf(made.orderId), decision: 'accept' }), 200);
+        return { orderId: made.orderId, startsAt: new Date(slots[0].startsAt), endsAt: new Date(slots[0].endsAt), acceptedAt: sb.clock.now() };
+      }
+
+      it('does not count the taps for the earlier time', async () => {
+        const { orderId, endsAt } = await moved();
+        expect(await seenBy(orderId, P.makerA)).toMatchObject({ attempts: [{ notifiedAt: null, contactedAt: null, missing: ['notice', 'contact'] }], nextActions: ['report_ready', 'report_refusal', 'report_problem'] });
+        await refused(event(orderId, 'contact'), 409, 'event_not_available'); // first the food is ready
+        at(endsAt, 30 * MIN);
+        await drain(sb);
+        expect((await refused(review(orderId, noShow(HERE)), 409, 'no_show_not_proven')).missing).toEqual(['notice', 'contact']);
+        await did(orderId, 'refusal', { reason: 'change_of_mind' });
+        expect((await refused(review(orderId, { result: 'refused', fault: 'customer', ...HERE }), 409, 'refusal_not_proven')).missing).toEqual(['notice']);
+      });
+
+      it('counts a tap from after the acceptance, not one in the same moment, and tells the customer again', async () => {
+        const { orderId, endsAt } = await moved();
+        expect((await did(orderId, 'ready')).missing).toContain('notice'); // nobody can say which came first
+        sb.clock.advance(1);
+        const tapped = sb.clock.now();
+        expect(await did(orderId, 'ready')).toEqual({ state: 'waiting', eligibleAt: plus(endsAt, 30 * MIN), missing: ['contact'] });
+        sb.clock.advance(MIN);
+        await did(orderId, 'ready');
+        expect((await did(orderId, 'contact')).missing).toEqual([]);
+        expect((await seenBy(orderId, P.buyer1)).attempts).toMatchObject([{ notifiedAt: tapped.toISOString(), contactedAt: sb.clock.now().toISOString(), eligibleAt: plus(endsAt, 30 * MIN) }]);
+        expect((await events(orderId)).map(({ kind }) => kind)).toEqual(['ready', 'contact', 'ready', 'ready', 'contact']); // every tap stays on record
+        expect(await rows(`SELECT payload->>'eligibleAt' AS until FROM notifications WHERE kind = 'handoff.ready' AND payload->>'orderId' = $1 ORDER BY created_at`, orderId)).toHaveLength(2);
+      });
+
+      it.each([['both', true, 'verified_no_show'], ['only ready', false, null]])('scores as support decided when the maker tapped again: %s', async (_name, contacted, wanted) => {
+        const { orderId, startsAt, endsAt } = await moved();
+        at(startsAt);
+        await did(orderId, 'ready');
+        if (contacted) await did(orderId, 'contact');
+        at(endsAt, 30 * MIN);
+        await drain(sb);
+        if (!wanted) {
+          expect((await refused(review(orderId, noShow(HERE)), 409, 'no_show_not_proven')).missing).toEqual(['contact']);
+          return;
+        }
+        await expectStatus(review(orderId, noShow(HERE)), 200);
+        at(today('18:00'));
+        await drain(sb);
+        expect(await score(orderId)).toEqual([{ version: 1, responsibility: 'customer', outcome: wanted, eligible: false }]);
+      });
+
+      it('is not scored as a no-show on the taps for the earlier time, whatever a decision says', async () => {
+        const { orderId, endsAt } = await moved();
+        at(endsAt, 30 * MIN);
+        await drain(sb);
+        const { id } = await attemptOf(orderId);
+        // A decision from before this rule: the score checks the same facts on its own.
+        await db.query(`INSERT INTO attempt_events (attempt_id, seller_order_id, market_id, kind, evidence_id, occurred_at, details, actor_id, created_at)
+          VALUES ($1, $2, $3, 'reviewed', gen_random_uuid(), $4, $5, $6, $4)`, [id, orderId, MARKET, sb.clock.now(), JSON.stringify({ result: 'no_show', fault: 'customer', basis: 'pickup_place', holdUntil: today('18:00') }), P.support]);
+        await db.query('UPDATE handoff_attempts SET site_verified = true WHERE id = $1', [id]);
+        await expectStatus(supportCancel(orderId), 200);
+        expect(await score(orderId)).toEqual([expect.objectContaining({ outcome: 'pending_review' })]);
+      });
+    });
+
     it('decides nothing and moves no money', async () => {
       const made = await onTheWay();
       const before = await books(made.orderId);
