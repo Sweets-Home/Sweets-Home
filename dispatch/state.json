@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T20:13:31.799Z",
+  "updatedAt": "2026-12-31T20:48:18.007Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -47,28 +47,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T11:23:47.870Z",
       "evidence": "Founder approved on 2026-12-31 that this ticket changes ledger/payouts/cancellation-positions.ts for its two endings; needs Abdulrahman's sign-off on the PR"
-    },
-    {
-      "id": "lina-p03-14a-qa-5-mybylf79",
-      "ownerToken": "lina-p03-14a-qa-5-mybylf79",
-      "ticketId": "P03-14A-QA-5",
-      "branch": "cl1/P03-14A-QA-5",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "QA rebase check of P03-14 part A",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-14a-qa-5/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T19:30:58.559Z",
-      "evidence": "Rebase check of P03-14 part A at head 9f8b982886ba9d3991301e3432fc37cfeeac360d, base f184f7e5f90c7bc6f1f24f0052c0e2253b26d5a5"
     }
   ],
   "releases": [
@@ -38420,6 +38398,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas ceases all engineering and coordination actions for 31N.",
       "releaseEvidence": "Main f184f7e5. #346 and #349 no Ahmed verdict, so keep 17/18/19A held for full #346 review. #350/351/352 merged without formal approval visible, CI passed all three. After-merge QA 6577837134 raised #350 open desk hold, #351 and #352 passed QA 6577838595/6577839591. Founder accepted sandbox continuation 8263447546/8263449733 after merge only. #353 a306b0b0 against f184f7e5 corrects #350, QA 6577916260, Rule 6 8263442275, both CI 53024095600/53024048948 passed and ready. Protected review and founder integration needed. Recheck after head/base change. Hold standalone server exposure pending correction. No live actions. PG stopped and databases retained."
+    },
+    {
+      "id": "lina-p03-14a-qa-5-mybylf79",
+      "ownerToken": "lina-p03-14a-qa-5-mybylf79",
+      "ticketId": "P03-14A-QA-5",
+      "branch": "cl1/P03-14A-QA-5",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "QA rebase check of P03-14 part A",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-14a-qa-5/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T19:30:58.559Z",
+      "evidence": "Rebase check of P03-14 part A at head 9f8b982886ba9d3991301e3432fc37cfeeac360d, base f184f7e5f90c7bc6f1f24f0052c0e2253b26d5a5",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-31T20:48:18.007Z",
+      "releaseReason": "QA rebase check delivered: ACCEPT",
+      "releaseEvidence": "PR none (not opened) head 9f8b982886ba9d3991301e3432fc37cfeeac360d: 921 database tests, 511 contract tests, typecheck and probes passed; no findings"
     }
   ],
   "ticketOwners": {
