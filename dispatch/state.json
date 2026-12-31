@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T08:36:14.390Z",
+  "updatedAt": "2026-12-31T08:41:09.112Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -91,6 +91,28 @@
       "reason": "P0 Finance QA, all nine files of #348 cec5ea8c vs 4481c7d5 after #349. Check payout calculations and consistency, earlier review fixes, focused offline synthetic tests and CI evidence. Independent verdict to Atlas before Rule 6, protected review and founder integration. No publication or live activity.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-6da7b8ff-65b2-5fc4-aee7-e5a3f81cff76"
+    },
+    {
+      "id": "lina-p03-14a-qa-2-mybbdysw",
+      "ownerToken": "lina-p03-14a-qa-2-mybbdysw",
+      "ticketId": "P03-14A-QA-2",
+      "branch": "cl1/P03-14A-QA-2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA recheck of P03-14 part A",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-14a-qa-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T08:41:09.112Z",
+      "evidence": "Founder-directed recheck of P03-14 part A at head 46e06c146625eaf3cd4f712c3708203e837a77d5, base 1dbc76d42de55b0175b0928e7dc6588542417733"
     }
   ],
   "releases": [
