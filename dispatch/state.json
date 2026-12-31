@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T00:50:04.633Z",
+  "updatedAt": "2026-12-31T00:50:31.842Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,6 +68,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
+    },
+    {
+      "id": "lina-p06-12aa-30x-01a2c629",
+      "ownerToken": "lina-p06-12aa-30x-01a2c629-owner",
+      "ticketId": "P06-12AA-QA30X",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AA-QA30X",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-30s-01a2c629",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12aa-30x-01a2c629/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T00:50:31.842Z",
+      "task": "P0 independent Finance review #348 540dbadc / 1dbc76d4 for Nadia. Verify 3 prior findings and 9 cancellation cases including funding, deferral and F5 recovery. PG16 + API types, diff. Report verdict and surrender to Atlas, Rule 6, founder merge and #349 pending.",
+      "reason": "P0 independent Finance review #348 540dbadc / 1dbc76d4 for Nadia. Verify 3 prior findings and 9 cancellation cases including funding, deferral and F5 recov",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
     }
   ],
   "releases": [
