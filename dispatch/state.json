@@ -4,32 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T01:34:05.051Z",
+  "updatedAt": "2026-12-31T01:36:53.921Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "atlas-p06-30s-01a2c629",
-      "ownerToken": "atlas-p06-30s-01a2c629-owner",
-      "ticketId": "P06-VERIFY30S",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY30S",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2c629-1d12-7d53-b373-3b5dff50c818",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify30s/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-30T21:20:51.250Z",
-      "task": "P0 verify integrated #344 after #345 on 1dbc76d42de55b0175b0928e7dc6588542417733 with independent Lina and CI. Coordinate CX-4 P06-16 contract tests and independent QA, no founder merge.",
-      "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
-    },
     {
       "id": "omar-p03-14-myatuxhu",
       "ownerToken": "omar-p03-14-myatuxhu",
@@ -36682,6 +36659,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered. Independent acceptance of nine sandbox cases and paired compatibility.",
       "releaseEvidence": "Thread 01a2c9b1-8bd9-7ff3-b21d-07515de0e1ff. PG16 56/56, 98 schema checks, API types and diff passed. Unbound history fixed. Prior subscription deduction issue P1 before rollout. #349 first, CI, Rule 6 and founder integration pending."
+    },
+    {
+      "id": "atlas-p06-30s-01a2c629",
+      "ownerToken": "atlas-p06-30s-01a2c629-owner",
+      "ticketId": "P06-VERIFY30S",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY30S",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2c629-1d12-7d53-b373-3b5dff50c818",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify30s/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-30T21:20:51.250Z",
+      "task": "P0 verify integrated #344 after #345 on 1dbc76d42de55b0175b0928e7dc6588542417733 with independent Lina and CI. Coordinate CX-4 P06-16 contract tests and independent QA, no founder merge.",
+      "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge.",
+      "releasedAt": "2026-12-31T01:36:53.921Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas clean surrender after independent integrated #344 QA, P06-16, dependency repair and cancellation follow-ups. Founder and GitHub review gates.",
+      "releaseEvidence": "Main 1dbc76d4 accepted 221+20. #347 0c427e23 independent QA and both CI passed, requires approving review and founder merge first. Then refresh base, checks, QA and applicable exact Rule 6 approvals. #346 6b4c78d8 QA accepted and named approval recorded, needed for 17/18/19A. #349 faee63bb QA before #348 197ebcd3 QA 56+98, paired 60, combined client tests 1228 and types. Both Rule 6 requests outstanding. #346/349/348 blocked on audit pending #347. Prior earnings allocation P1 follow-up in #348 handoff. No activation, merge or integrated acceptance of open PRs."
     }
   ],
   "ticketOwners": {
