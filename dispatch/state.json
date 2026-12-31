@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T03:24:58.412Z",
+  "updatedAt": "2026-12-31T03:33:00.351Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -67,31 +67,6 @@
       "observedAt": "2026-12-31T03:02:54.993Z",
       "task": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
       "reason": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
-      "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only."
-    },
-    {
-      "id": "rami-p06-16-31g-01a2ca0a",
-      "ownerToken": "c1bfd80e-0996-550f-9d0a-31355412733f",
-      "ticketId": "P06-16",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-16",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami31g",
-      "parentReservationId": "atlas-p06-31c-01a2ca0a",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/subscriptions/client.ts",
-        "packages/contracts/test/plan06/subscriptions.test.ts",
-        "docs/delivery/handoffs/P06-16.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T03:24:28.685Z",
-      "task": "P0 #346 epoch 5. Require fresh read per loss. Ensure maker summary and statement keep current invoice status consistent after settlement and delayed reads across both transports. Reproduce QA issue first, run contracts and types. Independent Lina review before human approval.",
-      "reason": "P0 #346 epoch 5. Require fresh read per loss. Ensure maker summary and statement keep current invoice status consistent after settlement and delayed reads across both transpor",
       "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only."
     }
   ],
@@ -36998,6 +36973,41 @@
       "releaseKind": "terminal",
       "releaseReason": "Observed reviewer completion",
       "releaseEvidence": "/root/lina346f REJECT 39f47fe3 vs 888a13f5. Two missing client cases after green 404 tests: stale current summary and read before second lost reply. No edits."
+    },
+    {
+      "id": "rami-p06-16-31g-01a2ca0a",
+      "ownerToken": "c1bfd80e-0996-550f-9d0a-31355412733f",
+      "ticketId": "P06-16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami31g",
+      "parentReservationId": "atlas-p06-31c-01a2ca0a",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/subscriptions/client.ts",
+        "packages/contracts/test/plan06/subscriptions.test.ts",
+        "docs/delivery/handoffs/P06-16.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T03:24:28.685Z",
+      "task": "P0 #346 epoch 5. Require fresh read per loss. Ensure maker summary and statement keep current invoice status consistent after settlement and delayed reads across both transports. Reproduce QA issue first, run contracts and types. Independent Lina review before human approval.",
+      "reason": "P0 #346 epoch 5. Require fresh read per loss. Ensure maker summary and statement keep current invoice status consistent after settlement and delayed reads across both transpor",
+      "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only.",
+      "releasedAt": "2026-12-31T03:33:00.351Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Observed Rami surrender after local correction.",
+      "releaseEvidence": "/root/rami31g explicitly surrendered 51ef2fa8. Red web and mobile across summaries and repeat attempts, green 89 focused and 420 contracts, types and git diff passed. Independent QA, checks, human approval pending.",
+      "submission": {
+        "sessionId": "/root/rami31g",
+        "sourceCommit": "51ef2fa8614092c6a5eb176205e6260d43b8e1cd",
+        "observedAt": "2026-12-31T03:33:00.351Z",
+        "branch": "codex/P06-16"
+      }
     }
   ],
   "ticketOwners": {
@@ -39127,7 +39137,7 @@
       "ownerToken": "c1bfd80e-0996-550f-9d0a-31355412733f",
       "branch": "codex/P06-16",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P06-12AA": {
       "epoch": 4,
