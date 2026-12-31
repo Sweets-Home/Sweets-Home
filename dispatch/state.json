@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T04:28:37.466Z",
+  "updatedAt": "2026-12-31T04:30:26.610Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,31 +68,6 @@
       "reason": "P0 validate outstanding #346 #348 #349 dependencies, functional checks and independent Lina QA at current head/base. Check P06-17 readiness and payout scope. Preserve Rule 6. No merges.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-e80bf9d4-8549-59b5-a74e-272afafdecda"
-    },
-    {
-      "id": "rami-p06-16-31k-01a2ca4c",
-      "ticketId": "P06-16",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-16",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami31k",
-      "parentReservationId": "atlas-p06-31d-01a2ca4c",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/subscriptions/client.ts",
-        "packages/contracts/test/plan06/subscriptions.test.ts",
-        "docs/delivery/handoffs/P06-16.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T04:28:37.466Z",
-      "task": "P0 #346 epoch 7. Require a single invoice for the same maker period and first invoice per agreement, aligned with migration 039. Synthetic red/green both transports, full contracts, types. Independent QA and named approval before integration.",
-      "reason": "P0 #346 epoch 7. Require a single invoice for the same maker period and first invoice per agreement, aligned with migration 039. Synthetic red/green both transports, full contracts, types. Independent QA and named approval before integration.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-f62ad6be-a6d5-5a15-a348-518885cd26b0"
     }
   ],
   "releases": [
@@ -37149,6 +37124,35 @@
       "releaseKind": "terminal",
       "releaseReason": "Runtime reported errored after interim findings. No acceptance.",
       "releaseEvidence": "/root/lina346j observed same ID correction passed at 52f0e58f vs 888a13f5. Different ID within same first period still accepted across enrollment and summary, statement or detail on both clients. Runtime safety flag ended review. Two stopped reviews. Do not retry flagged review path. Independent review outstanding."
+    },
+    {
+      "id": "rami-p06-16-31k-01a2ca4c",
+      "ticketId": "P06-16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami31k",
+      "parentReservationId": "atlas-p06-31d-01a2ca4c",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/subscriptions/client.ts",
+        "packages/contracts/test/plan06/subscriptions.test.ts",
+        "docs/delivery/handoffs/P06-16.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T04:28:37.466Z",
+      "task": "P0 #346 epoch 7. Require a single invoice for the same maker period and first invoice per agreement, aligned with migration 039. Synthetic red/green both transports, full contracts, types. Independent QA and named approval before integration.",
+      "reason": "P0 #346 epoch 7. Require a single invoice for the same maker period and first invoice per agreement, aligned with migration 039. Synthetic red/green both transports, full contracts, types. Independent QA and named approval before integration.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-f62ad6be-a6d5-5a15-a348-518885cd26b0",
+      "releasedAt": "2026-12-31T04:30:26.610Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Observed final agent error. No source submission.",
+      "releaseEvidence": "/root/rami31k stopped by automated safety flag. Clean worktree at unchanged 52f0e58f, no correction submitted. Outstanding mismatch documented on #346 comment 8244214121. Independent QA incomplete. Do not adopt earlier authority or retry flagged work."
     }
   ],
   "ticketOwners": {
@@ -39278,7 +39282,7 @@
       "ownerToken": "dispatch-f62ad6be-a6d5-5a15-a348-518885cd26b0",
       "branch": "codex/P06-16",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P06-12AA": {
       "epoch": 4,
