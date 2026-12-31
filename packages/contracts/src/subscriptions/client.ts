@@ -16,6 +16,8 @@ const target = (a: S.SupportTarget | S.FinanceTarget) => '/v1/ops/markets/' + a.
 const digest = (value: unknown) => bytesToHex(sha256(JSON.stringify(value)));
 const invoiceIdentity = (a: S.Agreement, i: S.InvoiceLine) => digest([a, i.invoiceId, i.month]);
 const settlement = (i: S.InvoiceLine) => i.paidAt ? digest([i.paidAt, i.collection]) : '';
+const definitive = (invoice: S.InvoiceLine) => !invoice.review && invoice.status !== 'pending'
+  && (invoice.status !== 'grace' || invoice.eligibleMinor !== null);
 type RecoveryGuard = { identity: string; version: number } & ({ consentId: string } | { stop: S.Summary });
 function stopGuard(s: S.Summary, c: S.Choice): RecoveryGuard | undefined {
   if ((c.action === 'cancel' || c.action === 'revoke') && s.agreement && s.invoice)
@@ -60,36 +62,51 @@ function checked<T extends { owner: Owner }>(owner: Owner, value: T | S.Unavaila
 // A lost transport, malformed success or session change may follow a commit.
 // Store only scoped fingerprints. Recovery requires a GET started after loss,
 // then an explicit replay of the original operation, payload and key.
-const active = new WeakMap<SubscriptionRecovery, Set<string>>();
+// Clients sharing a store must also distinguish identical sends while a GET
+// is in flight. Only the latest send per actor needs to stay in memory.
+type Dispatch = { busy: boolean };
+const active = new WeakMap<SubscriptionRecovery, Map<string, Dispatch>>();
 export function subscriptionClient(get: Get, post: Post, validateKey: (key: string) => void,
   token: () => string | null, store: SubscriptionRecovery = new Map()) {
-  const busy = active.get(store) ?? new Set<string>();
-  active.set(store, busy);
+  const latest = active.get(store) ?? new Map<string, Dispatch>();
+  active.set(store, latest);
   const slot = (o: Owner) => digest(['subscription', o.actorId]);
   const outstanding = (key: string) => store.get(key)?.replace(/^read\//, '');
 
   // Keep the latest invoice independent of the short-lived permission to
   // retry or stop. Compare at response time, even when the command finished
   // while this read was in flight, or a different client shares the store.
-  function acceptInvoice({ owner, agreement, invoice }: S.Invoice) {
+  // Only the current invoice participates. A statement's historical rows
+  // are snapshots and the summary version is a separate consent revision.
+  function acceptInvoice({ owner, agreement, invoice }: Pick<S.Summary, 'owner' | 'agreement' | 'invoice'>) {
+    if (!invoice || !agreement) return !invoice && !agreement;
     const resource = digest([owner, invoices + invoice.invoiceId]);
     const identity = invoiceIdentity(agreement, invoice);
     const paid = settlement(invoice);
-    const [pending, , expected, minimum] = outstanding(slot(owner))?.split('/') ?? [];
+    const actor = slot(owner);
+    const payment = outstanding(actor);
+    const [pending, , expected, minimum] = payment?.split('/') ?? [];
     if (pending === resource && (identity !== expected || !(invoice.version >= Number(minimum)))) return false;
     const prior = store.get(resource);
     if (prior !== undefined) {
       const [known, version, settled] = prior.split('/');
       if (known !== identity || !(invoice.version >= Number(version)) || (settled && settled !== paid)) return false;
     }
-    store.set(resource, [identity, invoice.version, paid].join('/'));
+    const next = [identity, invoice.version, paid].join('/');
+    if (payment && pending === resource) {
+      // A newer snapshot supersedes old detail evidence. Only a matching
+      // invoice GET may grant permission to replay the payment again.
+      if (prior !== next) store.delete(actor + '/invoice');
+      if (prior !== next || !definitive(invoice)) store.set(actor, payment);
+    }
+    store.set(resource, next);
     return true;
   }
 
   // Serialize requests per actor, but never replace a lost payment with a
   // cancellation. Each can have its own outstanding receipt on reopen.
   function maySend(actor: string, pending: string, stop?: S.Summary) {
-    if (busy.has(actor)) return false;
+    if (latest.get(actor)?.busy) return false;
     const stopping = store.get(actor + '/stop');
     if (stopping !== undefined) return !!stop && stopping === 'read/' + pending;
     const prior = store.get(actor);
@@ -102,31 +119,36 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
 
   async function read<T extends { owner: Owner }>(o: Owner, path: string, schema: z.ZodType<T>,
     matches: (v: T) => boolean = () => true, recoverable: (v: T) => boolean = () => true,
-    evidence?: (v: T) => Pick<S.Summary, 'agreement' | 'invoice' | 'version'>) {
+    evidence?: (v: T) => Pick<S.Summary, 'owner' | 'agreement' | 'invoice' | 'version'>) {
     const actor = slot(o);
-    const before = busy.has(actor) ? [] : [actor, actor + '/stop'].map(key => [key, outstanding(key)] as const);
+    const dispatch = latest.get(actor);
+    const before = dispatch?.busy ? [] : [actor, actor + '/stop'].map(key => [key, outstanding(key)] as const);
     try {
       const value = checked(o, await get(path, z.union([schema, S.Unavailable])), matches);
+      // A rejected stop summary must not advance the invoice revision or
+      // confer recovery rights. Check all bindings before recording either.
+      const current = evidence?.(value);
+      const updates: [string, string][] = [];
       for (const [key, prior] of before) {
-        if (!prior || busy.has(actor) || prior !== outstanding(key)) continue;
+        if (!prior || dispatch !== latest.get(actor) || prior !== outstanding(key)) continue;
         const [resource, , identity, minVersion] = prior.split('/');
         const stopping = key !== actor;
         // Bind a permitted stop to the actual summary and matching invoice
         // observed after payment loss. Neither read alone authorizes a stop.
-        if (!stopping && identity && path === root) store.set(actor + '/summary', digest([prior, value]));
+        if (!stopping && identity && path === root) updates.push([actor + '/summary', digest([prior, value])]);
         if (resource !== digest([o, path])) continue;
-        store.set(key, prior);
         if (identity) {
-          const current = evidence?.(value);
           if (!current?.agreement || !current.invoice || !(current.version >= Number(minVersion))
             || invoiceIdentity(current.agreement, current.invoice) !== identity)
             throw new ApiError(0, 'response_identity_mismatch');
-          if (!stopping) store.set(actor + '/invoice', digest([prior, current.agreement, current.invoice]));
+          if (!stopping) updates.push([actor + '/invoice', digest([prior, current.agreement, current.invoice])]);
         }
         // A pending claim still blocks payment replay. The original stop
         // command can be recovered from its own fresh, scoped summary.
-        if (stopping || recoverable(value)) store.set(key, 'read/' + prior);
+        updates.push([key, stopping || recoverable(value) ? 'read/' + prior : prior]);
       }
+      if (current && !acceptInvoice(current)) throw new ApiError(0, 'response_identity_mismatch');
+      for (const [key, update] of updates) store.set(key, update);
       return value;
     } catch (e) { throw sanitized(e); }
   }
@@ -148,7 +170,8 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
     if (consent) store.delete(actor + '/invoice');
     if (consent || (stop && path !== funding + '/preview')) store.delete(actor + '/summary');
     store.set(k, pending);
-    busy.add(actor);
+    const dispatch = { busy: true };
+    latest.set(actor, dispatch);
     try {
       const result = checked(o, await post(path, z.union([schema, S.Unavailable]), body, { idempotencyKey: key }, [200,201]), matches);
       if (consent) store.set(consent, binding);
@@ -159,18 +182,18 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       if ([403,404,409,422].includes(error.status) && !['subscription_unknown','subscription_reconcile','subscription_pending'].includes(error.code))
         store.delete(k);
       throw error;
-    } finally { busy.delete(actor); }
+    } finally { dispatch.busy = false; }
   }
   return {
     get: async (maker: S.Maker) => read(parse(S.Maker, maker), root, S.Summary, undefined,
-      v => v.plan !== 'review' && !v.invoice?.review && v.invoice?.status !== 'pending'
-        && (v.invoice?.status !== 'grace' || v.invoice.eligibleMinor !== null), v => v),
-    statement: async (maker: S.Maker) => read(parse(S.Maker, maker), root + '/statement', S.Statement),
+      v => v.plan !== 'review' && (!v.invoice || definitive(v.invoice)), v => v),
+    statement: async (maker: S.Maker) => read(parse(S.Maker, maker), root + '/statement', S.Statement,
+      undefined, undefined, v => v),
     notices: async (maker: S.Maker) => read(parse(S.Maker, maker), root + '/notices', S.Notices),
     invoice: async (maker: S.Maker, invoiceId: string) => {
       const ref = parse(id, invoiceId);
-      return read(parse(S.Maker, maker), invoices + ref, S.Invoice, v => v.invoice.invoiceId === ref && acceptInvoice(v),
-        v => !v.invoice.review && v.invoice.status !== 'pending' && (v.invoice.status !== 'grace' || v.invoice.eligibleMinor !== null),
+      return read(parse(S.Maker, maker), invoices + ref, S.Invoice, v => v.invoice.invoiceId === ref,
+        v => definitive(v.invoice),
         v => ({ ...v, version: v.invoice.version }));
     },
     quote: async (maker: S.Maker, selection: S.Selection, call: CommandOptions) => {

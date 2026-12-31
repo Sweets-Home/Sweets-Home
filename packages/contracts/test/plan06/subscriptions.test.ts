@@ -91,14 +91,16 @@ describe.each(['web', 'mobile'] as const)('%s subscription client', surface => {
     const recovery = new Map<string, string>();
     const start = transport(surface, [new Error('lost')], recovery);
     await expect(start.api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ status: 0 });
-    const { api, sent } = transport(surface, [f.summary, f.authorized, f.payment], recovery);
-    await api.get(f.owner);
+    const summary = { ...f.summary, ...f.authorized, version: 3, actions: ['future','revoke','cancel'] };
+    const { api, sent } = transport(surface, [f.summary, summary, f.authorized, f.payment], recovery);
+    await expect(api.get(f.owner)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
+    expect(await api.get(f.owner)).toEqual(summary);
     await expect(api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ status: 409 });
     await api.invoice(f.owner, f.authorized.invoice.invoiceId);
     await expect(api.payWebsite(f.owner, f.authorized, { idempotencyKey: 'other-key' })).rejects.toMatchObject({ status: 409 });
     expect(await api.payWebsite(f.owner, f.authorized, call)).toEqual(f.payment);
-    expect(sent.map(x => x.method)).toEqual(['GET', 'GET', 'POST']);
-    expect(sent[2]).toEqual(start.sent[0]);
+    expect(sent.map(x => x.method)).toEqual(['GET', 'GET', 'GET', 'POST']);
+    expect(sent[3]).toEqual(start.sent[0]);
   });
 });
 
@@ -410,20 +412,23 @@ describe.each(['web','mobile'] as const)('%s stopping renewal with a pending web
     await expect(start.api.confirm(f.owner, s, preview, { accepted: true }, stopKey)).rejects.toMatchObject({ status: 0 });
     const canceled: S.Invoice = { ...invoice, asOf: stopped.asOf, invoice: { ...f.failed.invoice, version: 4,
       status: 'canceled', currentRoute: null, eligibleMinor: null, shortfallMinor: null } };
-    const { api, sent } = transport(surface, [f.summary, stopped, confirmation, invoice, canceled,
+    const staleStop = { ...stopped, version: summary.version - 1, invoice: { ...invoice.invoice, version: 5 } };
+    const { api, sent } = transport(surface, [f.summary, staleStop, stopped, confirmation, invoice, canceled,
       { ...f.failed, ...canceled }], recovery);
     const retry = (key = stopKey) => api.confirm(f.owner, s, preview, { accepted: true }, key);
     await expect(retry()).rejects.toMatchObject(blocked);
     await expect(api.get(f.owner)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
     await expect(retry()).rejects.toMatchObject(blocked);
-    await api.get(f.owner);
+    await expect(api.get(f.owner)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
+    await expect(retry()).rejects.toMatchObject(blocked);
+    expect(await api.get(f.owner)).toEqual(stopped);
     await expect(retry(previewKey)).rejects.toMatchObject(blocked);
     expect(await retry()).toEqual(confirmation);
-    expect(sent[2]).toEqual(start.sent[4]);
+    expect(sent[3]).toEqual(start.sent[4]);
     await api.invoice(f.owner, invoice.invoice.invoiceId);
     await expect(api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject(blocked);
     await api.invoice(f.owner, invoice.invoice.invoiceId);
-    expect(sent.map(x => x.method)).toEqual(['GET','GET','POST','GET','GET']);
+    expect(sent.map(x => x.method)).toEqual(['GET','GET','GET','POST','GET','GET']);
     expect((await api.payWebsite(f.owner, f.authorized, call)).invoice.status).toBe('canceled');
     expect(sent.at(-1)).toEqual(start.sent[0]);
     await expect(api.payWebsite(f.owner, f.authorized, previewKey)).rejects.toMatchObject({ code: 'subscription_consent_used' });
@@ -476,7 +481,7 @@ describe.each(['web','mobile'] as const)('%s disputed grace', surface => {
       t.activeInvoice = { ...t.activeInvoice!, status: 'review', route: null };
     const statement = { ...f.grace, ...summary, invoices: [summary.invoice, f.enrollment.invoice] };
     const { api, sent } = transport(surface, [new Error('lost'), invoice, summary, statement, view,
-      new Error('lost stop'), stopped, confirmation, invoice]);
+      new Error('lost stop'), stopped, confirmation, invoice, { ...invoice, invoice: stopped.invoice }]);
     const pay = () => api.payWebsite(f.owner, f.authorized, call);
     const blocked = { code: 'subscription_read_required' };
     await expect(pay()).rejects.toMatchObject({ status: 0 });
@@ -494,7 +499,11 @@ describe.each(['web','mobile'] as const)('%s disputed grace', surface => {
     await expect(confirm()).rejects.toMatchObject(blocked);
     expect(await api.get(f.owner)).toEqual(stopped);
     expect(await confirm()).toEqual(confirmation);
-    await api.invoice(f.owner, invoice.invoice.invoiceId);
+    if (action === 'cancel') {
+      await expect(api.invoice(f.owner, invoice.invoice.invoiceId)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
+      await expect(pay()).rejects.toMatchObject(blocked);
+    }
+    expect((await api.invoice(f.owner, invoice.invoice.invoiceId)).invoice).toEqual(stopped.invoice);
     await expect(pay()).rejects.toMatchObject(blocked);
     expect(sent[7]).toEqual(sent[5]);
     expect(sent.filter(s => s.path.endsWith('/web-payment'))).toHaveLength(1);
@@ -514,6 +523,93 @@ function laterAttempt(outcome: 'website' | 'earnings' | 'pending') {
   const result = { ...f.failed, ...current, originalAttempt: f.failed.invoice.collection! };
   return { current, result };
 }
+
+describe.each(['web','mobile'] as const)('%s overlapping subscription reads', surface => {
+  const ref = f.authorized.invoice.invoiceId;
+  const mismatch = { status: 0, code: 'response_identity_mismatch' };
+  const { receipt: _, expectedVersion: __, ...paid } = f.payment;
+  const { agreements, invoices, deductions, timeline, ...paidSummary } = f.website;
+
+  it('requires a read started after each lost reply, even on an identical retry across clients', async () => {
+    let release!: (value: S.Invoice) => void;
+    const delayed = new Promise<S.Invoice>(resolve => { release = resolve; });
+    const recovery = new Map<string,string>();
+    const start = transport(surface, [new Error('lost'), delayed], recovery);
+    const retry = transport(surface, [f.authorized, new Error('lost again')], recovery);
+    await expect(start.api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ code: 'network_error' });
+    const slow = start.api.invoice(f.owner, ref);
+    expect(await retry.api.invoice(f.owner, ref)).toEqual(f.authorized);
+    await expect(retry.api.payWebsite(f.owner, f.authorized, call)).rejects.toMatchObject({ code: 'network_error' });
+    expect(retry.sent[1]).toEqual(start.sent[0]);
+    release(f.authorized);
+    expect(await slow).toEqual(f.authorized);
+    const { api, sent } = transport(surface, [f.authorized, f.payment], recovery);
+    const replay = () => api.payWebsite(f.owner, f.authorized, call);
+    await expect(replay()).rejects.toMatchObject({ status: 409, code: 'subscription_read_required' });
+    expect(sent).toEqual([]);
+    expect(await api.invoice(f.owner, ref)).toEqual(f.authorized);
+    expect(await replay()).toEqual(f.payment);
+    expect(sent[1]).toEqual(start.sent[0]);
+  });
+
+  it.each(['get','statement'] as const)('rejects delayed grace on %s after a paid detail', async method => {
+    let release!: (value: S.Summary) => void;
+    const delayed = new Promise<S.Summary>(resolve => { release = resolve; });
+    const recovery = new Map<string,string>();
+    const { api } = transport(surface, [delayed, f.earnings, f.website], recovery);
+    const slow = api[method](f.owner);
+    const detail = transport(surface, [paid], recovery);
+    expect(await detail.api.invoice(f.owner, ref)).toEqual(paid);
+    release(method === 'get' ? f.summary : f.grace);
+    await expect(slow).rejects.toMatchObject(mismatch);
+    await expect(api.statement(f.owner)).rejects.toMatchObject(mismatch);
+    expect(await api.statement(f.owner)).toEqual(f.website);
+  });
+
+  it.each(['get','statement'] as const)('rejects delayed payment actions after a paid %s', async method => {
+    let release!: (value: S.Invoice) => void;
+    const delayed = new Promise<S.Invoice>(resolve => { release = resolve; });
+    const recovery = new Map<string,string>();
+    const { api } = transport(surface, [delayed, { ...f.authorized, invoice: { ...f.authorized.invoice, version: 4 } }, paid], recovery);
+    const slow = api.invoice(f.owner, ref);
+    const response = method === 'get' ? paidSummary : f.website;
+    const observer = transport(surface, [response], recovery);
+    expect(await observer.api[method](f.owner)).toEqual(response);
+    release(f.authorized);
+    await expect(slow).rejects.toMatchObject(mismatch);
+    await expect(api.invoice(f.owner, ref)).rejects.toMatchObject(mismatch);
+    expect(await api.invoice(f.owner, ref)).toEqual(paid);
+  });
+
+  it.each(['get','statement'] as const)('blocks a previously permitted retry after %s shows a pending invoice', async method => {
+    const { invoice, summary } = pendingStop('cancel');
+    const pending = method === 'get' ? summary : { ...f.grace, ...summary, invoices: [invoice.invoice, f.enrollment.invoice] };
+    const settled = { ...paid, invoice: { ...paid.invoice, version: 4 } };
+    const payment = { ...f.payment, ...settled };
+    const { api, sent } = transport(surface, [new Error('lost'), f.authorized, pending, settled, payment]);
+    const pay = () => api.payWebsite(f.owner, f.authorized, call);
+    await expect(pay()).rejects.toMatchObject({ code: 'network_error' });
+    expect(await api.invoice(f.owner, ref)).toEqual(f.authorized);
+    expect(await api[method](f.owner)).toEqual(pending);
+    await expect(pay()).rejects.toMatchObject({ code: 'subscription_read_required' });
+    expect(sent.map(r => r.method)).toEqual(['POST','GET','GET']);
+    expect(await api.invoice(f.owner, ref)).toEqual(settled);
+    expect(await pay()).toEqual(payment);
+    expect(sent[4]).toEqual(sent[0]);
+  });
+
+  it('keeps statement history separate from current invoice revisions and settlements', async () => {
+    const { receipt: _, ...first } = f.enrollment;
+    const earlierMonth = { ...first, invoice: { ...first.invoice, version: 7 } };
+    const { api } = transport(surface, [earlierMonth, f.website, paid, first, earlierMonth]);
+    const priorRef = first.invoice.invoiceId;
+    expect(await api.invoice(f.owner, priorRef)).toEqual(earlierMonth);
+    expect(await api.statement(f.owner)).toEqual(f.website);
+    expect(await api.invoice(f.owner, ref)).toEqual(paid);
+    await expect(api.invoice(f.owner, priorRef)).rejects.toMatchObject(mismatch);
+    expect(await api.invoice(f.owner, priorRef)).toEqual(earlierMonth);
+  });
+});
 
 describe.each(['web','mobile'] as const)('%s website receipt after another attempt', surface => {
   const blocked = { code: 'subscription_read_required' };
