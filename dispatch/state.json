@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T05:30:14.141Z",
+  "updatedAt": "2026-12-31T05:34:37.363Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,29 +45,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
-    },
-    {
-      "id": "atlas-p06-31f-01a2ca4c",
-      "ticketId": "P06-VERIFY31F",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY31F",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify31f/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-31T05:25:15.219Z",
-      "task": "P0 founder requests full independent functional review and CI verification of #346 epoch 8 against 888a13f5. Verify review coverage and evidence, record verdict. Same thread previously implemented, cannot self-accept. No merges.",
-      "reason": "P0 founder requests full independent functional review and CI verification of #346 epoch 8 against 888a13f5. Verify review coverage and evidence, record verdict. Same thread previously implemented, cannot self-accept. No merges.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-0f408db4-96d2-5aa2-a1ac-09f8da8a2895"
     }
   ],
   "releases": [
@@ -37296,6 +37273,33 @@
       "releaseKind": "terminal",
       "releaseReason": "Observed terminal agent error. No review decision or acceptance.",
       "releaseEvidence": "/root/reemfull31f independent full #346 review stopped by an automated safety flag. No submission, no verdict on 64f074b4 vs 888a13f5. Previous correction-only QA remains separate. Independent full review pending. Do not retry this stopped review path."
+    },
+    {
+      "id": "atlas-p06-31f-01a2ca4c",
+      "ticketId": "P06-VERIFY31F",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31F",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31f/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-31T05:25:15.219Z",
+      "task": "P0 founder requests full independent functional review and CI verification of #346 epoch 8 against 888a13f5. Verify review coverage and evidence, record verdict. Same thread previously implemented, cannot self-accept. No merges.",
+      "reason": "P0 founder requests full independent functional review and CI verification of #346 epoch 8 against 888a13f5. Verify review coverage and evidence, record verdict. Same thread previously implemented, cannot self-accept. No merges.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-0f408db4-96d2-5aa2-a1ac-09f8da8a2895",
+      "releasedAt": "2026-12-31T05:34:37.363Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas cleanly surrenders after CI and full review checkpoint. No further work under this reservation.",
+      "releaseEvidence": "P06-16 #346 at 64f074b4 vs 888a13f5. Push 52903022832 and PR 52903029206 all CI steps passed. Coordinator 117, types, diff passed. Full review stopped by automated safety flag without decision. Prior scope-only pass does not accept PR. See #346 comment 8245413656. Independent full QA, current Rule 6 approval, protected review and founder merge needed. #349 still pending protected review. #348 draft depends on #349. No code or approval changes."
     }
   ],
   "ticketOwners": {
