@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T08:23:12.225Z",
+  "updatedAt": "2026-12-31T08:34:04.146Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,6 +45,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
+    },
+    {
+      "id": "atlas-p06-31k-01a2ca4c",
+      "ticketId": "P06-VERIFY31K",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31K",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31k/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T08:34:04.146Z",
+      "task": "P0 Plan 06 coordination. Verify Ahmed reviews on #346 and #349, reconcile integrations, advance eligible #348 dependency refresh, independent QA and CI and remaining Plan 06 dependencies. Founder signoff and protected review gates. No live activity. Inherited settings unconfirmed.",
+      "reason": "P0 Plan 06 coordination. Verify Ahmed reviews on #346 and #349, reconcile integrations, advance eligible #348 dependency refresh, independent QA and CI and remaining Plan 06 dependencies. Founder signoff and protected review gates. No live activity. Inherited settings unconfirmed.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-976a0386-e09a-580f-8c6c-b906dfac9a0b"
     }
   ],
   "releases": [
