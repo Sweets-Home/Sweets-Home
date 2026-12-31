@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T18:52:07.334Z",
+  "updatedAt": "2026-12-31T18:52:13.556Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -57,7 +57,7 @@
       "employeeId": "lina",
       "task": "Short QA recheck of P03-14 part A",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
@@ -67,7 +67,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T18:52:07.334Z",
+      "observedAt": "2026-12-31T18:52:13.556Z",
       "evidence": "Short recheck of P03-14 part A at head 15bb6ed7c1b8c282d325938c677829268747c589, base 10643a95b1cb762b0fa6ae136f8d694b33245e4e"
     }
   ],
