@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T02:41:33.128Z",
+  "updatedAt": "2026-12-31T02:42:02.662Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,8 +77,8 @@
       "branch": "codex/P06-16-QA31E",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina346e",
       "parentReservationId": "atlas-p06-31b-01a2c629",
       "exclusiveWritePaths": [
         "docs/delivery/qa/lina-p06-346-31e-01a2c629/"
@@ -87,7 +87,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T02:41:33.128Z",
+      "observedAt": "2026-12-31T02:42:02.662Z",
       "task": "P0 independently verify Rami invoice correction #346 39f47fe3 on new #347 base. Confirm receipts, delayed invoice and both transport regressions per review 6569332676. Contracts and types, diff and handoff, independent verdict, CI, Rule 6 and founder merge.",
       "reason": "P0 independently verify Rami invoice correction #346 39f47fe3 on new #347 base. Confirm receipts, delayed invoice and both transport regressions per review",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
