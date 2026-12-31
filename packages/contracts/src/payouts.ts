@@ -462,10 +462,10 @@ export const FinancePayouts = statement.extend({
       // A review deadline may still be ahead. Creation and release are observed facts.
       if (!observedInTime(s, h.createdAt) || (h.releasedAt && !observedInTime(s, h.releasedAt))) return false;
       const claim = windows.get(l.orderId);
-      // Holds cannot be added after reversal. Release may follow cutoff, but
-      // cannot retroactively clear a hold active at reservation.
-      if (claim && Date.parse(h.createdAt) >= Date.parse(claim.cutoffAt)) return false;
-      if (claim?.scheduledAt && h.releasedAt && Date.parse(h.releasedAt) > Date.parse(claim.scheduledAt)) return false;
+      // Desk holds predate reversal. Every linked hold must have cleared
+      // before preview or by reservation, even if a later risk signal exists.
+      if (claim) return h.releasedAt !== null && Date.parse(h.createdAt) < Date.parse(claim.cutoffAt) &&
+        (!claim.scheduledAt || Date.parse(h.releasedAt) <= Date.parse(claim.scheduledAt));
     }
     if (h.releasedAt) return true;
     const canceled = l.state === 'reversed' && l.amountMinor === 0;

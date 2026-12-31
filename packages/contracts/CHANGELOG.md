@@ -1,5 +1,10 @@
 # Contracts changelog
 
+## Unreleased · P06-12AF Finance desk holds
+
+- Finance rejects a standalone preview or batch if any linked desk hold on a retained credit or mandatory processor cost is still open. Every release must be visible by the preview or recorded by reservation for a batch.
+- A separate later risk signal can still pause an unsent batch without changing a completed payment. Open holds on unrelated waiting credits remain valid.
+
 ## Unreleased · P06-12AC-C standalone retained earnings
 
 - Maker and Finance statements accept `standalone: true` on a signed `customer_late_cancel_retained` credit when no earned sale funds that preview or batch. The original canceled line stays reversed, unallocated and at zero. Older responses and payouts with earned sales keep their existing format.
