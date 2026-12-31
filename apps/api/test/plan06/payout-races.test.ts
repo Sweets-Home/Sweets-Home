@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { FinancePayouts, MakerPayouts } from '@sah/contracts';
+import { FinancePayouts, MakerPayouts, ScheduledPayoutRun } from '@sah/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Pool, type Tx } from '../../src/db/pool';
 import { FakeClock } from '../../src/platform/clock';
@@ -21,7 +21,7 @@ import { recordPayoutSignal, schedulePayout, recordPayoutCycle } from '../../src
 import { lockPayoutScope } from '../../src/modules/ledger/payouts/inputs';
 import { applyRecovery } from '../../src/modules/ledger/recovery';
 
-import { api, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
+import { api, drain, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
 import { handoffCodeFor } from '../../src/modules/handoff/code';
 
 
@@ -230,6 +230,133 @@ describe('P06-12 · payout and subscription serialization',()=>{
       expect(await query("SELECT 1 FROM subscription_invoices WHERE kind='renewal'")).toHaveLength(issued?1:0);
       expect(await query('SELECT 1 FROM subscription_allocations')).toEqual([]);
       expect(await query('SELECT 1 FROM payout_batches')).toEqual([]);
+    });
+
+    describe('P06-12AD · cancellation cost after an earnings renewal',()=>{
+      const nextRun='2027-02-08';
+      async function afterRenewal(prior=1999, fresh=1512) {
+        const {invoiceId,agreementId}=await issue();
+        const old=await sell(prior);
+        expect(await collect(invoiceId)).toMatchObject({status:'settled',remainingMinor:prior-1999,
+          portions:[{payableId:old.payableId,amountMinor:1999}]});
+
+        // Both later orders occur after the first renewal and before the next weekly cutoff.
+        sb.clock.set(feb);
+        const sale=await sell(fresh);
+        const canceled=await sell(1512,false);
+        sb.clock.advance(1);
+        const [{version}]=await query('SELECT version FROM seller_orders WHERE id=$1',[canceled.order]);
+        expect(await api(sb,makerA,'POST','/v1/orders/'+canceled.order+'/maker-cancel',
+          {expectedVersion:version,reason:'Synthetic cancellation',disposition:'waste'})).toMatchObject({status:200});
+        await drain(sb);
+        const [fee]=await query('SELECT id,reason,amount_minor FROM maker_adjustments WHERE seller_order_id=$1',[canceled.order]);
+        expect(fee).toMatchObject({reason:'unrecovered_processor_cost',amount_minor:-85});
+        expect(await query('SELECT settled_at IS NOT NULL AS settled FROM refund_reservations WHERE seller_order_id=$1',
+          [canceled.order])).toEqual([{settled:true}]);
+        sb.clock.set(nextRun+'T06:00:00Z');
+        return {old,sale,canceled,feeId:fee.id,agreementId};
+      }
+
+      async function statements() {
+        const before=await effects();
+        const maker=await api(sb,makerA,'GET','/v1/maker/payouts');
+        const finance=await api(sb,founderA,'GET',desk);
+        expect([maker.status,finance.status]).toEqual([200,200]);
+        expect(await effects()).toEqual(before);
+        return [MakerPayouts.parse(maker.body),FinancePayouts.parse(finance.body)];
+      }
+
+      it('reserves just the later whole sale less the verified fee once on both statements and Finance replay',async()=>{
+        const {old,sale,canceled,feeId}=await afterRenewal();
+        const before=await statements();
+        const idempotencyKey=randomUUID();
+        const reserve=()=>api(sb,founderA,'POST','/v1/ops/payout-runs',
+          {action:'schedule',makerId,runDate:nextRun},{idempotencyKey});
+        const scheduled=await reserve();
+        expect({views:before.map(v=>[v.availableMinor,v.scheduleReason]),status:scheduled.status})
+          .toEqual({views:[[1427,null],[1427,null]],status:200});
+        const batch=ScheduledPayoutRun.parse(scheduled.body);
+        expect(batch).toMatchObject({...scope,state:'scheduled',runDate:nextRun,netMinor:1427});
+        expect(await reserve()).toMatchObject({status:200,body:batch,headers:{'idempotent-replayed':'true'}});
+        const after=await statements();
+        for (const view of [...before,...after]) {
+          const booked=after.includes(view);
+          const batchId=booked?batch.batchId:null;
+          expect(view.availableMinor).toBe(booked?0:1427);
+          expect(view.lines).toContainEqual(expect.objectContaining({payableId:old.payableId,state:'held',batchId:null}));
+          expect(view.lines).toContainEqual(expect.objectContaining({payableId:sale.payableId,amountMinor:1512,
+            state:booked?'scheduled':'available',batchId}));
+          expect(view.lines).toContainEqual(expect.objectContaining({payableId:canceled.payableId,amountMinor:0,state:'reversed',batchId:null}));
+          expect(view.adjustments).toEqual([{orderId:canceled.order,adjustmentId:feeId,reason:'unrecovered_processor_cost',
+            amountMinor:-85,batchId,includedInPreview:!booked}]);
+        }
+        expect(await query('SELECT payable_id,amount_minor FROM subscription_allocations'))
+          .toEqual([{payable_id:old.payableId,amount_minor:1999}]);
+        expect(await query('SELECT id,net_minor,item_count FROM payout_batches'))
+          .toEqual([{id:batch.batchId,net_minor:1427,item_count:2}]);
+        expect(await query('SELECT payable_id,adjustment_id,amount_minor,subscription_allocation_ids FROM payout_items ORDER BY position'))
+          .toEqual([{payable_id:sale.payableId,adjustment_id:null,amount_minor:1512,subscription_allocation_ids:null},
+            {payable_id:null,adjustment_id:feeId,amount_minor:-85,subscription_allocation_ids:null}]);
+        expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
+      });
+
+      it('rechecks the fee after reservation and settles only the whole sale once through the fake bridge',async()=>{
+        const {sale,canceled}=await afterRenewal();
+        const finance=bridge();
+        const batch=await finance.scheduleWithResiduals(founderA,scope,nextRun);
+        expect(batch).toMatchObject({netMinor:1427});
+        const send=command(batch!.batchId);
+        sb.clock.set(batch!.runAt.toISOString());
+        const key=await finance.queue(founderA,send);
+        const holdRef=randomUUID();
+        await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',reference:holdRef,payableId:canceled.payableId,
+          observedAt:sb.clock.now(),reason:'synthetic'}));
+        await tick();
+        expect(fake.lookup(key)).toBeUndefined();
+        await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'release',reference:randomUUID(),holdRef,
+          observedAt:sb.clock.now(),reason:'resolved'}));
+        await tick();
+        expect(fake.lookup(key)?.instruction).toMatchObject({...send,amountMinor:1427});
+        fake.report(key,{id:randomUUID(),kind:'paid'});
+        const settle=()=>finance.reconcile(founderA,send.attemptId);
+        await settle();
+        await settle();
+        expect(await query('SELECT payable_id,proceeds_minor FROM payout_settlement_lines'))
+          .toEqual([{payable_id:sale.payableId,proceeds_minor:1427}]);
+        expect(await query("SELECT economic_event_key FROM journals WHERE kind='payout_paid'"))
+          .toEqual([{economic_event_key:'payout-paid:'+sale.payableId}]);
+      });
+
+      it.each(['partial sale','held partial','held fee','prior refund','renewal due'] as const)('keeps %s in review',async fault=>{
+        const partial=fault==='partial sale' || fault==='held partial';
+        const {old,canceled,agreementId}=await afterRenewal(partial?2000:1999,fault==='renewal due'?2200:1512);
+        let date=nextRun;
+        if (fault==='held fee' || fault==='held partial') {
+          const payableId=fault==='held fee'?canceled.payableId:old.payableId;
+          await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',reference:randomUUID(),payableId,
+            observedAt:sb.clock.now(),reason:'synthetic'}));
+        } else if (fault==='prior refund') {
+          const [{id:attemptId}]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[old.order]);
+          await withTx(db,tx=>requestRefund(tx,{attemptId,sellerOrderId:old.order,amountMinor:1,
+            currency:'USD',reason:'manual_refund',remedyKey:randomUUID(),now:sb.clock.now()}));
+        } else if (fault==='renewal due') {
+          date='2027-03-01';
+          sb.clock.set(mar);
+          clock.set(mar);
+          const invoice=await renew(agreementId,mar);
+          if (invoice.status!=='issued') throw Error(invoice.status);
+          expect(await preview(invoice.invoiceId)).toMatchObject({status:'review'});
+          expect(await collect(invoice.invoiceId)).toMatchObject({status:'review'});
+        }
+        for (const view of await statements()) {
+          expect(view).toMatchObject({availableMinor:0,scheduleReason:'finance_review',batches:[],
+            adjustments:[{batchId:null,includedInPreview:false}]});
+        }
+        expect(await bridge().scheduleWithResiduals(founderA,scope,date)).toBeNull();
+        expect(await query('SELECT 1 FROM payout_items')).toEqual([]);
+        expect(await query('SELECT payable_id,amount_minor FROM subscription_allocations'))
+          .toEqual([{payable_id:old.payableId,amount_minor:1999}]);
+      });
     });
 
     it('keeps a consumed sale held after its allocation signal is released',async()=>{

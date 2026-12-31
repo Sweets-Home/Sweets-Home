@@ -311,7 +311,10 @@ export async function payoutDecision(
   const { allocationWindow, checkWindow, unallocated } = await import('./subscription-cycle');
   const partial = view.available.some(p => p.subscriptionAllocationIds);
   if (!partial && !await unallocated(tx, view.available.map(p => p.payableId))) return null;
-  const window = await allocationWindow(tx, scope, view.cycle, { now: clock }, account);
+  const costIds = view.adjustments.filter(a => a.reason === 'unrecovered_processor_cost').map(a => a.adjustmentId);
+  const whole = !partial && !view.requiresReview && view.available.length && costIds.length
+    ? { cutoffAt: view.cutoffAt, costIds } : undefined;
+  const window = await allocationWindow(tx, scope, view.cycle, { now: clock }, account, whole);
   if (partial && (!account || !window || !await matchesPositions(tx, scope, view.available, view.now))) return null;
   if (window && purpose === 'preview') checkWindow(window, clock());
   return window;

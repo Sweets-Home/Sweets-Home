@@ -5,6 +5,7 @@ import { allocationEvidence } from './evidence';
 import { frozenPayables } from '../../recovery/evidence';
 import { ACCOUNTS, safeMinor } from '../../journals';
 import { orderChangeReason } from '../../../reconciliation/money-trail';
+import { cancellationPositions } from '../cancellation-positions';
 import { allocationSources, changeMinor, classify, isSaleAdjustment, validResidualSales } from '../eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from '../inputs';
 
@@ -193,10 +194,23 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
   if (!frozen) return null;
   const {verified,recovered}=frozen;
   const cutoff=cutoffAt ?? new Date(now.getTime()+1);
-  const {payables,holds,adjustments,captures}=await allocationSources(tx,scope,ids,now,cutoff,account);
+  const source=await allocationSources(tx,scope,ids,now,cutoff,account);
+  const {payables,holds,adjustments,captures}=source;
+  // Only the payout reader has a cutoff. Leave verified fees on the whole
+  // proposal as their own signed positions, never as renewal deductions.
+  const costIds=new Set<string>();
+  if (cutoffAt && used.size && adjustments.some(a=>a.reason==='unrecovered_processor_cost')) {
+    const {signed}=await cancellationPositions(tx,scope,source,account,now,cutoff);
+    for (const a of adjustments) {
+      if (a.reason!=='unrecovered_processor_cost') continue;
+      if (!signed.has(a.adjustmentId)) return null;
+      costIds.add(a.adjustmentId);
+    }
+  }
   const deductions=new Map<string,{amount:bigint;ids:string[]}>();
   const pendingDiscounts:PendingDiscount[]=[];
   for (const a of adjustments) {
+    if (costIds.has(a.adjustmentId)) continue;
     // A missing reversal can leave just a positive price increase. Require
     // the same complete cancellation proof for either sign.
     if (a.reason==='order_change_reversed' || (a.reason===orderChangeReason &&
@@ -253,6 +267,8 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
     // original sale, before reducing that sale by any subscription slices.
     const available=!receipt && refs.length===1 && !refs[0].blocked && classify(p,held,market.enabled,cutoff,now,
       cutoffAt ? changeMinor(p.orderId,adjustments,now) : 0).state==='available';
+    // Even a held or ineligible remainder must keep cross-sale costs out.
+    if (costIds.size && prior && (!available || p.amountMinor!==offsetMinor)) return null;
     // A debit can use the last renewable cent while a same-sale credit
     // leaves positive proceeds. 042 still requires a positive original item.
     if (cutoffAt && prior && available && p.amountMinor>offsetMinor) payoutSales.set(payableId,p);
@@ -264,9 +280,9 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
       portions.push({payableId,offsetMinor,amountMinor,availabilityRef:p.availabilityRef});
     }
   }
-  if (used.size!==residuals.length) return null;
+  if (used.size!==residuals.length || (costIds.size && !portions.length)) return null;
   const eligibleMinor=safeMinor(portions.reduce((sum,p)=>sum+BigInt(p.amountMinor),0n));
-  return {balance:{portions,eligibleMinor,residuals},now,payoutSales,adjustments};
+  return {balance:{portions,eligibleMinor,residuals},now,payoutSales,adjustments,costIds};
 }
 
 // No balance is exposed for a pending execution, even to its own worker.
@@ -280,15 +296,18 @@ export async function subscriptionResiduals(tx:Tx,scope:PayoutScope,clock:Clock,
   return result?.balance ?? null;
 }
 
-/** Internal evidence for partial payout positions only. The caller owns the calendar,
+/** Internal payout evidence. A verified whole-sale fee requires no remaining
+ * slices and contributes no partial items. The caller owns the calendar,
  * due-renewal decision, minimum and reservation. This read never authorizes a send. */
 export async function subscriptionPayoutResiduals(
-  tx:Tx,scope:PayoutScope,clock:Clock,account:string,cutoffAt:Date,
+  tx:Tx,scope:PayoutScope,clock:Clock,account:string,cutoffAt:Date,expectedCosts?:string[],
 ) {
   if (!account?.trim() || !Number.isFinite(cutoffAt?.getTime())) return null;
   const result=await lockedResiduals(tx,scope,clock,account,cutoffAt);
   if (!result) return null;
-  const {balance,now,payoutSales,adjustments}=result;
+  const {balance,now,payoutSales,adjustments,costIds}=result;
+  if (expectedCosts && (!costIds.size || costIds.size!==expectedCosts.length ||
+      [...costIds].some((id,i)=>id!==expectedCosts[i]))) return null;
 
   // Renewal eligibility already subtracts each debit. Rebuild payout proceeds
   // from the original remainder so every signed position is counted once.
