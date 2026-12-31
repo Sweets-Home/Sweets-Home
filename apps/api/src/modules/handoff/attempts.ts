@@ -32,8 +32,8 @@ export const READY_BOX_MIN_MS = 120 * MINUTE;
 /** Closing time on a day for which the maker saved no hours (Ahmed Salah, 2026-12-30). */
 export const DEFAULT_CLOSING = '20:00';
 /**
- * The maker may give up food that spoils sooner (decision 13), but the customer keeps this long from the message about it. The number is ours
- * until Ahmed Salah decides.
+ * The maker may give up food that spoils sooner (decision 13), but the customer keeps this long from the message about it (Ahmed Salah,
+ * 2026-12-31).
  */
 export const HOLD_NOTICE_MS = 60 * MINUTE;
 /** How often one attempt can be shortened, each time by at least a whole minute. */
