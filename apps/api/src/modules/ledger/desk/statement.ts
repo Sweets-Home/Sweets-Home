@@ -85,9 +85,14 @@ async function schedule(tx: Tx, scope: PayoutScope, market: Market, clock: () =>
   let window;
   try {
     window = openWindow(market.timezone, cycle, now);
-    if ((await tx.query(
-      'SELECT 1 FROM payout_batches WHERE maker_id=$1 AND market_id=$2 AND currency=$3 AND run_date=$4',
-      [...scopeArgs(scope), window.runDate])).rowCount) {
+    // A prior cycle may have sealed a later date before the current one.
+    // Reservations belong to the maker, market and currency across versions.
+    const { rows: dates } = await tx.query<{ runDate: string }>(
+      `SELECT run_date::text AS "runDate" FROM payout_batches
+       WHERE maker_id=$1 AND market_id=$2 AND currency=$3 AND run_date>=$4`,
+      [...scopeArgs(scope), window.runDate]);
+    const reserved = new Set(dates.map(row => row.runDate));
+    while (reserved.has(window.runDate)) {
       window = nextPayoutWindow(market.timezone, cycle, window.runAt);
     }
   } catch (error) {
