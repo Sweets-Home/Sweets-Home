@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T19:31:17.742Z",
+  "updatedAt": "2026-12-31T19:32:35.462Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -91,28 +91,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T19:30:58.559Z",
-      "evidence": "Rebase check of P03-14 part A at head 9f8b982886ba9d3991301e3432fc37cfeeac360d, base f184f7e5f90c7bc6f1f24f0052c0e2253b26d5a5"
-    },
-    {
-      "id": "nabil-p03-14a-sec-5-mybylu3f",
-      "ownerToken": "nabil-p03-14a-sec-5-mybylu3f",
-      "ticketId": "P03-14A-SEC-5",
-      "branch": "cl1/P03-14A-SEC-5",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Security rebase check of P03-14 part A",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-14a-sec-5/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T19:31:17.742Z",
       "evidence": "Rebase check of P03-14 part A at head 9f8b982886ba9d3991301e3432fc37cfeeac360d, base f184f7e5f90c7bc6f1f24f0052c0e2253b26d5a5"
     }
   ],
@@ -38412,6 +38390,32 @@
       "releasedAt": "2026-12-31T19:26:50.893Z",
       "releaseReason": "Short QA recheck delivered: ACCEPT",
       "releaseEvidence": "PR none (not opened) head 852d21de8073ce7bd5236d7d6e0bbff33a37ea20: 409 tests, 6 probes and 10 of 10 faults on 15bb6ed7; 852d21de is handoff only"
+    },
+    {
+      "id": "nabil-p03-14a-sec-5-mybylu3f",
+      "ownerToken": "nabil-p03-14a-sec-5-mybylu3f",
+      "ticketId": "P03-14A-SEC-5",
+      "branch": "cl1/P03-14A-SEC-5",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Security rebase check of P03-14 part A",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-14a-sec-5/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T19:31:17.742Z",
+      "evidence": "Rebase check of P03-14 part A at head 9f8b982886ba9d3991301e3432fc37cfeeac360d, base f184f7e5f90c7bc6f1f24f0052c0e2253b26d5a5",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-31T19:32:35.462Z",
+      "releaseReason": "Security rebase check delivered: ACCEPT",
+      "releaseEvidence": "PR none (not opened) head 9f8b982886ba9d3991301e3432fc37cfeeac360d: No new findings with main f184f7e5"
     }
   ],
   "ticketOwners": {
