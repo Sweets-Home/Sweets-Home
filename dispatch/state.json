@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T19:19:17.344Z",
+  "updatedAt": "2026-12-31T19:22:20.048Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,29 +92,6 @@
       "reason": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349 and QA, named signoff, protected reviews and CI #350/#351/#352. Continue eligible tasks with independent QA, no overlap or live effects.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-507a048e-76bf-57d4-9a26-19dfba892451"
-    },
-    {
-      "id": "lina-p06-12af-31n-01a2ca4c",
-      "ticketId": "P06-12AF-QA31N",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AF-QA31N",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina12af31n",
-      "parentReservationId": "atlas-p06-31n-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-12af-31n-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T19:19:17.344Z",
-      "task": "P0 independent CX-4 Finance review #353 a306b0b0 vs f184f7e5, four-file diff. Verify original #350 hold defect, no weakened tests, synthetic full contract tests, types and independent valid/invalid controls. Report to Atlas. Rule 6 and protected founder integration separate.",
-      "reason": "P0 independent CX-4 Finance review #353 a306b0b0 vs f184f7e5, four-file diff. Verify original #350 hold defect, no weakened tests, synthetic full contract tests, types and independent valid/invalid controls. Report to Atlas. Rule 6 and protected founder integration separate.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-57a9da47-902b-5d15-be01-05fd6c5382be"
     }
   ],
   "releases": [
@@ -38360,6 +38337,33 @@
       "releaseKind": "submitted",
       "releaseReason": "Rami explicitly surrendered P06-12AF after local commit.",
       "releaseEvidence": "Session /root/rami12af31n submitted a306b0b0. Four files verified on f184f7e5. Reproduced 32 accepted invalid responses. 121 focused tests, 513 contracts and both typechecks passed. Lina QA, CI, Rule 6, protected review and founder integration pending."
+    },
+    {
+      "id": "lina-p06-12af-31n-01a2ca4c",
+      "ticketId": "P06-12AF-QA31N",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AF-QA31N",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina12af31n",
+      "parentReservationId": "atlas-p06-31n-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12af-31n-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T19:19:17.344Z",
+      "task": "P0 independent CX-4 Finance review #353 a306b0b0 vs f184f7e5, four-file diff. Verify original #350 hold defect, no weakened tests, synthetic full contract tests, types and independent valid/invalid controls. Report to Atlas. Rule 6 and protected founder integration separate.",
+      "reason": "P0 independent CX-4 Finance review #353 a306b0b0 vs f184f7e5, four-file diff. Verify original #350 hold defect, no weakened tests, synthetic full contract tests, types and independent valid/invalid controls. Report to Atlas. Rule 6 and protected founder integration separate.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-57a9da47-902b-5d15-be01-05fd6c5382be",
+      "releasedAt": "2026-12-31T19:22:20.048Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly ended independent review of P06-12AF.",
+      "releaseEvidence": "/root/lina12af31n ACCEPT #353 a306b0b0c2de0b2a10432a30e65a038764520ff4 vs f184f7e5f90c7bc6f1f24f0052c0e2253b26d5a5. 4 files, 513 contracts, 163 Finance and 2 maker probes including 50 fixed invalid accepts, both types and diff passed. CI, named signoff and protected review pending."
     }
   ],
   "ticketOwners": {
