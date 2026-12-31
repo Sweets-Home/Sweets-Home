@@ -1,4 +1,4 @@
-import { localTimeWithOffset } from '@sah/domain';
+import { localDayRange, localTimeWithOffset } from '@sah/domain';
 import { z } from 'zod';
 
 const id = z.uuid().toLowerCase();
@@ -122,20 +122,50 @@ const statement = PayoutTarget.extend({
 });
 type Statement = z.infer<typeof statement>;
 
-function validSchedule(s: Statement) {
+// Resolve both ends independently, just as the payout scheduler does. A
+// repeated hour has two possible instants and a skipped hour has none.
+function exactWallTime(value: string, date: string, time: string, timezone: string) {
+  // Date.parse truncates fractions beyond milliseconds.
+  if (/\.\d*[1-9]/.test(value)) return false;
+  const label = date + 'T' + time;
+  const { from, to } = localDayRange(date, timezone);
+  const offsets = new Set([from, new Date(to.getTime() - 1)].map(t => localTimeWithOffset(t, timezone).slice(-6)));
+  const matches = [...offsets].map(offset => new Date(label + offset))
+    .filter(t => localTimeWithOffset(t, timezone).slice(0, 16) === label);
+  return matches.length === 1 && matches[0].getTime() === Date.parse(value);
+}
+
+function matchesCycle(w: z.infer<typeof window>, c: z.infer<typeof recordedCycle>) {
+  const days = (Date.parse(w.runDate) - Date.parse(c.anchor)) / 86400000;
+  if (days < 0 || days % cadenceDays(c.cadence) !== 0 || Date.parse(c.effectiveAt) > Date.parse(w.cutoffAt)) return false;
+  const cutoffDay = new Date(Date.parse(w.runDate) - c.cutoffDaysBefore * 86400000).toISOString().slice(0, 10);
+  return exactWallTime(w.cutoffAt, cutoffDay, c.cutoffTime, c.timezone) &&
+    exactWallTime(w.runAt, w.runDate, c.runTime, c.timezone);
+}
+
+function validSchedule(s: Statement, standalonePreview: boolean) {
   const { cycle: current, nextCycle, nextRun, scheduleReason } = s;
-  if (!current) return !nextRun && scheduleReason === 'cycle_required';
+  const standalone = s.batches.filter(b => !b.items.some(i => i.payableId));
+  if (!current) return !standalone.length && !nextRun && scheduleReason === 'cycle_required';
   if (nextCycle && (nextCycle.version === current.version ||
     Date.parse(nextCycle.effectiveAt) <= Date.parse(current.effectiveAt))) return false;
+  // A run date is unique per statement scope. A prior cycle may have sealed a
+  // future date that the desk still displays, but it cannot fund a new claim.
+  if ((standalonePreview || standalone.length) && !unique(s.batches.map(b => b.runDate))) return false;
+  if (standalonePreview && s.batches.some(b => b.runDate === nextRun?.runDate)) return false;
+  for (const b of standalone) {
+    if (b.version !== current.version) {
+      // The statement omits retired calendars. Bind to the reservation time,
+      // since a new cycle can take effect before an old batch is dispatched.
+      if (b.version === nextCycle?.version || Date.parse(b.scheduledAt) >= Date.parse(current.effectiveAt)) return false;
+      continue;
+    }
+    if (b.runDate === nextRun?.runDate || b.netMinor < current.minimumMinor || !matchesCycle(b, current) ||
+        (nextCycle && Date.parse(b.scheduledAt) >= Date.parse(nextCycle.effectiveAt))) return false;
+  }
   if (!nextRun) return scheduleReason === 'cycle_review' || (!!nextCycle && scheduleReason === 'cycle_transition');
   if (current.timezone !== s.timezone || Date.parse(nextRun.runAt) <= Date.parse(nextRun.cutoffAt) ||
-    (nextCycle && Date.parse(nextCycle.effectiveAt) <= Date.parse(nextRun.runAt)) ||
-    Date.parse(current.effectiveAt) > Date.parse(nextRun.cutoffAt)) return false;
-  const days = (Date.parse(nextRun.runDate) - Date.parse(current.anchor)) / 86400000;
-  const cutoffDay = new Date(Date.parse(nextRun.runDate) - current.cutoffDaysBefore * 86400000).toISOString().slice(0, 10);
-  if (days < 0 || days % cadenceDays(current.cadence) !== 0 ||
-      localTimeWithOffset(new Date(nextRun.cutoffAt), s.timezone).slice(0, 16) !== cutoffDay + 'T' + current.cutoffTime ||
-      localTimeWithOffset(new Date(nextRun.runAt), s.timezone).slice(0, 16) !== nextRun.runDate + 'T' + current.runTime) return false;
+    (nextCycle && Date.parse(nextCycle.effectiveAt) <= Date.parse(nextRun.runAt)) || !matchesCycle(nextRun, current)) return false;
   return scheduleReason === 'finance_review' || scheduleReason === (s.availableMinor < current.minimumMinor ? 'below_minimum' : null);
 }
 
@@ -237,7 +267,8 @@ function cancellationAmount(
 
 // Reconcile each source to its batch exactly once. An unallocated paid import has its own provider reference.
 function validStatement(s: Statement) {
-  try { if (!validSchedule(s)) return false; } catch { return false; }
+  const standalonePreview = s.adjustments.some(a => 'standalone' in a && a.standalone && a.includedInPreview);
+  try { if (!validSchedule(s, standalonePreview)) return false; } catch { return false; }
   const lines = new Map(s.lines.map(l => [l.payableId, l]));
   const byOrder = new Map(s.lines.map(l => [l.orderId, l]));
   const batches = new Map(s.batches.map(b => [b.batchId, b]));
@@ -273,10 +304,8 @@ function validStatement(s: Statement) {
         }
       }
     }
-    // Preserve one cent per settlement source before offsets. The historical
-    // minimum is known only while the statement still carries that cycle.
-    if (standalone && (!retainedSources || BigInt(b.netMinor) + BigInt(b.offsetMinor) < BigInt(retainedSources) ||
-        (s.cycle?.version === b.version && b.netMinor < s.cycle.minimumMinor))) return false;
+    // Preserve one cent per settlement source before offsets.
+    if (standalone && (!retainedSources || BigInt(b.netMinor) + BigInt(b.offsetMinor) < BigInt(retainedSources))) return false;
     if (hasSigned && !validSignedProceeds(b)) return false;
     if (hasCancellation) {
       for (const i of b.items) {
@@ -301,7 +330,6 @@ function validStatement(s: Statement) {
   const normalRun = !!s.nextRun && s.scheduleReason !== 'finance_review';
   const cancellationPreview = s.adjustments.some(a =>
     'deferredReason' in a || ('includedInPreview' in a && a.includedInPreview && cancellationReason(a.reason)));
-  const standalonePreview = s.adjustments.some(a => 'standalone' in a && a.standalone && a.includedInPreview);
   const canceled = new Map<string, Adjustment[]>();
   let requiresPositiveBalance = false;
   // A correction from a paid order contributes only its signed difference. Its original

@@ -26,9 +26,9 @@ function preview(adjustments: object[], availableMinor: number, lines: object[] 
     scheduleReason: availableMinor > 0 ? null : 'below_minimum' };
 }
 
-type Position = Pick<typeof credit, 'adjustmentId' | 'orderId' | 'amountMinor'>;
+type Position = Pick<typeof credit, 'adjustmentId' | 'orderId' | 'amountMinor' | 'batchId'>;
 function history<T extends Position>(positions: T[], netMinor: number, lines: object[] = [canceled], offsetMinor = 0) {
-  const adjustments = positions.map(a => ({ ...a, includedInPreview: false, batchId }));
+  const adjustments = positions.map(({ batchId: _, ...a }) => ({ ...a, includedInPreview: false, batchId }));
   const items = adjustments.map(({ adjustmentId, orderId, amountMinor }) => ({ payableId: null, adjustmentId, orderId, amountMinor }));
   const batch = { ...run, batchId, version: cycle.version, scheduledAt: run.cutoffAt, state: 'scheduled',
     reason: null, nextAction: 'await_run', providerRef: null, expectedBankArrivalAt: null, actualBankArrivalAt: null,
@@ -79,6 +79,111 @@ it.each([
   }
   reply({ ...receipt, netMinor: netMinor + 1 });
   await expect(client.ops.schedulePayoutRun(reviewed, key)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
+});
+
+async function rejectInBothClients(...pages: object[]) {
+  const { client, reply } = setup();
+  for (const page of pages) {
+    reply(page);
+    reply({ ...page, safeguards: [] });
+    const results = await Promise.allSettled([client.makerPayouts(target), client.ops.payouts(target)]);
+    expect.soft(results).toMatchObject([
+      { status: 'rejected', reason: { code: 'invalid_response' } },
+      { status: 'rejected', reason: { code: 'invalid_response' } },
+    ]);
+  }
+}
+
+it.each([
+  ['early run', { runAt: '2026-12-16T11:00:00.000Z' }],
+  ['wrong cutoff', { cutoffAt: '2026-12-16T04:00:00.000Z' }],
+  ['off cadence', { runDate: '2026-12-17', cutoffAt: '2026-12-17T05:00:00.000Z', runAt: '2026-12-17T14:00:00.000Z' }],
+  ['before anchor', { runDate: '2026-12-02', cutoffAt: '2026-12-02T05:00:00.000Z', runAt: '2026-12-02T14:00:00.000Z' }],
+  ['late cutoff', { cutoffAt: '2026-12-16T05:00:59.000Z' }],
+  ['fractional cutoff', { cutoffAt: '2026-12-16T05:00:00.001Z' }],
+  ['late run', { runAt: '2026-12-16T14:00:01.000Z' }],
+  ['fractional run', { runAt: '2026-12-16T14:00:00.001Z' }],
+  ['submillisecond drift', { runAt: '2026-12-16T14:00:00.0001Z' }],
+] as const)('rejects %s in a retained preview and scheduled batch in both clients', async (_, patch) => {
+  const window = { ...run, ...patch };
+  const entries = [retained, discount, cost];
+  const lines = [canceled, other];
+  const page = history(entries, 1189, lines);
+  const batch = { ...page.batches[0], ...window, scheduledAt: window.cutoffAt };
+  await rejectInBothClients({ ...preview(entries, 1189, lines), nextRun: window }, { ...page, batches: [batch] });
+});
+
+it.each([
+  ['2027-11-07', '01:30', '05:30'],
+  ['2027-11-07', '01:30', '06:30'],
+  ['2027-03-14', '02:30', '07:30'],
+] as const)('rejects ambiguous or missing New York times on %s at %s (%s UTC)', async (runDate, local, utc) => {
+  const page = history([retained], 1512);
+  const at = runDate + 'T' + utc + ':00.000Z';
+  for (const isCutoff of [true, false]) {
+    const rule = { ...cycle, anchor: runDate, cutoffTime: isCutoff ? local : '00:00', runTime: isCutoff ? '09:00' : local };
+    const cutoffAt = isCutoff ? at : runDate + (runDate === '2027-11-07' ? 'T04:00:00.000Z' : 'T05:00:00.000Z');
+    const runAt = isCutoff ? runDate + (runDate === '2027-11-07' ? 'T14:00:00.000Z' : 'T13:00:00.000Z') : at;
+    const window = { runDate, cutoffAt, runAt };
+    const batch = { ...page.batches[0], ...window, scheduledAt: cutoffAt };
+    await rejectInBothClients({ ...preview([retained], 1512), cycle: rule, nextRun: window },
+      { ...page, cycle: rule, batches: [batch], nextRun: null, scheduleReason: 'cycle_review' });
+  }
+});
+
+it('resolves cutoff and run separately across a weekly daylight saving transition', async () => {
+  const { read } = setup();
+  const rule = { ...cycle, anchor: '2027-03-07', cadence: 'weekly', cutoffDaysBefore: 1 };
+  const window = { runDate: '2027-03-14', cutoffAt: '2027-03-13T05:00:00.000Z', runAt: '2027-03-14T13:00:00.000Z' };
+  await read({ ...preview([retained], 1512), cycle: rule, nextRun: window });
+  const page = history([retained], 1512);
+  const batch = { ...page.batches[0], ...window, scheduledAt: window.runAt };
+  await read({ ...page, cycle: rule, batches: [batch],
+    nextRun: { runDate: '2027-03-21', cutoffAt: '2027-03-20T04:00:00.000Z', runAt: '2027-03-21T13:00:00.000Z' } });
+});
+
+it('binds the version at reservation and keeps a prior batch through a later plan change', async () => {
+  const { read } = setup();
+  const page = history([retained], 1512);
+  const [batch] = page.batches;
+  const replacement = { ...cycle, version: 'new', anchor: nextRun.runDate, effectiveAt: '2026-12-16T06:00:00.000Z',
+    minimumMinor: 2000, cadence: 'weekly' };
+  // A transition after reservation can precede dispatch. The new minimum and anchor are prospective.
+  await read({ ...page, cycle: replacement });
+  reject({ ...page, cycle: { ...replacement, effectiveAt: '2026-12-15T05:00:00.000Z' } });
+  reject({ ...page, cycle: { ...cycle, effectiveAt: '2026-12-16T05:00:00.001Z' } });
+  reject({ ...page, nextCycle: { ...replacement, effectiveAt: '2027-01-01T00:00:00.000Z' },
+    batches: [{ ...batch, version: replacement.version }] });
+});
+
+it('prevents two distinct batches or new retained proceeds claiming one date', () => {
+  const page = history([retained], 1512, [canceled, other]);
+  const another = history([second], 1512, [other]);
+  const otherBatchId = id(966);
+  reject({ ...page, adjustments: [...page.adjustments, { ...another.adjustments[0], batchId: otherBatchId }],
+    batches: [...page.batches, { ...another.batches[0], batchId: otherBatchId }] });
+  reject({ ...page, nextRun: run });
+  reject({ ...page, nextRun: run, adjustments: [...page.adjustments, second], availableMinor: 1512, scheduleReason: null });
+});
+
+it('keeps a sealed date visible after a shorter cycle starts but refuses a standalone preview for it', async () => {
+  const { read } = setup();
+  const earlier = history([retained], 1512);
+  const cutoffAt = '2026-12-17T05:00:00.000Z';
+  const prior = { ...earlier.batches[0], ...nextRun, cutoffAt, scheduledAt: cutoffAt };
+  const current = { ...cycle, version: 'weekly-v2', cadence: 'weekly', anchor: '2026-12-23', effectiveAt: '2026-12-22T05:00:00.000Z' };
+  const recent = history([second], 1512);
+  const recentId = id(967);
+  const scheduledAt = '2026-12-23T05:00:00.000Z';
+  const batch = { ...recent.batches[0], batchId: recentId, version: current.version, runDate: current.anchor,
+    cutoffAt: scheduledAt, scheduledAt, runAt: '2026-12-23T14:00:00.000Z' };
+  // The desk advances once from December 23. The prior cycle already sealed December 30.
+  const page = { ...earlier, cycle: current, lines: [canceled, other], batches: [prior, batch],
+    adjustments: [...earlier.adjustments, { ...recent.adjustments[0], batchId: recentId }] };
+  await read(page);
+  const fresh = { ...canceled, orderId: id(968), payableId: id(969) };
+  reject({ ...page, lines: [...page.lines, fresh], scheduleReason: null, availableMinor: 1512,
+    adjustments: [...page.adjustments, { ...retained, orderId: fresh.orderId, adjustmentId: id(970) }] });
 });
 
 it('keeps shortfalls at zero, carries the cost once and respects minimums and offsets', async () => {
