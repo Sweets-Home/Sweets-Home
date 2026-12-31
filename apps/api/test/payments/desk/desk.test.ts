@@ -46,7 +46,7 @@ const allocate = () => tx(client => schedulePayout(client, scope, cycle.anchor, 
 const configure = async () => {
   expect(await post('/cycles', cycle)).toMatchObject({ status: 201, body: { version: cycle.version } });
 };
-async function earn(personId: string = P.buyer1) {
+async function earn(personId: string = P.buyer1, availableAt = '2026-12-14T15:00:00Z') {
   await setupPayment(sb, personId);
   const orderId = await placeConfirmedOrder(sb, personId, {
     makerId: C.makers.a, makerPersonId: P.makerA, listingVersionId: C.versions.brownies, expectedTotalMinor: 2120,
@@ -55,7 +55,7 @@ async function earn(personId: string = P.buyer1) {
   expect((await api(sb, P.makerA, 'POST', `/v1/orders/${orderId}/handoffs/code`, { code })).status).toBe(200);
   const [{ id }] = await sql('SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
   await tx(client => recordPayoutSignal(client, scope, {
-    kind: 'available', payableId: id, reference: randomUUID(), observedAt: new Date('2026-12-14T15:00:00Z'), amountMinor: 1680,
+    kind: 'available', payableId: id, reference: randomUUID(), observedAt: new Date(availableAt), amountMinor: 1680,
   }));
   return { payableId: id as string, orderId };
 }
@@ -300,6 +300,57 @@ it('lists the next approved configuration and suppresses estimates superseded by
   expect((await read()).body).toMatchObject({ cycle, nextCycle: premium, nextRun: null, scheduleReason: 'cycle_transition' });
   sb.clock.set(premium.effectiveAt);
   expect((await read()).body).toMatchObject({ cycle: premium, nextCycle: null, nextRun: { runDate: premium.anchor } });
+});
+
+it.each([false, true])('skips consecutive reserved dates on both desks (another transition: %s)', async transition => {
+  const basic = { ...cycle, anchor: '2026-12-30', cutoffDaysBefore: 13 };
+  const premium = { ...cycle, version: 'premium-2', plan: 'premium', cadence: 'weekly',
+    effectiveAt: '2026-12-22T05:00:00.000Z', anchor: '2026-12-23' };
+  expect((await post('/cycles', basic)).status).toBe(201);
+  await tx(client => addStock(client, { personId: P.makerA, grants: [] }, {
+    listingId: C.listings.brownies, quantity: 2, now: sb.clock.now(), reason: 'three synthetic sales' }));
+  const first = await earn();
+  const second = await earn(P.buyer2, '2026-12-18T15:00:00Z');
+  sb.clock.advance(31 * 60_000); // Outside the duplicate checkout window.
+  const fresh = await earn(P.buyer1, '2026-12-23T05:30:00Z');
+  const schedule = (runDate: string) => api(sb, fin, 'POST', '/v1/ops/payout-runs',
+    { action: 'schedule', makerId: scope.makerId, runDate });
+
+  // Finance reserves Dec 30 first, then the new weekly calendar opens Dec 23.
+  sb.clock.set('2026-12-17T05:00:00Z');
+  const later = await schedule(basic.anchor);
+  expect(later).toMatchObject({ status: 200, body: { runDate: basic.anchor, netMinor: 1680 } });
+  expect((await post('/cycles', premium)).status).toBe(201);
+  sb.clock.set(premium.effectiveAt);
+  await pages({ nextRun: { runDate: premium.anchor }, availableMinor: 1680 });
+  sb.clock.set('2026-12-23T06:00:00Z');
+  const earlier = await schedule(premium.anchor);
+  expect(earlier).toMatchObject({ status: 200, body: { runDate: premium.anchor, netMinor: 1680 } });
+  const reserved = [
+    { batchId: later.body.batchId, version: basic.version, runDate: basic.anchor, items: [first] },
+    { batchId: earlier.body.batchId, version: premium.version, runDate: premium.anchor, items: [second] },
+  ];
+  const nextRun = { runDate: '2027-01-06', cutoffAt: '2027-01-06T05:00:00.000Z', runAt: '2027-01-06T14:00:00.000Z' };
+  if (transition) {
+    const nextCycle = { ...cycle, version: 'basic-3', effectiveAt: nextRun.runAt, anchor: '2027-01-13' };
+    expect((await post('/cycles', nextCycle)).status).toBe(201);
+    await pages({ cycle: premium, nextCycle, nextRun: null, scheduleReason: 'cycle_transition',
+      availableMinor: 0, batches: reserved });
+    return;
+  }
+  await pages({ cycle: premium, nextRun, scheduleReason: null, availableMinor: 1680, batches: reserved,
+    lines: expect.arrayContaining([expect.objectContaining({ ...fresh, state: 'available', batchId: null })]) });
+  expect((await schedule(basic.anchor)).body).toEqual(later.body);
+  expect((await schedule(premium.anchor)).body).toEqual(earlier.body);
+
+  sb.clock.set(nextRun.cutoffAt);
+  const final = await schedule(nextRun.runDate);
+  expect(final).toMatchObject({ status: 200, body: { ...nextRun, netMinor: 1680, state: 'scheduled' } });
+  expect((await schedule(nextRun.runDate)).body).toEqual(final.body);
+  await pages({ availableMinor: 0, nextRun: { runDate: '2027-01-13' }, batches: [
+    { batchId: final.body.batchId, version: premium.version, runDate: nextRun.runDate, items: [fresh] }, ...reserved,
+  ] });
+  expect(await sql('SELECT 1 FROM payout_execution_commands')).toEqual([]);
 });
 
 it('pauses a sealed, unsent payable and leaves independent holds and private evidence intact on review', async () => {
