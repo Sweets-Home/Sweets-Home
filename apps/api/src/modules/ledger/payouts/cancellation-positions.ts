@@ -41,6 +41,27 @@ const refund = exact('j', `
   ('${A.refundObligation}',NULL::uuid,r.amount_minor::bigint),
   ('${A.processorClearing}',NULL::uuid,-r.amount_minor::bigint)`);
 
+// P03-14. Nobody cancels these: support decided that the customer did not come or
+// said no, the food expired, and the order ended by itself. The empty actor is
+// accepted only here, with the decision, the closed attempt and the expired hold.
+const byItself = `d.trigger_kind IN ('customer_no_show','customer_undelivered')`;
+const endedByItself = `d.actor_id IS NULL AND d.refund_total_minor=0
+  AND CASE o.method WHEN 'pickup' THEN o.cancel_reason='customer_pickup_cancel'
+    WHEN 'delivery' THEN o.cancel_reason='customer_delivery_cancel_after_dispatch'
+      AND o.dispatched_at<=d.decided_at AND d.departure_id IS NOT NULL
+    ELSE false END
+  AND EXISTS (SELECT FROM handoff_attempts t
+    JOIN LATERAL (SELECT e.* FROM attempt_events e WHERE e.attempt_id=t.id AND e.kind='reviewed'
+      ORDER BY (e.details->>'decision')::int DESC LIMIT 1) said ON true
+    WHERE t.seller_order_id=o.id AND t.departure_id IS NOT DISTINCT FROM d.departure_id
+      AND NOT EXISTS (SELECT FROM handoff_attempts later WHERE later.seller_order_id=o.id AND later.sequence>t.sequence)
+      AND t.result=CASE d.trigger_kind WHEN 'customer_no_show' THEN 'no_show' ELSE 'refused' END
+      AND t.reason='customer' AND t.resolved_at=d.decided_at AND t.disposition='expired' AND t.site_verified
+      AND said.details->>'result'=t.result AND said.details->>'fault'='customer' AND said.occurred_at<=d.decided_at
+      AND said.actor_id<>o.customer_id AND said.actor_id<>(SELECT person_id FROM makers WHERE id=o.maker_id)
+      AND (SELECT min((e.details->>'holdUntil')::timestamptz) FROM attempt_events e
+        WHERE e.attempt_id=t.id AND e.kind IN ('reviewed','hold'))<=d.decided_at)`;
+
 interface Evidence {
   orderId: string;
   baseId: string;
@@ -69,7 +90,7 @@ async function waitingDeliveryCredits(tx: Tx, source: Source, account: string | 
     SELECT adj.id,o.id AS "orderId",d.trigger_kind='customer_before_departure' AS partial
     FROM maker_adjustments adj
     JOIN seller_orders o ON o.id=adj.seller_order_id AND o.maker_id=adj.maker_id AND o.currency=adj.currency
-    JOIN cancel_decisions d ON d.seller_order_id=o.id AND d.decided_at=o.terminal_at AND d.actor_id=o.customer_id
+    JOIN cancel_decisions d ON d.seller_order_id=o.id AND d.decided_at=o.terminal_at
     JOIN order_invoices i ON i.id=d.invoice_id
     JOIN order_agreements g ON g.seller_order_id=o.id AND g.active_invoice_version=i.version
     JOIN journals j ON j.id=d.journal_id AND j.id=adj.journal_id AND j.posted_at=o.terminal_at
@@ -83,6 +104,7 @@ async function waitingDeliveryCredits(tx: Tx, source: Source, account: string | 
       AND NOT EXISTS (SELECT FROM cancel_decisions other WHERE other.seller_order_id=o.id AND other.id<>d.id)
       AND NOT EXISTS (SELECT FROM reconciliation_exceptions e WHERE e.seller_order_id=o.id AND e.status='open')
       AND NOT EXISTS (SELECT FROM payment_reconciliation_exceptions e WHERE e.seller_order_id=o.id AND e.status='open')
+      AND CASE WHEN ${byItself} THEN ${endedByItself} ELSE d.actor_id=o.customer_id END
       AND CASE d.trigger_kind
         WHEN 'customer_before_departure' THEN o.cancel_reason='customer_delivery_cancel_before_dispatch'
           AND o.dispatched_at IS NULL AND d.departure_id IS NULL AND d.delivery_minor=i.delivery_minor
@@ -94,11 +116,10 @@ async function waitingDeliveryCredits(tx: Tx, source: Source, account: string | 
             WHERE j.seller_order_id=o.id AND p.account='${A.revisionUnapplied}')=-s.amount_minor::bigint-d.refund_total_minor
           AND NOT EXISTS (SELECT FROM refund_reservations r WHERE r.seller_order_id=o.id
             AND NOT EXISTS (SELECT FROM revision_settlement_links l WHERE l.settlement_id=s.id AND l.refund_reservation_id=r.id))
-        WHEN 'customer_after_departure' THEN o.cancel_reason='customer_delivery_cancel_after_dispatch'
-          AND o.dispatched_at<=d.decided_at AND d.departure_id IS NOT NULL AND d.refund_total_minor=0
+        ELSE (${byItself} OR (d.trigger_kind='customer_after_departure' AND o.cancel_reason='customer_delivery_cancel_after_dispatch'
+          AND o.dispatched_at<=d.decided_at AND d.departure_id IS NOT NULL AND d.refund_total_minor=0))
           AND EXISTS (SELECT FROM ${appliedChanges} x WHERE x.revision_id=v.id AND x.outcome='price_only'
-            AND x.adjustment_id=ANY($4::uuid[]))
-        ELSE false END`, [candidates.map(a => a.adjustmentId), account, now, changes.map(a => a.adjustmentId)]);
+            AND x.adjustment_id=ANY($4::uuid[])) END`, [candidates.map(a => a.adjustmentId), account, now, changes.map(a => a.adjustmentId)]);
   return rows;
 }
 
@@ -200,8 +221,8 @@ export async function cancellationPositions(
           AND adj.adjustment_key='maker-processor-cost:'||o.id AND cost.kind='maker_processor_cost'
           AND cost.provider_ref IS NULL AND cost.posted_at=adj.created_at AND f.posted_at<=cost.posted_at AND ${cost}
         ELSE
-          d.actor_id=o.customer_id AND d.product_minor=0 AND d.service_fee_minor=0
-          AND CASE d.trigger_kind
+          d.product_minor=0 AND d.service_fee_minor=0
+          AND CASE WHEN ${byItself} THEN ${endedByItself} ELSE d.actor_id=o.customer_id AND CASE d.trigger_kind
             WHEN 'customer_pickup' THEN o.cancel_reason='customer_pickup_cancel' AND o.method='pickup' AND d.refund_total_minor=0
             WHEN 'customer_before_departure' THEN o.cancel_reason='customer_delivery_cancel_before_dispatch'
               AND o.method='delivery' AND o.dispatched_at IS NULL AND d.departure_id IS NULL AND d.delivery_minor=i.delivery_minor
@@ -209,7 +230,7 @@ export async function cancellationPositions(
                 (SELECT delivery_tax_minor FROM synthetic_order_taxes WHERE seller_order_id=o.id AND o.delivery_minor=d.delivery_minor) END
             WHEN 'customer_after_departure' THEN o.cancel_reason='customer_delivery_cancel_after_dispatch'
               AND o.method='delivery' AND o.dispatched_at<=d.decided_at AND d.departure_id IS NOT NULL AND d.refund_total_minor=0
-            ELSE false END
+            ELSE false END END
           AND j.kind='customer_delivery_cancel' AND j.economic_event_key='customer-delivery-cancel:'||o.id
           AND adj.journal_id=j.id AND adj.adjustment_key=j.economic_event_key AND adj.created_at=j.posted_at
           AND adj.reason='customer_late_cancel_retained' AND adj.amount_minor=o.maker_payable_minor-d.delivery_minor
