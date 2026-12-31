@@ -1098,6 +1098,8 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       expect(await listed(orderId)).toMatchObject({ attempt: { state: 'held' } });
       expect((await seenBy(orderId, P.buyer1)).nextActions).toEqual([]);
       await refused(objects(orderId), 409, 'food_expired'); // the second decision stands
+      // A timer that an earlier decision has used is never needed again: each decision has its own.
+      expect((await rows(`SELECT operation_key AS key FROM jobs WHERE kind = 'handoff.food_expiry' AND payload->>'orderId' = $1 AND due_at = $2`, orderId, until)).map(({ key }) => key)).toEqual([expect.stringMatching(/Z:2$/)]);
       at(until, -SEC);
       await drain(sb);
       expect(await statusOf(orderId)).toBe('confirmed');
@@ -1140,6 +1142,8 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       await drain(sb);
       expect(await statusOf(orderId)).toBe('confirmed');
       expect(await expectStatus(review(orderId, noShow(HERE)), 200)).toMatchObject({ decision: 3, objectUntil: null });
+      // Never an end that has already passed.
+      expect((await told(orderId, P.buyer1))[2]).toEqual({ orderId, holdUntil: today('18:30').toISOString(), ...await stake(orderId, when === 'before' ? until : sb.clock.now()) });
       await refused(objects(orderId), 409, 'food_expired');
       await refused(review(orderId, UNCLEAR), 409, 'already_reviewed');
       await drain(sb);
@@ -1327,6 +1331,13 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       expect((await behind(orderId, [() => objects(orderId), () => completeReview(orderId, seen)])).map((reply) => (reply.state ? 200 : outcome(reply)))).toEqual([200, '409 reports_changed']);
       await expectStatus(completeReview(orderId), 200);
       expect(await statusOf(orderId)).toBe('completed');
+    });
+
+    it('and so must a report by the maker', async () => {
+      const { orderId } = await nobodyCame();
+      await did(orderId, 'problem', { reason: 'cannot_reach' });
+      expect(await refused(completeReview(orderId, {}), 409, 'reports_changed')).toMatchObject({ reports: { customer: 0, maker: 1 } });
+      await expectStatus(completeReview(orderId), 200);
     });
 
     it.each(both)('lets support record that it was handed over after all, also after the hold: %s', async (_name, delivery) => {
