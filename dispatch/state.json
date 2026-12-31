@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T08:41:41.865Z",
+  "updatedAt": "2026-12-31T08:41:53.965Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,29 +68,6 @@
       "reason": "P0 Plan 06 coordination. Verify Ahmed reviews on #346 and #349, reconcile integrations, advance eligible #348 dependency refresh, independent QA and CI and remaining Plan 06 dependencies. Founder signoff and protected review gates. No live activity. Inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-976a0386-e09a-580f-8c6c-b906dfac9a0b"
-    },
-    {
-      "id": "lina-p06-348-31k-01a2ca4c",
-      "ticketId": "P06-12AA-QA31K",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AA-QA31K",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina348k",
-      "parentReservationId": "atlas-p06-31k-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-348-31k-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T08:36:14.390Z",
-      "task": "P0 Finance QA, all nine files of #348 cec5ea8c vs 4481c7d5 after #349. Check payout calculations and consistency, earlier review fixes, focused offline synthetic tests and CI evidence. Independent verdict to Atlas before Rule 6, protected review and founder integration. No publication or live activity.",
-      "reason": "P0 Finance QA, all nine files of #348 cec5ea8c vs 4481c7d5 after #349. Check payout calculations and consistency, earlier review fixes, focused offline synthetic tests and CI evidence. Independent verdict to Atlas before Rule 6, protected review and founder integration. No publication or live activity.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-6da7b8ff-65b2-5fc4-aee7-e5a3f81cff76"
     },
     {
       "id": "lina-p03-14a-qa-2-mybbdysw",
@@ -37559,6 +37536,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas closes this coordination run and ceases engineering work under this reservation.",
       "releaseEvidence": "P06-16 #346 merged at 72645542. No Ahmed verdict on request 8246190913 in PR timeline, review threads or commit comments. Earlier Rule 6 evidence only. P06-17/18/19A remain gated. #349 0e43d290 vs 72645542 has independent QA 6571069328, Rule 6 record 8246869658 and both test jobs successful. Founder requested protected GitHub review. Requested Ahmedsalah882 once, confirmed pending event 41345558965 at 2026-12-31T08:22:44Z. REVIEW_REQUIRED. #348 draft still awaits #349 integration. No merge or live operations."
+    },
+    {
+      "id": "lina-p06-348-31k-01a2ca4c",
+      "ticketId": "P06-12AA-QA31K",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AA-QA31K",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina348k",
+      "parentReservationId": "atlas-p06-31k-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-348-31k-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T08:36:14.390Z",
+      "task": "P0 Finance QA, all nine files of #348 cec5ea8c vs 4481c7d5 after #349. Check payout calculations and consistency, earlier review fixes, focused offline synthetic tests and CI evidence. Independent verdict to Atlas before Rule 6, protected review and founder integration. No publication or live activity.",
+      "reason": "P0 Finance QA, all nine files of #348 cec5ea8c vs 4481c7d5 after #349. Check payout calculations and consistency, earlier review fixes, focused offline synthetic tests and CI evidence. Independent verdict to Atlas before Rule 6, protected review and founder integration. No publication or live activity.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-6da7b8ff-65b2-5fc4-aee7-e5a3f81cff76",
+      "releasedAt": "2026-12-31T08:41:53.965Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after Finance QA. No further work.",
+      "releaseEvidence": "/root/lina348k accepted #348 cec5ea8c vs 4481c7d5 for the nine sandbox cases. All nine blobs verified. Node 24 synthetic checks passed 38 statement reads, 38 cent mismatch rejections, 12 dispatch and reconciliation checks and 5 recovery amounts. P1 prior subscription allocation before rollout, P0 standalone proceeds separate. No integrated acceptance."
     }
   ],
   "ticketOwners": {
