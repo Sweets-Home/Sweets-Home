@@ -356,6 +356,10 @@ describe('P03-14 wait clocks, refusal and held food', () => {
         at(today('18:00'));
         await drain(sb);
         expect(await score(orderId)).toEqual([{ version: 1, responsibility: 'customer', outcome: wanted, eligible: false }]);
+        // The score names the tap that it relied on, not the one for the earlier time.
+        const taps = await rows("SELECT id FROM attempt_events WHERE seller_order_id = $1 AND kind = 'ready' ORDER BY occurred_at", orderId);
+        const [{ evidence_refs: refs }] = await rows('SELECT evidence_refs FROM fulfillment_decisions WHERE seller_order_id = $1', orderId);
+        expect(refs.filter((ref: string) => ref.startsWith('ready:'))).toEqual([`ready:${taps[1].id}`]);
       });
 
       it('is not scored as a no-show on the taps for the earlier time, whatever a decision says', async () => {
@@ -891,6 +895,20 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       await drain(sb);
       expect(await statusOf(orderId)).toBe('confirmed');
       sb.clock.advance(SEC);
+      await drain(sb);
+      expect(await statusOf(orderId)).toBe('canceled');
+    });
+
+    it('keeps a shorter end that the maker had named, and ends the order at once when that has passed', async () => {
+      const { orderId } = await nobodyCame();
+      await expectStatus(review(orderId, noShow(HERE)), 200);
+      await did(orderId, 'hold', { until: today('17:00').toISOString() });
+      at(today('16:00'));
+      await objects(orderId);
+      at(today('17:30'));
+      await drain(sb);
+      expect(await statusOf(orderId)).toBe('confirmed');
+      expect(await expectStatus(review(orderId, noShow(HERE)), 200)).toMatchObject({ decision: 2, holdUntil: today('17:00').toISOString() });
       await drain(sb);
       expect(await statusOf(orderId)).toBe('canceled');
     });
