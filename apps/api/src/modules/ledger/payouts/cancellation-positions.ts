@@ -26,11 +26,11 @@ const reversal = exact('j', `
   ('${A.serviceFeeRevenue}',NULL,o.service_fee_minor::bigint),
   ('${A.taxPayable}',NULL,o.tax_minor::bigint),
   ('${A.refundObligation}',NULL,-o.total_minor::bigint)`);
-const retained = exact('j', `
+const retainedAgainst = (account: string) => exact('j', `
   ('${A.makerPayable}',o.maker_id,o.maker_payable_minor::bigint),
   ('${A.makerPayable}',o.maker_id,-adj.amount_minor::bigint),
   ('${A.taxPayable}',NULL,d.tax_minor::bigint),
-  ('${A.refundObligation}',NULL,-d.refund_total_minor::bigint)`);
+  ('${account}',NULL,-d.refund_total_minor::bigint)`);
 const fee = exact('f', `
   ('${A.processingExpense}',NULL::uuid,a.fee_minor::bigint),
   ('${A.processorClearing}',NULL::uuid,-a.fee_minor::bigint)`);
@@ -55,6 +55,53 @@ interface Evidence {
 
 type Source = Awaited<ReturnType<typeof allocationSources>>;
 
+// P03-FIX-6. A settled discount without new terms never makes a cancelled
+// delivery payable. Before departure its refund can cover delivery and leave
+// a balance for Finance. After departure the posted price-only debit itself
+// requires review. In either case leave only the retained credit out of the
+// proposal. Never sign it or suppress a fee, price change or other adjustment.
+async function waitingDeliveryCredits(tx: Tx, source: Source, account: string | null, now: Date) {
+  const candidates = source.adjustments.filter(a => a.reason === 'customer_late_cancel_retained' &&
+    a.backed && a.amountMinor > 0 && a.createdAt <= now && a.journalKind === 'customer_delivery_cancel');
+  if (!candidates.length) return [];
+  const changes = source.adjustments.filter(a => a.settledOrderChange && a.amountMinor < 0 && a.createdAt <= now);
+  const { rows } = await tx.query<{ id: string; orderId: string; partial: boolean }>(`
+    SELECT adj.id,o.id AS "orderId",d.trigger_kind='customer_before_departure' AS partial
+    FROM maker_adjustments adj
+    JOIN seller_orders o ON o.id=adj.seller_order_id AND o.maker_id=adj.maker_id AND o.currency=adj.currency
+    JOIN cancel_decisions d ON d.seller_order_id=o.id AND d.decided_at=o.terminal_at AND d.actor_id=o.customer_id
+    JOIN order_invoices i ON i.id=d.invoice_id
+    JOIN order_agreements g ON g.seller_order_id=o.id AND g.active_invoice_version=i.version
+    JOIN journals j ON j.id=d.journal_id AND j.id=adj.journal_id AND j.posted_at=o.terminal_at
+      AND j.economic_event_key='customer-delivery-cancel:'||o.id AND j.provider_ref IS NULL
+    JOIN order_revisions v ON v.seller_order_id=o.id AND v.state='settling' AND v.base_version=i.version
+    JOIN revision_settlements s ON s.revision_id=v.id AND s.amount_minor<0
+    WHERE adj.id=ANY($1::uuid[]) AND adj.created_at=j.posted_at AND adj.amount_minor=o.maker_payable_minor-d.delivery_minor
+      AND o.status='canceled' AND o.method='delivery' AND o.payment_status='succeeded' AND o.completed_at IS NULL
+      AND d.product_minor=0 AND d.service_fee_minor=0 AND ${retainedAgainst(A.revisionUnapplied)}
+      AND subscription_change_funded(s,coalesce($2,s.provider_account),$3,NULL::payout_items)
+      AND NOT EXISTS (SELECT FROM cancel_decisions other WHERE other.seller_order_id=o.id AND other.id<>d.id)
+      AND NOT EXISTS (SELECT FROM reconciliation_exceptions e WHERE e.seller_order_id=o.id AND e.status='open')
+      AND NOT EXISTS (SELECT FROM payment_reconciliation_exceptions e WHERE e.seller_order_id=o.id AND e.status='open')
+      AND CASE d.trigger_kind
+        WHEN 'customer_before_departure' THEN o.cancel_reason='customer_delivery_cancel_before_dispatch'
+          AND o.dispatched_at IS NULL AND d.departure_id IS NULL AND d.delivery_minor=i.delivery_minor
+          AND d.tax_minor=CASE WHEN o.tax_minor=0 THEN 0 ELSE
+            (SELECT delivery_tax_minor FROM synthetic_order_taxes WHERE seller_order_id=o.id AND o.delivery_minor=d.delivery_minor) END
+          AND d.refund_total_minor>0 AND -s.amount_minor::bigint>d.refund_total_minor
+          AND s.settled_at<=d.decided_at
+          AND (SELECT sum(p.amount_minor) FROM journals j JOIN postings p ON p.journal_id=j.id
+            WHERE j.seller_order_id=o.id AND p.account='${A.revisionUnapplied}')=-s.amount_minor::bigint-d.refund_total_minor
+          AND NOT EXISTS (SELECT FROM refund_reservations r WHERE r.seller_order_id=o.id
+            AND NOT EXISTS (SELECT FROM revision_settlement_links l WHERE l.settlement_id=s.id AND l.refund_reservation_id=r.id))
+        WHEN 'customer_after_departure' THEN o.cancel_reason='customer_delivery_cancel_after_dispatch'
+          AND o.dispatched_at<=d.decided_at AND d.departure_id IS NOT NULL AND d.refund_total_minor=0
+          AND EXISTS (SELECT FROM ${appliedChanges} x WHERE x.revision_id=v.id AND x.outcome='price_only'
+            AND x.adjustment_id=ANY($4::uuid[]))
+        ELSE false END`, [candidates.map(a => a.adjustmentId), account, now, changes.map(a => a.adjustmentId)]);
+  return rows;
+}
+
 /** The caller has taken the normal scope, order, attempt and payable locks.
  * A reversal never becomes a payable. Only the independent signed positions
  * below can join an earned whole sale. Recheck the complete set before send. */
@@ -65,15 +112,29 @@ export async function cancellationPositions(
   const signed = new Set<string>();
   const excluded = new Set<string>();
   const deferred = new Map<string, 'held' | 'after_cutoff'>();
-  const result = { signed, excluded, deferred };
-  if (!account?.trim() || source.holds.some(h => !h.payableId)) return result;
+  const pendingReductionCredits = new Set<string>();
+  const result = { signed, excluded, deferred, pendingReductionCredits };
+  if (source.holds.some(h => !h.payableId)) return result;
   const held = new Set(source.holds.map(h => h.payableId));
   const changed = new Set(source.adjustments.map(a => a.orderId));
   const orders = new Map(source.payables.filter(p => {
-    if (p.status !== 'reversed' || !changed.has(p.orderId) || !p.captured || p.exception) return false;
+    if (p.status !== 'reversed' || !changed.has(p.orderId) || !p.captured) return false;
     const matches = source.captures.filter(c => c.orderId === p.orderId);
     return matches.length === 1 && !matches[0].blocked;
   }).map(p => [p.orderId, p]));
+  // An unposted settling change is itself an exception. Check for this
+  // specific balance before rejecting exceptions from every signed position.
+  if (orders.size && batchId === null) {
+    for (const row of await waitingDeliveryCredits(tx, source, account, now)) {
+      const payable = orders.get(row.orderId);
+      if (!payable || held.has(payable.payableId)) continue;
+      excluded.add(row.id);
+      if (row.partial) pendingReductionCredits.add(row.id);
+      orders.delete(row.orderId);
+    }
+  }
+  if (!account?.trim()) return result;
+  for (const [id, p] of orders) if (p.exception) orders.delete(id);
   if (!orders.size) return result;
 
   const { rows } = await tx.query<Evidence>(`
@@ -152,7 +213,7 @@ export async function cancellationPositions(
           AND j.kind='customer_delivery_cancel' AND j.economic_event_key='customer-delivery-cancel:'||o.id
           AND adj.journal_id=j.id AND adj.adjustment_key=j.economic_event_key AND adj.created_at=j.posted_at
           AND adj.reason='customer_late_cancel_retained' AND adj.amount_minor=o.maker_payable_minor-d.delivery_minor
-          AND adj.amount_minor>0 AND ${retained}
+          AND adj.amount_minor>0 AND ${retainedAgainst(A.refundObligation)}
         END
     ), changes AS (
       SELECT d.id,x.adjustment_id,x.journal_id,x.maker,s.amount_minor,s.journal_id AS funding_id,l.payment_attempt_id,l.refund_reservation_id

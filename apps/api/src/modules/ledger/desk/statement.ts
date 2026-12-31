@@ -189,6 +189,9 @@ async function readStatement(
      WHERE a.maker_id=$1 AND a.currency=$3 AND (a.seller_order_id IS NULL OR EXISTS
        (SELECT 1 FROM seller_orders o WHERE o.id=a.seller_order_id AND o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3))
      ORDER BY a.created_at, a.id`, scopeArgs(scope))).rows.map(({ sealed, ...a }) => {
+    // Until Finance resolves the rest of a partly applied discount, this
+    // credit is history only. It has no signed preview or deferral reason.
+    if (!a.batchId && preview?.pendingReductionCredits.has(a.adjustmentId)) return a;
     // A standalone batch can contain fee corrections. Keep its historical
     // cost unflagged so readers don't treat it as an account-backed debit.
     if (a.reason === 'unrecovered_processor_cost') {
