@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:04:41.548Z",
+  "updatedAt": "2026-12-31T10:08:35.937Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -90,29 +90,6 @@
       "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d"
-    },
-    {
-      "id": "lina-p06-12acc-31l-01a2ca4c",
-      "ticketId": "P06-12AC-C-QA31L",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AC-C-QA31L",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina12acc31l",
-      "parentReservationId": "atlas-p06-31l-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-12acc-31l-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T10:04:41.548Z",
-      "task": "P0 independent Finance contract QA on #350 c0853c97 vs 10643a95 for all four files. Verify marked standalone retained payout totals, deferrals, fees, shortfall, linked changes, existing payout behavior and replay. Re-run synthetic contract tests and type checks. Report verdict to Atlas before protected review, Rule 6 and founder merge.",
-      "reason": "P0 independent Finance contract QA on #350 c0853c97 vs 10643a95 for all four files. Verify marked standalone retained payout totals, deferrals, fees, shortfall, linked changes, existing payout behavior and replay. Re-run synthetic contract tests and type checks. Report verdict to Atlas before protected review, Rule 6 and founder merge.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-6ca408a7-81e6-5f83-970e-0ee1336f5d11"
     }
   ],
   "releases": [
@@ -37653,6 +37630,33 @@
       "releaseKind": "submitted",
       "releaseReason": "Rami explicitly surrendered after local commit to Atlas.",
       "releaseEvidence": "/root/rami12acc31l submitted c0853c97. Red 8, green 93 focused and 485 contracts, both types and diff checks. No server or active payouts. Independent QA, checks, Rule 6 and protected review required."
+    },
+    {
+      "id": "lina-p06-12acc-31l-01a2ca4c",
+      "ticketId": "P06-12AC-C-QA31L",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AC-C-QA31L",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina12acc31l",
+      "parentReservationId": "atlas-p06-31l-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12acc-31l-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T10:04:41.548Z",
+      "task": "P0 independent Finance contract QA on #350 c0853c97 vs 10643a95 for all four files. Verify marked standalone retained payout totals, deferrals, fees, shortfall, linked changes, existing payout behavior and replay. Re-run synthetic contract tests and type checks. Report verdict to Atlas before protected review, Rule 6 and founder merge.",
+      "reason": "P0 independent Finance contract QA on #350 c0853c97 vs 10643a95 for all four files. Verify marked standalone retained payout totals, deferrals, fees, shortfall, linked changes, existing payout behavior and replay. Re-run synthetic contract tests and type checks. Report verdict to Atlas before protected review, Rule 6 and founder merge.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-6ca408a7-81e6-5f83-970e-0ee1336f5d11",
+      "releasedAt": "2026-12-31T10:08:35.937Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after review requiring changes.",
+      "releaseEvidence": "Lina /root/lina12acc31l #350 c0853c97 vs 10643a95. 485 contract tests and types passed. Blocked by incorrect standalone calendar acceptance and preview time precision. No integration."
     }
   ],
   "ticketOwners": {
