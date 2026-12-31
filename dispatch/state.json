@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T08:41:53.965Z",
+  "updatedAt": "2026-12-31T08:44:27.671Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,28 +89,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T08:41:22.243Z",
-      "evidence": "Founder-directed recheck of P03-14 part A at head 46e06c146625eaf3cd4f712c3708203e837a77d5, base 1dbc76d42de55b0175b0928e7dc6588542417733"
-    },
-    {
-      "id": "nabil-p03-14a-sec-2-mybbeg36",
-      "ownerToken": "nabil-p03-14a-sec-2-mybbeg36",
-      "ticketId": "P03-14A-SEC-2",
-      "branch": "cl1/P03-14A-SEC-2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Independent security recheck of P03-14 part A",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-14a-sec-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T08:41:41.865Z",
       "evidence": "Founder-directed recheck of P03-14 part A at head 46e06c146625eaf3cd4f712c3708203e837a77d5, base 1dbc76d42de55b0175b0928e7dc6588542417733"
     }
   ],
@@ -37563,6 +37541,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after Finance QA. No further work.",
       "releaseEvidence": "/root/lina348k accepted #348 cec5ea8c vs 4481c7d5 for the nine sandbox cases. All nine blobs verified. Node 24 synthetic checks passed 38 statement reads, 38 cent mismatch rejections, 12 dispatch and reconciliation checks and 5 recovery amounts. P1 prior subscription allocation before rollout, P0 standalone proceeds separate. No integrated acceptance."
+    },
+    {
+      "id": "nabil-p03-14a-sec-2-mybbeg36",
+      "ownerToken": "nabil-p03-14a-sec-2-mybbeg36",
+      "ticketId": "P03-14A-SEC-2",
+      "branch": "cl1/P03-14A-SEC-2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Independent security recheck of P03-14 part A",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-14a-sec-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T08:41:41.865Z",
+      "evidence": "Founder-directed recheck of P03-14 part A at head 46e06c146625eaf3cd4f712c3708203e837a77d5, base 1dbc76d42de55b0175b0928e7dc6588542417733",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-31T08:44:27.671Z",
+      "releaseReason": "Security recheck delivered: REJECT",
+      "releaseEvidence": "PR none (not opened) head 46e06c146625eaf3cd4f712c3708203e837a77d5: Read-only review finished with one high, three medium and two low findings; sent to the builder"
     }
   ],
   "ticketOwners": {
