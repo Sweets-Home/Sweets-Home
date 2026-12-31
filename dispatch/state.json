@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T04:41:01.508Z",
+  "updatedAt": "2026-12-31T04:41:28.053Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,8 +76,8 @@
       "branch": "codex/P06-16-QA31L",
       "employeeId": "reem",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/reem31l",
       "parentReservationId": "atlas-p06-31e-01a2ca4c",
       "exclusiveWritePaths": [
         "docs/delivery/qa/reem-p06-16-31l-01a2ca4c/"
@@ -86,7 +86,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T04:41:01.508Z",
+      "observedAt": "2026-12-31T04:41:28.053Z",
       "task": "P0 independent functional verification of new epoch 8 invoice uniqueness change 64f074b4 vs 888a13f5, both synthetic transports. Run offline contracts and typecheck, review migration 039 correspondence. Scope limited to correction. No financial or full PR approval. Report to Atlas.",
       "reason": "P0 independent functional verification of new epoch 8 invoice uniqueness change 64f074b4 vs 888a13f5, both synthetic transports. Run offline contracts and typecheck, review migration 039 correspondence. Scope limited to correction. No financial or full PR approval. Report to Atlas.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
