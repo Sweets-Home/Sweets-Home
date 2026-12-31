@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T16:55:15.353Z",
+  "updatedAt": "2026-12-31T16:55:21.545Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -79,8 +79,8 @@
       "employeeId": "nabil",
       "task": "Independent security recheck of P03-14 part A with payout change",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-agent:af795ae3751872e55",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-14a-sec-3/"
@@ -89,7 +89,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T16:55:15.353Z",
+      "observedAt": "2026-12-31T16:55:21.545Z",
       "evidence": "Founder-directed recheck of P03-14 part A at head c132cdd71b59560203eb4fefe81733b4d955e469, base 10643a95b1cb762b0fa6ae136f8d694b33245e4e"
     }
   ],
