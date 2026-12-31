@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T03:15:36.132Z",
+  "updatedAt": "2026-12-31T03:15:43.402Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -67,6 +67,29 @@
       "observedAt": "2026-12-31T03:02:54.993Z",
       "task": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
       "reason": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
+      "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only."
+    },
+    {
+      "id": "lina-p06-349-31c-01a2ca0a",
+      "ownerToken": "f53dbfb4-293e-5f4a-86cd-8f0d36e43b93",
+      "ticketId": "P06-12AB-QA31C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AB-QA31C",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31c-01a2ca0a",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-349-31c-01a2ca0a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T03:15:43.402Z",
+      "task": "P0 #349 after #347 independent QA on 5d2f62a5 base 888a13f5. Compare scope with prior QA, real statement examples and retained fee arithmetic. Run contracts and types. Founder Rule 6 and integration separate.",
+      "reason": "P0 #349 after #347 independent QA on 5d2f62a5 base 888a13f5. Compare scope with prior QA, real statement examples and retained fee arithmetic. Run contracts and types. Founder",
       "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only."
     }
   ],
