@@ -68,6 +68,24 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
   const slot = (o: Owner) => digest(['subscription', o.actorId]);
   const outstanding = (key: string) => store.get(key)?.replace(/^read\//, '');
 
+  // Keep the latest invoice independent of the short-lived permission to
+  // retry or stop. Compare at response time, even when the command finished
+  // while this read was in flight, or a different client shares the store.
+  function acceptInvoice({ owner, agreement, invoice }: S.Invoice) {
+    const resource = digest([owner, invoices + invoice.invoiceId]);
+    const identity = invoiceIdentity(agreement, invoice);
+    const paid = settlement(invoice);
+    const [pending, , expected, minimum] = outstanding(slot(owner))?.split('/') ?? [];
+    if (pending === resource && (identity !== expected || !(invoice.version >= Number(minimum)))) return false;
+    const prior = store.get(resource);
+    if (prior !== undefined) {
+      const [known, version, settled] = prior.split('/');
+      if (known !== identity || !(invoice.version >= Number(version)) || (settled && settled !== paid)) return false;
+    }
+    store.set(resource, [identity, invoice.version, paid].join('/'));
+    return true;
+  }
+
   // Serialize requests per actor, but never replace a lost payment with a
   // cancellation. Each can have its own outstanding receipt on reopen.
   function maySend(actor: string, pending: string, stop?: S.Summary) {
@@ -78,7 +96,7 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
     if (prior === undefined) return true;
     if (!stop) return prior === 'read/' + pending;
     const payment = outstanding(actor);
-    return store.get(actor + '/invoice')?.split('/')[0] === digest([payment, stop.agreement, stop.invoice])
+    return store.get(actor + '/invoice') === digest([payment, stop.agreement, stop.invoice])
       && store.get(actor + '/summary') === digest([payment, stop]);
   }
 
@@ -99,15 +117,11 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
         if (resource !== digest([o, path])) continue;
         store.set(key, prior);
         if (identity) {
-          if (!stopping) store.delete(actor + '/invoice');
           const current = evidence?.(value);
           if (!current?.agreement || !current.invoice || !(current.version >= Number(minVersion))
             || invoiceIdentity(current.agreement, current.invoice) !== identity)
             throw new ApiError(0, 'response_identity_mismatch');
-          // Another device may have settled this invoice. A replay can
-          // advance the revision but cannot erase or replace that settlement.
-          if (!stopping) store.set(actor + '/invoice',
-            [digest([prior, current.agreement, current.invoice]), current.version, settlement(current.invoice)].join('/'));
+          if (!stopping) store.set(actor + '/invoice', digest([prior, current.agreement, current.invoice]));
         }
         // A pending claim still blocks payment replay. The original stop
         // command can be recovered from its own fresh, scoped summary.
@@ -155,7 +169,7 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
     notices: async (maker: S.Maker) => read(parse(S.Maker, maker), root + '/notices', S.Notices),
     invoice: async (maker: S.Maker, invoiceId: string) => {
       const ref = parse(id, invoiceId);
-      return read(parse(S.Maker, maker), invoices + ref, S.Invoice, v => v.invoice.invoiceId === ref,
+      return read(parse(S.Maker, maker), invoices + ref, S.Invoice, v => v.invoice.invoiceId === ref && acceptInvoice(v),
         v => !v.invoice.review && v.invoice.status !== 'pending' && (v.invoice.status !== 'grace' || v.invoice.eligibleMinor !== null),
         v => ({ ...v, version: v.invoice.version }));
     },
@@ -198,15 +212,14 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       const { owner, invoice: i, agreement } = parse(S.Invoice, displayed);
       input(same(o, owner) && i.actions.includes('web-payment') && i.websiteConsent);
       const c = i.websiteConsent;
-      const [, readVersion, paid] = store.get(slot(o) + '/invoice')?.split('/') ?? [];
       const body = { expectedVersion: i.version, consentId: c.consentId, consentVersion: c.version };
       return send(o, '/v1/renewal-invoices/' + i.invoiceId + '/web-payment', invoices + i.invoiceId, body, S.Payment, call,
         v => {
           const attempt = v.originalAttempt ?? v.invoice.collection;
-          return (!readVersion || v.invoice.version >= Number(readVersion)) && (!paid || paid === settlement(v.invoice))
-            && v.expectedVersion === i.version && v.invoice.invoiceId === i.invoiceId && same(v.agreement, agreement)
+          return v.expectedVersion === i.version && v.invoice.invoiceId === i.invoiceId && same(v.agreement, agreement)
             && v.invoice.month === i.month && !!attempt && (attempt.route === 'earnings' ||
-              (attempt.consentId === c.consentId && attempt.consentVersion === c.version && attempt.number === c.expectedAttempt + 1));
+              (attempt.consentId === c.consentId && attempt.consentVersion === c.version && attempt.number === c.expectedAttempt + 1))
+            && acceptInvoice(v);
         }, [agreement, i],
         { identity: invoiceIdentity(agreement, i), version: i.version, consentId: c.consentId });
     },

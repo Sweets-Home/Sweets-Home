@@ -8,6 +8,7 @@
 - Web and mobile can preview and confirm a permitted cancellation or revocation after matching invoice and summary reads, even when a lost website payment remains pending past the deadline. Keep both commands for separate receipt recovery. The summary and statement can show Basic with no active period or renewal while the original claim is still pending.
 - During disputed grace, the maker can still cancel or revoke when the server permits it. Web and mobile show the reconciliation hold and keep collection disabled.
 - Payment responses include `originalAttempt` when a newer attempt has replaced the failed website attempt referenced by `receipt`. Show the current balance and payment state from `invoice`. Replaying the original key cannot replace a settlement observed on the recovery read.
+- Invoice detail and website payment replies reject older revisions and changes to a known settlement, including delayed reads and repeated receipts. Reuse the complete `subscriptionRecovery` store after reopening. It retains the highest revision and settlement fingerprint separately for each maker and invoice.
 
 ## Unreleased · P03-FIX-8 agreed price changes on payout pages
 
