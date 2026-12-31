@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T04:24:21.196Z",
+  "updatedAt": "2026-12-31T04:24:43.609Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,8 +76,8 @@
       "branch": "codex/P06-16-QA31J",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina346j",
       "parentReservationId": "atlas-p06-31d-01a2ca4c",
       "exclusiveWritePaths": [
         "docs/delivery/qa/lina-p06-346-31j-01a2ca4c/"
@@ -86,7 +86,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T04:24:21.196Z",
+      "observedAt": "2026-12-31T04:24:43.609Z",
       "task": "P0 functional review of #346 new enrollment fix at 52f0e58f against 888a13f5. Independent offline contract suite, first invoice display and retry behavior on both clients. Report exact scope and result to Atlas. No writes.",
       "reason": "P0 functional review of #346 new enrollment fix at 52f0e58f against 888a13f5. Independent offline contract suite, first invoice display and retry behavior on both clients. Report exact scope and result to Atlas. No writes.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
