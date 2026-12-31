@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T12:37:21.192Z",
+  "updatedAt": "2026-12-31T13:25:34.792Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -47,29 +47,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T11:23:47.870Z",
       "evidence": "Founder approved on 2026-12-31 that this ticket changes ledger/payouts/cancellation-positions.ts for its two endings; needs Abdulrahman's sign-off on the PR"
-    },
-    {
-      "id": "atlas-p06-31m-01a2ca4c",
-      "ticketId": "P06-VERIFY31M",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY31M",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify31m/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T12:17:49.024Z",
-      "task": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349, exact CI, independent QA, signoff and protected review #350/#351. Dispatch only dependency-ready work with exclusive paths and separate QA. No live activity.",
-      "reason": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349, exact CI, independent QA, signoff and protected review #350/#351. Dispatch only dependency-ready work with exclusive paths and separate QA. No live activity.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-69e1d708-2772-5b12-bf8a-42c24b4ff78b"
     }
   ],
   "releases": [
@@ -38147,6 +38124,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly ended all independent review work.",
       "releaseEvidence": "/root/lina12ae31m ACCEPT #352 ce353ca859ecf73d2390e2a19bed0c03a72f7892 vs 10643a95b1cb762b0fa6ae136f8d694b33245e4e. All three files reviewed, 552 source/config matches, 32 tests passed plus API typecheck and diff. No blocking findings. CI Rule 6 and protected review remain separate."
+    },
+    {
+      "id": "atlas-p06-31m-01a2ca4c",
+      "ticketId": "P06-VERIFY31M",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31M",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31m/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T12:17:49.024Z",
+      "task": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349, exact CI, independent QA, signoff and protected review #350/#351. Dispatch only dependency-ready work with exclusive paths and separate QA. No live activity.",
+      "reason": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349, exact CI, independent QA, signoff and protected review #350/#351. Dispatch only dependency-ready work with exclusive paths and separate QA. No live activity.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-69e1d708-2772-5b12-bf8a-42c24b4ff78b",
+      "releasedAt": "2026-12-31T13:25:34.792Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas cleanly surrenders and ends all engineering work for 31M.",
+      "releaseEvidence": "Plan 06 at main 10643a95. #346 and #349 merged, no Ahmed verdict in GitHub. Hold P06-17/18/19A pending full #346 review. #350 b8467c91 and #351 f2587d13 QA and Rule 6 verified. New #352 P06-12AE ce353ca8 ready for review with signoff label. Independent QA 6574140898, 283 regressions, 32 QA and 9 combined cases passed. CI 52965434500 and 52965379030 passed. No Rule 6 approval received for #352. All three require protected review and founder integration. Review again on head or base change. P06-12AC server waits for #350 integration. Synthetic DBs retained and containers stopped. No live effects."
     }
   ],
   "ticketOwners": {
