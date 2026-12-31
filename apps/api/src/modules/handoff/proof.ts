@@ -9,7 +9,7 @@ import { hasRole, loadActor, type Actor } from '../identity/actor';
 import { viewRoles } from '../operations/cases/records';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { getOrder, lockOrder, makerPersonId, resolveViewer, type OrderRow } from '../orders/repo';
-import { decisionsOf, latestAttempt, reportsOf } from './attempts';
+import { decisionsOf, latestAttempt, reportsOf, type Reports } from './attempts';
 import {
   completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, requireOpenAttempt, windowOpensAt, type AuthorizedHandoff, type Method,
 } from './handoff';
@@ -367,8 +367,10 @@ async function evidenceRole(tx: Tx, actor: Actor, order: OrderRow, caseId?: stri
  * counts. The refusal is the ordinary one for a missing role and says nothing about a photo. The window holds here as well: a photo taken
  * for an earlier window does not show a delivery in the one agreed since. When a photo was received is what the record keeps, and it was
  * never uploaded later than that. For the same reason a photo of an earlier delivery does not count for this one.
+ *
+ * `seen` is how many reports of each side the reviewer had seen. Whoever names none has seen none, so an order without a report needs no numbers.
  */
-export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: string) {
+export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: string, seen: Reports = { customer: 0, maker: 0 }) {
   const { tx, order, reviewer } = ctx;
   const photos = ctx.completedMethod ? [] : await proofsOf(tx, order.id);
   if (photos.length) {
@@ -384,6 +386,8 @@ export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: strin
       throw opens ? beforeWindow(opens) : err.conflict('photo_too_old');
     }
   }
+  const reports = ctx.completedMethod ? undefined : (await latestAttempt(tx, order.id))?.reports;
+  if (reports && (reports.customer !== seen.customer || reports.maker !== seen.maker)) throw err.conflict('reports_changed', { reports });
   return completeHandoffByReview(ctx, evidenceNote);
 }
 

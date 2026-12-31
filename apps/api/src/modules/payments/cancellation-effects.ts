@@ -144,6 +144,19 @@ export async function cancelPreview(db: Queryable, order: OrderRow): Promise<{ r
   }
 }
 
+/** How an order ends that the customer did not collect or refused. */
+export const uncollectedKind = (result: string) => (result === 'no_show' ? 'customer_no_show' as const : 'customer_undelivered' as const);
+/** What the customer gets back and what stays paid if the order ends that way, or null when it cannot be worked out now. The message before it says so. */
+export async function uncollectedPreview(db: Queryable, order: OrderRow, result: string): Promise<{ returnMinor: number; keptMinor: number } | null> {
+  try {
+    const { refundMinor, keptMinor } = await planOf(db, order, uncollectedKind(result));
+    return { returnMinor: refundMinor, keptMinor };
+  } catch (error) {
+    if (error instanceof DomainError) return null; // the ending would stop for the same reason
+    throw error;
+  }
+}
+
 /** Whether the maker can cancel this order alone. */
 export const makerMayCancel = async (db: Queryable, order: OrderRow) =>
   cancellable(order) && !await windowIsFinal(db, order) && !await cancelBlocked(db, order, 'maker');

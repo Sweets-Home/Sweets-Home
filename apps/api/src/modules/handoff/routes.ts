@@ -10,6 +10,7 @@ import { loadActor } from '../identity/actor';
 import { listHandoffReviews } from '../operations/inbox';
 import { getOrder, makerPersonId } from '../orders/repo';
 import { uuid } from '../orders/validation';
+import { uncollectedPreview } from '../payments/cancellation-effects';
 import { attemptsView, recordAttemptEvent, reviewAttempt } from './attempts';
 import { handoffCodeFor, submissionFingerprint } from './code';
 import {
@@ -45,9 +46,10 @@ const attemptEvent = z.union([
   report('problem', ['late', 'wrong_place', 'cannot_reach', 'other']),
   z.strictObject({ kind: z.literal('hold'), until: z.iso.datetime() }),
 ]);
+const seenReports = z.strictObject({ customer: z.int().nonnegative(), maker: z.int().nonnegative() }); // as shown in the list
 const attemptReview = z.strictObject({
   result: z.enum(['no_show', 'refused', 'failed']), fault: z.enum(['customer', 'maker', 'unclear']), note: reviewEvidence,
-  reports: z.strictObject({ customer: z.int().nonnegative(), maker: z.int().nonnegative() }), // as shown in the list
+  reports: seenReports,
   site: z.union([z.strictObject({ basis: z.literal('photo'), proofId: uuid }), z.strictObject({ basis: z.literal('pickup_place') }),
     // The channel is a list, so that no phone number or address is written here.
     z.strictObject({ basis: z.literal('customer_confirmed'), confirmed: z.strictObject({ channel: z.enum(['phone', 'chat', 'email']), at: z.iso.datetime() }).optional() })]).optional(),
@@ -138,8 +140,8 @@ export const handoffRoutes: RouteModule = (app, deps) => {
     async (ctx, { reason }) => ok(await requestHandoffReview(ctx, reason))));
 
   app.post('/v1/ops/orders/:orderId/handoffs/complete-review', handoffCommand(deps, 'handoff.complete_review', 'reviewer',
-    z.strictObject({ evidenceNote: reviewEvidence }),
-    async (ctx, { evidenceNote }) => ok(await completeReview(ctx, evidenceNote))));
+    z.strictObject({ evidenceNote: reviewEvidence, reports: seenReports.optional() }),
+    async (ctx, { evidenceNote, reports }) => ok(await completeReview(ctx, evidenceNote, reports))));
 
   app.post('/v1/orders/:orderId/door-permission', command(deps, 'handoff.door_permission', doorPermission,
     async (ctx, { params, body }) => ok(await setDoorPermission(ctx, uuid.parse(params.orderId), body))));
@@ -157,7 +159,7 @@ export const handoffRoutes: RouteModule = (app, deps) => {
     async (ctx, body, _prepared, id) => ok(await recordAttemptEvent(ctx, id, body))));
   app.get('/v1/orders/:orderId/attempts', query(deps, (ctx, { params }) => attemptsView(ctx, uuid.parse(params.orderId))));
   app.post('/v1/ops/orders/:orderId/attempts/:id/review', handoffCommand(deps, 'handoff.attempt_review', 'support', attemptReview,
-    async (ctx, body, _prepared, id) => ok(await reviewAttempt(ctx, id, body))));
+    async (ctx, body, _prepared, id) => ok(await reviewAttempt(ctx, id, body, (result) => uncollectedPreview(ctx.tx, ctx.order, result)))));
 
   app.get('/v1/orders/:orderId/handoffs', query(deps, (ctx, { params }) => handoffView(ctx, uuid.parse(params.orderId))));
   app.get('/v1/orders/:orderId/handoffs/proofs/:proofId/photo', photoRead(deps, partyPhoto));

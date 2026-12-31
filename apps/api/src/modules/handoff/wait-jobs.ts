@@ -5,7 +5,7 @@ import type { Deps } from '../../platform/deps';
 import { RetryLater, type JobHandler } from '../../platform/jobs';
 import { lockOrder, makerPersonId, type OrderRow } from '../orders/repo';
 import { uuid } from '../orders/validation';
-import { cancelBlocked, cancelConfirmed } from '../payments/cancellation-effects';
+import { cancelBlocked, cancelConfirmed, uncollectedKind } from '../payments/cancellation-effects';
 import { addEvent, attemptForSupport, currentAttempt, endsByItself, foodExpired, latestAttempt, locatedAttempts, orderEndsAt, queueExpiry } from './attempts';
 import { canHandoff } from './handoff';
 
@@ -58,7 +58,7 @@ export const handleFoodExpiry: JobHandler = async (job, deps, lease) => {
     if (!endsByItself(attempt)) return; // support ends it, or decides again because the customer disagrees
     const endsAt = orderEndsAt(attempt)!;
     if (now < endsAt) {
-      await queueExpiry(tx, attempt, endsAt, now);
+      await queueExpiry(tx, attempt, endsAt, now, attempt.decided.decision); // never the key of a timer that an earlier decision has used
       return;
     }
     if (await cancelBlocked(tx, order, 'expiry')) { // the bank disputes a payment. Support sees the order, and this tries again
@@ -66,6 +66,6 @@ export const handleFoodExpiry: JobHandler = async (job, deps, lease) => {
       return;
     }
     await cancelConfirmed({ tx, deps, actor: { personId: attempt.decided.reviewerId, grants: [] } }, order,
-      { role: 'expiry', kind: attempt.decided.result === 'no_show' ? 'customer_no_show' : 'customer_undelivered' });
+      { role: 'expiry', kind: uncollectedKind(attempt.decided.result) });
   });
 };
