@@ -4,32 +4,9 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T11:23:47.870Z",
+  "updatedAt": "2026-12-31T11:47:52.691Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
-    {
-      "id": "atlas-p06-31l-01a2ca4c",
-      "ticketId": "P06-VERIFY31L",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY31L",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify31l/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T09:51:09.153Z",
-      "task": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
-      "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d"
-    },
     {
       "id": "omar-p03-14-mybh6uyh",
       "ownerToken": "omar-p03-14-mybh6uyh",
@@ -38058,6 +38035,33 @@
       "releasedAt": "2026-12-31T11:23:25.889Z",
       "releaseReason": "Surrendered to widen exclusive paths for the founder-approved payout change; same session continues",
       "releaseEvidence": "PR none (not opened) head 1367d8ef540d93cd2b8032967c6488b8b3d4d7dc: Clean worktree; same owner session re-reserves the same branch"
+    },
+    {
+      "id": "atlas-p06-31l-01a2ca4c",
+      "ticketId": "P06-VERIFY31L",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31L",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31l/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T09:51:09.153Z",
+      "task": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
+      "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d",
+      "releasedAt": "2026-12-31T11:47:52.691Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas closes this run and ceases all engineering activity.",
+      "releaseEvidence": "Plan 06: #346 and #349 merged, no Ahmed review found. Keep P06-17/18/19A held for full #346 review. #348 merged 10643a95, independent QA and Rule 6 recorded, merge CI 52942928145 passed. No formal approval observed on these three. #350 b8467c91 and #351 f2587d13 ready against 10643a95. QA reviews 6573373376 and 6573315771, founder Rule 6 comments 8252300601 and 8252303959. Both push and PR CI passed for each. Local combined API tsc and 15 selected tests passed, isolated database stopped and retained. Protected reviews and founder integration pending. Revalidate after any head/base change. P06-12AC sandbox policy approved, server waits for contract integration. No live changes."
     }
   ],
   "ticketOwners": {
