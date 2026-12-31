@@ -47,7 +47,8 @@ type Attempt = {
 // notice and contact, then reconcile its window with the agreement below. Both
 // taps must follow the acceptance of that window: the columns keep only the
 // first ones, so after a move the later events answer (`firstTap` in
-// handoff/attempts.ts). A tap for an earlier time proves nothing about this one.
+// handoff/attempts.ts). A tap for an earlier time proves nothing about this one,
+// and neither does a try to reach the customer before the agreed start.
 const tapAfter = (column: string, kinds: string) => `CASE WHEN agreed.at IS NULL OR a.${column}>agreed.at THEN a.${column}
         ELSE (SELECT min(e.occurred_at) FROM attempt_events e JOIN makers m ON m.id=a.maker_id AND m.person_id=e.actor_id
           WHERE e.attempt_id=a.id AND e.seller_order_id=a.seller_order_id AND e.kind IN (${kinds}) AND e.occurred_at>agreed.at) END`;
@@ -55,7 +56,7 @@ async function attemptsAt(tx: Tx, order: OrderRow, at: Date) {
   const { rows } = await tx.query<Attempt>(`
     SELECT a.id,a.sequence,a.agreed_starts_at AS start,a.agreed_ends_at AS "end",a.window_proposal_id AS proposal,
       a.created_at AS created,a.resolved_at AS resolved,a.result,ready.id AS ready,
-      a.site_verified AND tap.notified>=a.created_at AND tap.contacted BETWEEN tap.notified AND a.eligible_at
+      a.site_verified AND tap.notified>=a.created_at AND tap.contacted BETWEEN GREATEST(tap.notified,a.agreed_starts_at) AND a.eligible_at
         AND a.eligible_at<=a.resolved_at AND CASE WHEN $3='delivery' THEN
           a.arrived_at BETWEEN a.created_at AND a.agreed_ends_at AND tap.notified>=a.arrived_at
           AND a.eligible_at=GREATEST(a.arrived_at,a.agreed_starts_at)+interval '10 minutes'

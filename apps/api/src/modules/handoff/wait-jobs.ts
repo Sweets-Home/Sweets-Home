@@ -6,7 +6,7 @@ import { RetryLater, type JobHandler } from '../../platform/jobs';
 import { lockOrder, makerPersonId, type OrderRow } from '../orders/repo';
 import { uuid } from '../orders/validation';
 import { cancelBlocked, cancelConfirmed } from '../payments/cancellation-effects';
-import { addEvent, attemptForSupport, currentAttempt, endsByItself, foodExpired, latestAttempt, locatedAttempts, queueExpiry } from './attempts';
+import { addEvent, attemptForSupport, currentAttempt, endsByItself, foodExpired, latestAttempt, locatedAttempts, orderEndsAt, queueExpiry } from './attempts';
 import { canHandoff } from './handoff';
 
 // P03-14 · The two timers. Both check everything again under the order lock, so a late, early or repeated one is harmless.
@@ -40,7 +40,10 @@ export const handleWait: JobHandler = async (job, deps, lease) => {
   });
 };
 
-/** The hold is over: the food has expired. After the customer's own fault the order ends too, as a late cancellation does. */
+/**
+ * The hold is over: the food has expired. After the customer's own fault the order ends too, as a late cancellation does, but not before the
+ * customer has had their time to object.
+ */
 export const handleFoodExpiry: JobHandler = async (job, deps, lease) => {
   const { orderId, attemptId } = payload.parse(job.payload);
   await lease.withLease(async (tx) => {
@@ -53,6 +56,11 @@ export const handleFoodExpiry: JobHandler = async (job, deps, lease) => {
     if (!foodExpired(attempt, now)) return; // one side says that it was handed over: the review is open and support decides
     if (!attempt.disposition) await tx.query("UPDATE handoff_attempts SET disposition = 'expired', updated_at = $2 WHERE id = $1", [attempt.id, now]);
     if (!endsByItself(attempt)) return; // support ends it, or decides again because the customer disagrees
+    const endsAt = orderEndsAt(attempt)!;
+    if (now < endsAt) {
+      await queueExpiry(tx, attempt, endsAt, now);
+      return;
+    }
     if (await cancelBlocked(tx, order, 'expiry')) { // the bank disputes a payment. Support sees the order, and this tries again
       await queueExpiry(tx, attempt, new Date(now.getTime() + DAY_MS), now);
       return;

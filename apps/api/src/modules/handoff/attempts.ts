@@ -32,10 +32,10 @@ export const READY_BOX_MIN_MS = 120 * MINUTE;
 /** Closing time on a day for which the maker saved no hours (Ahmed Salah, 2026-12-30). */
 export const DEFAULT_CLOSING = '20:00';
 /**
- * The maker may give up food that spoils sooner (decision 13), but the customer keeps this long from the message about it (Ahmed Salah,
- * 2026-12-31).
+ * How long the customer always has after a message that may cost them the order (Ahmed Salah, 2026-12-31): that support has decided, or that the
+ * maker gives the food up sooner.
  */
-export const HOLD_NOTICE_MS = 60 * MINUTE;
+export const NOTICE_MS = 60 * MINUTE;
 /** How often one attempt can be shortened, each time by at least a whole minute. */
 export const HOLD_LIMIT = 3;
 /** Reports by one person on one attempt. */
@@ -70,8 +70,8 @@ export function verdictOf({ result, fault }: Pick<Decided, 'result' | 'fault'>):
 
 // ---- what is known about an attempt ----------------------------------------------------------------------------------------
 
-/** The last decision. `reports` are the numbers that its reviewer had seen. */
-export interface Decided { result: Result; fault: Fault; reviewerId: string; decision: number; reports: Reports }
+/** The last decision and its time. `reports` are the numbers that its reviewer had seen. */
+export interface Decided { result: Result; fault: Fault; reviewerId: string; decision: number; reports: Reports; at: string }
 export interface Attempt {
   id: string; orderId: string; sequence: number; method: string | null; dispatchedAt: Date | null;
   agreedStartsAt: Date | null; agreedEndsAt: Date | null;
@@ -102,7 +102,7 @@ export async function attemptsOf(db: Queryable, orderIds: readonly string[]): Pr
   return (await db.query<Attempt>(
     `SELECT a.id, a.seller_order_id AS "orderId", a.sequence, o.method, o.dispatched_at AS "dispatchedAt", a.agreed_starts_at AS "agreedStartsAt", a.agreed_ends_at AS "agreedEndsAt",
        w.at AS "acceptedAt", a.arrived_at AS "arrivedAt", ${firstTap('notified_at', "'ready', 'arrival'")} AS "notifiedAt", ${firstTap('contacted_at', "'contact'")} AS "contactedAt", a.eligible_at AS "eligibleAt", a.result, a.disposition, a.site_note AS "siteNote",
-       (SELECT jsonb_build_object('result', e.details->'result', 'fault', e.details->'fault', 'reviewerId', e.actor_id, 'decision', e.details->'decision', 'reports', e.details->'reports') FROM attempt_events e
+       (SELECT jsonb_build_object('result', e.details->'result', 'fault', e.details->'fault', 'reviewerId', e.actor_id, 'decision', e.details->'decision', 'reports', e.details->'reports', 'at', e.occurred_at) FROM attempt_events e
          WHERE e.attempt_id = a.id AND e.kind = 'reviewed' ORDER BY (e.details->>'decision')::int DESC LIMIT 1) AS decided,
        (SELECT min((e.details->>'holdUntil')::timestamptz) FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind IN ('reviewed', 'hold')) AS "holdUntil",
        (SELECT count(*)::int FROM attempt_events e WHERE e.attempt_id = a.id AND e.kind = 'hold') AS holds,
@@ -138,6 +138,19 @@ export const foodExpired = (attempt: Attempt, now: Date): boolean =>
 
 const later = (...times: (Date | null)[]) => new Date(Math.max(...times.map((time) => time?.getTime() ?? 0)));
 
+/**
+ * Until when the customer can object to the first decision: while the food is held, and never less than the notice after the message. The second
+ * decision stands. The same after every decision, because its fault is not for the customer.
+ */
+const objectUntil = ({ decided, holdUntil }: Pick<Attempt, 'holdUntil'> & { decided: Pick<Decided, 'decision' | 'at'> | null }): Date | null =>
+  (decided && holdUntil && decided.decision < DECISION_LIMIT ? later(holdUntil, addMs(new Date(decided.at), NOTICE_MS)) : null);
+/** When an order that needs nobody ends. The food may have expired before. */
+export const orderEndsAt = (attempt: Attempt): Date | null => objectUntil(attempt) ?? attempt.holdUntil;
+/** Whether a report by the customer is still taken. */
+const hears = (attempt: Attempt, now: Date) => !foodExpired(attempt, now) || now < orderEndsAt(attempt)!;
+/** A try to reach the customer before the agreed time says nothing about whether they came (Ahmed Salah, 2026-12-31). */
+const contactTooEarly = ({ agreedStartsAt }: Attempt, at: Date) => !!agreedStartsAt && at < agreedStartsAt;
+
 /** What a no-show still needs. The same facts that the maker's score checks (`attemptsAt` in trust/outcomes.ts), so the two cannot disagree. `located`: see `locatedAttempts`. */
 function missingFacts(attempt: Attempt, located: ReadonlySet<string>): Missing[] {
   const delivery = attempt.method === 'delivery';
@@ -145,7 +158,7 @@ function missingFacts(attempt: Attempt, located: ReadonlySet<string>): Missing[]
   const missing: Missing[] = [];
   if (said && attempt.agreedEndsAt && said > attempt.agreedEndsAt) missing.push('in_time');
   if (!attempt.notifiedAt) missing.push('notice');
-  if (!attempt.contactedAt || (attempt.eligibleAt && attempt.contactedAt > attempt.eligibleAt)) missing.push('contact');
+  if (!attempt.contactedAt || contactTooEarly(attempt, attempt.contactedAt) || (attempt.eligibleAt && attempt.contactedAt > attempt.eligibleAt)) missing.push('contact');
   if (delivery && !located.has(attempt.id)) missing.push('photo');
   return missing;
 }
@@ -232,9 +245,9 @@ export async function recordAttemptEvent(ctx: AuthorizedHandoff, id: string, eve
   const attempt = await namedAttempt(ctx, id);
   if (event.kind === 'hold') return shortenHold(ctx, attempt, new Date(event.until));
   if (attempt.result) throw err.conflict('attempt_closed', { result: attempt.result });
-  if (attempt.decided) { // the customer may still object while the food is held
+  if (attempt.decided) { // the customer may still object
     if (!report || party !== 'customer') throw err.conflict('already_reviewed', { result: attempt.decided.result });
-    if (foodExpired(attempt, now)) throw err.conflict('food_expired');
+    if (!hears(attempt, now)) throw err.conflict('food_expired');
   }
 
   if (event.kind === 'refusal' || event.kind === 'problem') {
@@ -253,6 +266,7 @@ export async function recordAttemptEvent(ctx: AuthorizedHandoff, id: string, eve
   if (event.kind === 'contact') {
     if (!attempt.notifiedAt || (!attempt.contactedAt && attempt.eligibleAt! <= now)) throw err.conflict('event_not_available');
     if (!attempt.contactedAt) {
+      if (contactTooEarly(attempt, now)) throw err.conflict('contact_too_early', { availableAt: attempt.agreedStartsAt!.toISOString() });
       await addEvent(tx, attempt, order, { kind: 'contact', actorId: personId, now });
       await tx.query('UPDATE handoff_attempts SET contacted_at = coalesce(contacted_at, $2), updated_at = $2 WHERE id = $1', [attempt.id, now]);
     }
@@ -281,7 +295,7 @@ async function requireProof(tx: Tx, attempt: Attempt, proofId: string): Promise<
 }
 
 /** The earliest end that the maker may name. A pickup is never given up before its own review time. */
-const earliestHold = (attempt: Attempt, now: Date) => later(addMs(now, HOLD_NOTICE_MS), attempt.method === 'delivery' ? null : attempt.eligibleAt);
+const earliestHold = (attempt: Attempt, now: Date) => later(addMs(now, NOTICE_MS), attempt.method === 'delivery' ? null : attempt.eligibleAt);
 const canShorten = (attempt: Attempt, now: Date) => endsByItself(attempt) && !!attempt.holdUntil && attempt.holds < HOLD_LIMIT && earliestHold(attempt, now) <= addMs(attempt.holdUntil, -MINUTE);
 
 /** The maker cannot keep the food until closing. Only for food that the customer left: after any other decision the customer may still want it. */
@@ -353,13 +367,15 @@ export async function reviewAttempt(ctx: AuthorizedHandoff, id: string, input: R
     details: { decision, result, fault, basis: site?.basis ?? null, ...(site?.basis === 'photo' ? { proofId: site.proofId } : {}), ...(confirmed ? { confirmed } : {}), reports,
       ...(decision > 1 ? { note: input.note } : {}), holdUntil: holdUntil.toISOString() }, now });
   await tx.query('UPDATE handoff_attempts SET site_verified = $2, site_note = CASE WHEN $5 THEN $3 ELSE site_note END, updated_at = $4 WHERE id = $1', [attempt.id, placeShown ? true : null, input.note, now, decision === 1]);
+  const heardUntil = objectUntil({ holdUntil, decided: { decision, at: now.toISOString() } });
   await queueExpiry(tx, attempt, holdUntil, now, decision); // at once when it is after closing
   await recordAudit(tx, { actorId: personId, action: 'handoff.attempt_reviewed', subjectType: 'seller_order', subjectId: order.id, marketId: order.marketId,
     after: { attempt: attempt.sequence, decision, result, fault, basis: site?.basis ?? null, reports }, at: now });
   for (const recipientId of [order.customerId, await makerPersonId(tx, order.makerId)]) {
-    await notify(tx, { recipientId, eventKey: `handoff.not_delivered:${attempt.id}:${decision}`, kind: 'handoff.not_delivered', payload: { orderId: order.id, holdUntil }, now });
+    await notify(tx, { recipientId, eventKey: `handoff.not_delivered:${attempt.id}:${decision}`, kind: 'handoff.not_delivered',
+      payload: { orderId: order.id, holdUntil, ...(heardUntil && recipientId === order.customerId ? { objectUntil: heardUntil } : {}) }, now });
   }
-  return { result, fault, decision, reports, holdUntil, orderStatus: order.status };
+  return { result, fault, decision, reports, holdUntil, objectUntil: heardUntil, orderStatus: order.status };
 }
 
 /** The result of an open attempt: what support decided, or that the order was cancelled before anyone did. */
@@ -370,13 +386,13 @@ export const closeAttempt = (tx: Tx, attemptId: string, decided: Pick<Decided, '
 // ---- who sees what ---------------------------------------------------------------------------------------------------------
 
 /**
- * For support's list. An order whose food is only waiting for closing time needs nothing from them, unless a side disagrees or the time has
- * passed and the order is still there. No free text, name or address.
+ * For support's list. An order that only waits for its end needs nothing from them, unless a side disagrees or the time has passed and the order
+ * is still there. No free text, name or address.
  */
 export function attemptForSupport(attempt: Attempt, located: ReadonlySet<string>, now: Date) {
   const { id, sequence, eligibleAt, decided, holdUntil, reports } = attempt;
-  const settled = endsByItself(attempt) && !attempt.confirmedBy.length && !foodExpired(attempt, now);
-  return { id, sequence, state: settled ? 'held' : 'needs_decision', eligibleAt, result: attempt.result ?? decided?.result ?? null, fault: decided?.fault ?? null, holdUntil, reports, missing: missingFacts(attempt, located) };
+  const settled = endsByItself(attempt) && !attempt.confirmedBy.length && now < orderEndsAt(attempt)!;
+  return { id, sequence, state: settled ? 'held' : 'needs_decision', eligibleAt, result: attempt.result ?? decided?.result ?? null, fault: decided?.fault ?? null, holdUntil, objectUntil: objectUntil(attempt), reports, missing: missingFacts(attempt, located) };
 }
 
 /** Whether there is still something to hand over. An order without an attempt has not begun one. */
@@ -405,8 +421,9 @@ export async function attemptsView(ctx: TxContext, orderId: string) {
   const stateOf = (attempt: Attempt) => {
     if (attempt.result === 'completed') return 'completed';
     if (order.status !== 'confirmed' || attempt !== last) return 'closed';
-    if (attempt.holdUntil) return foodExpired(attempt, now) ? 'expired' : 'held';
-    return attempt.notifiedAt ? 'waiting' : reviewing ? 'under_review' : 'open';
+    if (attempt.holdUntil && foodExpired(attempt, now)) return 'expired';
+    if (endsByItself(attempt)) return 'held';
+    return reviewing ? 'under_review' : attempt.notifiedAt ? 'waiting' : 'open';
   };
   const state = last && stateOf(last);
   return {
@@ -414,7 +431,7 @@ export async function attemptsView(ctx: TxContext, orderId: string) {
       id: attempt.id, sequence: attempt.sequence, state: stateOf(attempt),
       agreedWindow: attempt.agreedStartsAt && { startsAt: attempt.agreedStartsAt, endsAt: attempt.agreedEndsAt },
       arrivedAt: attempt.arrivedAt, notifiedAt: attempt.notifiedAt, contactedAt: attempt.contactedAt, eligibleAt: attempt.eligibleAt,
-      result: attempt.result ?? attempt.decided?.result ?? null, holdUntil: attempt.holdUntil,
+      result: attempt.result ?? attempt.decided?.result ?? null, holdUntil: attempt.holdUntil, objectUntil: objectUntil(attempt),
       ...(viewer === 'customer' ? {} : { missing: missingFacts(attempt, located) }), ...(staff ? { fault: attempt.decided?.fault ?? null } : {}),
     })),
     nextActions: staff || !canHandoff(order) ? [] : nextActions(order, last, viewer === 'maker', !!last && located.has(last.id), now),
@@ -423,11 +440,12 @@ export async function attemptsView(ctx: TxContext, orderId: string) {
 }
 
 function nextActions(order: OrderRow, attempt: Attempt | undefined, maker: boolean, photoSent: boolean, now: Date): string[] {
-  if (attempt?.result || (attempt?.decided && foodExpired(attempt, now))) return [];
-  if (attempt?.decided) return !maker ? ['report_refusal', 'report_problem'] : canShorten(attempt, now) ? ['shorten_hold'] : [];
+  if (attempt?.result) return [];
+  if (attempt?.decided && !maker) return hears(attempt, now) ? ['report_refusal', 'report_problem'] : [];
+  if (attempt?.decided) return !foodExpired(attempt, now) && canShorten(attempt, now) ? ['shorten_hold'] : [];
   const actions: string[] = [];
   if (maker && !attempt?.notifiedAt) actions.push(order.method === 'delivery' ? 'report_arrival' : 'report_ready');
-  if (maker && attempt?.notifiedAt && !attempt.contactedAt && now < attempt.eligibleAt!) actions.push('contact');
+  if (maker && attempt?.notifiedAt && !attempt.contactedAt && !contactTooEarly(attempt, now) && now < attempt.eligibleAt!) actions.push('contact');
   if (maker && attempt?.arrivedAt && !photoSent) actions.push('send_photo'); // the photo route of P03-13
   return [...actions, 'report_refusal', 'report_problem'];
 }

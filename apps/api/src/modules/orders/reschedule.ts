@@ -286,10 +286,27 @@ async function moveOrder(tx: Tx, order: OrderRow, proposal: Proposal, now: Date)
   await closeProposal(tx, order, 'superseded', { actorId: order.customerId, now });
   if (!await moveCommittedWork(tx, { order, toSlotId: proposal.slotId, now })) throw err.conflict('slot_full'); // no numbers: the customer receives this
   await tx.query('UPDATE order_agreements SET current_window_id = $2, version = version + 1, updated_at = $3 WHERE seller_order_id = $1', [order.id, proposal.proposalId, now]);
+  await moveReview(tx, order, proposal, now);
   if (!change) return;
   for (const recipientId of [order.customerId, await makerPersonId(tx, order.makerId)]) {
     await notify(tx, { recipientId, eventKey: `order.change_ended_by_move:${change.revisionId}`, kind: 'order.change_ended_by_move', payload: { orderId: order.id, revisionId: change.revisionId, version: change.version }, now });
   }
+}
+
+/**
+ * A pickup that was already marked ready has a time for its review (P03-14). It comes as long after the new end as after the old one, with its
+ * timer, so an earlier day is not reviewed on the old one. This only opens a review: the maker's old tap proves nothing for the new time.
+ * Written here because `handoff/attempts.ts` needs this module.
+ */
+async function moveReview(tx: Tx, order: OrderRow, { proposalId, startsAt, endsAt }: Proposal, now: Date): Promise<void> {
+  const { rows: [open] } = await tx.query<{ id: string; eligibleAt: Date; oldEnd: Date }>(
+    `SELECT id, eligible_at AS "eligibleAt", agreed_ends_at AS "oldEnd" FROM handoff_attempts
+     WHERE seller_order_id = $1 AND result IS NULL AND eligible_at IS NOT NULL AND agreed_ends_at IS NOT NULL`, [order.id]);
+  if (!open) return;
+  const eligibleAt = addMs(endsAt, open.eligibleAt.getTime() - open.oldEnd.getTime());
+  await tx.query('UPDATE handoff_attempts SET window_proposal_id = $2, agreed_starts_at = $3, agreed_ends_at = $4, eligible_at = $5, updated_at = $6 WHERE id = $1',
+    [open.id, proposalId, startsAt, endsAt, eligibleAt, now]);
+  await enqueueJob(tx, { kind: 'handoff.wait', operationKey: `handoff.wait:${open.id}:${eligibleAt.toISOString()}`, payload: { orderId: order.id, attemptId: open.id }, dueAt: eligibleAt, now });
 }
 
 /** Says that nobody answered in time. It decides nothing: `stateOf` already reads an unanswered proposal as expired. */

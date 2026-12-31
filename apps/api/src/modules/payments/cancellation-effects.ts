@@ -282,7 +282,7 @@ export async function cancelConfirmed(ctx: Pick<TxContext, 'tx' | 'actor'> & { d
     await recordAudit(tx, { ...audit, action: 'order.canceled_for_maker', reason: by.reason, after: { role: by.staffRole, ...seen, photos: await photosSent(tx, order.id) } });
   } else if (by.role === 'expiry') {
     for (const person of [order.customerId, maker]) await say(person, 'order.ended_not_collected', `order.ended_not_collected:${order.id}:${person}`, { returnMinor: refundMinor });
-    await recordAudit(tx, { ...audit, action: 'order.ended_not_collected', reason: kind, after: { returnMinor: refundMinor, retainedMakerMinor, dispatchedAt: order.dispatchedAt ?? null } });
+    await recordAudit(tx, { ...audit, action: 'order.ended_not_collected', reason: kind, after: { returnMinor: refundMinor, keptMinor: plan.keptMinor, retainedMakerMinor, dispatchedAt: order.dispatchedAt ?? null } });
   } else if (kind === 'customer_free') {
     for (const person of [order.customerId, maker]) await say(person, 'order.canceled_free', `order.canceled_free:${order.id}:${person}`, { refundMinor });
     await recordAudit(tx, { ...audit, action: 'order.canceled_free', reason: FREE_REASON, after: { refundMinor, refusalResponseId: facts.refusalResponseId } });
