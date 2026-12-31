@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T19:13:13.546Z",
+  "updatedAt": "2026-12-31T19:18:09.139Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,32 +92,6 @@
       "reason": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349 and QA, named signoff, protected reviews and CI #350/#351/#352. Continue eligible tasks with independent QA, no overlap or live effects.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-507a048e-76bf-57d4-9a26-19dfba892451"
-    },
-    {
-      "id": "rami-p06-12af-31n-01a2ca4c",
-      "ticketId": "P06-12AF",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AF",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami12af31n",
-      "parentReservationId": "atlas-p06-31n-01a2ca4c",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/payouts.ts",
-        "packages/contracts/test/plan06/standalone-retained.test.ts",
-        "packages/contracts/CHANGELOG.md",
-        "docs/delivery/handoffs/P06-12AF.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T19:13:13.546Z",
-      "task": "P0 CX-4 fix #350 integrated on f184f7e5. Reject an unclosed linked Finance desk hold on a claimed standalone credit or mandatory cost, preserve valid later risk-only signals and payment history. Test first synthetic held and paid fixtures, closure boundaries, unrelated holds, full contracts, domain/contract types, changelog and handoff. Lina independent QA and Rule 6, CI and founder protected integration.",
-      "reason": "P0 CX-4 fix #350 integrated on f184f7e5. Reject an unclosed linked Finance desk hold on a claimed standalone credit or mandatory cost, preserve valid later risk-only signals and payment history. Test first synthetic held and paid fixtures, closure boundaries, unrelated holds, full contracts, domain/contract types, changelog and handoff. Lina independent QA and Rule 6, CI and founder protected integration.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-4b0f4e5c-bd6e-5f95-b474-a3d392e26d7a"
     }
   ],
   "releases": [
@@ -38327,6 +38301,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly ended the integrated post-merge review.",
       "releaseEvidence": "/root/lina06integrated31n reviewed all three actual first-parent diffs on f184f7e5. #351 and #352 accepted in scope, #350 needs Finance hold correction before standalone exposure. 511 contracts, 9 and 42 focused API tests passed, both types. Open desk hold improperly accepted for retained and cost history. Post-merge QA only."
+    },
+    {
+      "id": "rami-p06-12af-31n-01a2ca4c",
+      "ticketId": "P06-12AF",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AF",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami12af31n",
+      "parentReservationId": "atlas-p06-31n-01a2ca4c",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/plan06/standalone-retained.test.ts",
+        "packages/contracts/CHANGELOG.md",
+        "docs/delivery/handoffs/P06-12AF.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T19:13:13.546Z",
+      "task": "P0 CX-4 fix #350 integrated on f184f7e5. Reject an unclosed linked Finance desk hold on a claimed standalone credit or mandatory cost, preserve valid later risk-only signals and payment history. Test first synthetic held and paid fixtures, closure boundaries, unrelated holds, full contracts, domain/contract types, changelog and handoff. Lina independent QA and Rule 6, CI and founder protected integration.",
+      "reason": "P0 CX-4 fix #350 integrated on f184f7e5. Reject an unclosed linked Finance desk hold on a claimed standalone credit or mandatory cost, preserve valid later risk-only signals and payment history. Test first synthetic held and paid fixtures, closure boundaries, unrelated holds, full contracts, domain/contract types, changelog and handoff. Lina independent QA and Rule 6, CI and founder protected integration.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-4b0f4e5c-bd6e-5f95-b474-a3d392e26d7a",
+      "submission": {
+        "sessionId": "/root/rami12af31n",
+        "sourceCommit": "a306b0b0c2de0b2a10432a30e65a038764520ff4",
+        "observedAt": "2026-12-31T19:18:09.139Z",
+        "branch": "codex/P06-12AF"
+      },
+      "releasedAt": "2026-12-31T19:18:09.139Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Rami explicitly surrendered P06-12AF after local commit.",
+      "releaseEvidence": "Session /root/rami12af31n submitted a306b0b0. Four files verified on f184f7e5. Reproduced 32 accepted invalid responses. 121 focused tests, 513 contracts and both typechecks passed. Lina QA, CI, Rule 6, protected review and founder integration pending."
     }
   ],
   "ticketOwners": {
@@ -40512,7 +40522,7 @@
       "ownerToken": "dispatch-4b0f4e5c-bd6e-5f95-b474-a3d392e26d7a",
       "branch": "codex/P06-12AF",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
