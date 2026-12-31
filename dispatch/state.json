@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T04:14:33.978Z",
+  "updatedAt": "2026-12-31T04:14:45.566Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,6 +45,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
+    },
+    {
+      "id": "atlas-p06-31d-01a2ca4c",
+      "ticketId": "P06-VERIFY31D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31D",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31d/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T04:14:45.566Z",
+      "task": "P0 validate outstanding #346 #348 #349 dependencies, functional checks and independent Lina QA at current head/base. Check P06-17 readiness and payout scope. Preserve Rule 6. No merges.",
+      "reason": "P0 validate outstanding #346 #348 #349 dependencies, functional checks and independent Lina QA at current head/base. Check P06-17 readiness and payout scope. Preserve Rule 6. No merges.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-e80bf9d4-8549-59b5-a74e-272afafdecda"
     }
   ],
   "releases": [
