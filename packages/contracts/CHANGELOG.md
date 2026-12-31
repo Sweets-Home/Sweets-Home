@@ -1,5 +1,11 @@
 # Contracts changelog
 
+## Unreleased · P06-12AB cancellation amounts on payout statements
+
+- Maker and Finance statements accept `includedInPreview` on positive `customer_late_cancel_retained` and negative `unrecovered_processor_cost` entries. Older entries without the flag stay readable as history.
+- A canceled order shows zero due. Its retained amount and agreed price changes travel together with a separate earned sale. On a full refund the changes and their reversal remain outside the payout. A verified fee reduces the preview once, with zero available while there is a shortfall.
+- Finance scheduling and replay use the same request and receipt as before. Web and mobile can read the new entries through the shared clients.
+
 ## Unreleased · P03-FIX-8 agreed price changes on payout pages
 
 - Payout statements accept the maker's share of an agreed price change (`order_change`), with either sign and `includedInPreview`. The adjustment belongs to a sale in the statement and is never zero.
