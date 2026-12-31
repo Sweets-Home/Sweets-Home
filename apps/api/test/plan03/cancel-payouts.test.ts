@@ -5,6 +5,9 @@ import { withTx, type Tx } from '../../src/db/pool';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
 import { recordPayoutDestination, sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import { accountBalance, ACCOUNTS } from '../../src/modules/ledger/journals';
+import { chargeMakerProcessorCost } from '../../src/modules/ledger/postings';
+import { lockSources } from '../../src/modules/ledger/payouts/batch';
+import { lockOrder } from '../../src/modules/orders/repo';
 import { applyRecovery, readRecovery } from '../../src/modules/ledger/recovery';
 import { runDueJobs } from '../../src/platform/jobs';
 import { inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
@@ -360,6 +363,38 @@ describe('P03-12B payouts after a cancellation', () => {
       }
     });
 
+    it('preserves an unbound batch fee and correction after a later sale', async () => {
+      const orderId = await world(CASES.find(c => c.fee && !c.change && c.by === 'maker')!);
+      sb.clock.advance(1);
+      await tx(async c => chargeMakerProcessorCost(c, {
+        order: await lockOrder(c, orderId), feeMinor: FEE + 5, now: clock(), observationKey: randomUUID(),
+      }));
+      sb.clock.set(cutoff);
+      // A cost correction can enter a standalone simulation only.
+      expect(await inspect()).toMatchObject({ requiresReview: true });
+      expect(await allocate()).toBeNull();
+      const batch = await tx(c => schedulePayout(c, scope, RUN_DATE, clock));
+      expect(batch).toMatchObject({ netMinor: 1422 });
+      const batchId = batch!.batchId;
+      expect(await rows('SELECT 1 FROM payout_subscription_checks WHERE batch_id=$1', batchId)).toEqual([]);
+      await expect(tx(c => lockSources(c, batchId, sb.fake.account, clock, true))).rejects.toThrow('Unbound cancellation payout');
+
+      for (const availableMinor of [0, SALE]) {
+        if (availableMinor) {
+          await finishedSale();
+          sb.clock.set('2027-02-15T06:00:00Z');
+        }
+        for (const page of await statements()) {
+          expect(page).toMatchObject({ availableMinor, scheduleReason: availableMinor ? null : 'below_minimum',
+            batches: [{ batchId, netMinor: 1422, state: 'scheduled' }] });
+          expect(page.adjustments).toEqual([
+            { adjustmentId: expect.any(String), orderId, batchId, reason: 'unrecovered_processor_cost', amountMinor: -FEE },
+            { adjustmentId: expect.any(String), orderId, batchId, reason: 'processor_cost_correction', amountMinor: -5 },
+          ]);
+        }
+      }
+    });
+
     it.each([fee, increase, reduction, beforeDeparture])('settles once with a separate adjustment for $cancelled', async entry => {
       const orderId = await world(entry);
       const [{ id: payableId }] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', orderId);
@@ -417,6 +452,7 @@ describe('P03-12B payouts after a cancellation', () => {
       expect(await accountBalance(sb.deps.pool, ACCOUNTS.makerPayable, scope.makerId, scope.currency)).toBe(0);
       for (const page of await statements()) {
         expect(page.batches).toMatchObject([{ state: 'paid', netMinor: expected }]);
+        for (const a of page.adjustments.filter((a: Row) => a.batchId)) expect(a.includedInPreview).toBe(false);
         expect(page.adjustments.filter((a: Row) => a.batchId).map((a: Row) => a.amountMinor).sort()).toEqual([...signed].sort());
       }
     });

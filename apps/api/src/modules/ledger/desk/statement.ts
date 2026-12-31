@@ -183,14 +183,21 @@ async function readStatement(
   const deferred = !requiresReview && preview?.available.length ? preview.deferred : undefined;
   const adjustments = (await tx.query(
     `SELECT a.id AS "adjustmentId", a.seller_order_id AS "orderId", a.amount_minor AS "amountMinor", a.reason,
-       i.batch_id AS "batchId" FROM maker_adjustments a LEFT JOIN payout_items i ON i.adjustment_id=a.id
+       i.batch_id AS "batchId", k.batch_id IS NOT NULL AS sealed
+     FROM maker_adjustments a LEFT JOIN payout_items i ON i.adjustment_id=a.id
+     LEFT JOIN payout_subscription_checks k ON k.batch_id=i.batch_id
      WHERE a.maker_id=$1 AND a.currency=$3 AND (a.seller_order_id IS NULL OR EXISTS
        (SELECT 1 FROM seller_orders o WHERE o.id=a.seller_order_id AND o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3))
-     ORDER BY a.created_at, a.id`, scopeArgs(scope))).rows.map(a => ![
-    tierReason, orderChangeReason, 'customer_late_cancel_retained', 'unrecovered_processor_cost',
-  ].includes(a.reason) ? a : {
-    ...a, includedInPreview: !a.batchId && included.has(a.adjustmentId),
-    ...(!a.batchId && deferred?.has(a.adjustmentId) ? { deferredReason: deferred.get(a.adjustmentId) } : {}),
+     ORDER BY a.created_at, a.id`, scopeArgs(scope))).rows.map(({ sealed, ...a }) => {
+    // A standalone batch can contain fee corrections. Keep its historical
+    // cost unflagged so readers don't treat it as an account-backed debit.
+    if (a.reason === 'unrecovered_processor_cost') {
+      if (a.batchId && !sealed) return a;
+    } else if (![tierReason, orderChangeReason, 'customer_late_cancel_retained'].includes(a.reason)) return a;
+    return {
+      ...a, includedInPreview: !a.batchId && included.has(a.adjustmentId),
+      ...(!a.batchId && deferred?.has(a.adjustmentId) ? { deferredReason: deferred.get(a.adjustmentId) } : {}),
+    };
   });
   const scheduleReason = reason ?? (requiresReview ? 'finance_review'
     : cycle && total < cycle.minimumMinor ? 'below_minimum' : null);
