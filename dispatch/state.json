@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T02:42:02.662Z",
+  "updatedAt": "2026-12-31T02:45:07.731Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -67,29 +67,6 @@
       "observedAt": "2026-12-31T02:17:36.716Z",
       "task": "P0 founder-directed #347 integration check, refresh #346 #349 #348 vs main, independent exact QA, then P06-17 once #346 integrated. Check dependencies, reviews and CI, leave merges to founders.",
       "reason": "P0 revalidate financial contracts and cancellation payouts after #347. P06-16 prerequisite for P06-17.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
-    },
-    {
-      "id": "lina-p06-346-31e-01a2c629",
-      "ownerToken": "lina-p06-346-31e-01a2c629-owner",
-      "ticketId": "P06-16-QA31E",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-16-QA31E",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina346e",
-      "parentReservationId": "atlas-p06-31b-01a2c629",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-346-31e-01a2c629/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T02:42:02.662Z",
-      "task": "P0 independently verify Rami invoice correction #346 39f47fe3 on new #347 base. Confirm receipts, delayed invoice and both transport regressions per review 6569332676. Contracts and types, diff and handoff, independent verdict, CI, Rule 6 and founder merge.",
-      "reason": "P0 independently verify Rami invoice correction #346 39f47fe3 on new #347 base. Confirm receipts, delayed invoice and both transport regressions per review",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
     }
   ],
@@ -36822,6 +36799,33 @@
         "observedAt": "2026-12-31T02:41:11.221Z",
         "branch": "codex/P06-16"
       }
+    },
+    {
+      "id": "lina-p06-346-31e-01a2c629",
+      "ownerToken": "lina-p06-346-31e-01a2c629-owner",
+      "ticketId": "P06-16-QA31E",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16-QA31E",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina346e",
+      "parentReservationId": "atlas-p06-31b-01a2c629",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-346-31e-01a2c629/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T02:42:02.662Z",
+      "task": "P0 independently verify Rami invoice correction #346 39f47fe3 on new #347 base. Confirm receipts, delayed invoice and both transport regressions per review 6569332676. Contracts and types, diff and handoff, independent verdict, CI, Rule 6 and founder merge.",
+      "reason": "P0 independently verify Rami invoice correction #346 39f47fe3 on new #347 base. Confirm receipts, delayed invoice and both transport regressions per review",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge.",
+      "releasedAt": "2026-12-31T02:45:07.731Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Runtime reported reviewer session ended in error. No approval recorded.",
+      "releaseEvidence": "Reviewer /root/lina346e stopped by automated safety flag before any verdict on 39f47fe3. Independent review open, no further repeats of blocked review route."
     }
   ],
   "ticketOwners": {
