@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T04:24:43.609Z",
+  "updatedAt": "2026-12-31T04:27:55.123Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,29 +68,6 @@
       "reason": "P0 validate outstanding #346 #348 #349 dependencies, functional checks and independent Lina QA at current head/base. Check P06-17 readiness and payout scope. Preserve Rule 6. No merges.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-e80bf9d4-8549-59b5-a74e-272afafdecda"
-    },
-    {
-      "id": "lina-p06-346-31j-01a2ca4c",
-      "ticketId": "P06-16-QA31J",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-16-QA31J",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina346j",
-      "parentReservationId": "atlas-p06-31d-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-346-31j-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T04:24:43.609Z",
-      "task": "P0 functional review of #346 new enrollment fix at 52f0e58f against 888a13f5. Independent offline contract suite, first invoice display and retry behavior on both clients. Report exact scope and result to Atlas. No writes.",
-      "reason": "P0 functional review of #346 new enrollment fix at 52f0e58f against 888a13f5. Independent offline contract suite, first invoice display and retry behavior on both clients. Report exact scope and result to Atlas. No writes.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-9f7fe130-fc84-55c8-937b-4e74a11edfd1"
     }
   ],
   "releases": [
@@ -37120,6 +37097,33 @@
         "observedAt": "2026-12-31T04:24:04.868Z",
         "branch": "codex/P06-16"
       }
+    },
+    {
+      "id": "lina-p06-346-31j-01a2ca4c",
+      "ticketId": "P06-16-QA31J",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16-QA31J",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina346j",
+      "parentReservationId": "atlas-p06-31d-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-346-31j-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T04:24:43.609Z",
+      "task": "P0 functional review of #346 new enrollment fix at 52f0e58f against 888a13f5. Independent offline contract suite, first invoice display and retry behavior on both clients. Report exact scope and result to Atlas. No writes.",
+      "reason": "P0 functional review of #346 new enrollment fix at 52f0e58f against 888a13f5. Independent offline contract suite, first invoice display and retry behavior on both clients. Report exact scope and result to Atlas. No writes.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-9f7fe130-fc84-55c8-937b-4e74a11edfd1",
+      "releasedAt": "2026-12-31T04:27:55.123Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Runtime reported errored after interim findings. No acceptance.",
+      "releaseEvidence": "/root/lina346j observed same ID correction passed at 52f0e58f vs 888a13f5. Different ID within same first period still accepted across enrollment and summary, statement or detail on both clients. Runtime safety flag ended review. Two stopped reviews. Do not retry flagged review path. Independent review outstanding."
     }
   ],
   "ticketOwners": {
