@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T05:25:15.219Z",
+  "updatedAt": "2026-12-31T05:25:51.989Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,6 +68,29 @@
       "reason": "P0 founder requests full independent functional review and CI verification of #346 epoch 8 against 888a13f5. Verify review coverage and evidence, record verdict. Same thread previously implemented, cannot self-accept. No merges.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-0f408db4-96d2-5aa2-a1ac-09f8da8a2895"
+    },
+    {
+      "id": "reem-p06-346-full31f-01a2ca4c",
+      "ticketId": "P06-16-FULL31F",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16-FULL31F",
+      "employeeId": "reem",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31f-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/reem-p06-346-full31f-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T05:25:51.989Z",
+      "task": "P0 founder-requested full independent functional QA for Sweets-Home/Sweets-Home #346 at 64f074b4 vs 888a13f5. All 14 files and task 16 requirements, regressions and offline synthetic examples, types and diff checks. Report exact verdict and limits. Read only.",
+      "reason": "P0 founder-requested full independent functional QA for Sweets-Home/Sweets-Home #346 at 64f074b4 vs 888a13f5. All 14 files and task 16 requirements, regressions and offline synthetic examples, types and diff checks. Report exact verdict and limits. Read only.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-32a7d350-6192-5748-812b-bd4e5604fff1"
     }
   ],
   "releases": [
