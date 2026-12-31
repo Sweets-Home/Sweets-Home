@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:08:35.937Z",
+  "updatedAt": "2026-12-31T10:09:21.614Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -90,6 +90,32 @@
       "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d"
+    },
+    {
+      "id": "rami-p06-12acc-31m-01a2ca4c",
+      "ticketId": "P06-12AC-C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AC-C",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31l-01a2ca4c",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/plan06/standalone-retained.test.ts",
+        "packages/contracts/CHANGELOG.md",
+        "docs/delivery/handoffs/P06-12AC-C.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T10:09:21.614Z",
+      "task": "P0 CX-4 #350 epoch 2 preserve c0853c97 and fix standalone calendar findings 6572925962. Exact known-version cutoffs, run date, cadence, unambiguous local instants. Red then green both readers, types, contracts tests and handoff. Independent Lina QA, CI, Rule 6, protected review, founder integration.",
+      "reason": "P0 CX-4 #350 epoch 2 preserve c0853c97 and fix standalone calendar findings 6572925962. Exact known-version cutoffs, run date, cadence, unambiguous local instants. Red then green both readers, types, contracts tests and handoff. Independent Lina QA, CI, Rule 6, protected review, founder integration.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-13607a23-6f49-5511-be63-9f4ff3463ae1"
     }
   ],
   "releases": [
@@ -39813,12 +39839,12 @@
       "status": "released"
     },
     "P06-12AC-C": {
-      "epoch": 1,
-      "reservationId": "rami-p06-12acc-31l-01a2ca4c",
-      "ownerToken": "dispatch-45072715-41f8-5d0b-a591-32fb64e05b58",
+      "epoch": 2,
+      "reservationId": "rami-p06-12acc-31m-01a2ca4c",
+      "ownerToken": "dispatch-13607a23-6f49-5511-be63-9f4ff3463ae1",
       "branch": "codex/P06-12AC-C",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
