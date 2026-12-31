@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T04:20:19.463Z",
+  "updatedAt": "2026-12-31T04:24:04.868Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,31 +68,6 @@
       "reason": "P0 validate outstanding #346 #348 #349 dependencies, functional checks and independent Lina QA at current head/base. Check P06-17 readiness and payout scope. Preserve Rule 6. No merges.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-e80bf9d4-8549-59b5-a74e-272afafdecda"
-    },
-    {
-      "id": "rami-p06-16-31i-01a2ca4c",
-      "ticketId": "P06-16",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-16",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami31i",
-      "parentReservationId": "atlas-p06-31d-01a2ca4c",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/subscriptions/client.ts",
-        "packages/contracts/test/plan06/subscriptions.test.ts",
-        "docs/delivery/handoffs/P06-16.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T04:20:19.463Z",
-      "task": "P0 #346 epoch 6. Fix first invoice status after enrollment. Reproduce delayed enrollment vs current reads and reverse on web and mobile, TDD and contracts/type checks. Independent Lina review and named approval before integration.",
-      "reason": "P0 #346 epoch 6. Fix first invoice status after enrollment. Reproduce delayed enrollment vs current reads and reverse on web and mobile, TDD and contracts/type checks. Independent Lina review and named approval before integration.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-86cb2743-ce54-5c22-882e-bfce83360f5a"
     }
   ],
   "releases": [
@@ -37087,6 +37062,41 @@
       "releaseKind": "terminal",
       "releaseReason": "Runtime reported errored after interim functional finding. No acceptance.",
       "releaseEvidence": "/root/lina346h reported 420 contracts, 89 focused, types and diff green but delayed first invoice pending v1 can replace paid v2 across enrollment and reads on both clients at 51ef2fa8 vs 888a13f5. Automated safety flag stopped review before final verdict. Keep blocked."
+    },
+    {
+      "id": "rami-p06-16-31i-01a2ca4c",
+      "ticketId": "P06-16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami31i",
+      "parentReservationId": "atlas-p06-31d-01a2ca4c",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/subscriptions/client.ts",
+        "packages/contracts/test/plan06/subscriptions.test.ts",
+        "docs/delivery/handoffs/P06-16.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T04:20:19.463Z",
+      "task": "P0 #346 epoch 6. Fix first invoice status after enrollment. Reproduce delayed enrollment vs current reads and reverse on web and mobile, TDD and contracts/type checks. Independent Lina review and named approval before integration.",
+      "reason": "P0 #346 epoch 6. Fix first invoice status after enrollment. Reproduce delayed enrollment vs current reads and reverse on web and mobile, TDD and contracts/type checks. Independent Lina review and named approval before integration.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-86cb2743-ce54-5c22-882e-bfce83360f5a",
+      "releasedAt": "2026-12-31T04:24:04.868Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Explicit surrender after local enrollment correction.",
+      "releaseEvidence": "/root/rami31i committed 52f0e58f. Red 10 new tests, green 99 focused, 430 contracts, typecheck, diff. Independent QA and CI and Rule 6 pending.",
+      "submission": {
+        "sessionId": "/root/rami31i",
+        "sourceCommit": "52f0e58f9a265299385c30e47c8a7a0559752137",
+        "observedAt": "2026-12-31T04:24:04.868Z",
+        "branch": "codex/P06-16"
+      }
     }
   ],
   "ticketOwners": {
@@ -39216,7 +39226,7 @@
       "ownerToken": "dispatch-86cb2743-ce54-5c22-882e-bfce83360f5a",
       "branch": "codex/P06-16",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P06-12AA": {
       "epoch": 4,
