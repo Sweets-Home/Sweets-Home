@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T03:33:00.351Z",
+  "updatedAt": "2026-12-31T04:14:33.978Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,29 +45,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
-    },
-    {
-      "id": "atlas-p06-31c-01a2ca0a",
-      "ownerToken": "7298e142-e6c9-5964-9c4e-0e2e2c64edb9",
-      "ticketId": "P06-VERIFY31C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY31C",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca0a-339e-7133-adea-834873267a0d",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify31c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T03:02:54.993Z",
-      "task": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
-      "reason": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
-      "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only."
     }
   ],
   "releases": [
@@ -37008,6 +36985,33 @@
         "observedAt": "2026-12-31T03:33:00.351Z",
         "branch": "codex/P06-16"
       }
+    },
+    {
+      "id": "atlas-p06-31c-01a2ca0a",
+      "ownerToken": "7298e142-e6c9-5964-9c4e-0e2e2c64edb9",
+      "ticketId": "P06-VERIFY31C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31C",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca0a-339e-7133-adea-834873267a0d",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T03:02:54.993Z",
+      "task": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
+      "reason": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
+      "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only.",
+      "releasedAt": "2026-12-31T04:14:33.978Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Observed failed terminal turn. No adoption of prior authority.",
+      "releaseEvidence": "Codex read_thread 01a2ca0a-339e-7133-adea-834873267a0d systemError, turn 01a2ca0a-c7ee-70c3-9bfc-f93d879a37cc failed completedAt 1798688002. All recorded children closed. #346 new head requires independent functional review."
     }
   ],
   "ticketOwners": {
