@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T19:18:09.139Z",
+  "updatedAt": "2026-12-31T19:18:51.430Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -92,6 +92,29 @@
       "reason": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349 and QA, named signoff, protected reviews and CI #350/#351/#352. Continue eligible tasks with independent QA, no overlap or live effects.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-507a048e-76bf-57d4-9a26-19dfba892451"
+    },
+    {
+      "id": "lina-p06-12af-31n-01a2ca4c",
+      "ticketId": "P06-12AF-QA31N",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AF-QA31N",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31n-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12af-31n-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T19:18:51.430Z",
+      "task": "P0 independent CX-4 Finance review #353 a306b0b0 vs f184f7e5, four-file diff. Verify original #350 hold defect, no weakened tests, synthetic full contract tests, types and independent valid/invalid controls. Report to Atlas. Rule 6 and protected founder integration separate.",
+      "reason": "P0 independent CX-4 Finance review #353 a306b0b0 vs f184f7e5, four-file diff. Verify original #350 hold defect, no weakened tests, synthetic full contract tests, types and independent valid/invalid controls. Report to Atlas. Rule 6 and protected founder integration separate.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-57a9da47-902b-5d15-be01-05fd6c5382be"
     }
   ],
   "releases": [
