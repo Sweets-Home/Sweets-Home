@@ -1,5 +1,12 @@
 # Contracts changelog
 
+## Unreleased · P06-12AB cancellation amounts on payout statements
+
+- Maker and Finance statements accept `includedInPreview` on positive `customer_late_cancel_retained` and negative `unrecovered_processor_cost` entries. Older entries without the flag stay readable as history.
+- A canceled order shows zero due. Its retained amount and agreed price changes travel together with a separate earned sale. On a full refund the changes and their reversal remain outside the payout. A verified fee reduces the preview once, with zero available while there is a shortfall.
+- Maker and Finance can see why a positive credit waits while another sale remains payable. Only the unallocated retained credit may show `deferredReason` as `held` or `after_cutoff`. Its price changes wait with it, including discounts. Mandatory fees still apply.
+- Finance scheduling and replay use the same request and receipt as before. Web and mobile can read the new entries through the shared clients.
+
 ## Unreleased · P06-16 subscription contract
 
 - `Subscriptions`, `subscriptionFixtures` and `createApiClient(options).subscriptions` expose the proposed sandbox reads and commands to web and mobile. The existing client and `ApiError` exports remain compatible.

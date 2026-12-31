@@ -107,7 +107,12 @@ const tierCorrection = z.strictObject({
 });
 // The maker's share of an agreed price change, in either direction (P03-FIX-8).
 const priceChange = tierCorrection.extend({ reason: z.literal('order_change') });
-const adjustment = z.union([legacyAdjustment, tierCorrection, priceChange]);
+const retainedCredit = tierCorrection.extend({
+  reason: z.literal('customer_late_cancel_retained'), deferredReason: z.enum(['held', 'after_cutoff']).optional(),
+});
+const processorCost = tierCorrection.extend({ reason: z.literal('unrecovered_processor_cost') });
+const cancellationReason = (reason: string) => reason === 'customer_late_cancel_retained' || reason === 'unrecovered_processor_cost';
+const adjustment = z.union([legacyAdjustment, tierCorrection, priceChange, retainedCredit, processorCost]);
 const statement = PayoutTarget.extend({
   currency: z.string().regex(/^[A-Z]{3}$/), timezone: zone, availableMinor: minor,
   cycle: recordedCycle.nullable(), nextCycle: recordedCycle.nullable(), nextRun: window.nullable(),
@@ -150,7 +155,7 @@ function unallocated(l: z.infer<typeof line>, s: Statement) {
   }
 }
 
-// A carried tier or price difference is spread across the new payables only after each
+// A carried difference is spread across the new payables only after each
 // order covers its own adjustments. Offsets are allocated after that step.
 function validSignedProceeds(b: Batch) {
   const proceeds = new Map<string, bigint>();
@@ -165,6 +170,68 @@ function validSignedProceeds(b: Batch) {
   return [...proceeds.values()].every(v => v > 0n) && BigInt(b.netMinor) + BigInt(b.offsetMinor) >= BigInt(proceeds.size);
 }
 
+type Adjustment = Statement['adjustments'][number];
+type Line = Statement['lines'][number];
+
+// The canceled payable stays at zero. A late cancellation carries the agreed
+// price changes with its retained proceeds. A full refund cancels those price
+// changes in one posting and may carry only the processor cost.
+function cancellationAmount(
+  sale: Line, positions: Adjustment[], normalRun: boolean, funded: boolean, batches: Map<string, Batch>,
+) {
+  const bases = positions.filter(a => cancellationReason(a.reason));
+  if (bases.length > 1) return null;
+  const [base] = bases;
+  const signed = base && 'includedInPreview' in base ? base : undefined;
+  const retained = signed?.reason === 'customer_late_cancel_retained';
+  if (base && (base.reason === 'unrecovered_processor_cost' ? base.amountMinor >= 0 : base.amountMinor <= 0)) return null;
+  if (signed) {
+    // Fees count even without a companion. A credit with a companion must
+    // either contribute to the total or explain why it was deferred.
+    const inScope = normalRun && !signed.batchId && (funded || !retained);
+    const deferred = 'deferredReason' in signed ? signed.deferredReason : undefined;
+    if (deferred && !inScope) return null;
+    if (signed.includedInPreview !== (inScope && !deferred)) return null;
+    if (sale.eligibleAt && (inScope || signed.batchId)) return null;
+    // An individual hold may have no review date, but a dated hold takes precedence over cutoff.
+    if (sale.reviewAt && inScope && deferred !== 'held') return null;
+    if (sale.reviewAt && signed.batchId) {
+      const batch = batches.get(signed.batchId);
+      if (!batch || batch.state === 'scheduled') return null;
+      if (batch.state === 'failed' && batch.attempts.at(-1)?.balanceReturned && batch.nextAction !== 'review_hold') return null;
+    }
+  } else if (normalRun && base && !base.batchId && base.amountMinor < 0) {
+    // Old responses without a preview flag cannot authorize a new deduction.
+    return null;
+  }
+
+  let changed = false;
+  let changes = 0n;
+  let reversal: bigint | null = null;
+  for (const a of positions) {
+    if (a === base) continue;
+    if (a.reason === 'order_change' && 'includedInPreview' in a) {
+      if (a.includedInPreview !== (retained && signed.includedInPreview) ||
+          a.batchId !== (retained ? signed.batchId : null)) return null;
+      changed = true;
+      changes += BigInt(a.amountMinor);
+    } else if (a.reason === 'order_change_reversed') {
+      if (retained || a.batchId || reversal !== null || !a.amountMinor) return null;
+      reversal = BigInt(a.amountMinor);
+    } else {
+      if ('includedInPreview' in a && (a.includedInPreview || a.batchId)) return null;
+      if (normalRun && !a.batchId && a.amountMinor < 0) return null;
+      if (signed && (a.batchId || (normalRun && !signed.batchId))) return null;
+    }
+  }
+  if (normalRun || signed?.batchId) {
+    if (retained) {
+      if (BigInt(signed.amountMinor) + changes <= 0n) return null;
+    } else if ((changed || reversal !== null) && (reversal === null || changes + reversal !== 0n)) return null;
+  }
+  return signed?.includedInPreview ? BigInt(signed.amountMinor) + (retained ? changes : 0n) : 0n;
+}
+
 // Reconcile each source to its batch exactly once. An unallocated paid import has its own provider reference.
 function validStatement(s: Statement) {
   try { if (!validSchedule(s)) return false; } catch { return false; }
@@ -177,17 +244,36 @@ function validStatement(s: Statement) {
   const assigned = new Set<string>();
   for (const b of s.batches) {
     let hasSigned = false;
+    let hasCancellation = false;
     for (const i of b.items) {
       const key = i.payableId ?? i.adjustmentId!;
       if (assigned.has(key)) return false;
       assigned.add(key);
       const source = i.payableId ? lines.get(i.payableId) : adjustments.get(key);
       if (!source || source.orderId !== i.orderId || source.amountMinor !== i.amountMinor || source.batchId !== b.batchId) return false;
-      if ('includedInPreview' in source) hasSigned = true;
-      if ('state' in source && (source.state !== b.state || source.nextAction !== b.nextAction ||
-        source.reason !== b.reason || source.providerRef !== b.providerRef)) return false;
+      if ('state' in source) {
+        if (source.state !== b.state || source.nextAction !== b.nextAction ||
+            source.reason !== b.reason || source.providerRef !== b.providerRef) return false;
+      } else if ('includedInPreview' in source) {
+        hasSigned = true;
+        if (cancellationReason(source.reason)) hasCancellation = true;
+      }
     }
     if (hasSigned && !validSignedProceeds(b)) return false;
+    if (hasCancellation) {
+      for (const i of b.items) {
+        if (i.payableId) {
+          const sale = lines.get(i.payableId)!;
+          if (!sale.eligibleAt || Date.parse(sale.eligibleAt) >= Date.parse(b.cutoffAt) ||
+              (sale.reviewAt && b.state === 'scheduled')) return false;
+        } else {
+          // Only a missing-item refund can travel without a preview flag.
+          const a = adjustments.get(i.adjustmentId!)!;
+          if (!('includedInPreview' in a) && (a.reason !== 'missing_item' || a.amountMinor >= 0 ||
+              byOrder.get(i.orderId)?.batchId !== b.batchId)) return false;
+        }
+      }
+    }
   }
   const available = new Map<string, bigint>();
   for (const l of s.lines) {
@@ -195,31 +281,25 @@ function validStatement(s: Statement) {
     if (l.state === 'available') available.set(l.orderId, BigInt(l.amountMinor));
   }
   const normalRun = !!s.nextRun && s.scheduleReason !== 'finance_review';
-  const canceled = new Map<string, { changes: bigint; reversal: bigint }>();
+  const cancellationPreview = s.adjustments.some(a =>
+    'deferredReason' in a || ('includedInPreview' in a && a.includedInPreview && cancellationReason(a.reason)));
+  const canceled = new Map<string, Adjustment[]>();
+  let requiresPositiveBalance = false;
   // A correction from a paid order contributes only its signed difference. Its original
   // payable never enters the new preview. At least one current payable must fund the run.
   let carried = 0n;
   for (const a of s.adjustments) {
-    if (!!a.batchId !== assigned.has(a.adjustmentId)) return false;
+    if (!!a.batchId !== assigned.has(a.adjustmentId) || lines.has(a.adjustmentId)) return false;
     const sale = a.orderId ? byOrder.get(a.orderId) : undefined;
-    // A maker cancellation reverses the sum of all price changes in one posting.
-    // Check that history per order before accepting an unrelated payout.
-    if (normalRun && (a.reason === 'order_change_reversed' || (a.reason === 'order_change' && sale?.state === 'reversed'))) {
-      if (sale?.state !== 'reversed' || sale.amountMinor !== 0 || sale.batchId || a.batchId ||
-          lines.has(a.adjustmentId) || ('includedInPreview' in a && a.includedInPreview)) return false;
-      const group = canceled.get(sale.orderId) ?? { changes: 0n, reversal: 0n };
-      if (a.reason === 'order_change_reversed') {
-        if (group.reversal !== 0n || a.amountMinor === 0) return false;
-        group.reversal = BigInt(a.amountMinor);
-      } else group.changes += BigInt(a.amountMinor);
+    if (sale?.state === 'reversed') {
+      const group = canceled.get(sale.orderId) ?? [];
+      group.push(a);
       canceled.set(sale.orderId, group);
       continue;
     }
-    // Other open debits on a reversed sale still require review. Sealed historical
-    // deductions remain subject to their original exact batch calculation.
-    if (normalRun && sale?.state === 'reversed' && !a.batchId && a.amountMinor < 0) return false;
+    if (cancellationReason(a.reason) || (normalRun && a.reason === 'order_change_reversed')) return false;
     if ('includedInPreview' in a) {
-      if (!sale || lines.has(a.adjustmentId)) return false;
+      if (!sale) return false;
       if (sale.state === 'paid' && (!sale.amountMinor || !sale.eligibleAt)) return false;
       if (a.batchId && sale.batchId !== a.batchId) {
         if (sale.state !== 'paid') return false;
@@ -236,6 +316,7 @@ function validStatement(s: Statement) {
         continue;
       }
       if (a.batchId || !s.nextRun || s.scheduleReason === 'finance_review' || !available.size || sale.reviewAt) return false;
+      if (a.amountMinor < 0 && (a.reason === 'tier_correction' || sale.state === 'paid')) requiresPositiveBalance = true;
       if (sale.state === 'paid') {
         if (!sale.eligibleAt || Date.parse(sale.eligibleAt) >= Date.parse(s.nextRun.cutoffAt)) return false;
         carried += BigInt(a.amountMinor);
@@ -243,17 +324,24 @@ function validStatement(s: Statement) {
       else return false;
       continue;
     }
+    if (cancellationPreview && !a.batchId && a.amountMinor < 0 && (!sale || a.reason !== 'missing_item')) return false;
     if (!a.batchId && a.orderId && a.reason === 'missing_item' && available.has(a.orderId)) {
       available.set(a.orderId, available.get(a.orderId)! + BigInt(a.amountMinor));
     }
   }
-  for (const { changes, reversal } of canceled.values()) {
-    if (reversal === 0n || changes + reversal !== 0n) return false;
+  let hasCost = false;
+  for (const [orderId, positions] of canceled) {
+    const amount = cancellationAmount(byOrder.get(orderId)!, positions, normalRun, available.size > 0, batches);
+    if (amount === null) return false;
+    if (amount < 0n) hasCost = true;
+    carried += amount;
   }
   if (s.scheduleReason === 'finance_review') return s.availableMinor === 0;
   const proceeds = [...available.values()];
+  if (proceeds.some(v => v <= 0n)) return false;
   const total = proceeds.reduce((a, b) => a + b, carried);
-  return proceeds.every(v => v > 0n) && total >= BigInt(available.size) && total === BigInt(s.availableMinor);
+  if (total <= 0n && hasCost && !requiresPositiveBalance) return s.availableMinor === 0;
+  return total >= BigInt(available.size) && total === BigInt(s.availableMinor);
 }
 
 export const MakerPayouts = statement.refine(validStatement);
