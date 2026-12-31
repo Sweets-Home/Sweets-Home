@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:28:56.225Z",
+  "updatedAt": "2026-12-31T10:29:18.059Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -94,6 +94,29 @@
       "reason": "P1 P06-12AA handoff regression on integrated #348 after #349, independent of standalone P06-12AC. Prior fully consumed subscription allocation, verified cost and new earned whole sale with no renewal due. Establish PG16 red before any fix. Keep all full proof, holds, renewal and partial restrictions. Validate payout views, schedule, replay, adjacent tests, types and handoff. Lina independent QA, CI, Rule 6 and founder integration.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-0db2295d-0833-576c-ac05-56dd2cbf0e6a"
+    },
+    {
+      "id": "lina-p06-12acc-31n-01a2ca4c",
+      "ticketId": "P06-12AC-C-QA31N",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AC-C-QA31N",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31l-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12acc-31n-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T10:29:18.059Z",
+      "task": "P0 Finance contract QA #350 7902ada0 vs 10643a95 for all four files after chronology correction 6573044497. Verify prior findings, signed retained credits, linked changes, fees and history, full contract tests and types. Independent verdict to Atlas before Rule 6, CI, protected review and founder merge.",
+      "reason": "P0 Finance contract QA #350 7902ada0 vs 10643a95 for all four files after chronology correction 6573044497. Verify prior findings, signed retained credits, linked changes, fees and history, full contract tests and types. Independent verdict to Atlas before Rule 6, CI, protected review and founder merge.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-58be7c93-6311-5c6c-94e0-d067c01560b7"
     }
   ],
   "releases": [
