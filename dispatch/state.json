@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T18:52:38.976Z",
+  "updatedAt": "2026-12-31T18:53:55.859Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,28 +68,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T18:52:20.016Z",
-      "evidence": "Short recheck of P03-14 part A at head 15bb6ed7c1b8c282d325938c677829268747c589, base 10643a95b1cb762b0fa6ae136f8d694b33245e4e"
-    },
-    {
-      "id": "nabil-p03-14a-sec-4-mybx8517",
-      "ownerToken": "nabil-p03-14a-sec-4-mybx8517",
-      "ticketId": "P03-14A-SEC-4",
-      "branch": "cl1/P03-14A-SEC-4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "nabil",
-      "task": "Short security recheck of P03-14 part A",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:af795ae3751872e55",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-14a-sec-4/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T18:52:38.976Z",
       "evidence": "Short recheck of P03-14 part A at head 15bb6ed7c1b8c282d325938c677829268747c589, base 10643a95b1cb762b0fa6ae136f8d694b33245e4e"
     }
   ],
@@ -38247,6 +38225,32 @@
       "releasedAt": "2026-12-31T18:51:59.731Z",
       "releaseReason": "Independent QA recheck delivered: ACCEPT",
       "releaseEvidence": "PR none (not opened) head c132cdd71b59560203eb4fefe81733b4d955e469: 26 files, 1136 tests passed; 25 of 25 faults caught; F2-F4 closed"
+    },
+    {
+      "id": "nabil-p03-14a-sec-4-mybx8517",
+      "ownerToken": "nabil-p03-14a-sec-4-mybx8517",
+      "ticketId": "P03-14A-SEC-4",
+      "branch": "cl1/P03-14A-SEC-4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Short security recheck of P03-14 part A",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:af795ae3751872e55",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-14a-sec-4/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T18:52:38.976Z",
+      "evidence": "Short recheck of P03-14 part A at head 15bb6ed7c1b8c282d325938c677829268747c589, base 10643a95b1cb762b0fa6ae136f8d694b33245e4e",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-31T18:53:55.859Z",
+      "releaseReason": "Short security recheck delivered: ACCEPT",
+      "releaseEvidence": "PR none (not opened) head 15bb6ed7c1b8c282d325938c677829268747c589: S1-S4 closed; one low note on OPS and complete-review for the sign-off"
     }
   ],
   "ticketOwners": {
