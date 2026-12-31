@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T04:19:57.107Z",
+  "updatedAt": "2026-12-31T04:20:19.463Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -76,8 +76,8 @@
       "branch": "codex/P06-16",
       "employeeId": "rami",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami31i",
       "parentReservationId": "atlas-p06-31d-01a2ca4c",
       "exclusiveWritePaths": [
         "packages/contracts/src/subscriptions/client.ts",
@@ -88,7 +88,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T04:19:57.107Z",
+      "observedAt": "2026-12-31T04:20:19.463Z",
       "task": "P0 #346 epoch 6. Fix first invoice status after enrollment. Reproduce delayed enrollment vs current reads and reverse on web and mobile, TDD and contracts/type checks. Independent Lina review and named approval before integration.",
       "reason": "P0 #346 epoch 6. Fix first invoice status after enrollment. Reproduce delayed enrollment vs current reads and reverse on web and mobile, TDD and contracts/type checks. Independent Lina review and named approval before integration.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
