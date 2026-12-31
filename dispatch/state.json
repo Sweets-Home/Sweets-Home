@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:33:44.333Z",
+  "updatedAt": "2026-12-31T10:34:04.592Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,32 +68,6 @@
       "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d"
-    },
-    {
-      "id": "nadia-p06-12ad-31l-01a2ca4c",
-      "ticketId": "P06-12AD",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AD",
-      "employeeId": "nadia",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/nadia12ad31l",
-      "parentReservationId": "atlas-p06-31l-01a2ca4c",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/eligibility.ts",
-        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
-        "apps/api/test/plan06/payout-races.test.ts",
-        "docs/delivery/handoffs/P06-12AD.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T10:27:55.028Z",
-      "task": "P1 P06-12AA handoff regression on integrated #348 after #349, independent of standalone P06-12AC. Prior fully consumed subscription allocation, verified cost and new earned whole sale with no renewal due. Establish PG16 red before any fix. Keep all full proof, holds, renewal and partial restrictions. Validate payout views, schedule, replay, adjacent tests, types and handoff. Lina independent QA, CI, Rule 6 and founder integration.",
-      "reason": "P1 P06-12AA handoff regression on integrated #348 after #349, independent of standalone P06-12AC. Prior fully consumed subscription allocation, verified cost and new earned whole sale with no renewal due. Establish PG16 red before any fix. Keep all full proof, holds, renewal and partial restrictions. Validate payout views, schedule, replay, adjacent tests, types and handoff. Lina independent QA, CI, Rule 6 and founder integration.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-0db2295d-0833-576c-ac05-56dd2cbf0e6a"
     }
   ],
   "releases": [
@@ -37813,6 +37787,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after review of 7902ada0.",
       "releaseEvidence": "All reported fixtures fixed. Preview expiry still incomplete for attempted batches. 505 contracts and types passed. Draft held until corrected."
+    },
+    {
+      "id": "nadia-p06-12ad-31l-01a2ca4c",
+      "ticketId": "P06-12AD",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AD",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/nadia12ad31l",
+      "parentReservationId": "atlas-p06-31l-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
+        "apps/api/test/plan06/payout-races.test.ts",
+        "docs/delivery/handoffs/P06-12AD.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T10:27:55.028Z",
+      "task": "P1 P06-12AA handoff regression on integrated #348 after #349, independent of standalone P06-12AC. Prior fully consumed subscription allocation, verified cost and new earned whole sale with no renewal due. Establish PG16 red before any fix. Keep all full proof, holds, renewal and partial restrictions. Validate payout views, schedule, replay, adjacent tests, types and handoff. Lina independent QA, CI, Rule 6 and founder integration.",
+      "reason": "P1 P06-12AA handoff regression on integrated #348 after #349, independent of standalone P06-12AC. Prior fully consumed subscription allocation, verified cost and new earned whole sale with no renewal due. Establish PG16 red before any fix. Keep all full proof, holds, renewal and partial restrictions. Validate payout views, schedule, replay, adjacent tests, types and handoff. Lina independent QA, CI, Rule 6 and founder integration.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-0db2295d-0833-576c-ac05-56dd2cbf0e6a",
+      "submission": {
+        "sessionId": "/root/nadia12ad31l",
+        "sourceCommit": "6d4d06bf6a5e0d36b305665b13be662f2675fe15",
+        "observedAt": "2026-12-31T10:34:04.592Z",
+        "branch": "codex/P06-12AD"
+      },
+      "releasedAt": "2026-12-31T10:34:04.592Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Nadia explicitly surrendered after local red test evidence.",
+      "releaseEvidence": "/root/nadia12ad31l 6d4d06bf two views returned zero and scheduling 409. Four negative controls passed. Not for publication. Epoch 2 needs subscription-cycle/index.ts."
     }
   ],
   "ticketOwners": {
@@ -39982,7 +39992,7 @@
       "ownerToken": "dispatch-0db2295d-0833-576c-ac05-56dd2cbf0e6a",
       "branch": "codex/P06-12AD",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
