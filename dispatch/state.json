@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T19:31:11.463Z",
+  "updatedAt": "2026-12-31T19:31:17.742Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -102,8 +102,8 @@
       "employeeId": "nabil",
       "task": "Security rebase check of P03-14 part A",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude-agent:af795ae3751872e55",
       "parentReservationId": null,
       "exclusiveWritePaths": [
         "docs/delivery/qa/p03-14a-sec-5/"
@@ -112,7 +112,7 @@
       "requestedReasoning": "high",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T19:31:11.463Z",
+      "observedAt": "2026-12-31T19:31:17.742Z",
       "evidence": "Rebase check of P03-14 part A at head 9f8b982886ba9d3991301e3432fc37cfeeac360d, base f184f7e5f90c7bc6f1f24f0052c0e2253b26d5a5"
     }
   ],
