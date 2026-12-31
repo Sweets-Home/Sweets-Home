@@ -1,0 +1,199 @@
+import { expect, it, vi } from 'vitest';
+import { createApiClient, FinancePayouts, fixturePayoutDesk, MakerPayouts, PayoutRunTarget } from '../../src';
+
+const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+const { maker, target, hold } = fixturePayoutDesk();
+const { timezone, currency, cycle, nextRun } = maker;
+const canceled = { ...maker.lines[0], state: 'reversed', reason: 'order_reversed', amountMinor: 0,
+  eligibleAt: null, providerRef: null, batchId: null };
+const other = { ...canceled, orderId: id(951), payableId: id(952) };
+const paid = { ...maker.lines[0], orderId: id(953), payableId: id(954), batchId: null };
+const available = { ...paid, state: 'available', nextAction: 'await_run', providerRef: null };
+const credit = { orderId: canceled.orderId, adjustmentId: id(955), reason: 'customer_late_cancel_retained',
+  amountMinor: 1512, batchId: null, includedInPreview: true };
+const retained = { ...credit, standalone: true };
+const increase = { ...credit, adjustmentId: id(956), reason: 'order_change', amountMinor: 238 };
+const discount = { ...increase, amountMinor: -238 };
+const cost = { ...credit, orderId: other.orderId, adjustmentId: id(957), reason: 'unrecovered_processor_cost', amountMinor: -85 };
+const second = { ...retained, orderId: other.orderId, adjustmentId: id(958) };
+const waiting = { ...credit, includedInPreview: false };
+const { includedInPreview: _, ...legacy } = credit;
+const run = { runDate: cycle.anchor, cutoffAt: maker.batches[0].cutoffAt, runAt: maker.batches[0].runAt };
+const batchId = id(959);
+
+function preview(adjustments: object[], availableMinor: number, lines: object[] = [canceled]) {
+  return { ...maker, nextRun: run, lines, adjustments, batches: [], availableMinor,
+    scheduleReason: availableMinor > 0 ? null : 'below_minimum' };
+}
+
+type Position = Pick<typeof credit, 'adjustmentId' | 'orderId' | 'amountMinor'>;
+function history<T extends Position>(positions: T[], netMinor: number, lines: object[] = [canceled], offsetMinor = 0) {
+  const adjustments = positions.map(a => ({ ...a, includedInPreview: false, batchId }));
+  const items = adjustments.map(({ adjustmentId, orderId, amountMinor }) => ({ payableId: null, adjustmentId, orderId, amountMinor }));
+  const batch = { ...run, batchId, version: cycle.version, scheduledAt: run.cutoffAt, state: 'scheduled',
+    reason: null, nextAction: 'await_run', providerRef: null, expectedBankArrivalAt: null, actualBankArrivalAt: null,
+    attempts: [], items, netMinor, offsetMinor };
+  return { ...preview([], 0, lines), nextRun, adjustments, batches: [batch] };
+}
+
+function setup() {
+  const fetch = vi.fn<typeof globalThis.fetch>();
+  const client = createApiClient({ baseUrl: 'https://example.test', getToken: () => 'synthetic', fetchImpl: fetch });
+  const reply = (body: unknown) => fetch.mockResolvedValueOnce(Response.json(body));
+  async function read(page: object, safeguards: object[] = []) {
+    reply(page);
+    expect(await client.makerPayouts(target)).toEqual(page);
+    const finance = { ...page, safeguards };
+    reply(finance);
+    const parsed = await client.ops.payouts(target);
+    expect(parsed).toEqual(finance);
+    return parsed;
+  }
+  return { client, fetch, read, reply };
+}
+
+function reject(page: object) {
+  expect(MakerPayouts.safeParse(page).success, JSON.stringify(page)).toBe(false);
+  expect(FinancePayouts.safeParse({ ...page, safeguards: [] }).success, JSON.stringify(page)).toBe(false);
+}
+
+it.each([
+  ['unchanged', [retained], [canceled], 1512],
+  ['increased', [retained, increase], [canceled], 1750],
+  ['discounted', [discount, retained], [canceled], 1274],
+  ['discounted with a separate cost', [cost, discount, retained], [canceled, other], 1189],
+  ['two independent credits', [second, retained], [other, canceled], 3024],
+] as const)('reads %s retained earnings in both clients before scheduling and on replay', async (_, entries, lines, netMinor) => {
+  const { client, fetch, read, reply } = setup();
+  const page = await read(preview([...entries], netMinor, [...lines]));
+  const reviewed = PayoutRunTarget.parse({ ...target, timezone, currency, ...page.nextRun, netMinor: page.availableMinor });
+  const receipt = { ...target, ...run, batchId, scheduledAt: run.cutoffAt, currency, netMinor, state: 'scheduled' };
+  const key = { idempotencyKey: 'synthetic-retained' };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    reply(receipt);
+    expect(await client.ops.schedulePayoutRun(reviewed, key)).toEqual(receipt);
+    const [, init] = fetch.mock.calls.at(-1)!;
+    expect(new Headers(init?.headers).get('idempotency-key')).toBe(key.idempotencyKey);
+    expect(JSON.parse(String(init?.body))).toEqual({ makerId: target.makerId, action: 'schedule', runDate: run.runDate });
+    await read(history([...entries], netMinor, [...lines]));
+  }
+  reply({ ...receipt, netMinor: netMinor + 1 });
+  await expect(client.ops.schedulePayoutRun(reviewed, key)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
+});
+
+it('keeps shortfalls at zero, carries the cost once and respects minimums and offsets', async () => {
+  const { client, fetch, read } = setup();
+  const highCost = { ...cost, amountMinor: -1600 };
+  const lines = [canceled, other];
+  for (const fee of [highCost, { ...cost, amountMinor: -1512 }]) {
+    const { availableMinor } = await read(preview([retained, fee], 0, lines));
+    const calls = fetch.mock.calls.length;
+    await expect(client.ops.schedulePayoutRun({ ...target, timezone, currency: 'USD', ...run, netMinor: availableMinor },
+      { idempotencyKey: 'synthetic-zero' })).rejects.toMatchObject({ code: 'invalid_request' });
+    expect(fetch).toHaveBeenCalledTimes(calls);
+  }
+  const later = { ...canceled, orderId: id(961), payableId: id(962) };
+  const entries = [retained, highCost, { ...second, orderId: later.orderId }];
+  await read({ ...preview(entries, 1424, [...lines, later]), nextRun });
+  const below = { ...preview([retained, cost], 1427, lines), cycle: { ...cycle, minimumMinor: 1428 } };
+  await read({ ...below, scheduleReason: 'below_minimum' });
+  reject(below);
+  const sealed = history([retained, cost], 1400, lines, 27);
+  await read({ ...sealed, cycle: { ...cycle, minimumMinor: 1400 } });
+  reject({ ...sealed, cycle: { ...cycle, minimumMinor: 1401 } });
+  reject(history([retained, cost], 1400, lines, 28));
+  reject(preview([retained, { ...cost, includedInPreview: false }], 1512, lines));
+  reject(preview([retained, highCost], 88, lines));
+  const tooSmall = [retained, { ...second, orderId: later.orderId }, { ...cost, amountMinor: -3023 }];
+  reject(preview(tooSmall, 1, [...lines, later]));
+  reject(history(tooSmall, 1, [...lines, later]));
+});
+
+it('preserves old waiting credits, held siblings and unrelated new earnings after reservation', async () => {
+  const { read } = setup();
+  for (const entry of [waiting, legacy]) await read(preview([entry], 0));
+  const held = { ...other, reviewAt: hold.reviewAt };
+  await read(preview([retained, { ...waiting, orderId: other.orderId, adjustmentId: second.adjustmentId }], 1512, [canceled, held]),
+    [{ ...hold, payableId: held.payableId }]);
+  await read({ ...history([retained], 1512, [canceled, available]), availableMinor: available.amountMinor, scheduleReason: null });
+  await read(preview([credit], 1512 + available.amountMinor, [canceled, available]));
+  reject(preview([retained], 1512 + available.amountMinor, [canceled, available]));
+});
+
+it('blocks a scheduled batch on a later hold and preserves a verified payment', async () => {
+  const { read, reply, client } = setup();
+  const held = { ...canceled, reviewAt: hold.reviewAt };
+  const safeguards = [{ ...hold, payableId: held.payableId }];
+  const page = history([retained], 1512, [held]);
+  reject(page);
+  const [batch] = page.batches;
+  await read({ ...page, batches: [{ ...batch, state: 'held', reason: 'financial_hold', nextAction: 'review_hold' }] }, safeguards);
+  const attempt = maker.batches[0].attempts[1];
+  const settled = { ...batch, providerRef: attempt.providerRef, state: 'paid', nextAction: null };
+  reply({ ...page, batches: [{ ...settled, attempts: [{ ...attempt, replaces: null }] }] });
+  expect((await client.makerPayouts(target)).batches[0].state).toBe('paid');
+  reply({ ...page, safeguards, batches: [{ ...settled, attempts: [{ ...attempt, replaces: null, returnRef: null }] }] });
+  expect((await client.ops.payouts(target)).batches[0].state).toBe('paid');
+});
+
+it('requires an explicit included credit on a reversed, unallocated, zero payable', () => {
+  for (const entry of [legacy, credit, { ...legacy, standalone: true }, { ...retained, standalone: false },
+    { ...retained, standalone: 'true' }, { ...retained, includedInPreview: false }, { ...retained, amountMinor: -1512 },
+    { ...retained, reason: 'unrecovered_processor_cost' }, { ...retained, adjustmentId: canceled.payableId }]) {
+    reject(preview([entry], 1512));
+  }
+  reject(preview([{ ...retained, includedInPreview: false }], 0));
+  for (const patch of [{ amountMinor: 1 }, { reviewAt: hold.reviewAt }, { eligibleAt: run.cutoffAt }, { batchId },
+    { state: 'paid', providerRef: paid.providerRef, reason: null }, { orderId: paid.orderId }]) {
+    reject(preview([retained], 1512, [{ ...canceled, ...patch }]));
+  }
+  for (const deferredReason of ['held', 'after_cutoff']) {
+    reject(preview([{ ...retained, deferredReason }], 1512));
+    reject(history([{ ...retained, deferredReason }], 1512));
+  }
+  reject({ ...preview([retained], 0), scheduleReason: 'finance_review' });
+  reject({ ...preview([retained], 0), cycle: null, nextRun: null, scheduleReason: 'cycle_required' });
+  reject({ ...preview([retained], 1512), nextRun: { ...run, cutoffAt: run.runAt } });
+});
+
+it('rejects unrelated debits, omitted paid corrections and nonpositive or split groups even when totals add up', () => {
+  for (const reason of ['tier_correction', 'order_change']) {
+    const debit = { ...discount, reason, orderId: paid.orderId };
+    reject(preview([retained, { ...debit, includedInPreview: false }], 1512, [canceled, paid]));
+    reject(history([retained, debit], 1274, [canceled, paid]));
+  }
+  for (const reason of ['missing_item', 'other']) {
+    const debit = { ...legacy, reason, adjustmentId: id(963), orderId: paid.orderId, amountMinor: -85 };
+    reject(preview([retained, debit], 1512, [canceled, paid]));
+  }
+  for (const entry of [{ ...discount, amountMinor: -1512 }, { ...discount, amountMinor: -1513 }]) {
+    reject(preview([retained, entry, second], 3024 + entry.amountMinor, [canceled, other]));
+    reject(history([retained, entry, second], 3024 + entry.amountMinor, [canceled, other]));
+  }
+  reject(preview([retained, { ...discount, includedInPreview: false }], 1512));
+  reject(preview([retained, { ...discount, orderId: other.orderId }], 1274, [canceled, other]));
+  reject(preview([retained, discount], 1512));
+  reject(preview([retained, { ...retained, adjustmentId: id(964) }], 3024));
+  reject(preview([retained, { ...increase, standalone: true }], 1750));
+});
+
+it('rejects unmarked or mixed funding, duplicate sources and orphan changes in batch history', () => {
+  reject(history([credit], 1512));
+  reject(history([increase], 238));
+  reject(history([retained, { ...credit, adjustmentId: second.adjustmentId, orderId: other.orderId }], 3024, [canceled, other]));
+  reject(history([retained, retained], 3024));
+  reject(history([retained, { ...retained, adjustmentId: id(965) }], 3024));
+  reject(history([retained, { ...increase, orderId: other.orderId }], 1750, [canceled, other]));
+  const page = history([retained], 1512);
+  const [batch] = page.batches;
+  const [item] = batch.items;
+  reject({ ...page, adjustments: [{ ...legacy, batchId }] });
+  reject({ ...page, adjustments: [...page.adjustments, { ...discount, includedInPreview: false }] });
+  reject({ ...page, batches: [{ ...batch, items: [{ ...item, orderId: other.orderId }] }] });
+  reject({ ...page, batches: [{ ...batch, items: [item, item], netMinor: 3024 }] });
+  reject({ ...page, batches: [{ ...batch, netMinor: 1513 }] });
+  reject({ ...page, batches: [{ ...batch, scheduledAt: hold.createdAt }] });
+  const sale = { ...available, batchId, state: batch.state };
+  const payable = { orderId: sale.orderId, payableId: sale.payableId, adjustmentId: null, amountMinor: sale.amountMinor };
+  reject({ ...page, lines: [canceled, sale], batches: [{ ...batch, items: [item, payable], netMinor: 1512 + sale.amountMinor }] });
+});

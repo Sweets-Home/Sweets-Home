@@ -1,5 +1,11 @@
 # Contracts changelog
 
+## Unreleased · P06-12AC-C standalone retained earnings
+
+- Maker and Finance statements accept `standalone: true` on a signed `customer_late_cancel_retained` credit when no earned sale funds that preview or batch. The original canceled line stays reversed, unallocated and at zero. Older responses and payouts with earned sales keep their existing format.
+- Web and mobile readers reconcile each marked credit with all its price changes and deduct signed processor costs once. Zero and negative balances show zero available. An adjustment-only batch needs a marked retained credit, a positive net after offsets and exact source amounts.
+- The sandbox server must verify eligibility before emitting the marker. Scheduling, replay, dispatch and payment authority are unchanged.
+
 ## Unreleased · P06-12AB cancellation amounts on payout statements
 
 - Maker and Finance statements accept `includedInPreview` on positive `customer_late_cancel_retained` and negative `unrecovered_processor_cost` entries. Older entries without the flag stay readable as history.
