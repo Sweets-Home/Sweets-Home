@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T19:22:20.048Z",
+  "updatedAt": "2026-12-31T19:26:50.893Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -47,28 +47,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T11:23:47.870Z",
       "evidence": "Founder approved on 2026-12-31 that this ticket changes ledger/payouts/cancellation-positions.ts for its two endings; needs Abdulrahman's sign-off on the PR"
-    },
-    {
-      "id": "lina-p03-14a-qa-4-mybx7pv5",
-      "ownerToken": "lina-p03-14a-qa-4-mybx7pv5",
-      "ticketId": "P03-14A-QA-4",
-      "branch": "cl1/P03-14A-QA-4",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Short QA recheck of P03-14 part A",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-14a-qa-4/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T18:52:20.016Z",
-      "evidence": "Short recheck of P03-14 part A at head 15bb6ed7c1b8c282d325938c677829268747c589, base 10643a95b1cb762b0fa6ae136f8d694b33245e4e"
     },
     {
       "id": "atlas-p06-31n-01a2ca4c",
@@ -38364,6 +38342,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly ended independent review of P06-12AF.",
       "releaseEvidence": "/root/lina12af31n ACCEPT #353 a306b0b0c2de0b2a10432a30e65a038764520ff4 vs f184f7e5f90c7bc6f1f24f0052c0e2253b26d5a5. 4 files, 513 contracts, 163 Finance and 2 maker probes including 50 fixed invalid accepts, both types and diff passed. CI, named signoff and protected review pending."
+    },
+    {
+      "id": "lina-p03-14a-qa-4-mybx7pv5",
+      "ownerToken": "lina-p03-14a-qa-4-mybx7pv5",
+      "ticketId": "P03-14A-QA-4",
+      "branch": "cl1/P03-14A-QA-4",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Short QA recheck of P03-14 part A",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-14a-qa-4/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T18:52:20.016Z",
+      "evidence": "Short recheck of P03-14 part A at head 15bb6ed7c1b8c282d325938c677829268747c589, base 10643a95b1cb762b0fa6ae136f8d694b33245e4e",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-31T19:26:50.893Z",
+      "releaseReason": "Short QA recheck delivered: ACCEPT",
+      "releaseEvidence": "PR none (not opened) head 852d21de8073ce7bd5236d7d6e0bbff33a37ea20: 409 tests, 6 probes and 10 of 10 faults on 15bb6ed7; 852d21de is handoff only"
     }
   ],
   "ticketOwners": {
