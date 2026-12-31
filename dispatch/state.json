@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:17:38.343Z",
+  "updatedAt": "2026-12-31T10:18:06.680Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -98,8 +98,8 @@
       "branch": "codex/P06-12AC-C-QA31M",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina12acc31m",
       "parentReservationId": "atlas-p06-31l-01a2ca4c",
       "exclusiveWritePaths": [
         "docs/delivery/qa/lina-p06-12acc-31m-01a2ca4c/"
@@ -108,7 +108,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T10:17:38.343Z",
+      "observedAt": "2026-12-31T10:18:06.680Z",
       "task": "P0 independent Finance contract QA #350 8ef7ecf6 vs 10643a95 for all four files after calendar correction 6572925962. Verify exact standalone cycle checks, marked retained groups, fees, history, replay, client behavior. Full contracts suite and types. Verdict before protected review, Rule 6 and founder merge.",
       "reason": "P0 independent Finance contract QA #350 8ef7ecf6 vs 10643a95 for all four files after calendar correction 6572925962. Verify exact standalone cycle checks, marked retained groups, fees, history, replay, client behavior. Full contracts suite and types. Verdict before protected review, Rule 6 and founder merge.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
