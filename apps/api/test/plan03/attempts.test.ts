@@ -2,9 +2,11 @@ import { basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Pool } from '../../src/db/pool';
+import { completeHandoff } from '../../src/modules/handoff/handoff';
 import { handleFoodExpiry } from '../../src/modules/handoff/wait-jobs';
 import type { MediaFacts, ProofDeps } from '../../src/modules/handoff/proof';
 import { settleAdmissions } from '../../src/modules/orders/checkout';
+import { lockOrder } from '../../src/modules/orders/repo';
 import { accept, api, drain, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
 import { CATALOG_IDS as C, SANDBOX_IDS } from '../../src/sandbox/seed';
 import { freshWorld } from '../helpers/sandbox';
@@ -341,6 +343,13 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       expect(await attemptOf(orderId)).toBeUndefined();
       expect(await statusOf(orderId)).toBe('confirmed');
       await expectStatus(handOver(orderId), 200); // and Sara can still collect it
+
+      const known = await dated(); // the attempt exists, without a tap
+      await db.query('INSERT INTO handoff_attempts (seller_order_id, maker_id, market_id, sequence, agreed_starts_at, agreed_ends_at, created_at, updated_at) VALUES ($1, $2, $3, 1, $4, $5, $6, $6)',
+        [known.orderId, C.makers.a, MARKET, known.startsAt, known.endsAt, sb.clock.now()]);
+      await agreeOn(known.orderId, 1);
+      expect(await waits(known.orderId)).toEqual([]);
+      expect(await attemptOf(known.orderId)).toMatchObject({ eligible_at: null });
     });
 
     it('follows a time that both sides moved after the food was ready: an old timer opens nothing', async () => {
@@ -962,6 +971,9 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       // Part B will close an attempt while the order goes on. Nothing in part A does.
       await db.query("UPDATE handoff_attempts SET result = 'no_show', resolved_at = $2 WHERE seller_order_id = $1", [orderId, sb.clock.now()]);
       await refused(completeReview(orderId), 409, 'no_open_attempt');
+      // Every route checks before. The one place that completes an order checks for itself, for whoever calls it next.
+      await expect(withTx(db, async (tx) => completeHandoff({ tx, order: await lockOrder(tx, orderId), personId: P.makerA, party: 'maker', now: sb.clock.now(), completedMethod: null } as any, 'code')))
+        .rejects.toMatchObject({ code: 'no_open_attempt' });
       expect(await statusOf(orderId)).toBe('confirmed');
       expect((await books(orderId)).payables).toEqual([expect.objectContaining({ status: 'pending' })]);
     });
