@@ -524,6 +524,62 @@ function laterAttempt(outcome: 'website' | 'earnings' | 'pending') {
   return { current, result };
 }
 
+describe.each(['web','mobile'] as const)('%s first invoice during enrollment', surface => {
+  const { receipt, ...paid } = f.enrollment;
+  const { invoice, owner, agreement } = paid;
+  const ref = invoice.invoiceId;
+  const decision = { accepted: true, route: 'website' } as const;
+  const mismatch = { status: 0, code: 'response_identity_mismatch' };
+  const pending: S.Invoice = { ...paid, invoice: { ...invoice, version: 1, status: 'pending', paidAt: null,
+    route: null, collectedMinor: 0, websiteMinor: 0, shortfallMinor: null,
+    collection: { ...invoice.collection!, status: 'pending', settlementId: null } } };
+  const summary: S.Summary = { ...f.summary, ...pending, plan: 'review', period: null, benefits: [], renewal: null, actions: [] };
+  const statement: S.Statement = { ...summary, agreements: [agreement], invoices: [pending.invoice], deductions: [], timeline: [] };
+  const reconcile: S.Enrollment = { ...pending, receipt: { ...receipt, status: 'reconcile' } };
+
+  it.each(['get','statement','invoice'] as const)('rejects a delayed pending %s after enrollment settled', async method => {
+    let release!: () => void;
+    const delayed = new Promise(resolve => { release = () => resolve({ get: summary, statement, invoice: pending }[method]); });
+    const recovery = new Map<string,string>();
+    const { api } = transport(surface, [delayed, paid], recovery);
+    const slow = method === 'invoice' ? api.invoice(owner, ref) : api[method](owner);
+    const other = transport(surface, [f.enrollment], recovery);
+    expect(await other.api.enroll(owner, f.quote, decision, call)).toEqual(f.enrollment);
+    release();
+    await expect(slow).rejects.toMatchObject(mismatch);
+    expect(await api.invoice(owner, ref)).toEqual(paid);
+  });
+
+  it('rejects delayed reconciliation after a paid detail and requires a fresh summary before replay', async () => {
+    let release!: (value: S.Enrollment) => void;
+    const delayed = new Promise<S.Enrollment>(resolve => { release = resolve; });
+    const recovery = new Map<string,string>();
+    const current: S.Summary = { ...f.summary, ...paid, renewal: null, actions: ['future'],
+      period: { kind: 'paid', invoiceId: ref, startsAt: invoice.startsAt, endsAt: invoice.endsAt } };
+    const { api, sent } = transport(surface, [delayed, summary, current, f.enrollment], recovery);
+    const enroll = () => api.enroll(owner, f.quote, decision, call);
+    const slow = enroll();
+    const other = transport(surface, [paid], recovery);
+    expect(await other.api.invoice(owner, ref)).toEqual(paid);
+    release(reconcile);
+    await expect(slow).rejects.toMatchObject(mismatch);
+    await expect(api.get(owner)).rejects.toMatchObject(mismatch);
+    await expect(enroll()).rejects.toMatchObject({ code: 'subscription_read_required' });
+    expect(await api.get(owner)).toEqual(current);
+    expect(await enroll()).toEqual(f.enrollment);
+    expect(sent[3]).toEqual(sent[0]);
+  });
+
+  it('accepts pending enrollment before settlement and rejects a later conflicting settlement', async () => {
+    const changed = { ...invoice, version: 3, collection: { ...invoice.collection!, settlementId: f.payment.invoice.collection!.settlementId } };
+    const { api } = transport(surface, [reconcile, paid, { ...f.enrollment, invoice: changed }, paid]);
+    expect(await api.enroll(owner, f.quote, decision, call)).toEqual(reconcile);
+    expect(await api.invoice(owner, ref)).toEqual(paid);
+    await expect(api.enroll(owner, f.quote, decision, call)).rejects.toMatchObject(mismatch);
+    expect(await api.invoice(owner, ref)).toEqual(paid);
+  });
+});
+
 describe.each(['web','mobile'] as const)('%s overlapping subscription reads', surface => {
   const ref = f.authorized.invoice.invoiceId;
   const mismatch = { status: 0, code: 'response_identity_mismatch' };

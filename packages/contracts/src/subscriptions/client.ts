@@ -209,7 +209,8 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       input(same(o, owner) && quote.premium && accept.route === (quote.premium.kind === 'paid' ? 'website' : 'grant'));
       const body = { quoteId: quote.quoteId, expectedVersion: quote.version, agreementVersion, ...accept };
       return send(o, root + '/enrollments', root, body, S.Enrollment, call, v => same(v.agreement.quote, quote)
-        && v.agreement.agreementVersion === agreementVersion && v.agreement.route === accept.route, quote);
+        && v.agreement.agreementVersion === agreementVersion && v.agreement.route === accept.route
+        && acceptInvoice(v), quote);
     },
     preview: async (maker: S.Maker, observed: S.Summary, choice: S.Choice, call: CommandOptions) => {
       const o = parse(S.Maker, maker);
