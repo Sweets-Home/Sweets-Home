@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T00:30:40.293Z",
+  "updatedAt": "2026-12-31T00:42:31.511Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -28,43 +28,6 @@
       "observedAt": "2026-12-30T21:20:51.250Z",
       "task": "P0 verify integrated #344 after #345 on 1dbc76d42de55b0175b0928e7dc6588542417733 with independent Lina and CI. Coordinate CX-4 P06-16 contract tests and independent QA, no founder merge.",
       "reason": "P0 integrated financial QA after #345 and #344. P06-16 is the founder requested prerequisite for safe subscription clients.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
-    },
-    {
-      "id": "nadia-p06-12aa-30w-01a2c629",
-      "ownerToken": "nadia-p06-12aa-30w-01a2c629-owner",
-      "ticketId": "P06-12AA",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AA",
-      "employeeId": "nadia",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/nadia12aw",
-      "parentReservationId": "atlas-p06-30s-01a2c629",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/",
-        "apps/api/src/modules/ledger/execution/",
-        "apps/api/src/modules/ledger/desk/",
-        "apps/api/src/modules/ledger/payout-retry.ts",
-        "apps/api/src/modules/ledger/postings.ts",
-        "apps/api/src/modules/ledger/journals.ts",
-        "apps/api/src/db/migrations/046_subscription_cancellation_payouts.sql",
-        "apps/api/test/plan03/cancel-payouts.test.ts",
-        "apps/api/test/plan06/cancellation-payouts.test.ts",
-        "apps/api/test/plan06/cancellation-payouts/",
-        "apps/api/test/payments/payouts/",
-        "docs/delivery/handoffs/P06-12AA.md",
-        "apps/api/src/modules/ledger/recovery/",
-        "apps/api/test/payments/bridge/settlement.test.ts",
-        "apps/api/test/payments/recovery/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T00:29:18.122Z",
-      "task": "P0 financial integrity correction for #348 Lina review 6568277886. Require full upward change backing, preserve recovery basis, defer individual held or late verified positive credit. PG16 red green, updated handoff, fresh QA and founder signoff.",
-      "reason": "P0 financial integrity correction for #348 Lina review 6568277886. Require full upward change backing, preserve recovery basis, defer individual held or late verified positive cred",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
     },
     {
@@ -36517,6 +36480,53 @@
       "releasedAt": "2026-12-31T00:30:17.867Z",
       "releaseReason": "Same owner re-reserves with one more path",
       "releaseEvidence": "PR not opened yet (P03-14A) head 841c6103d3c7d4e43c246a731e31266307873cd0: Work continues; adds orders/reschedule.ts for QA finding F1"
+    },
+    {
+      "id": "nadia-p06-12aa-30w-01a2c629",
+      "ownerToken": "nadia-p06-12aa-30w-01a2c629-owner",
+      "ticketId": "P06-12AA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AA",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/nadia12aw",
+      "parentReservationId": "atlas-p06-30s-01a2c629",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/",
+        "apps/api/src/modules/ledger/execution/",
+        "apps/api/src/modules/ledger/desk/",
+        "apps/api/src/modules/ledger/payout-retry.ts",
+        "apps/api/src/modules/ledger/postings.ts",
+        "apps/api/src/modules/ledger/journals.ts",
+        "apps/api/src/db/migrations/046_subscription_cancellation_payouts.sql",
+        "apps/api/test/plan03/cancel-payouts.test.ts",
+        "apps/api/test/plan06/cancellation-payouts.test.ts",
+        "apps/api/test/plan06/cancellation-payouts/",
+        "apps/api/test/payments/payouts/",
+        "docs/delivery/handoffs/P06-12AA.md",
+        "apps/api/src/modules/ledger/recovery/",
+        "apps/api/test/payments/bridge/settlement.test.ts",
+        "apps/api/test/payments/recovery/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T00:29:18.122Z",
+      "task": "P0 financial integrity correction for #348 Lina review 6568277886. Require full upward change backing, preserve recovery basis, defer individual held or late verified positive credit. PG16 red green, updated handoff, fresh QA and founder signoff.",
+      "reason": "P0 financial integrity correction for #348 Lina review 6568277886. Require full upward change backing, preserve recovery basis, defer individual held or late verified positive cred",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge.",
+      "releasedAt": "2026-12-31T00:42:31.511Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Nadia explicitly surrendered local correction for Atlas.",
+      "releaseEvidence": "Thread 01a2c980-37d3-7322-b778-79b8a52c8d23. PG16 181/181, API types x3, diff and test archives passed. Corrected funding, recovery and deferral. Requires #349, independent QA, checks, Rule 6 and founder merge.",
+      "submission": {
+        "sessionId": "/root/nadia12aw",
+        "sourceCommit": "540dbadc7430cc5345c884aa46670b12bc400572",
+        "observedAt": "2026-12-31T00:42:31.511Z",
+        "branch": "codex/P06-12AA"
+      }
     }
   ],
   "ticketOwners": {
@@ -38654,7 +38664,7 @@
       "ownerToken": "nadia-p06-12aa-30w-01a2c629-owner",
       "branch": "codex/P06-12AA",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P06-16CI": {
       "epoch": 1,
