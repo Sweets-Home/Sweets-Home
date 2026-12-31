@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:47:04.439Z",
+  "updatedAt": "2026-12-31T10:47:22.503Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,6 +68,32 @@
       "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d"
+    },
+    {
+      "id": "rami-p06-12acc-31p-01a2ca4c",
+      "ticketId": "P06-12AC-C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AC-C",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31l-01a2ca4c",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/plan06/standalone-retained.test.ts",
+        "packages/contracts/CHANGELOG.md",
+        "docs/delivery/handoffs/P06-12AC-C.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T10:47:22.503Z",
+      "task": "P0 CX-4 #350 epoch 5 distinct Finance safeguard issue 6573239038. Preserve accepted calendar, chronology and attempted-batch fixes. Verify release bounds on standalone batches. Red/green, full contract and types, handoff. Independent Lina QA, CI, Rule 6 and founder integration.",
+      "reason": "P0 CX-4 #350 epoch 5 distinct Finance safeguard issue 6573239038. Preserve accepted calendar, chronology and attempted-batch fixes. Verify release bounds on standalone batches. Red/green, full contract and types, handoff. Independent Lina QA, CI, Rule 6 and founder integration.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-020f1b59-2fa1-5cc4-8975-e70ba5d809c8"
     }
   ],
   "releases": [
@@ -40079,12 +40105,12 @@
       "status": "released"
     },
     "P06-12AC-C": {
-      "epoch": 4,
-      "reservationId": "rami-p06-12acc-31o-01a2ca4c",
-      "ownerToken": "dispatch-27bbf419-0556-5087-8564-c94c5492bd1f",
+      "epoch": 5,
+      "reservationId": "rami-p06-12acc-31p-01a2ca4c",
+      "ownerToken": "dispatch-020f1b59-2fa1-5cc4-8975-e70ba5d809c8",
       "branch": "codex/P06-12AC-C",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P06-12AD": {
       "epoch": 2,
