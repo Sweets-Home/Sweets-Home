@@ -81,6 +81,17 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
   function acceptInvoice({ owner, agreement, invoice }: Pick<S.Summary, 'owner' | 'agreement' | 'invoice'>) {
     if (!invoice || !agreement) return !invoice && !agreement;
     const resource = digest([owner, invoices + invoice.invoiceId]);
+    // Migration 039 permits one invoice per maker and start instant, and
+    // one first or grant invoice per agreement. Check both before writing
+    // anything, even when this invoice ID has never been seen before.
+    const bindings = [digest(['subscription-period', owner.makerId, Date.parse(invoice.startsAt)])];
+    if (invoice.kind !== 'renewal')
+      bindings.push(digest(['subscription-first', owner.makerId, agreement.agreementId]));
+    const invoiceRef = digest(['subscription-invoice', invoice.invoiceId]);
+    for (const key of bindings) {
+      const known = store.get(key);
+      if (known !== undefined && known !== invoiceRef) return false;
+    }
     const identity = invoiceIdentity(agreement, invoice);
     const paid = settlement(invoice);
     const actor = slot(owner);
@@ -100,6 +111,7 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       if (prior !== next || !definitive(invoice)) store.set(actor, payment);
     }
     store.set(resource, next);
+    for (const key of bindings) store.set(key, invoiceRef);
     return true;
   }
 

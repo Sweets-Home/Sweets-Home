@@ -537,6 +537,78 @@ describe.each(['web','mobile'] as const)('%s first invoice during enrollment', s
   const statement: S.Statement = { ...summary, agreements: [agreement], invoices: [pending.invoice], deductions: [], timeline: [] };
   const reconcile: S.Enrollment = { ...pending, receipt: { ...receipt, status: 'reconcile' } };
 
+  const otherId = '00000000-0000-4000-8000-000000000199';
+  const otherInvoice = { ...pending.invoice, invoiceId: otherId,
+    collection: { ...pending.invoice.collection!, invoiceId: otherId } };
+  const duplicate = { ...reconcile, invoice: otherInvoice, receipt: { ...reconcile.receipt, invoiceId: otherId } };
+  const settled: S.Summary = { ...f.summary, ...paid, renewal: null, actions: ['future'],
+    period: { kind: 'paid', invoiceId: ref, startsAt: invoice.startsAt, endsAt: invoice.endsAt } };
+
+  it.each(['get','statement','invoice'] as const)('keeps the paid %s invoice when enrollment returns a different ID', async method => {
+    let finish!: (result: S.Enrollment) => void;
+    const delayed = new Promise<S.Enrollment>(resolve => { finish = resolve; });
+    const recovery = new Map<string,string>();
+    const { api } = transport(surface, [delayed, paid], recovery);
+    const slow = api.enroll(owner, f.quote, decision, call);
+    const views = { get: settled, statement: { ...statement, ...settled, invoices: [invoice] }, invoice: paid };
+    const reader = transport(surface, [views[method]], recovery).api;
+    expect(await (method === 'invoice' ? reader.invoice(owner, ref) : reader[method](owner))).toEqual(views[method]);
+    finish(duplicate);
+    await expect(slow).rejects.toMatchObject(mismatch);
+    expect(await api.invoice(owner, ref)).toEqual(paid);
+  });
+
+  it.each(['get','statement','invoice'] as const)('keeps the enrollment invoice across a late %s with another ID', async method => {
+    let finish!: () => void;
+    const views = { get: { ...summary, invoice: otherInvoice },
+      statement: { ...statement, invoice: otherInvoice, invoices: [otherInvoice] }, invoice: { ...pending, invoice: otherInvoice } };
+    const delayed = new Promise(resolve => { finish = () => resolve(views[method]); });
+    const recovery = new Map<string,string>();
+    const { api } = transport(surface, [delayed, f.enrollment], recovery);
+    const slow = method === 'invoice' ? api.invoice(owner, otherId) : api[method](owner);
+    expect(await api.enroll(owner, f.quote, decision, call)).toEqual(f.enrollment);
+    const saved = new Map(recovery);
+    finish();
+    await expect(slow).rejects.toMatchObject(mismatch);
+    expect(recovery).toEqual(saved);
+  });
+
+  it('remembers the original invoice after a lost enrollment reply and reopen', async () => {
+    const recovery = new Map<string,string>();
+    const original = transport(surface, [new Error('lost'), settled], recovery);
+    await expect(original.api.enroll(owner, f.quote, decision, call)).rejects.toMatchObject({ code: 'network_error' });
+    expect(await original.api.get(owner)).toEqual(settled);
+    const { api } = transport(surface, [duplicate, settled, f.enrollment], new Map(recovery));
+    await expect(api.enroll(owner, f.quote, decision, call)).rejects.toMatchObject(mismatch);
+    expect(await api.get(owner)).toEqual(settled);
+    expect(await api.enroll(owner, f.quote, decision, call)).toEqual(f.enrollment);
+  });
+
+  it('keeps one invoice per maker and start instant across agreements and time offsets', async () => {
+    const shifted = { ...f.invoice, invoice: { ...f.invoice.invoice, invoiceId: otherId,
+      startsAt: '2027-02-01T00:00:00.000-05:00' } };
+    const { api } = transport(surface, [f.invoice, shifted, f.grant.result, f.invoice]);
+    expect(await api.invoice(owner, f.invoice.invoice.invoiceId)).toEqual(f.invoice);
+    await expect(api.invoice(owner, otherId)).rejects.toMatchObject(mismatch);
+    await expect(api.enroll(owner, f.grant.view, { accepted: true, route: 'grant' }, call)).rejects.toMatchObject(mismatch);
+    expect(await api.invoice(owner, f.invoice.invoice.invoiceId)).toEqual(f.invoice);
+  });
+
+  it('allows later periods and separate makers but only one first or grant invoice per agreement', async () => {
+    const grant = f.grant.result;
+    const sameAgreement = { ...grant, agreement: { ...grant.agreement, agreementId: agreement.agreementId },
+      invoice: { ...grant.invoice, agreementId: agreement.agreementId }, receipt: { ...grant.receipt, agreementId: agreement.agreementId } };
+    const maker = { ...owner, makerId: '00000000-0000-4000-8000-000000000198' };
+    const separate = { ...pending, owner: maker, invoice: otherInvoice,
+      agreement: { ...agreement, quote: { ...agreement.quote, makerId: maker.makerId } } };
+    const { api } = transport(surface, [paid, sameAgreement, f.invoice, separate]);
+    expect(await api.invoice(owner, ref)).toEqual(paid);
+    await expect(api.enroll(owner, f.grant.view, { accepted: true, route: 'grant' }, call)).rejects.toMatchObject(mismatch);
+    expect(await api.invoice(owner, f.invoice.invoice.invoiceId)).toEqual(f.invoice);
+    expect(await api.invoice(maker, otherId)).toEqual(separate);
+  });
+
+
   it.each(['get','statement','invoice'] as const)('rejects a delayed pending %s after enrollment settled', async method => {
     let release!: () => void;
     const delayed = new Promise(resolve => { release = () => resolve({ get: summary, statement, invoice: pending }[method]); });
