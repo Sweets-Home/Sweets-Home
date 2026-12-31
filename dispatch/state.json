@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T09:55:23.461Z",
+  "updatedAt": "2026-12-31T10:03:15.180Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -90,32 +90,6 @@
       "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d"
-    },
-    {
-      "id": "rami-p06-12acc-31l-01a2ca4c",
-      "ticketId": "P06-12AC-C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AC-C",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami12acc31l",
-      "parentReservationId": "atlas-p06-31l-01a2ca4c",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/payouts.ts",
-        "packages/contracts/test/plan06/standalone-retained.test.ts",
-        "packages/contracts/CHANGELOG.md",
-        "docs/delivery/handoffs/P06-12AC-C.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T09:55:23.461Z",
-      "task": "P0 CX-4 #348 and #349 integrated on 10643a95. Founder allows verified standalone retained earnings in sandbox with all existing checks. Test first for explicit standalone retained source on maker and Finance statements, exact signed totals, holds, shortfalls and replay. Preserve legacy and unrelated cases. Full contracts tests and types, handoff. No server change. Lina independent QA, CI, Rule 6, protected review and founder merge.",
-      "reason": "P0 CX-4 #348 and #349 integrated on 10643a95. Founder allows verified standalone retained earnings in sandbox with all existing checks. Test first for explicit standalone retained source on maker and Finance statements, exact signed totals, holds, shortfalls and replay. Preserve legacy and unrelated cases. Full contracts tests and types, handoff. No server change. Lina independent QA, CI, Rule 6, protected review and founder merge.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-45072715-41f8-5d0b-a591-32fb64e05b58"
     }
   ],
   "releases": [
@@ -37620,6 +37594,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas closes this coordination run after verified ready transition. No further engineering work under this reservation.",
       "releaseEvidence": "No Ahmed verdict on #346 or #349. Both were merged by founder. #346 only earlier Rule 6 record, 17/18/19A held. #349 merge CI 52932185518 passed. #348 pure main integration cec5ea8c vs 4481c7d5. PR and push CI 52932495067/52932488199 passed. Lina Finance acceptance 6572184928. Exact Rule 6 approval 8249214646. Ready per founder, reviewer selection reserved to founder. 131 web, 82 contract, 12 rendering and 8 sandbox client replay passed. P06-12AC, prior subscription allocation and Finance labels before rollout. Concurrent Plan 03 admissions briefly brought shared count to five until surrendered Lina QA closed. No other holds modified. No live operations."
+    },
+    {
+      "id": "rami-p06-12acc-31l-01a2ca4c",
+      "ticketId": "P06-12AC-C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AC-C",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami12acc31l",
+      "parentReservationId": "atlas-p06-31l-01a2ca4c",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/plan06/standalone-retained.test.ts",
+        "packages/contracts/CHANGELOG.md",
+        "docs/delivery/handoffs/P06-12AC-C.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T09:55:23.461Z",
+      "task": "P0 CX-4 #348 and #349 integrated on 10643a95. Founder allows verified standalone retained earnings in sandbox with all existing checks. Test first for explicit standalone retained source on maker and Finance statements, exact signed totals, holds, shortfalls and replay. Preserve legacy and unrelated cases. Full contracts tests and types, handoff. No server change. Lina independent QA, CI, Rule 6, protected review and founder merge.",
+      "reason": "P0 CX-4 #348 and #349 integrated on 10643a95. Founder allows verified standalone retained earnings in sandbox with all existing checks. Test first for explicit standalone retained source on maker and Finance statements, exact signed totals, holds, shortfalls and replay. Preserve legacy and unrelated cases. Full contracts tests and types, handoff. No server change. Lina independent QA, CI, Rule 6, protected review and founder merge.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-45072715-41f8-5d0b-a591-32fb64e05b58",
+      "submission": {
+        "sessionId": "/root/rami12acc31l",
+        "sourceCommit": "c0853c97ea459ccec1fb4736d042a25192faaf38",
+        "observedAt": "2026-12-31T10:03:15.180Z",
+        "branch": "codex/P06-12AC-C"
+      },
+      "releasedAt": "2026-12-31T10:03:15.180Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Rami explicitly surrendered after local commit to Atlas.",
+      "releaseEvidence": "/root/rami12acc31l submitted c0853c97. Red 8, green 93 focused and 485 contracts, both types and diff checks. No server or active payouts. Independent QA, checks, Rule 6 and protected review required."
     }
   ],
   "ticketOwners": {
@@ -39781,7 +39791,7 @@
       "ownerToken": "dispatch-45072715-41f8-5d0b-a591-32fb64e05b58",
       "branch": "codex/P06-12AC-C",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
