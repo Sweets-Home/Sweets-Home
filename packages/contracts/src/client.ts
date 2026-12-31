@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { ApiError } from './api-error';
+import { subscriptionClient, type SubscriptionRecovery } from './subscriptions/client';
 import * as Runs from './payout-run';
 import { randomId } from './ids';
 import * as S from './schemas';
@@ -10,18 +12,15 @@ import * as Missing from './missing-items';
 import * as Payouts from './payouts';
 import * as Credit from './mixed-credit';
 
-export class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string, readonly details: Record<string, unknown> = {}) {
-    super(code);
-    this.name = 'ApiError';
-  }
-}
+export { ApiError } from './api-error';
 
 export interface ClientOptions {
   baseUrl: string;
   getToken: () => string | null;
   fetchImpl?: typeof fetch;
   newKey?: () => string;
+  /** Share scoped lost-reply fingerprints between client instances. */
+  subscriptionRecovery?: SubscriptionRecovery;
   /** Runs after the body is read and before exposing the response to the caller. */
   checkResponse?: (response: { status: number; authenticated: boolean }) => void;
 }
@@ -262,6 +261,7 @@ export function createApiClient(opts: ClientOptions) {
     a.makerId === b.makerId && a.marketId === b.marketId && a.currency === b.currency;
 
   return {
+    subscriptions: subscriptionClient(privateGet, write, requireKey, opts.getToken, opts.subscriptionRecovery),
     getMakerTrust: () => privateGet('/v1/maker/trust', T.MakerTrust),
     getPublicTrust: (makerId: string) => publicGet('/v1/makers/' + pathId(makerId) + '/trust', T.PublicTrust),
     getTrustDiscovery: async (marketId: string, filters: S.DiscoveryFilters = {}) => {

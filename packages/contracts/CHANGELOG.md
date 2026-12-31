@@ -1,5 +1,22 @@
 # Contracts changelog
 
+## Unreleased · P06-12AB cancellation amounts on payout statements
+
+- Maker and Finance statements accept `includedInPreview` on positive `customer_late_cancel_retained` and negative `unrecovered_processor_cost` entries. Older entries without the flag stay readable as history.
+- A canceled order shows zero due. Its retained amount and agreed price changes travel together with a separate earned sale. On a full refund the changes and their reversal remain outside the payout. A verified fee reduces the preview once, with zero available while there is a shortfall.
+- Maker and Finance can see why a positive credit waits while another sale remains payable. Only the unallocated retained credit may show `deferredReason` as `held` or `after_cutoff`. Its price changes wait with it, including discounts. Mandatory fees still apply.
+- Finance scheduling and replay use the same request and receipt as before. Web and mobile can read the new entries through the shared clients.
+
+## Unreleased · P06-16 subscription contract
+
+- `Subscriptions`, `subscriptionFixtures` and `createApiClient(options).subscriptions` expose the proposed sandbox reads and commands to web and mobile. The existing client and `ApiError` exports remain compatible.
+- Maker examples cover Basic, dated grants, paid and reactivated terms, current and future consent, review, website claims, earnings deductions and scheduled net payouts. Staff examples separate scoped proposals, Owner decisions, Finance investigation and minimized Support history.
+- A lost command requires a fresh read of its resource and the original key and payload. Reuse the optional `subscriptionRecovery` store across client instances. Apps must retain the original request separately and serialize cross-tab commands. No subscription route or billing is enabled.
+- Web and mobile can preview and confirm a permitted cancellation or revocation after matching invoice and summary reads, even when a lost website payment remains pending past the deadline. Keep both commands for separate receipt recovery. The summary and statement can show Basic with no active period or renewal while the original claim is still pending.
+- During disputed grace, the maker can still cancel or revoke when the server permits it. Web and mobile show the reconciliation hold and keep collection disabled.
+- Payment responses include `originalAttempt` when a newer attempt has replaced the failed website attempt referenced by `receipt`. Show the current balance and payment state from `invoice`. Replaying the original key cannot replace a settlement observed on the recovery read.
+- Invoice detail and website payment replies reject older revisions and changes to a known settlement, including delayed reads and repeated receipts. Reuse the complete `subscriptionRecovery` store after reopening. It retains the highest revision and settlement fingerprint separately for each maker and invoice.
+
 ## Unreleased · P03-FIX-8 agreed price changes on payout pages
 
 - Payout statements accept the maker's share of an agreed price change (`order_change`), with either sign and `includedInPreview`. The adjustment belongs to a sale in the statement and is never zero.
