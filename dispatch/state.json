@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:23:00.672Z",
+  "updatedAt": "2026-12-31T10:25:15.780Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,28 +45,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
-    },
-    {
-      "id": "lina-p03-14a-qa-2-mybbdysw",
-      "ownerToken": "lina-p03-14a-qa-2-mybbdysw",
-      "ticketId": "P03-14A-QA-2",
-      "branch": "cl1/P03-14A-QA-2",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "lina",
-      "task": "Independent QA recheck of P03-14 part A",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "claude-agent:a465f4c84b718b5c7",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p03-14a-qa-2/"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T08:41:22.243Z",
-      "evidence": "Founder-directed recheck of P03-14 part A at head 46e06c146625eaf3cd4f712c3708203e837a77d5, base 1dbc76d42de55b0175b0928e7dc6588542417733"
     },
     {
       "id": "atlas-p06-31l-01a2ca4c",
@@ -37746,6 +37724,32 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after chronology findings.",
       "releaseEvidence": "Lina /root/lina12acc31m #350 8ef7ecf6 vs 10643a95. 501 contracts and types passed. First findings fixed. Blocked by expired preview, invalid anchor cutoff and sub-millisecond comparisons per 6573044497."
+    },
+    {
+      "id": "lina-p03-14a-qa-2-mybbdysw",
+      "ownerToken": "lina-p03-14a-qa-2-mybbdysw",
+      "ticketId": "P03-14A-QA-2",
+      "branch": "cl1/P03-14A-QA-2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "lina",
+      "task": "Independent QA recheck of P03-14 part A",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "claude-agent:a465f4c84b718b5c7",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-14a-qa-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T08:41:22.243Z",
+      "evidence": "Founder-directed recheck of P03-14 part A at head 46e06c146625eaf3cd4f712c3708203e837a77d5, base 1dbc76d42de55b0175b0928e7dc6588542417733",
+      "releaseKind": "surrendered",
+      "releasedAt": "2026-12-31T10:25:15.780Z",
+      "releaseReason": "Independent QA recheck delivered: REJECT",
+      "releaseEvidence": "PR none (not opened) head 46e06c146625eaf3cd4f712c3708203e837a77d5: F2 high (payout run on current main), F3 and F4 low; sent to the builder"
     }
   ],
   "ticketOwners": {
