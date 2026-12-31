@@ -7,7 +7,7 @@ import { lockPayoutScope, recordPayoutCycle, scopeArgs, type CycleVersion, type 
 import { tierReceipts } from '../../tiers/post';
 import { frozenPayables } from '../../recovery/evidence';
 import { payoutCaptures } from '../eligibility';
-import { pendingResidualEvidence, subscriptionResiduals } from '../subscription-earnings';
+import { pendingResidualEvidence, subscriptionPayoutResiduals, subscriptionResiduals } from '../subscription-earnings';
 import type { ResidualCommand } from '../../execution/store';
 
 const stale = () => err.conflict('payout_subscription_changed');
@@ -42,7 +42,8 @@ export async function unallocated(tx:Tx,payables:string[]) {
 
 type Window = { until:number; observed:number };
 
-export async function allocationWindow(tx:Tx,scope:PayoutScope,cycle:CycleVersion,clock:Clock,account:string|null)
+export async function allocationWindow(tx:Tx,scope:PayoutScope,cycle:CycleVersion,clock:Clock,account:string|null,
+    whole?:{cutoffAt:Date;costIds:string[]})
     :Promise<Window|null> {
   const {rows:agreements}=await tx.query<{id:string;actorId:string}>(`
     SELECT id,actor_id AS "actorId" FROM subscription_agreements
@@ -66,12 +67,17 @@ export async function allocationWindow(tx:Tx,scope:PayoutScope,cycle:CycleVersio
   // payable. Never pledge a partial residual to a legacy whole-payable batch.
   const consumed=await tx.query(`SELECT FROM subscription_allocations
     WHERE maker_id=$1 AND market_id=$2 AND currency=$3 LIMIT 1`,scopeArgs(scope));
-  const proof=consumed.rowCount ? await subscriptionResiduals(tx,scope,clock,account) : undefined;
+  // Revalidate the exact cancellation costs and fully consumed history under
+  // the sale locks. This payout-only proof must never price a due renewal.
+  const costs=consumed.rowCount ? whole : undefined;
+  if (costs && !await subscriptionPayoutResiduals(tx,scope,clock,account,costs.cutoffAt,costs.costIds)) return null;
+  const proof=consumed.rowCount && !costs ? await subscriptionResiduals(tx,scope,clock,account) : undefined;
   if (proof===null) return null;
   for (const {id,actorId} of agreements) {
     // Use the maker's verified choice even if the invoice worker is late. Never
     // issue an invoice or create a payment as a side effect of a payout run.
     const state=await transitionState(tx,{...scope,actorId},{now:()=>at},id);
+    if (costs && state.canStillSettle!=='none') return null;
     if (state.canStillSettle==='reconcile') return null;
     if (state.canStillSettle!=='earnings') continue;
     if (!state.activeInvoice) return null;

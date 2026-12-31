@@ -300,11 +300,40 @@ describe('P06-12 · payout and subscription serialization',()=>{
         expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
       });
 
-      it.each(['partial sale','held fee','prior refund','renewal due'] as const)('keeps %s in review',async fault=>{
-        const {old,canceled,agreementId}=await afterRenewal(fault==='partial sale'?2000:1999,fault==='renewal due'?2200:1512);
+      it('rechecks the fee after reservation and settles only the whole sale once through the fake bridge',async()=>{
+        const {sale,canceled}=await afterRenewal();
+        const finance=bridge();
+        const batch=await finance.scheduleWithResiduals(founderA,scope,nextRun);
+        expect(batch).toMatchObject({netMinor:1427});
+        const send=command(batch!.batchId);
+        sb.clock.set(batch!.runAt.toISOString());
+        const key=await finance.queue(founderA,send);
+        const holdRef=randomUUID();
+        await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',reference:holdRef,payableId:canceled.payableId,
+          observedAt:sb.clock.now(),reason:'synthetic'}));
+        await tick();
+        expect(fake.lookup(key)).toBeUndefined();
+        await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'release',reference:randomUUID(),holdRef,
+          observedAt:sb.clock.now(),reason:'resolved'}));
+        await tick();
+        expect(fake.lookup(key)?.instruction).toMatchObject({...send,amountMinor:1427});
+        fake.report(key,{id:randomUUID(),kind:'paid'});
+        const settle=()=>finance.reconcile(founderA,send.attemptId);
+        await settle();
+        await settle();
+        expect(await query('SELECT payable_id,proceeds_minor FROM payout_settlement_lines'))
+          .toEqual([{payable_id:sale.payableId,proceeds_minor:1427}]);
+        expect(await query("SELECT economic_event_key FROM journals WHERE kind='payout_paid'"))
+          .toEqual([{economic_event_key:'payout-paid:'+sale.payableId}]);
+      });
+
+      it.each(['partial sale','held partial','held fee','prior refund','renewal due'] as const)('keeps %s in review',async fault=>{
+        const partial=fault==='partial sale' || fault==='held partial';
+        const {old,canceled,agreementId}=await afterRenewal(partial?2000:1999,fault==='renewal due'?2200:1512);
         let date=nextRun;
-        if (fault==='held fee') {
-          await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',reference:randomUUID(),payableId:canceled.payableId,
+        if (fault==='held fee' || fault==='held partial') {
+          const payableId=fault==='held fee'?canceled.payableId:old.payableId;
+          await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',reference:randomUUID(),payableId,
             observedAt:sb.clock.now(),reason:'synthetic'}));
         } else if (fault==='prior refund') {
           const [{id:attemptId}]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[old.order]);
@@ -317,6 +346,7 @@ describe('P06-12 · payout and subscription serialization',()=>{
           const invoice=await renew(agreementId,mar);
           if (invoice.status!=='issued') throw Error(invoice.status);
           expect(await preview(invoice.invoiceId)).toMatchObject({status:'review'});
+          expect(await collect(invoice.invoiceId)).toMatchObject({status:'review'});
         }
         for (const view of await statements()) {
           expect(view).toMatchObject({availableMinor:0,scheduleReason:'finance_review',batches:[],
