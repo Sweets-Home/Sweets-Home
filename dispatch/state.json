@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T05:26:16.642Z",
+  "updatedAt": "2026-12-31T05:30:14.141Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,29 +68,6 @@
       "reason": "P0 founder requests full independent functional review and CI verification of #346 epoch 8 against 888a13f5. Verify review coverage and evidence, record verdict. Same thread previously implemented, cannot self-accept. No merges.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-0f408db4-96d2-5aa2-a1ac-09f8da8a2895"
-    },
-    {
-      "id": "reem-p06-346-full31f-01a2ca4c",
-      "ticketId": "P06-16-FULL31F",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-16-FULL31F",
-      "employeeId": "reem",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/reemfull31f",
-      "parentReservationId": "atlas-p06-31f-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/reem-p06-346-full31f-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T05:26:16.642Z",
-      "task": "P0 founder-requested full independent functional QA for Sweets-Home/Sweets-Home #346 at 64f074b4 vs 888a13f5. All 14 files and task 16 requirements, regressions and offline synthetic examples, types and diff checks. Report exact verdict and limits. Read only.",
-      "reason": "P0 founder-requested full independent functional QA for Sweets-Home/Sweets-Home #346 at 64f074b4 vs 888a13f5. All 14 files and task 16 requirements, regressions and offline synthetic examples, types and diff checks. Report exact verdict and limits. Read only.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-32a7d350-6192-5748-812b-bd4e5604fff1"
     }
   ],
   "releases": [
@@ -37292,6 +37269,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas cleanly surrenders all coordination actions after publishing and recording independent scope review.",
       "releaseEvidence": "P06-16 #346 64f074b4 vs 888a13f5. #346 comment 8244436206, Reem review 6570377014 passed epoch 8 correction only. 474 combined with #349 and contract types passed. Two CI test runs still pending. Full PR QA, Rule 6 and protected founder merge required. Do not restart stopped review paths. #349 pending protected review, #348 awaits #349. P06-17 depends on #346. No activation."
+    },
+    {
+      "id": "reem-p06-346-full31f-01a2ca4c",
+      "ticketId": "P06-16-FULL31F",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16-FULL31F",
+      "employeeId": "reem",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/reemfull31f",
+      "parentReservationId": "atlas-p06-31f-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/reem-p06-346-full31f-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T05:26:16.642Z",
+      "task": "P0 founder-requested full independent functional QA for Sweets-Home/Sweets-Home #346 at 64f074b4 vs 888a13f5. All 14 files and task 16 requirements, regressions and offline synthetic examples, types and diff checks. Report exact verdict and limits. Read only.",
+      "reason": "P0 founder-requested full independent functional QA for Sweets-Home/Sweets-Home #346 at 64f074b4 vs 888a13f5. All 14 files and task 16 requirements, regressions and offline synthetic examples, types and diff checks. Report exact verdict and limits. Read only.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-32a7d350-6192-5748-812b-bd4e5604fff1",
+      "releasedAt": "2026-12-31T05:30:14.141Z",
+      "releaseKind": "terminal",
+      "releaseReason": "Observed terminal agent error. No review decision or acceptance.",
+      "releaseEvidence": "/root/reemfull31f independent full #346 review stopped by an automated safety flag. No submission, no verdict on 64f074b4 vs 888a13f5. Previous correction-only QA remains separate. Independent full review pending. Do not retry this stopped review path."
     }
   ],
   "ticketOwners": {
