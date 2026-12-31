@@ -824,6 +824,25 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       expect(await listed(orderId)).toMatchObject({ attempt: { state: 'needs_decision' } }); // the timer should have ended it. Support sees that it did not
     });
 
+    it('keeps the review time of a box when the maker changes their hours after "ready"', async () => {
+      const orderId = await box();
+      at(today('12:00'));
+      expect(await did(orderId, 'ready')).toMatchObject({ eligibleAt: today('18:30').toISOString() });
+      const hours = async (end: string | null) => {
+        const [{ version }] = await rows('SELECT version FROM maker_calendars WHERE maker_id = $1', C.makers.a);
+        const day = end ? [{ start: '09:00', end, limitUnits: 40 }] : [{ start: '09:00', end: '13:00', limitUnits: 40 }, { start: '14:00', end: '18:00', limitUnits: 40 }];
+        await expectStatus(call(P.makerA, 'PUT', '/v1/maker/calendar', { expectedVersion: version, zone: 'America/New_York', weeklyHours: Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri'].map((d) => [d, day])), leadMinutes: 120, cutoffRule: {} }), 200);
+      };
+      await hours('15:00');
+      try {
+        expect(await did(orderId, 'contact')).toMatchObject({ eligibleAt: today('18:30').toISOString() });
+        at(today('15:30'));
+        await drain(sb);
+        expect(await openRequest(orderId)).toBeUndefined();
+        expect((await attemptOf(orderId)).eligible_at).toEqual(today('18:30'));
+      } finally { await hours(null); }
+    });
+
     it('stays for the customer until the review time of a box that was ready late', async () => {
       const orderId = await box();
       at(today('17:00'));
@@ -1008,6 +1027,9 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       // Part B will close an attempt while the order goes on. Nothing in part A does.
       await db.query("UPDATE handoff_attempts SET result = 'no_show', resolved_at = $2 WHERE seller_order_id = $1", [orderId, sb.clock.now()]);
       await refused(completeReview(orderId), 409, 'no_open_attempt');
+      for (const [person, kind, over] of [[P.makerA, 'arrival', {}], [P.makerA, 'contact', {}], [P.makerA, 'problem', { reason: 'late' }], [P.buyer1, 'refusal', { reason: 'change_of_mind' }]] as const) {
+        expect(await refused(event(orderId, kind, over, person), 409, 'attempt_closed')).toMatchObject({ result: 'no_show' });
+      }
       // Every route checks before. The one place that completes an order checks for itself, for whoever calls it next.
       await expect(withTx(db, async (tx) => completeHandoff({ tx, order: await lockOrder(tx, orderId), personId: P.makerA, party: 'maker', now: sb.clock.now(), completedMethod: null } as any, 'code')))
         .rejects.toMatchObject({ code: 'no_open_attempt' });
@@ -1175,6 +1197,46 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       expect(await statusOf(orderId)).toBe('canceled');
       expect(await rows('SELECT trigger_kind FROM cancel_decisions WHERE seller_order_id = $1', orderId)).toEqual([{ trigger_kind: 'customer_no_show' }]);
       expect(await rows(`SELECT count(*)::int AS n FROM notifications WHERE kind = 'order.ended_not_collected' AND payload->>'orderId' = $1`, orderId)).toEqual([{ n: 2 }]);
+    });
+
+    it('does not end one millisecond early, whoever starts the timer', async () => {
+      const { orderId, until } = await lateDecision('before closing');
+      at(until, -1);
+      await runExpiry(orderId);
+      expect(await statusOf(orderId)).toBe('confirmed');
+      at(until);
+      await runExpiry(orderId);
+      expect(await statusOf(orderId)).toBe('canceled');
+    });
+
+    it('tries again a day later when the last try to end the order has failed, and ends it once', async () => {
+      const { orderId, until } = await lateDecision('before closing');
+      const before = await books(orderId);
+      await db.query(`CREATE FUNCTION synthetic_stop() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic failure'; END $$`);
+      await db.query('CREATE TRIGGER synthetic_stop BEFORE INSERT ON cancel_decisions FOR EACH ROW EXECUTE FUNCTION synthetic_stop()');
+      const timers = () => rows(`SELECT status, due_at FROM jobs WHERE kind = 'handoff.food_expiry' AND payload->>'orderId' = $1 AND status <> 'done' ORDER BY due_at`, orderId);
+      try {
+        at(today('18:00'));
+        await drain(sb);
+        at(until);
+        for (let n = 0; n < 7; n++) { await drain(sb); sb.clock.advance(6 * MIN); }
+        expect(await timers()).toHaveLength(1); // the worker repeats it by itself, and nothing else is planned
+        await drain(sb);
+      } finally {
+        await db.query('DROP TRIGGER synthetic_stop ON cancel_decisions');
+        await db.query('DROP FUNCTION synthetic_stop()');
+      }
+      const failedAt = sb.clock.now();
+      expect((await timers()).map(({ status, due_at: due }) => [status, due.getTime() > failedAt.getTime() - 1])).toEqual([['dead', false], ['ready', true]]); // the failure stays visible
+      expect(await statusOf(orderId)).toBe('confirmed');
+      expect(await books(orderId)).toEqual(before);
+      at(failedAt, DAY - 1);
+      await drain(sb);
+      expect(await statusOf(orderId)).toBe('confirmed');
+      at(failedAt, DAY);
+      await drain(sb);
+      await drain(sb);
+      expect(await rows('SELECT trigger_kind, refund_total_minor FROM cancel_decisions WHERE seller_order_id = $1', orderId)).toEqual([{ trigger_kind: 'customer_no_show', refund_total_minor: 0 }]);
     });
 
     it('asks for one more timer, however often the first one runs', async () => {
@@ -1658,20 +1720,49 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       for (const person of [P.buyer1, P.makerA]) expect(JSON.stringify(await expectStatus(call(person, 'GET', `/v1/orders/${orderId}/handoffs`), 200))).not.toMatch(/accuracyWarning|arrivedAt/);
     });
 
-    it('gives the same state in both views while support looks at it, also after a decision that does not end the order', async () => {
-      const both = async (orderId: string) => {
-        const handoff = await expectStatus(call(P.buyer1, 'GET', `/v1/orders/${orderId}/handoffs`), 200);
-        return [handoff.state, (await seenBy(orderId, P.buyer1)).attempts[0].state, (await seenBy(orderId, P.makerA)).attempts[0].state];
-      };
-      const { orderId } = await nobodyOpened(); // the wait is over and nobody has decided
-      expect(await both(orderId)).toEqual(['under_review', 'under_review', 'under_review']);
-      await expectStatus(review(orderId, { result: 'failed', fault: 'maker' }), 200);
-      expect(await both(orderId)).toEqual(['under_review', 'under_review', 'under_review']);
-      const held = await nobodyCame();
-      await expectStatus(review(held.orderId, noShow(HERE)), 200);
-      expect((await seenBy(held.orderId, P.buyer1)).attempts[0].state).toBe('held');
-      await did(held.orderId, 'problem', { reason: 'late' }, P.buyer1);
-      expect(await both(held.orderId)).toEqual(['under_review', 'under_review', 'under_review']);
+    /** The state for the customer and the maker on both pages, with the label of the handoff page. All four must be the same word. */
+    const everywhere = async (orderId: string) => {
+      const states: string[] = [];
+      let label: Row | null = null;
+      for (const person of [P.buyer1, P.makerA]) {
+        const page = await expectStatus(call(person, 'GET', `/v1/orders/${orderId}/handoffs`), 200);
+        label = page.label;
+        states.push(page.state, (await seenBy(orderId, person)).attempts.at(-1).state);
+      }
+      expect(label !== null).toBe(states[0] === 'under_review'); // only that one says "Under review"
+      return [...new Set(states)];
+    };
+
+    it('gives the same state on both pages from the review to the end', async () => {
+      const { orderId } = await nobodyCame(); // the wait is over and nobody has decided
+      expect(await everywhere(orderId)).toEqual(['under_review']);
+      at(today('17:30'));
+      await expectStatus(review(orderId, noShow(HERE)), 200);
+      expect(await everywhere(orderId)).toEqual(['held']); // nobody has to do anything
+      at(today('18:00'));
+      expect(await everywhere(orderId)).toEqual(['expired']); // also before the job has run
+      await drain(sb);
+      expect(await everywhere(orderId)).toEqual(['expired']);
+      at(today('18:30'), -1);
+      await did(orderId, 'problem', { reason: 'late' }, P.buyer1);
+      expect(await everywhere(orderId)).toEqual(['under_review']); // support decides again, whatever became of the food
+      at(today('18:30'));
+      expect(await everywhere(orderId)).toEqual(['under_review']);
+    });
+
+    it.each([['maker', 'before'], ['maker', 'after'], ['unclear', 'after']])('stays under review on both pages after a decision with fault %s, %s the food expires', async (fault, when) => {
+      const { orderId } = await nobodyOpened();
+      await expectStatus(review(orderId, { result: 'failed', fault }), 200);
+      if (when === 'after') { at(today('18:00')); await drain(sb); }
+      expect(await everywhere(orderId)).toEqual(['under_review']);
+    });
+
+    it('is under review on both pages when a side says during the hold that the food was handed over', async () => {
+      const { orderId } = await nobodyCame();
+      await expectStatus(review(orderId, noShow(HERE)), 200);
+      await expectStatus(confirm(orderId, P.makerA), 200);
+      expect(await listed(orderId)).toMatchObject({ attempt: { state: 'needs_decision' } });
+      expect(await everywhere(orderId)).toEqual(['under_review']);
     });
 
     it('tells both sides what happens next, without blame', async () => {

@@ -9,7 +9,7 @@ import { hasRole, loadActor, type Actor } from '../identity/actor';
 import { viewRoles } from '../operations/cases/records';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { getOrder, lockOrder, makerPersonId, resolveViewer, type OrderRow } from '../orders/repo';
-import { decisionsOf, latestAttempt, reportsOf, type Reports } from './attempts';
+import { decisionsOf, latestAttempt, openState, reportsOf, type Reports } from './attempts';
 import {
   completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, requireOpenAttempt, windowOpensAt, type AuthorizedHandoff, type Method,
 } from './handoff';
@@ -298,14 +298,16 @@ async function proofsOf(db: Queryable, orderId: string, proofId: string | null =
 const forParties = ({ proofId, purpose, submittedAt }: ProofRow) => ({ proofId, purpose, submittedAt });
 
 /** "Under review" and "Delivered" are different states. A pickup has no approved wording here, so its label is null. */
-async function handoffState(db: Queryable, order: OrderRow) {
+async function handoffState(db: Queryable, order: OrderRow, now: Date) {
   const { rows: [row] } = await db.query<{ method: Method | null; reviewing: boolean }>(
     `SELECT (SELECT method FROM handoffs WHERE seller_order_id = $1) AS method,
        EXISTS (SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1 AND resolved_at IS NULL) AS reviewing`, [order.id]);
   const method = row.method;
   if (order.status === 'completed') return { state: 'completed', label: order.method === 'delivery' ? DELIVERED : null, method };
   if (order.status !== 'confirmed') return { state: 'not_available', label: null, method };
-  return row.reviewing ? { state: 'under_review', label: UNDER_REVIEW, method } : { state: 'awaiting_handoff', label: null, method };
+  const state = openState(await latestAttempt(db, order.id), row.reviewing, now);
+  if (state === 'under_review') return { state, label: UNDER_REVIEW, method };
+  return { state: state === 'held' || state === 'expired' ? state : 'awaiting_handoff', label: null, method };
 }
 
 export async function handoffView(ctx: TxContext, orderId: string) {
@@ -314,7 +316,7 @@ export async function handoffView(ctx: TxContext, orderId: string) {
   await resolveViewer(tx, order, ctx.actor);
   const [live, destination] = [await livePermission(tx, order.id), await destinationVersion(tx, order)];
   return {
-    ...await handoffState(tx, order), destinationVersion: destination,
+    ...await handoffState(tx, order, ctx.deps.clock.now()), destinationVersion: destination,
     doorPermission: live ? { permissionId: live.id, grantedAt: live.grantedAt, usable: order.status === 'confirmed' && live.destinationVersion === destination } : null,
     proofs: (await proofsOf(tx, order.id)).map(forParties),
   };
@@ -413,7 +415,7 @@ export async function supportEvidence(ctx: TxContext, orderId: string, q: Suppor
   const reviewNote = (await latestAttempt(ctx.tx, order.id))?.siteNote ?? null;
   await log('handoff.evidence_viewed', { proofs: proofs.length, reports: reports.length, note: reviewNote !== null });
   return {
-    ...await handoffState(ctx.tx, order), dispatchedAt: order.dispatchedAt ?? null,
+    ...await handoffState(ctx.tx, order, ctx.deps.clock.now()), dispatchedAt: order.dispatchedAt ?? null,
     reports, decisions: await decisionsOf(ctx.tx, order.id), reviewNote,
     proofs: proofs.map((proof) => ({ ...forParties(proof), attempt: proof.attempt, arrivedAt: proof.arrivedAt, accuracyWarning: proof.latitude === null ? null : accuracyWarning(proof), location: proof.latitude === null ? null
       : { latitude: proof.latitude, longitude: proof.longitude, accuracyMeters: proof.accuracyMeters } })),

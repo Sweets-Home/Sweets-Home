@@ -46,6 +46,19 @@ export const handleWait: JobHandler = async (job, deps, lease) => {
  */
 export const handleFoodExpiry: JobHandler = async (job, deps, lease) => {
   const { orderId, attemptId } = payload.parse(job.payload);
+  try {
+    await endHold(orderId, attemptId, deps, lease);
+  } catch (error) {
+    // The worker gives up after this try. Without another one a proven no-show could only be refunded in full. The failed job stays visible.
+    if (job.attempts >= job.maxAttempts) {
+      const now = deps.clock.now();
+      await lease.withLease((tx) => queueExpiry(tx, { id: attemptId, orderId }, new Date(now.getTime() + DAY_MS), now)).catch(() => undefined);
+    }
+    throw error;
+  }
+};
+
+async function endHold(orderId: string, attemptId: string, deps: Deps, lease: Parameters<JobHandler>[2]): Promise<void> {
   await lease.withLease(async (tx) => {
     const open = await openOrder(tx, deps, orderId);
     if (!open) return;
@@ -68,4 +81,4 @@ export const handleFoodExpiry: JobHandler = async (job, deps, lease) => {
     await cancelConfirmed({ tx, deps, actor: { personId: attempt.decided.reviewerId, grants: [] } }, order,
       { role: 'expiry', kind: uncollectedKind(attempt.decided.result) });
   });
-};
+}

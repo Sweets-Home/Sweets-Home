@@ -150,6 +150,16 @@ export const isOver = (attempt: Attempt): boolean => !!attempt.result || (attemp
 export const foodExpired = (attempt: Attempt, now: Date): boolean =>
   attempt.disposition === 'expired' || (attempt.holdUntil !== null && attempt.holdUntil <= now && !attempt.confirmedBy.length);
 
+/** Nobody has to do anything: the order ends by itself, and no side says that the food was handed over after all. */
+const isSettled = (attempt: Attempt): boolean => endsByItself(attempt) && !attempt.confirmedBy.length;
+
+export type OpenState = 'open' | 'waiting' | 'under_review' | 'held' | 'expired';
+/** Where the last attempt of a confirmed order stands. Both pages of a side say this. While support has something to look at, that comes first. */
+export function openState(attempt: Attempt | undefined, reviewing: boolean, now: Date): OpenState {
+  if (attempt && isSettled(attempt)) return foodExpired(attempt, now) ? 'expired' : 'held';
+  return reviewing ? 'under_review' : attempt?.notifiedAt ? 'waiting' : 'open';
+}
+
 const later = (...times: (Date | null)[]) => new Date(Math.max(...times.map((time) => time?.getTime() ?? 0)));
 
 type Deciding = Pick<Attempt, 'holdUntil'> & { decisions: readonly Pick<Decided, 'fault' | 'at'>[] };
@@ -418,7 +428,7 @@ export const closeAttempt = (tx: Tx, attemptId: string, decided: Pick<Decided, '
  */
 export function attemptForSupport(attempt: Attempt, located: ReadonlySet<string>, now: Date) {
   const { id, sequence, eligibleAt, decided, holdUntil, reports } = attempt;
-  const settled = endsByItself(attempt) && !attempt.confirmedBy.length && now < orderEndsAt(attempt)!;
+  const settled = isSettled(attempt) && now < orderEndsAt(attempt)!;
   return { id, sequence, state: settled ? 'held' : 'needs_decision', eligibleAt, result: attempt.result ?? decided?.result ?? null, fault: decided?.fault ?? null, holdUntil, objectUntil: objectUntil(attempt), reports, missing: missingFacts(attempt, located) };
 }
 
@@ -448,9 +458,7 @@ export async function attemptsView(ctx: TxContext, orderId: string) {
   const stateOf = (attempt: Attempt) => {
     if (attempt.result === 'completed') return 'completed';
     if (order.status !== 'confirmed' || attempt !== last) return 'closed';
-    if (attempt.holdUntil && foodExpired(attempt, now)) return 'expired';
-    if (endsByItself(attempt)) return 'held';
-    return reviewing ? 'under_review' : attempt.notifiedAt ? 'waiting' : 'open';
+    return openState(attempt, reviewing, now);
   };
   const state = last && stateOf(last);
   return {
