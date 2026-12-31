@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T08:41:22.243Z",
+  "updatedAt": "2026-12-31T08:41:29.083Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -112,6 +112,28 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T08:41:22.243Z",
+      "evidence": "Founder-directed recheck of P03-14 part A at head 46e06c146625eaf3cd4f712c3708203e837a77d5, base 1dbc76d42de55b0175b0928e7dc6588542417733"
+    },
+    {
+      "id": "nabil-p03-14a-sec-2-mybbeg36",
+      "ownerToken": "nabil-p03-14a-sec-2-mybbeg36",
+      "ticketId": "P03-14A-SEC-2",
+      "branch": "cl1/P03-14A-SEC-2",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "nabil",
+      "task": "Independent security recheck of P03-14 part A",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p03-14a-sec-2/"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T08:41:29.083Z",
       "evidence": "Founder-directed recheck of P03-14 part A at head 46e06c146625eaf3cd4f712c3708203e837a77d5, base 1dbc76d42de55b0175b0928e7dc6588542417733"
     }
   ],
