@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T03:02:50.257Z",
+  "updatedAt": "2026-12-31T03:02:54.993Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,6 +45,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
+    },
+    {
+      "id": "atlas-p06-31c-01a2ca0a",
+      "ownerToken": "7298e142-e6c9-5964-9c4e-0e2e2c64edb9",
+      "ticketId": "P06-VERIFY31C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31C",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T03:02:54.993Z",
+      "task": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
+      "reason": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
+      "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only."
     }
   ],
   "releases": [
