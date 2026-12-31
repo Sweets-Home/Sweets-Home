@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T02:31:26.648Z",
+  "updatedAt": "2026-12-31T02:41:11.221Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -67,32 +67,6 @@
       "observedAt": "2026-12-31T02:17:36.716Z",
       "task": "P0 founder-directed #347 integration check, refresh #346 #349 #348 vs main, independent exact QA, then P06-17 once #346 integrated. Check dependencies, reviews and CI, leave merges to founders.",
       "reason": "P0 revalidate financial contracts and cancellation payouts after #347. P06-16 prerequisite for P06-17.",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
-    },
-    {
-      "id": "rami-p06-16-31d-01a2c629",
-      "ownerToken": "rami-p06-16-31d-01a2c629-owner",
-      "ticketId": "P06-16",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-16",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami16d",
-      "parentReservationId": "atlas-p06-31b-01a2c629",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/",
-        "packages/contracts/test/",
-        "packages/contracts/CHANGELOG.md",
-        "docs/delivery/handoffs/P06-16.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T02:31:26.648Z",
-      "task": "P0 #346 invoice status regression from review 6569332676. Reproduce out-of-order and repeated invoice response on both fixture transports and preserve settlement. Contracts, types, tests and handoff. Independent review then protected CI, Rule 6 and founder merge before mobile.",
-      "reason": "P0 #346 invoice status regression from review 6569332676. Reproduce out-of-order and repeated invoice response on both fixture transports and preserve settlement. Contracts, types,",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
     }
   ],
@@ -36789,6 +36763,42 @@
       "releaseKind": "terminal",
       "releaseReason": "Reviewer returned changes required and then terminal runtime error. No acceptance.",
       "releaseEvidence": "Lina /root/lina346c thread 01a2c9eb-63c3-7581-b904-5b6fd3f2ac7e observed original 14 files unchanged 392 tests passed but v5 paid could revert to v3 grace in receipt. Runtime ended with automated safety flag before final report."
+    },
+    {
+      "id": "rami-p06-16-31d-01a2c629",
+      "ownerToken": "rami-p06-16-31d-01a2c629-owner",
+      "ticketId": "P06-16",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami16d",
+      "parentReservationId": "atlas-p06-31b-01a2c629",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/",
+        "packages/contracts/test/",
+        "packages/contracts/CHANGELOG.md",
+        "docs/delivery/handoffs/P06-16.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T02:31:26.648Z",
+      "task": "P0 #346 invoice status regression from review 6569332676. Reproduce out-of-order and repeated invoice response on both fixture transports and preserve settlement. Contracts, types, tests and handoff. Independent review then protected CI, Rule 6 and founder merge before mobile.",
+      "reason": "P0 #346 invoice status regression from review 6569332676. Reproduce out-of-order and repeated invoice response on both fixture transports and preserve settlement. Contracts, types,",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge.",
+      "releasedAt": "2026-12-31T02:41:11.221Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Rami explicitly surrendered local corrective revision.",
+      "releaseEvidence": "Thread 01a2c9f0-0941-7453-8af1-2ce3d65b76ba. Red 10 failures. Preserved invoice state across delayed reads and receipt retries. 73 focused and 404 contracts plus types, diff passed. Independent QA, CI, Rule 6 and founder integration pending.",
+      "submission": {
+        "sessionId": "/root/rami16d",
+        "sourceCommit": "39f47fe3e31e53f461fb604ce9be37a6e03c492e",
+        "observedAt": "2026-12-31T02:41:11.221Z",
+        "branch": "codex/P06-16"
+      }
     }
   ],
   "ticketOwners": {
@@ -38918,7 +38928,7 @@
       "ownerToken": "rami-p06-16-31d-01a2c629-owner",
       "branch": "codex/P06-16",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P06-12AA": {
       "epoch": 3,
