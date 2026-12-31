@@ -5,6 +5,7 @@ import { withTx, type Tx } from '../../src/db/pool';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
 import { recordPayoutDestination, sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import { accountBalance, ACCOUNTS } from '../../src/modules/ledger/journals';
+import { applyRecovery, readRecovery } from '../../src/modules/ledger/recovery';
 import { runDueJobs } from '../../src/platform/jobs';
 import { inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
 import { accept, api, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
@@ -120,9 +121,9 @@ describe('P03-12B payouts after a cancellation', () => {
     expect(await rows('SELECT state FROM order_revisions WHERE id = $1', revisionId)).toEqual([{ state: 'activated' }]);
   }
   /** The provider has the money of this sale, as it says before a payout. */
-  async function funds(orderId: string) {
+  async function funds(orderId: string, amountMinor?: number) {
     const [payable] = await rows('SELECT id, amount_minor FROM payables WHERE seller_order_id = $1', orderId);
-    await tx((c) => recordPayoutSignal(c, scope, { kind: 'available', payableId: payable.id, reference: randomUUID(), observedAt: sb.clock.now(), amountMinor: payable.amount_minor }));
+    await tx((c) => recordPayoutSignal(c, scope, { kind: 'available', payableId: payable.id, reference: randomUUID(), observedAt: sb.clock.now(), amountMinor: amountMinor ?? payable.amount_minor }));
   }
   async function finishedSale() {
     const orderId = await placeConfirmedOrder(sb, P.buyer1, MAAMOUL);
@@ -135,14 +136,21 @@ describe('P03-12B payouts after a cancellation', () => {
   const payables = (orderId: string) => rows('SELECT status FROM payables WHERE seller_order_id = $1', orderId);
 
   /** One finished sale, one cancelled order, and the state of both before a payout runs. */
-  async function world({ order, change, by, fee, kept }: Case, feeMinor = FEE) {
+  async function world({ order, change, by, fee, kept }: Case, feeMinor = FEE,
+    options: { increaseFunds?: number; cancelAt?: string; orderAt?: string } = {}) {
     if (!fee) Object.assign(sb.fake, { feeBps: 0, feeFixedMinor: 0 });
     await finishedSale();
     if (fee && feeMinor !== FEE) Object.assign(sb.fake, { feeBps: 0, feeFixedMinor: feeMinor });
+    if (options.orderAt) sb.clock.set(options.orderAt);
     const orderId = order === 'pickup' ? await placeConfirmedOrder(sb, P.buyer1, MAAMOUL) : order === 'delivery' ? await delivery() : await refusedTime();
     await funds(orderId);
     if (change) await changed(orderId, change);
     sb.clock.advance(1);
+    if (change && change > 0) {
+      await funds(orderId, options.increaseFunds ?? SALE + CHANGE);
+      sb.clock.advance(1);
+    }
+    if (options.cancelAt) sb.clock.set(options.cancelAt);
     const body = { expectedVersion: await versionOf(orderId) };
     if (by === 'maker') await ok(P.makerA, 'POST', `/v1/orders/${orderId}/maker-cancel`, { ...body, reason: 'Oven broken', disposition: 'waste' });
     else if (by === 'support_for_maker') await ok(P.support, 'POST', `/v1/ops/orders/${orderId}/cancel-for-maker`, { ...body, reason: 'Oven broken' });
@@ -186,21 +194,184 @@ describe('P03-12B payouts after a cancellation', () => {
     const reduction = CASES.find(c => c.by === 'customer' && c.change === -300)!;
     const beforeDeparture = CASES.find(c => c.order === 'delivery')!;
 
+    const statements = () => Promise.all([ok(P.makerA, 'GET', '/v1/maker/payouts'),
+      ok(P.founderA, 'GET', `/v1/ops/markets/${MARKET}/makers/${C.makers.a}/payouts`)]);
+    const destination = () => tx(c => recordPayoutDestination(c, scope, { provider: 'fake', environment: 'test',
+      account: sb.fake.account, destination: 'fake_maker', reference: randomUUID(), observedAt: clock(), verified: true }));
+
+    it.each([SALE, SALE + CHANGE - 1])('rejects a retained increase with only %i cents before cutoff', async increaseFunds => {
+      const orderId = await world(increase, FEE, { increaseFunds });
+      sb.clock.set(cutoff);
+      await funds(orderId, SALE + CHANGE); // Restored too late for this run.
+      expect(await inspect()).toMatchObject({ requiresReview: true });
+      expect(await allocate()).toBeNull();
+      expect(await rows('SELECT 1 FROM payout_items')).toEqual([]);
+    });
+
+    it.each(['reservation', 'dispatch'])('rejects a one-cent postcutoff dip followed by a recovery before %s', async phase => {
+      const orderId = await world(increase);
+      const fake = new FakePayoutProvider(sb.fake.account);
+      const bridge = sandboxBatchPayouts(sb.deps, fake);
+      await destination();
+      sb.clock.set(cutoff);
+      const batch = phase === 'dispatch' ? await bridge.schedule(P.founderA, scope, RUN_DATE) : null;
+      const command = { allocationId: batch?.batchId ?? '', attemptId: randomUUID(), replaces: null };
+      if (phase === 'dispatch') {
+        expect(batch).toMatchObject({ netMinor: 2 * SALE + CHANGE });
+        sb.clock.set('2027-02-01T14:00:00Z');
+        await bridge.queue(P.founderA, command);
+      }
+      sb.clock.advance(1);
+      await funds(orderId, SALE + CHANGE - 1);
+      sb.clock.advance(1);
+      await funds(orderId, SALE + CHANGE);
+      if (phase === 'dispatch') {
+        sb.clock.advance(300_001);
+        await runDueJobs(sb.deps, bridge.handlers);
+        expect(fake.lookup('payout.send:' + command.attemptId)).toBeUndefined();
+        expect(await rows('SELECT 1 FROM payout_settlements')).toEqual([]);
+      } else {
+        expect(await inspect()).toMatchObject({ requiresReview: true });
+        expect(await allocate()).toBeNull();
+      }
+    });
+
+    it.each([fee, increase])('keeps F5 principal separate from the transfer for $cancelled', async entry => {
+      await world(entry);
+      const fake = new FakePayoutProvider(sb.fake.account);
+      const bridge = sandboxBatchPayouts(sb.deps, fake);
+      await destination();
+      sb.clock.set(cutoff);
+      const batch = await bridge.schedule(P.founderA, scope, RUN_DATE);
+      const command = { allocationId: batch!.batchId, attemptId: randomUUID(), replaces: null };
+      sb.clock.set('2027-02-01T14:00:00Z');
+      await bridge.queue(P.founderA, command);
+      sb.clock.advance(300_001);
+      await runDueJobs(sb.deps, bridge.handlers);
+      const key = 'payout.send:' + command.attemptId;
+      expect(fake.lookup(key)?.instruction.amountMinor).toBe(entry.today.paid);
+      fake.report(key, { kind: 'paid', id: randomUUID() });
+      await bridge.reconcile(P.founderA, command.attemptId);
+      const [sale] = await rows(`SELECT l.seller_order_id AS "orderId",l.id AS "lineId",a.id AS "captureId",a.provider_object_id AS charge
+        FROM item_snapshots l JOIN payables p ON p.seller_order_id=l.seller_order_id AND p.status='earned'
+        JOIN payment_attempts a ON a.seller_order_id=l.seller_order_id AND a.status='succeeded'`);
+      const target = { ...scope, sellerOrderId: sale.orderId, paymentAttemptId: sale.captureId,
+        account: sb.fake.account, chargeRef: sale.charge };
+      const read = () => tx(c => readRecovery(c, target, P.founderA, clock));
+      sb.clock.advance(1000);
+      const remedy = await ok(P.makerA, 'POST', `/v1/orders/${sale.orderId}/missing-items`, { lineId: sale.lineId });
+      expect(remedy.amountMinor).toBe(1908);
+      await drain(sb);
+      const open = (id: string) => tx(c => applyRecovery(c, target,
+        { kind: 'receivable', actor: P.founderA, id, refundId: remedy.refundId }, clock));
+      await Promise.all([open('remedy'), open('remedy')]);
+      await expect(open('duplicate')).rejects.toThrow(/duplicate paid correction/);
+      expect(await read()).toMatchObject({ paidMinor: entry.today.paid, correctedProceedsMinor: 0,
+        platformReversalMinor: 396, debts: [{ principalMinor: SALE, remainingMinor: SALE }] });
+      expect(await rows('SELECT amount_minor FROM payout_recovery_groups')).toEqual([{ amount_minor: entry.today.paid }]);
+      expect(await accountBalance(sb.deps.pool, ACCOUNTS.makerPayable, scope.makerId, scope.currency)).toBe(0);
+      expect(await accountBalance(sb.deps.pool, 'asset:maker_receivable', scope.makerId, scope.currency)).toBe(SALE);
+    });
+
+    const pickup = CASES.find(c => c.by === 'customer' && c.order === 'pickup' && !c.change)!;
+    const boundary = '2027-01-31T05:00:00.000Z';
+    it.each([
+      { reason: 'held', entry: pickup }, { reason: 'after_cutoff', entry: pickup },
+      { reason: 'held', entry: reduction }, { reason: 'after_cutoff', entry: increase },
+      { reason: 'after_cutoff', entry: beforeDeparture },
+    ])('defers credit ($reason) for $entry.cancelled, pays the other sale and releases the entire group once', async ({ reason, entry }) => {
+      const orderId = await world(entry, FEE, entry === beforeDeparture
+        ? { orderAt: boundary } : { cancelAt: reason === 'after_cutoff' ? boundary : undefined });
+      const [{ id: payableId }] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', orderId);
+      const holdRef = randomUUID();
+      if (reason === 'held') await tx(c => recordPayoutSignal(c, scope, {
+        kind: 'hold', payableId, reason: 'review', reference: holdRef, observedAt: clock(),
+      }));
+      sb.clock.set(cutoff);
+      expect(await inspect()).toMatchObject({ requiresReview: false, availableMinor: SALE, adjustments: [] });
+      for (const page of await statements()) {
+        expect(page).toMatchObject({ scheduleReason: null, availableMinor: SALE });
+        expect(page.adjustments.filter((a: Row) => a.deferredReason !== undefined)).toEqual([
+          { adjustmentId: expect.any(String), orderId, reason: 'customer_late_cancel_retained', amountMinor: SALE,
+            batchId: null, includedInPreview: false, deferredReason: reason },
+        ]);
+        expect(page.adjustments).toHaveLength(entry.change ? 2 : 1);
+        expect(page.adjustments.every((a: Row) => a.includedInPreview === false && !a.batchId)).toBe(true);
+      }
+      expect(await allocate()).toMatchObject({ netMinor: SALE });
+      expect(await rows('SELECT 1 FROM payout_items WHERE adjustment_id IS NOT NULL')).toEqual([]);
+      for (const page of await statements()) {
+        expect(page.availableMinor).toBe(0);
+        expect(page.adjustments.every((a: Row) => !a.includedInPreview && !('deferredReason' in a))).toBe(true);
+      }
+      if (reason === 'held') await tx(c => recordPayoutSignal(c, scope, {
+        kind: 'release', holdRef, reason: 'resolved', reference: randomUUID(), observedAt: clock(),
+      }));
+      await finishedSale();
+      sb.clock.set('2027-02-15T06:00:00Z');
+      for (const page of await statements()) {
+        expect(page).toMatchObject({ scheduleReason: null, availableMinor: SALE + entry.kept });
+        expect(page.adjustments.every((a: Row) => a.includedInPreview && !('deferredReason' in a))).toBe(true);
+      }
+      const reserve = () => tx(c => schedulePayout(c, scope, '2027-02-15', clock, undefined, sb.fake.account));
+      const next = await reserve();
+      expect(next).toMatchObject({ netMinor: SALE + entry.kept });
+      expect(await reserve()).toEqual(next);
+      expect(await rows('SELECT batch_id FROM payout_items WHERE adjustment_id IS NOT NULL'))
+        .toEqual(Array(entry.change ? 2 : 1).fill({ batch_id: next!.batchId }));
+    });
+
+    it('keeps a disputed charge under review even when the positive adjustment is held', async () => {
+      const orderId = await world(increase);
+      const [{ id: payableId }] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', orderId);
+      await tx(c => recordPayoutSignal(c, scope, {
+        kind: 'hold', payableId, reason: 'review', reference: randomUUID(), observedAt: clock(),
+      }));
+      // Simulate a dispute reported against the linked top-up. The recovery
+      // API accepts imports only for completed sales, so insert a test fact.
+      const event = { kind: 'dispute', id: randomUUID(), actor: P.founderA, disputeRef: randomUUID(),
+        amountMinor: 300, reason: 'review', evidenceRef: randomUUID(), deadline: '2027-02-03T00:00:00Z' };
+      expect((await sb.deps.pool.query(`INSERT INTO payout_recovery_events
+        (event_id,payment_attempt_id,seller_order_id,currency,actor_id,recorded_at,event,proof)
+        SELECT $2,id,seller_order_id,currency,$3,$4,$5,'{"refundProof":[]}' FROM payment_attempts
+        WHERE seller_order_id=$1 AND revision_settlement_id IS NOT NULL`,
+      [orderId, event.id, P.founderA, clock(), event])).rowCount).toBe(1);
+      sb.clock.set(cutoff);
+      expect(await inspect()).toMatchObject({ requiresReview: true });
+      expect(await allocate()).toBeNull();
+      for (const page of await statements()) {
+        expect(page.scheduleReason).toBe('finance_review');
+        expect(page.adjustments.some((a: Row) => 'deferredReason' in a)).toBe(false);
+      }
+    });
+
+    it.each(['held', 'after_cutoff'])('does not defer a mandatory cost (%s) to pay the companion in full', async reason => {
+      const orderId = await world(fee, FEE, { cancelAt: reason === 'after_cutoff' ? boundary : undefined });
+      const [{ id: payableId }] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', orderId);
+      if (reason === 'held') await tx(c => recordPayoutSignal(c, scope, {
+        kind: 'hold', payableId, reason: 'review', reference: randomUUID(), observedAt: clock(),
+      }));
+      sb.clock.set(cutoff);
+      expect(await inspect()).toMatchObject({ requiresReview: true });
+      expect(await allocate()).toBeNull();
+      for (const page of await statements()) {
+        expect(page.scheduleReason).toBe('finance_review');
+        expect(page.adjustments.some((a: Row) => 'deferredReason' in a)).toBe(false);
+      }
+    });
+
     it.each([fee, increase, reduction, beforeDeparture])('settles once with a separate adjustment for $cancelled', async entry => {
       const orderId = await world(entry);
       const [{ id: payableId }] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', orderId);
       const fake = new FakePayoutProvider(sb.fake.account);
       const bridge = sandboxBatchPayouts(sb.deps, fake);
-      await tx(c => recordPayoutDestination(c, scope, { provider: 'fake', environment: 'test', account: sb.fake.account,
-        destination: 'fake_maker', reference: randomUUID(), observedAt: clock(), verified: true }));
+      await destination();
       sb.clock.set(cutoff);
       const expected = entry.today.paid!;
       const signed = entry.fee ? [-FEE] : [SALE, ...(entry.change ? [Math.sign(entry.change) * CHANGE] : [])];
       const preview = await inspect();
       expect(preview).toMatchObject({ availableMinor: expected, requiresReview: false });
       expect(preview.adjustments.map(a => a.amountMinor).sort()).toEqual([...signed].sort());
-      const statements = () => Promise.all([ok(P.makerA, 'GET', '/v1/maker/payouts'),
-        ok(P.founderA, 'GET', `/v1/ops/markets/${MARKET}/makers/${C.makers.a}/payouts`)]);
       for (const page of await statements()) {
         expect(page.availableMinor).toBe(expected);
         expect(page.lines.find((l: Row) => l.orderId === orderId)).toMatchObject({ state: 'reversed', amountMinor: 0, batchId: null });

@@ -179,6 +179,8 @@ async function readStatement(
   // Use the same account, sale corrections and review gate as the provider scheduler.
   const total = preview?.availableMinor ?? 0;
   const included = new Set(preview && !requiresReview ? preview.adjustments.map(a => a.adjustmentId) : []);
+  // Explain an excluded credit only when an earned companion could otherwise include it.
+  const deferred = !requiresReview && preview?.available.length ? preview.deferred : undefined;
   const adjustments = (await tx.query(
     `SELECT a.id AS "adjustmentId", a.seller_order_id AS "orderId", a.amount_minor AS "amountMinor", a.reason,
        i.batch_id AS "batchId" FROM maker_adjustments a LEFT JOIN payout_items i ON i.adjustment_id=a.id
@@ -186,8 +188,10 @@ async function readStatement(
        (SELECT 1 FROM seller_orders o WHERE o.id=a.seller_order_id AND o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3))
      ORDER BY a.created_at, a.id`, scopeArgs(scope))).rows.map(a => ![
     tierReason, orderChangeReason, 'customer_late_cancel_retained', 'unrecovered_processor_cost',
-  ].includes(a.reason) ? a :
-    { ...a, includedInPreview: !a.batchId && included.has(a.adjustmentId) });
+  ].includes(a.reason) ? a : {
+    ...a, includedInPreview: !a.batchId && included.has(a.adjustmentId),
+    ...(!a.batchId && deferred?.has(a.adjustmentId) ? { deferredReason: deferred.get(a.adjustmentId) } : {}),
+  });
   const scheduleReason = reason ?? (requiresReview ? 'finance_review'
     : cycle && total < cycle.minimumMinor ? 'below_minimum' : null);
   const extra = finance ? { safeguards: await safeguards(tx, scope) } : {};

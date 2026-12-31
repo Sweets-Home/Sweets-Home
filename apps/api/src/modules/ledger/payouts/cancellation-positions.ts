@@ -45,6 +45,9 @@ interface Evidence {
   orderId: string;
   baseId: string;
   full: boolean;
+  late: boolean;
+  fundsMinor: number;
+  requiredMinor: string;
   changes: string[];
   priceIds: string[];
   assigned: string | null;
@@ -60,17 +63,18 @@ export async function cancellationPositions(
   batchId: string | null = null,
 ) {
   const signed = new Set<string>();
-  const neutral = new Set<string>();
+  const excluded = new Set<string>();
+  const deferred = new Map<string, 'held' | 'after_cutoff'>();
+  const result = { signed, excluded, deferred };
+  if (!account?.trim() || source.holds.some(h => !h.payableId)) return result;
+  const held = new Set(source.holds.map(h => h.payableId));
   const changed = new Set(source.adjustments.map(a => a.orderId));
-  const orders = source.payables.filter(p => {
-    if (p.status !== 'reversed' || !changed.has(p.orderId) || !p.captured || p.exception ||
-        !p.availabilityRef || !p.fundsAt || p.fundsAt >= cutoff || p.fundsAt > now ||
-        p.fundsMinor === null || p.fundsMinor < p.amountMinor ||
-        source.holds.some(h => !h.payableId || h.payableId === p.payableId)) return false;
+  const orders = new Map(source.payables.filter(p => {
+    if (p.status !== 'reversed' || !changed.has(p.orderId) || !p.captured || p.exception) return false;
     const matches = source.captures.filter(c => c.orderId === p.orderId);
     return matches.length === 1 && !matches[0].blocked;
-  }).map(p => p.orderId);
-  if (!account?.trim() || !orders.length) return { signed, neutral };
+  }).map(p => [p.orderId, p]));
+  if (!orders.size) return result;
 
   const { rows } = await tx.query<Evidence>(`
     WITH decisions AS (
@@ -78,17 +82,20 @@ export async function cancellationPositions(
         i.total_minor AS final_minor,d.id AS decision_id,d.refund_total_minor,
         cap.id AS capture_id,j.id AS cancellation_id,f.id AS fee_id,cost.id AS cost_id,
         a.id AS original,adj.id AS base_id,o.cancel_reason='maker_canceled' AS full_refund,
-        sent.batch_id AS assigned
+        sent.batch_id AS assigned,adj.created_at>=$7 AS late,p.amount_minor AS original_minor,
+        adj.amount_minor AS base_minor,funds.amount_minor AS funds_minor
       FROM seller_orders o
       JOIN payables p ON p.seller_order_id=o.id AND p.maker_id=o.maker_id AND p.currency=o.currency
         AND p.created_at=o.confirmed_at AND p.status='reversed' AND p.reversed_at=o.terminal_at
         AND p.earned_at IS NULL AND p.amount_minor=o.maker_payable_minor
-      JOIN payout_signals funds ON funds.payable_id=p.id AND funds.kind='available'
-        AND funds.observed_at>=p.created_at AND funds.observed_at<$7 AND funds.observed_at<=$6
+      -- A late cancellation may itself have been captured after the cutoff.
+      -- Its latest evidence can justify deferral only, never this run.
+      JOIN LATERAL (
+        SELECT * FROM payout_signals s WHERE s.payable_id=p.id AND s.kind IN ('available','unavailable')
+          AND (s.observed_at<$7 OR (o.terminal_at>=$7 AND s.observed_at<=$6))
+        ORDER BY s.observed_at DESC LIMIT 1
+      ) funds ON funds.kind='available' AND funds.observed_at BETWEEN p.created_at AND $6
         AND (funds.maker_id,funds.market_id,funds.currency)=(o.maker_id,o.market_id,o.currency)
-        AND funds.amount_minor>=p.amount_minor AND NOT EXISTS (
-          SELECT FROM payout_signals later WHERE later.payable_id=p.id AND later.kind IN ('available','unavailable')
-            AND later.observed_at>funds.observed_at AND later.observed_at<$7)
       JOIN order_agreements g ON g.seller_order_id=o.id
       JOIN cancel_decisions d ON d.seller_order_id=o.id AND d.decided_at=o.terminal_at AND d.created_at=d.decided_at
       JOIN order_invoices i ON i.id=d.invoice_id AND i.version=g.active_invoice_version AND i.issued_at<=d.decided_at
@@ -103,7 +110,7 @@ export async function cancellationPositions(
           AND other.kind='capture' AND other.id<>cap.id)
       JOIN journals j ON j.id=d.journal_id AND j.posted_at=o.terminal_at AND j.provider_ref IS NULL
       JOIN maker_adjustments adj ON adj.seller_order_id=o.id AND adj.maker_id=o.maker_id AND adj.currency=o.currency
-        AND adj.created_at BETWEEN o.terminal_at AND $6 AND adj.created_at<$7
+        AND adj.created_at BETWEEN o.terminal_at AND $6
       LEFT JOIN payout_items sent ON sent.adjustment_id=adj.id
       LEFT JOIN journals f ON f.economic_event_key='fee:'||a.id
       LEFT JOIN journals cost ON cost.id=adj.journal_id AND cost.economic_event_key=adj.adjustment_key
@@ -119,11 +126,12 @@ export async function cancellationPositions(
         AND NOT subscription_source_already_paid(p.id) AND ${capture}
         AND CASE WHEN a.fee_minor=0 THEN f.id IS NULL
           ELSE f.seller_order_id=o.id AND f.kind='processing_fee' AND f.currency=o.currency
-            AND f.provider_ref IS NULL AND f.posted_at BETWEEN a.resolved_at AND $6 AND f.posted_at<$7 AND ${fee} END
+            AND f.provider_ref IS NULL AND f.posted_at BETWEEN a.resolved_at AND $6
+            AND (f.posted_at<$7 OR o.terminal_at>=$7) AND ${fee} END
         AND NOT EXISTS (SELECT FROM reconciliation_exceptions e JOIN payment_attempts paid ON paid.id=e.payment_attempt_id
           WHERE paid.seller_order_id=o.id AND e.correction_journal_id IS NOT NULL)
         AND CASE WHEN o.cancel_reason='maker_canceled' THEN
-          d.trigger_kind IN ('maker','support_for_maker','customer_free')
+          adj.created_at<$7 AND d.trigger_kind IN ('maker','support_for_maker','customer_free')
           AND (d.product_minor,d.service_fee_minor,d.delivery_minor,d.tax_minor)
             =(i.net_product_minor,i.service_fee_minor,i.delivery_minor,i.tax_minor)
           AND j.kind='maker_cancel_reversal' AND j.economic_event_key='maker-cancel:'||o.id AND ${reversal}
@@ -147,7 +155,7 @@ export async function cancellationPositions(
           AND adj.amount_minor>0 AND ${retained}
         END
     ), changes AS (
-      SELECT d.id,x.adjustment_id,x.journal_id,s.amount_minor,s.journal_id AS funding_id,l.payment_attempt_id,l.refund_reservation_id
+      SELECT d.id,x.adjustment_id,x.journal_id,x.maker,s.amount_minor,s.journal_id AS funding_id,l.payment_attempt_id,l.refund_reservation_id
       FROM decisions d JOIN ${appliedChanges} x ON x.order_id=d.id AND x.outcome='activated'
       JOIN order_revisions v ON v.id=x.revision_id AND v.resolved_at=x.applied_at
       JOIN order_invoices i ON i.revision_id=v.id AND i.issued_at=x.applied_at AND i.created_at=i.issued_at
@@ -164,7 +172,8 @@ export async function cancellationPositions(
       SELECT d.id,r.id AS refund_id,r.amount_minor,j.id AS journal_id
       FROM decisions d JOIN cancel_decision_refunds link ON link.decision_id=d.decision_id
       JOIN refund_reservations r ON r.id=link.refund_reservation_id AND r.payment_attempt_id=d.original
-        AND r.credit_minor=0 AND r.created_at=d.terminal_at AND r.settled_at BETWEEN d.terminal_at AND $6 AND r.settled_at<$7
+        AND r.credit_minor=0 AND r.created_at=d.terminal_at AND r.settled_at BETWEEN d.terminal_at AND $6
+        AND (r.settled_at<$7 OR (d.late AND NOT d.full_refund))
       JOIN refunds f ON f.reservation_id=r.id AND f.status='settled' AND f.settled_at=r.settled_at
         AND (f.provider,f.environment,f.provider_account)=('fake','test',$5) AND f.provider_object_id ~ '[^[:space:]]'
         AND f.created_at>=r.created_at AND f.dispatched_at BETWEEN f.created_at AND f.settled_at
@@ -174,11 +183,15 @@ export async function cancellationPositions(
         AND CASE WHEN d.full_refund THEN r.reason='maker_canceled' AND r.remedy_key='maker-cancel:'||d.id
           ELSE r.reason='customer_delivery_canceled_before_dispatch' AND r.remedy_key='customer-delivery-cancel:'||d.id END
     )
-    SELECT d.id AS "orderId",d.base_id AS "baseId",d.full_refund AS "full",d.assigned,
+    SELECT d.id AS "orderId",d.base_id AS "baseId",d.full_refund AS "full",d.assigned,d.late,
+      d.funds_minor AS "fundsMinor",
+      (d.original_minor::bigint+CASE WHEN d.full_refund THEN 0 ELSE greatest(0,price.delta) END)::text AS "requiredMinor",
       ARRAY(SELECT c.adjustment_id FROM changes c WHERE c.id=d.id AND c.adjustment_id IS NOT NULL) AS changes,
       ARRAY(SELECT a.id FROM maker_adjustments a WHERE a.seller_order_id=d.id AND a.id<>d.base_id) AS "priceIds"
     FROM decisions d
-    WHERE (d.assigned IS NOT DISTINCT FROM $8::uuid OR
+    CROSS JOIN LATERAL (SELECT coalesce(sum(c.maker),0) AS delta FROM changes c WHERE c.id=d.id) price
+    WHERE (d.full_refund OR d.base_minor+price.delta>0)
+      AND (d.assigned IS NOT DISTINCT FROM $8::uuid OR
         ($8 IS NULL AND d.full_refund AND EXISTS (
           SELECT FROM payout_subscription_checks x WHERE x.batch_id=d.assigned AND x.account=$5)))
       AND d.final_minor=d.total_minor+coalesce((SELECT sum(c.amount_minor) FROM changes c WHERE c.id=d.id),0)
@@ -203,18 +216,32 @@ export async function cancellationPositions(
         GROUP BY p.account,p.owner_id HAVING sum(p.amount_minor)<>0)
       AND NOT EXISTS (SELECT FROM maker_adjustments adj JOIN payout_items item ON item.adjustment_id=adj.id
         WHERE adj.seller_order_id=d.id AND item.batch_id IS DISTINCT FROM $8::uuid AND (NOT d.full_refund OR adj.id<>d.base_id))`,
-  [...scopeArgs(scope), orders, account, now, cutoff, batchId]);
+  [...scopeArgs(scope), [...orders.keys()], account, now, cutoff, batchId]);
 
   const pairs = await cancelledChangeIds(tx, scope, rows.filter(r => r.full && r.priceIds.length).map(r => r.orderId), now);
   for (const r of rows) {
+    const payable = orders.get(r.orderId)!;
+    const onHold = held.has(payable.payableId);
+    // For a current position use the pre-cutoff observation capped by every
+    // subsequent low, even if funding later returned. A discount cannot lower
+    // the original coverage requirement. A fee or sealed item cannot defer.
+    const funds = r.late ? r.fundsMinor : payable.fundsMinor;
+    if (funds === null || BigInt(funds) < BigInt(r.requiredMinor)) continue;
     if (r.full) {
-      if (r.changes.some(id => !pairs.has(id)) || r.priceIds.some(id => !pairs.has(id))) continue;
-      for (const id of r.priceIds) neutral.add(id);
+      if (onHold || r.changes.some(id => !pairs.has(id)) || r.priceIds.some(id => !pairs.has(id))) continue;
+      for (const id of r.priceIds) excluded.add(id);
     } else {
       if (r.priceIds.length !== r.changes.length || r.priceIds.some(id => !r.changes.includes(id))) continue;
+      if (onHold || r.late) {
+        if (batchId !== null) continue;
+        deferred.set(r.baseId, onHold ? 'held' : 'after_cutoff');
+        excluded.add(r.baseId);
+        for (const id of r.priceIds) excluded.add(id);
+        continue;
+      }
       for (const id of r.priceIds) signed.add(id);
     }
     if (r.assigned === batchId) signed.add(r.baseId);
   }
-  return { signed, neutral };
+  return result;
 }

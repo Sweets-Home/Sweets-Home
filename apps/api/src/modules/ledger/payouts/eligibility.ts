@@ -423,8 +423,8 @@ export async function payoutCandidates(
     ? await residualCandidates(tx, scope, account, clock, window.cutoffAt) : undefined;
   const source = await allocationSources(tx, scope, ids, now, window.cutoffAt, account);
   const { payables, holds, captures } = source;
-  const { signed, neutral } = await cancellationPositions(tx, scope, source, account, now, window.cutoffAt);
-  const adjustments = source.adjustments.filter(a => !neutral.has(a.adjustmentId));
+  const { signed, excluded, deferred } = await cancellationPositions(tx, scope, source, account, now, window.cutoffAt);
+  const adjustments = source.adjustments.filter(a => !excluded.has(a.adjustmentId));
   const all = payables.map(p => {
     const matches = captures.filter(c => c.orderId === p.orderId);
     const blocked = matches.some(c => c.blocked) || (account !== null && matches.length !== 1);
@@ -567,7 +567,7 @@ export async function payoutCandidates(
   const backed = available.reduce((sum, p) => sum + BigInt(p.fundsMinor!), retained);
   // The bridge must preserve at least one cent per settled whole sale.
   const tooSmall = signed.size > 0 && total > 0n && total < BigInt(available.length);
-  return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total),
+  return { cycle, ...window, now, lines, available, deferred, adjustments: included, availableMinor: safeMinor(total),
     reviewAdjustments, requiresReview: unsupported || tooSmall || !!pendingDebit.rowCount || reviewAdjustments.length > 0 || total > backed ||
       deadlines.some(expiry => expiry <= clock()) ||
       (included.some(a => a.amountMinor < 0 && (a.reason === tierReason || (a.orderId !== null && historical.has(a.orderId)))) &&
