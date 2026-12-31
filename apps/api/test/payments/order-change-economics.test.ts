@@ -1,4 +1,4 @@
-import { EconomicsTrace, MakerEconomics, Statement } from '@sah/contracts';
+import { EconomicsTrace, FinancePayouts, MakerEconomics, MakerPayouts, Statement } from '@sah/contracts';
 import { applyBps, basketDigest } from '@sah/domain';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -946,9 +946,22 @@ describe('payouts and recovery of a sale whose price was changed', () => {
     expect((await tx(c => investigation(c, { ...makerA, orderId }, sb.fake.account))).issues).toEqual([]);
     await other();
     for (const account of [null, sb.fake.account]) expect(await inspect(first, account)).toMatchObject({ requiresReview: false, availableMinor: 1512 });
+    expect(await inspect(first)).toMatchObject({ adjustments: [], reviewAdjustments: [] });
+    expect(await inspect(first, 'other_account')).toMatchObject({ requiresReview: true });
+    await tx(async c => {
+      // A settling revision alone does not prove that the bank returned the discount.
+      await c.query("UPDATE revision_settlements SET evidence='{}' WHERE seller_order_id=$1", [orderId]);
+      for (const account of [null, sb.fake.account]) {
+        expect(await inspectPayout(c, makerA, first, () => new Date(first + 'T06:00Z'), account))
+          .toMatchObject({ requiresReview: true, reviewAdjustments: [{ orderId, reason: 'customer_late_cancel_retained' }] });
+      }
+      throw new Error('undo');
+    }).catch((e: Error) => { if (e.message !== 'undo') throw e; });
     await tx(async (c) => {
       await apply(c, orderId, { moneyOnly: true });
       expect(await unapplied(c)).toBe(-450);
+      expect(await inspectPayout(c, makerA, first, () => new Date(first + 'T06:00Z'), sb.fake.account))
+        .toMatchObject({ requiresReview: true, adjustments: [] });
       const seen = await investigation(c, { ...makerA, orderId }, sb.fake.account);
       expect(seen.issues).toContain('unreconciled_totals');
       expect(seen.finance.priceChange).toBeUndefined();
@@ -958,7 +971,19 @@ describe('payouts and recovery of a sale whose price was changed', () => {
       expect((await investigation(c, { ...makerA, orderId }, sb.fake.account)).issues).toContain('unreconciled_totals');
       throw new Error('undo');
     }).catch((e: Error) => { if (e.message !== 'undo') throw e; });
+    sb.clock.set(first + 'T06:00Z');
+    const maker = await ok(api(sb, P.makerA, 'GET', '/v1/maker/payouts'));
+    const finance = await ok(api(sb, P.founderA, 'GET', `/v1/ops/markets/${M.pilot}/makers/${C.makers.a}/payouts`));
+    for (const page of [maker, finance]) {
+      expect(page).toMatchObject({ availableMinor: 1512, scheduleReason: null });
+      expect(page.adjustments).toEqual([{ orderId, adjustmentId: expect.any(String), batchId: null,
+        amountMinor: 1512 * quantity, reason: 'customer_late_cancel_retained' }]);
+    }
+    MakerPayouts.parse(maker);
+    FinancePayouts.parse(finance);
     expect(await schedule(first)).toMatchObject({ netMinor: 1512 });
+    expect(await rows('SELECT 1 FROM payout_items WHERE adjustment_id IS NOT NULL')).toEqual([]);
+    expect(await tx(unapplied)).toBe(left);
   });
 
   it('refuses an imported payout of the original amount and counts the paid-back discount in a dispute', async () => {

@@ -5,6 +5,7 @@ import { safeMinor } from '../journals';
 import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
 import { payoutWindow } from './calendar';
+import { cancellationPositions } from './cancellation-positions';
 import { refundedChangeIds } from './cancelled-changes';
 import { lockPayoutScope, scopeArgs, type CycleVersion, type PayoutScope } from './inputs';
 
@@ -223,7 +224,18 @@ export async function allocationSources(
   const source = await sources(tx, scope, ids, now, cutoff);
   const captures = await payoutCaptures(tx, scope, ids, account);
   const reversed = new Set(source.adjustments.filter(a => a.reason === 'order_change_reversed').map(a => a.orderId));
-  if (!account?.trim() || !reversed.size) return { ...source, captures };
+  if (!reversed.size) return { ...source, captures };
+  // A standalone simulation has no destination. It can only discard a
+  // cash-neutral reversal if all observed original charges agree on one
+  // account. Never infer a send authority or a signed credit from it.
+  if (account === null) {
+    const { rows } = await tx.query<{ account: string }>(
+      'SELECT DISTINCT provider_account AS account FROM payment_attempts WHERE id=ANY($1::uuid[])',
+      [captures.map(c => c.paymentAttemptId)]);
+    if (rows.length !== 1) return { ...source, captures };
+    account = rows[0].account;
+  }
+  if (!account?.trim()) return { ...source, captures };
   const candidates = source.payables.flatMap(p => {
     if (p.status !== 'reversed' || !reversed.has(p.orderId) || !p.captured || p.exception ||
         source.holds.some(h => !h.payableId || h.payableId === p.payableId)) return [];
@@ -409,7 +421,10 @@ export async function payoutCandidates(
   const window = payoutWindow(cycle.timezone, cycle, runDate);
   const remainders = mode === 'withResiduals'
     ? await residualCandidates(tx, scope, account, clock, window.cutoffAt) : undefined;
-  const { payables, holds, adjustments, captures } = await allocationSources(tx, scope, ids, now, window.cutoffAt, account);
+  const source = await allocationSources(tx, scope, ids, now, window.cutoffAt, account);
+  const { payables, holds, captures } = source;
+  const { signed, excluded, deferred, pendingReductionCredits } = await cancellationPositions(tx, scope, source, account, now, window.cutoffAt);
+  const adjustments = source.adjustments.filter(a => !excluded.has(a.adjustmentId));
   const all = payables.map(p => {
     const matches = captures.filter(c => c.orderId === p.orderId);
     const blocked = matches.some(c => c.blocked) || (account !== null && matches.length !== 1);
@@ -490,6 +505,12 @@ export async function payoutCandidates(
     else if (a.amountMinor < 0) reviewAdjustments.push(a);
   }
   const candidates = adjustments.filter(a => {
+    if (signed.has(a.adjustmentId)) return true;
+    if (a.reason === 'customer_late_cancel_retained' ||
+        (account !== null && a.reason === 'unrecovered_processor_cost')) {
+      reviewAdjustments.push(a);
+      return false;
+    }
     if (a.reason === tierReason) return verified.has(a.adjustmentId);
     if (a.orderId && historical.has(a.orderId)) return verified.has(a.adjustmentId);
     const line = a.orderId && byOrder.get(a.orderId);
@@ -499,8 +520,8 @@ export async function payoutCandidates(
     }
     // A change of a sale that is not handed over yet waits with it.
     if (line && line.status === 'pending' && a.reason === orderChangeReason && isSaleAdjustment(a, now)) return false;
-    // Only the standalone scheduler carries cancellation costs across sales.
-    // The provider bridge requires an earned payable for each correction.
+    // Preserve the standalone cost simulation while the refund is pending.
+    // Its unbound reservation cannot enter the provider bridge.
     if (account === null && line && line.status === 'reversed' && a.backed && a.createdAt <= now &&
         a.journalKind === 'maker_processor_cost' &&
         ['unrecovered_processor_cost', 'processor_cost_correction'].includes(a.reason)) {
@@ -528,16 +549,26 @@ export async function payoutCandidates(
     }
   }
   const available = lines.filter(line => line.state === 'available');
-  const included = account === null ? candidates : candidates.filter(a => a.orderId &&
-    byOrder.get(a.orderId)?.state === 'available' && (!historical.has(a.orderId) || available.length > 0));
+  const included = account === null ? candidates : candidates.filter(a => {
+    // An adjustment cannot be a payout by itself. Keep mandatory debits
+    // visible below the minimum. Positive proceeds await an earned companion.
+    if (signed.has(a.adjustmentId)) return available.length > 0 || a.reason === 'unrecovered_processor_cost';
+    return a.orderId && byOrder.get(a.orderId)?.state === 'available' && (!historical.has(a.orderId) || available.length > 0);
+  });
   // Partial batches support same-sale missing items and funded price changes. No
   // cross-sale carry, tier correction or unsigned companion may join it.
   const unsupported = remainders === null || (!!remainders?.items.size &&
     !await validCombination(tx, scope, available, included, remainders, account!, now, window.cutoffAt));
   const total = [...available, ...included].reduce((sum, item) => sum + BigInt(item.amountMinor), 0n);
-  const backed = available.reduce((sum, p) => sum + BigInt(p.fundsMinor!), 0n);
-  return { cycle, ...window, now, lines, available, adjustments: included, availableMinor: safeMinor(total),
-    reviewAdjustments, requiresReview: unsupported || !!pendingDebit.rowCount || reviewAdjustments.length > 0 || total > backed ||
+  // Retained proceeds have their own capture, settled price changes and
+  // continuous backing. They cannot subsidize an unrelated unbacked credit.
+  const retained = included.reduce((sum, a) => signed.has(a.adjustmentId) && a.reason !== 'unrecovered_processor_cost'
+    ? sum + BigInt(a.amountMinor) : sum, 0n);
+  const backed = available.reduce((sum, p) => sum + BigInt(p.fundsMinor!), retained);
+  // The bridge must preserve at least one cent per settled whole sale.
+  const tooSmall = signed.size > 0 && total > 0n && total < BigInt(available.length);
+  return { cycle, ...window, now, lines, available, deferred, pendingReductionCredits, adjustments: included, availableMinor: safeMinor(total),
+    reviewAdjustments, requiresReview: unsupported || tooSmall || !!pendingDebit.rowCount || reviewAdjustments.length > 0 || total > backed ||
       deadlines.some(expiry => expiry <= clock()) ||
       (included.some(a => a.amountMinor < 0 && (a.reason === tierReason || (a.orderId !== null && historical.has(a.orderId)))) &&
         total < BigInt(available.length)) };

@@ -37,7 +37,7 @@ export interface RefundProof {
   refundId: string; reservationId: string; refundRef: string; amountMinor: number; settlementJournalId: string;
 }
 export interface Proof {
-  settlement?: { batchId: string; offsetMinor: number };
+  settlement?: { batchId: string; offsetMinor: number; saleMinor?: number };
   refundProof?: RefundProof[];
   correction?: RefundProof & { principalMinor: number; adjustmentJournalId: string };
 }
@@ -83,7 +83,10 @@ export function replay(facts: Fact[], captureMinor: number, refunds: RefundProof
     switch (e.kind) {
       case 'paid':
         check(!paidMinor, 'Payout already recorded');
-        paidMinor = correctedProceedsMinor = e.amountMinor;
+        paidMinor = e.amountMinor;
+        // A cross-sale charge or credit changes the transfer, never the
+        // principal recoverable on this sale. Only verifyPaid sets this proof.
+        correctedProceedsMinor = proof.settlement?.saleMinor ?? e.amountMinor;
         break;
       case 'receivable': {
         const r = proof.correction;

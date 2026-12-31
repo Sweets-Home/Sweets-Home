@@ -3,7 +3,7 @@ import { lockActorAuthority, requireAnyRole } from '../../identity/actor';
 import { lockOrder } from '../../orders/repo';
 import { getAttempt } from '../../payments/attempts';
 import { appliedChanges } from '../../reconciliation/money-trail';
-import { ACCOUNTS } from '../journals';
+import { ACCOUNTS, safeMinor } from '../journals';
 import { check, type Fact, type Proof, type RecoveryEvent, type RecoveryScope, type RefundProof } from './replay';
 
 export interface HistoryEntry extends Fact {
@@ -166,20 +166,34 @@ async function verifyPaid(tx: Tx, scope: RecoveryScope, sale: Sale, e: Extract<R
   const paidAt = new Date(e.paidAt);
   // Only a line of the exact verified scheduler settlement may discharge an
   // adjusted payable or share its provider group with an offset.
-  const { rows: [settlement] } = await tx.query<{ batchId: string; offsetMinor: number; valid: boolean }>(
-    `SELECT s.batch_id AS "batchId",l.offset_minor AS "offsetMinor",
+  const { rows: [settlement] } = await tx.query<{
+    batchId: string; offsetMinor: number; saleMinor: string; valid: boolean;
+  }>(
+    `SELECT s.batch_id AS "batchId",l.offset_minor AS "offsetMinor", own.minor::text AS "saleMinor",
        CASE WHEN EXISTS (SELECT FROM payout_items r WHERE r.batch_id=b.id AND r.subscription_allocation_ids IS NOT NULL)
        THEN l.event_id='settlement:'||l.payable_id AND $7=b.id||':'||l.payable_id
          AND EXISTS (SELECT FROM payout_executions x JOIN payout_subscription_checks k ON k.batch_id=x.allocation_id
            WHERE x.allocation_id=b.id AND k.account=x.account AND x.account=$8)
-         AND l.proceeds_minor=i.amount_minor::bigint+coalesce((
-           SELECT sum(adj.amount_minor) FROM payout_items adj JOIN maker_adjustments a ON a.id=adj.adjustment_id
-           WHERE adj.batch_id=b.id AND a.seller_order_id=i.seller_order_id
-         ),0)
+         AND l.proceeds_minor=own.minor
+       WHEN l.proceeds_minor<>own.minor THEN
+         l.event_id='settlement:'||l.payable_id AND $7=b.id||':'||l.payable_id AND own.minor>0
+         AND EXISTS (SELECT FROM payout_executions x WHERE x.allocation_id=b.id AND x.account=$8)
+         AND EXISTS (
+           SELECT FROM payout_items other JOIN maker_adjustments a ON a.id=other.adjustment_id
+           WHERE other.batch_id=b.id AND a.seller_order_id<>i.seller_order_id
+             AND NOT EXISTS (SELECT FROM payout_items line JOIN payables p ON p.id=line.payable_id
+               WHERE line.batch_id=b.id AND p.seller_order_id=a.seller_order_id))
        ELSE true END AS valid
      FROM payout_settlements s JOIN payout_settlement_lines l USING(batch_id)
      JOIN payout_batches b ON b.id=s.batch_id
      JOIN ${frozenPayables} i ON i.batch_id=b.id AND i.payable_id=l.payable_id
+     -- Only this payable and its own sealed corrections back a later remedy.
+     -- The bridge distributes cross-sale adjustments across cash lines.
+     CROSS JOIN LATERAL (
+       SELECT i.amount_minor::bigint+coalesce(sum(adj.amount_minor),0) AS minor
+       FROM payout_items adj JOIN maker_adjustments a ON a.id=adj.adjustment_id
+       WHERE adj.batch_id=b.id AND a.seller_order_id=i.seller_order_id
+     ) own
      WHERE l.event_id=$1 AND l.payable_id=$2 AND s.payout_ref=$3 AND s.observed_at=$4
        AND b.net_minor=$5 AND l.proceeds_minor=$6`,
     [e.id, e.payableId, e.payoutRef, paidAt, e.payoutMinor, e.amountMinor, e.allocationRef, scope.account]);
@@ -208,7 +222,10 @@ async function verifyPaid(tx: Tx, scope: RecoveryScope, sale: Sale, e: Extract<R
      FROM payout_recovery_events WHERE event->>'payoutRef'=$1`, [e.payoutRef]);
   const cash = e.amountMinor - (settlement?.offsetMinor ?? 0);
   check(BigInt(prior.total) + BigInt(cash) <= BigInt(e.payoutMinor), 'Payout overallocated');
-  return settlement ? { settlement: { batchId: settlement.batchId, offsetMinor: settlement.offsetMinor } } : {};
+  if (!settlement) return {};
+  const saleMinor = safeMinor(settlement.saleMinor);
+  return { settlement: { batchId: settlement.batchId, offsetMinor: settlement.offsetMinor,
+    ...(saleMinor === e.amountMinor ? {} : { saleMinor }) } };
 }
 
 export async function verifyEvidence(tx: Tx, scope: RecoveryScope, sale: Sale, e: RecoveryEvent): Promise<Proof> {
