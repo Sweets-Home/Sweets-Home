@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T08:44:27.671Z",
+  "updatedAt": "2026-12-31T09:27:04.986Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,29 +45,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
-    },
-    {
-      "id": "atlas-p06-31k-01a2ca4c",
-      "ticketId": "P06-VERIFY31K",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY31K",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify31k/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T08:34:04.146Z",
-      "task": "P0 Plan 06 coordination. Verify Ahmed reviews on #346 and #349, reconcile integrations, advance eligible #348 dependency refresh, independent QA and CI and remaining Plan 06 dependencies. Founder signoff and protected review gates. No live activity. Inherited settings unconfirmed.",
-      "reason": "P0 Plan 06 coordination. Verify Ahmed reviews on #346 and #349, reconcile integrations, advance eligible #348 dependency refresh, independent QA and CI and remaining Plan 06 dependencies. Founder signoff and protected review gates. No live activity. Inherited settings unconfirmed.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-976a0386-e09a-580f-8c6c-b906dfac9a0b"
     },
     {
       "id": "lina-p03-14a-qa-2-mybbdysw",
@@ -37567,6 +37544,33 @@
       "releasedAt": "2026-12-31T08:44:27.671Z",
       "releaseReason": "Security recheck delivered: REJECT",
       "releaseEvidence": "PR none (not opened) head 46e06c146625eaf3cd4f712c3708203e837a77d5: Read-only review finished with one high, three medium and two low findings; sent to the builder"
+    },
+    {
+      "id": "atlas-p06-31k-01a2ca4c",
+      "ticketId": "P06-VERIFY31K",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31K",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31k/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T08:34:04.146Z",
+      "task": "P0 Plan 06 coordination. Verify Ahmed reviews on #346 and #349, reconcile integrations, advance eligible #348 dependency refresh, independent QA and CI and remaining Plan 06 dependencies. Founder signoff and protected review gates. No live activity. Inherited settings unconfirmed.",
+      "reason": "P0 Plan 06 coordination. Verify Ahmed reviews on #346 and #349, reconcile integrations, advance eligible #348 dependency refresh, independent QA and CI and remaining Plan 06 dependencies. Founder signoff and protected review gates. No live activity. Inherited settings unconfirmed.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-976a0386-e09a-580f-8c6c-b906dfac9a0b",
+      "releasedAt": "2026-12-31T09:27:04.986Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas closes this coordination run after verified ready transition. No further engineering work under this reservation.",
+      "releaseEvidence": "No Ahmed verdict on #346 or #349. Both were merged by founder. #346 only earlier Rule 6 record, 17/18/19A held. #349 merge CI 52932185518 passed. #348 pure main integration cec5ea8c vs 4481c7d5. PR and push CI 52932495067/52932488199 passed. Lina Finance acceptance 6572184928. Exact Rule 6 approval 8249214646. Ready per founder, reviewer selection reserved to founder. 131 web, 82 contract, 12 rendering and 8 sandbox client replay passed. P06-12AC, prior subscription allocation and Finance labels before rollout. Concurrent Plan 03 admissions briefly brought shared count to five until surrendered Lina QA closed. No other holds modified. No live operations."
     }
   ],
   "ticketOwners": {
