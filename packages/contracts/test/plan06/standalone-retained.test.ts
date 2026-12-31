@@ -169,6 +169,58 @@ it('rejects a preview that expired before a displayed reservation', async () => 
   );
 });
 
+it.each([
+  ['sent', 'awaiting_confirmation', 'verify_provider_status'],
+  ['failed', 'provider_failed', 'verify_return'],
+  ['paid', null, null],
+] as const)('bounds a %s batch by the preview expiry and the next cycle in both readers', async (state, reason, nextAction) => {
+  const { client, read, reply } = setup();
+  const attempt = { ...maker.batches[0].attempts[1], status: state, replaces: null };
+  const status = { state, reason, nextAction, providerRef: attempt.providerRef };
+  async function checkAttempt<T extends { batches: object[] }>(page: T, valid: boolean) {
+    const batch = { ...page.batches[0], ...status };
+    const makerPage = { ...page, batches: [{ ...batch, attempts: [attempt] }] };
+    const financePage = { ...page, safeguards: [], batches: [{ ...batch, attempts: [{ ...attempt, returnRef: null }] }] };
+    reply(makerPage);
+    reply(financePage);
+    const results = await Promise.allSettled([client.makerPayouts(target), client.ops.payouts(target)]);
+    expect.soft(results).toMatchObject(valid ? [
+      { status: 'fulfilled', value: makerPage }, { status: 'fulfilled', value: financePage },
+    ] : [
+      { status: 'rejected', reason: { code: 'invalid_response' } },
+      { status: 'rejected', reason: { code: 'invalid_response' } },
+    ]);
+  }
+
+  // Reserved December 17 under a retired cycle, but dispatch cannot start until December 30.
+  const page = history([retained], 1512);
+  const cutoffAt = '2026-12-17T05:00:00.000Z';
+  const prior = { ...page.batches[0], ...nextRun, cutoffAt, scheduledAt: cutoffAt };
+  const current = { ...cycle, version: 'weekly-v2', cadence: 'weekly', anchor: '2026-12-23', effectiveAt: '2026-12-22T05:00:00.000Z' };
+  const earlier = { runDate: current.anchor, cutoffAt: '2026-12-23T05:00:00.000Z', runAt: '2026-12-23T14:00:00.000Z' };
+  const overlap = { ...page, cycle: current, batches: [prior], nextRun: earlier };
+  await read(overlap);
+  await checkAttempt(overlap, false);
+  await checkAttempt({ ...overlap, nextRun }, true); // Preview expiry is inclusive.
+
+  // The same limit applies to an earned sale displayed beside a standalone preview.
+  const sale = { ...paid, ...status, batchId };
+  const item = { orderId: sale.orderId, payableId: sale.payableId, adjustmentId: null, amountMinor: sale.amountMinor };
+  const mixed = { ...preview([retained], 1512, [canceled, sale]), cycle: current, nextRun: earlier,
+    batches: [{ ...prior, items: [item], netMinor: sale.amountMinor }] };
+  await checkAttempt(mixed, false);
+  await checkAttempt({ ...mixed, nextRun: { runDate: '2027-01-06', cutoffAt: '2027-01-06T05:00:00.000Z',
+    runAt: '2027-01-06T14:00:00.000Z' } }, true);
+
+  // No preview is displayed during a transition. The next cycle must still be in the future.
+  const transition = { ...page, nextRun: null, scheduleReason: 'cycle_transition',
+    nextCycle: { ...current, effectiveAt: '2026-12-16T06:00:00.000Z' } };
+  await read(transition);
+  await checkAttempt(transition, false);
+  await checkAttempt({ ...transition, nextCycle: { ...current, effectiveAt: run.runAt } }, false);
+  await checkAttempt({ ...transition, nextCycle: { ...current, effectiveAt: '2026-12-16T14:00:00.001Z' } }, true);
+});
+
 it('checks the first cutoff even when only a later window is visible', async () => {
   const late = { ...cycle, effectiveAt: '2026-12-17T05:00:00.000Z' };
   const page = history([retained], 1512);

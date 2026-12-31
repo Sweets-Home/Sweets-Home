@@ -170,8 +170,13 @@ function validSchedule(s: Statement, standalonePreview: boolean) {
   // future date that the desk still displays, but it cannot fund a new claim.
   if (standalonePreview || standalone.length) {
     if (!unique(s.batches.map(b => b.runDate))) return false;
-    // A prior batch may run later, but its reservation cannot postdate the preview's expiry.
-    if (nextRun && s.batches.some(b => Date.parse(b.scheduledAt) > Date.parse(nextRun.runAt))) return false;
+    // A reservation may precede a later run. Once an attempt is visible,
+    // the statement cannot predate that run, even for a retired cycle.
+    for (const b of s.batches) {
+      const earliest = Date.parse(b.attempts.length ? b.runAt : b.scheduledAt);
+      if ((nextRun && earliest > Date.parse(nextRun.runAt)) ||
+          (nextCycle && earliest >= Date.parse(nextCycle.effectiveAt))) return false;
+    }
   }
   if (standalonePreview && s.batches.some(b => b.runDate === nextRun?.runDate)) return false;
   for (const b of standalone) {
@@ -181,8 +186,7 @@ function validSchedule(s: Statement, standalonePreview: boolean) {
       if (b.version === nextCycle?.version || Date.parse(b.scheduledAt) >= Date.parse(current.effectiveAt)) return false;
       continue;
     }
-    if (b.runDate === nextRun?.runDate || b.netMinor < current.minimumMinor || !matchesCycle(b, current) ||
-        (nextCycle && Date.parse(b.scheduledAt) >= Date.parse(nextCycle.effectiveAt))) return false;
+    if (b.runDate === nextRun?.runDate || b.netMinor < current.minimumMinor || !matchesCycle(b, current)) return false;
   }
   if (!nextRun) return scheduleReason === 'cycle_review' || (!!nextCycle && scheduleReason === 'cycle_transition');
   if (current.timezone !== s.timezone || Date.parse(nextRun.runAt) <= Date.parse(nextRun.cutoffAt) ||
