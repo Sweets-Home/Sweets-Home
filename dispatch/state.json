@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T00:28:48.276Z",
+  "updatedAt": "2026-12-31T00:29:18.122Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -98,8 +98,8 @@
       "branch": "codex/P06-12AA",
       "employeeId": "nadia",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nadia12aw",
       "parentReservationId": "atlas-p06-30s-01a2c629",
       "exclusiveWritePaths": [
         "apps/api/src/modules/ledger/payouts/",
@@ -122,7 +122,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T00:28:48.276Z",
+      "observedAt": "2026-12-31T00:29:18.122Z",
       "task": "P0 financial integrity correction for #348 Lina review 6568277886. Require full upward change backing, preserve recovery basis, defer individual held or late verified positive credit. PG16 red green, updated handoff, fresh QA and founder signoff.",
       "reason": "P0 financial integrity correction for #348 Lina review 6568277886. Require full upward change backing, preserve recovery basis, defer individual held or late verified positive cred",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
