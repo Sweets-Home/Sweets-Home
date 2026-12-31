@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T02:25:55.341Z",
+  "updatedAt": "2026-12-31T02:26:22.266Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -77,8 +77,8 @@
       "branch": "codex/P06-16-QA31C",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina346c",
       "parentReservationId": "atlas-p06-31b-01a2c629",
       "exclusiveWritePaths": [
         "docs/delivery/qa/lina-p06-346-31c-01a2c629/"
@@ -87,7 +87,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2026-12-31T02:25:55.341Z",
+      "observedAt": "2026-12-31T02:26:22.266Z",
       "task": "P0 P06-16 after #347. Independent functional acceptance of the base update for web and mobile, compare Rami epoch 3 with prior reviewed submission, run existing fixtures, types and contracts. Report exact results. Rule 6, CI and founder integration remain separate.",
       "reason": "P0 P06-16 after #347. Independent functional acceptance of the base update for web and mobile, compare Rami epoch 3 with prior reviewed submission, run exi",
       "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
