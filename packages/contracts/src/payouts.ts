@@ -107,10 +107,12 @@ const tierCorrection = z.strictObject({
 });
 // The maker's share of an agreed price change, in either direction (P03-FIX-8).
 const priceChange = tierCorrection.extend({ reason: z.literal('order_change') });
-const cancellationReasons = ['customer_late_cancel_retained', 'unrecovered_processor_cost'] as const;
-const cancellation = tierCorrection.extend({ reason: z.enum(cancellationReasons) });
-const cancellationReason = (reason: string) => cancellationReasons.some(r => r === reason);
-const adjustment = z.union([legacyAdjustment, tierCorrection, priceChange, cancellation]);
+const retainedCredit = tierCorrection.extend({
+  reason: z.literal('customer_late_cancel_retained'), deferredReason: z.enum(['held', 'after_cutoff']).optional(),
+});
+const processorCost = tierCorrection.extend({ reason: z.literal('unrecovered_processor_cost') });
+const cancellationReason = (reason: string) => reason === 'customer_late_cancel_retained' || reason === 'unrecovered_processor_cost';
+const adjustment = z.union([legacyAdjustment, tierCorrection, priceChange, retainedCredit, processorCost]);
 const statement = PayoutTarget.extend({
   currency: z.string().regex(/^[A-Z]{3}$/), timezone: zone, availableMinor: minor,
   cycle: recordedCycle.nullable(), nextCycle: recordedCycle.nullable(), nextRun: window.nullable(),
@@ -184,13 +186,19 @@ function cancellationAmount(
   const retained = signed?.reason === 'customer_late_cancel_retained';
   if (base && (base.reason === 'unrecovered_processor_cost' ? base.amountMinor >= 0 : base.amountMinor <= 0)) return null;
   if (signed) {
-    // Fees still count when the only possible statement balance is zero.
-    const expected = normalRun && !signed.batchId && (funded || !retained);
-    if (signed.includedInPreview !== expected || ((expected || signed.batchId) && sale.eligibleAt)) return null;
-    if (sale.reviewAt) {
-      const batch = signed.batchId ? batches.get(signed.batchId) : undefined;
-      if ((!batch && normalRun) || batch?.state === 'scheduled') return null;
-      if (batch?.state === 'failed' && batch.attempts.at(-1)?.balanceReturned && batch.nextAction !== 'review_hold') return null;
+    // Fees count even without a companion. A credit with a companion must
+    // either contribute to the total or explain why it was deferred.
+    const inScope = normalRun && !signed.batchId && (funded || !retained);
+    const deferred = 'deferredReason' in signed ? signed.deferredReason : undefined;
+    if (deferred && !inScope) return null;
+    if (signed.includedInPreview !== (inScope && !deferred)) return null;
+    if (sale.eligibleAt && (inScope || signed.batchId)) return null;
+    // An individual hold may have no review date, but a dated hold takes precedence over cutoff.
+    if (sale.reviewAt && inScope && deferred !== 'held') return null;
+    if (sale.reviewAt && signed.batchId) {
+      const batch = batches.get(signed.batchId);
+      if (!batch || batch.state === 'scheduled') return null;
+      if (batch.state === 'failed' && batch.attempts.at(-1)?.balanceReturned && batch.nextAction !== 'review_hold') return null;
     }
   } else if (normalRun && base && !base.batchId && base.amountMinor < 0) {
     // Old responses without a preview flag cannot authorize a new deduction.
@@ -274,7 +282,7 @@ function validStatement(s: Statement) {
   }
   const normalRun = !!s.nextRun && s.scheduleReason !== 'finance_review';
   const cancellationPreview = s.adjustments.some(a =>
-    'includedInPreview' in a && a.includedInPreview && cancellationReason(a.reason));
+    'deferredReason' in a || ('includedInPreview' in a && a.includedInPreview && cancellationReason(a.reason)));
   const canceled = new Map<string, Adjustment[]>();
   let requiresPositiveBalance = false;
   // A correction from a paid order contributes only its signed difference. Its original

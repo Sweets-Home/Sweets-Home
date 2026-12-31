@@ -10,6 +10,7 @@ const cycle = { ...maker.cycle, version: 'basic1', anchor: '2027-02-01', cutoffD
   effectiveAt: '2027-01-01T05:00:00.000Z' };
 const first = { runDate: cycle.anchor, cutoffAt: '2027-01-31T05:00:00.000Z', runAt: '2027-02-01T14:00:00.000Z' };
 const second = { runDate: '2027-02-15', cutoffAt: '2027-02-14T05:00:00.000Z', runAt: '2027-02-15T14:00:00.000Z' };
+const third = { runDate: '2027-03-01', cutoffAt: '2027-02-28T05:00:00.000Z', runAt: '2027-03-01T14:00:00.000Z' };
 const sale = { ...maker.lines[0], state: 'available', nextAction: 'await_run', batchId: null, providerRef: null,
   eligibleAt: '2027-01-03T06:00:00.000Z', amountMinor: 1512 };
 const canceled = { ...sale, orderId: id(921), payableId: id(922), amountMinor: 0, state: 'reversed',
@@ -47,10 +48,10 @@ function setup() {
   const fetch = vi.fn<typeof globalThis.fetch>();
   const reply = (body: unknown) => fetch.mockResolvedValueOnce(Response.json(body));
   const client = createApiClient({ baseUrl: 'https://example.test', getToken: () => 'synthetic', fetchImpl: fetch });
-  async function read(page: object) {
+  async function read(page: object, safeguards: object[] = []) {
     reply(page);
     expect(await client.makerPayouts(target)).toEqual(page);
-    const finance = { ...page, safeguards: [] };
+    const finance = { ...page, safeguards };
     reply(finance);
     const parsed = await client.ops.payouts(target);
     expect(parsed).toEqual(finance);
@@ -89,6 +90,61 @@ it.each([
   await expect(client.ops.schedulePayoutRun(reviewed, key)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
 });
 
+it.each([
+  ['held', 3024, [kept]],
+  ['after_cutoff', 3024, [kept]],
+  ['held', 2786, [price, kept]],
+  ['after_cutoff', 3262, [kept, { ...price, amountMinor: 238 }]],
+] as const)('defers credit (%s), then includes it with a fresh sale for %i cents', async (deferredReason, net, entries) => {
+  const { read, reply, client } = setup();
+  const waiting = entries.map(a => ({ ...a, includedInPreview: false }));
+  const deferred = waiting.map(a => a.reason === kept.reason ? { ...a, deferredReason } : a);
+  const current = await read(preview(deferred, 1512));
+  const initial = seal(waiting, 1512);
+  const next = seal([...entries], net, id(942), second, later);
+  async function schedule(page: FinancePayouts, batch: typeof initial.batches[number]) {
+    const { runDate, cutoffAt, runAt, scheduledAt, batchId, netMinor } = batch;
+    const receipt = { ...target, currency: 'USD', runDate, cutoffAt, runAt, scheduledAt, batchId, netMinor, state: 'scheduled' };
+    const reviewed = PayoutRunTarget.parse({ ...scope, ...page.nextRun, netMinor: page.availableMinor });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      reply(receipt);
+      expect(await client.ops.schedulePayoutRun(reviewed, { idempotencyKey: 'synthetic-' + runDate })).toEqual(receipt);
+    }
+  }
+  await schedule(current, initial.batches[0]);
+  // No marker while the last companion is reserved. The first batch never takes any part of the credit.
+  await read(initial);
+  const released = await read({ ...initial, adjustments: entries, availableMinor: net, scheduleReason: null,
+    lines: [...initial.lines, later] });
+  await schedule(released, next.batches[0]);
+  await read({ ...next, nextRun: third, lines: [...initial.lines, next.lines[1]], batches: [...initial.batches, ...next.batches] });
+});
+
+it('shows a dated hold below minimum, then omits the marker when no sale remains or Finance must review', async () => {
+  const { read } = setup();
+  const waiting = { ...kept, includedInPreview: false };
+  const deferred = { ...waiting, deferredReason: 'held' };
+  const held = { ...canceled, reviewAt: hold.reviewAt };
+  const safeguards = [{ ...hold, payableId: held.payableId }];
+  await read({ ...preview([neutral, deferred], 1512, [held, sale]), cycle: { ...cycle, minimumMinor: 1513 },
+    scheduleReason: 'below_minimum' }, safeguards);
+  await read(preview([neutral, waiting], 0, [held]), safeguards);
+  await read({ ...preview([neutral, waiting], 0, [held, { ...sale, nextAction: 'finance_review' }]),
+    scheduleReason: 'finance_review' }, safeguards);
+});
+
+it('deducts a separate mandatory fee while a positive credit and its entire discount wait', async () => {
+  const { read } = setup();
+  const other = { ...canceled, orderId: id(983), payableId: id(984) };
+  const cost = { ...fee, orderId: other.orderId };
+  const deferred = { ...kept, includedInPreview: false, deferredReason: 'after_cutoff' };
+  const page = preview([neutral, deferred, cost], 1427, [canceled, other, sale]);
+  await read(page);
+  reject({ ...page, availableMinor: 1512, adjustments: [neutral, deferred, { ...cost, includedInPreview: false }] });
+  reject({ ...page, availableMinor: 1512, adjustments: [neutral, deferred,
+    { ...cost, includedInPreview: false, deferredReason: 'held' }] });
+});
+
 it('shows mandatory fees even without a companion and carries a shortfall once into the next run', async () => {
   const { read, fetch, client } = setup();
   const highFee = { ...fee, amountMinor: -1600 };
@@ -105,7 +161,7 @@ it('shows mandatory fees even without a companion and carries a shortfall once i
   await read({ ...preview([highFee], 1424, [later, canceled, sale]), nextRun: second });
   const history = seal([highFee], 1424, id(942), second);
   const [batch] = history.batches;
-  await read({ ...history, nextRun: { runDate: '2027-03-01', cutoffAt: '2027-02-28T05:00:00.000Z', runAt: '2027-03-01T14:00:00.000Z' },
+  await read({ ...history, nextRun: third,
     lines: [...history.lines, { ...history.lines[1], orderId: later.orderId, payableId: later.payableId, eligibleAt: later.eligibleAt }],
     batches: [{ ...batch, items: [batch.items[0], { ...batch.items[0], orderId: later.orderId, payableId: later.payableId }, batch.items[1]] }] });
 });
@@ -150,6 +206,39 @@ function reject(page: object) {
   expect(MakerPayouts.safeParse(page).success, JSON.stringify(page)).toBe(false);
   expect(FinancePayouts.safeParse({ ...page, safeguards: [] }).success, JSON.stringify(page)).toBe(false);
 }
+
+it.each(['held', 'after_cutoff'])('rejects an invalid %s marker or a split, nonpositive or unrelated adjustment', deferredReason => {
+  const deferred = { ...kept, includedInPreview: false, deferredReason };
+  const page = preview([deferred, neutral], 1512);
+  for (const patch of [{ deferredReason: null }, { deferredReason: 'unknown' }, { includedInPreview: false, amountMinor: -1512 },
+    { reason: 'unrecovered_processor_cost', amountMinor: -85 }, { orderId: sale.orderId }]) {
+    reject({ ...page, adjustments: [{ ...deferred, ...patch }] });
+  }
+  const { includedInPreview: _, ...legacy } = deferred;
+  reject({ ...page, adjustments: [legacy] });
+  reject({ ...page, adjustments: [{ ...kept, deferredReason }], availableMinor: 3024 });
+  reject({ ...page, adjustments: [deferred, { ...neutral, deferredReason }] });
+  reject({ ...page, adjustments: [deferred, { ...neutral, orderId: sale.orderId }] });
+  reject({ ...page, adjustments: [deferred, neutral, { ...reversal, reason: 'other', orderId: id(990), amountMinor: -50 }] });
+  reject({ ...page, adjustments: [deferred, price], availableMinor: 1274 });
+  reject({ ...page, adjustments: [deferred, neutral, reversal] });
+  for (const amountMinor of [-1512, -1513]) reject(preview([deferred, { ...neutral, amountMinor }], 1512));
+  for (const availableMinor of [1274, 1513, 2786, 3024]) reject({ ...page, availableMinor });
+  reject(preview([deferred], 0, [canceled]));
+  reject(preview([deferred], 1512, [{ ...canceled, eligibleAt: sale.eligibleAt }, sale]));
+  reject({ ...preview([deferred], 0, [canceled]), nextRun: null, cycle: null, scheduleReason: 'cycle_required' });
+  reject({ ...preview([deferred], 0, [canceled, { ...sale, nextAction: 'finance_review' }]), scheduleReason: 'finance_review' });
+  const history = seal([kept, price], 2786);
+  reject({ ...history, adjustments: [{ ...history.adjustments[0], deferredReason }, history.adjustments[1]] });
+  const split = seal([price], 1274);
+  reject({ ...split, adjustments: [...split.adjustments, deferred], lines: [...split.lines, { ...later, eligibleAt: sale.eligibleAt }],
+    availableMinor: 1512, scheduleReason: null });
+});
+
+it('requires the held reason when the reversed payable has an active review date', () => {
+  const credit = { ...kept, includedInPreview: false, deferredReason: 'after_cutoff' };
+  reject(preview([credit], 1512, [{ ...canceled, reviewAt: hold.reviewAt }, sale]));
+});
 
 it('rejects wrong signs, omitted costs, extra positions, conflicting histories and reused IDs', () => {
   for (const entry of [kept, fee]) {
