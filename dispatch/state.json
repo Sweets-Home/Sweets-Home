@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:27:55.028Z",
+  "updatedAt": "2026-12-31T10:28:56.225Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,32 +68,6 @@
       "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d"
-    },
-    {
-      "id": "rami-p06-12acc-31n-01a2ca4c",
-      "ticketId": "P06-12AC-C",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AC-C",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami12acc31n",
-      "parentReservationId": "atlas-p06-31l-01a2ca4c",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/payouts.ts",
-        "packages/contracts/test/plan06/standalone-retained.test.ts",
-        "packages/contracts/CHANGELOG.md",
-        "docs/delivery/handoffs/P06-12AC-C.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T10:23:00.672Z",
-      "task": "P0 CX-4 #350 epoch 3 preserve 8ef7ecf6 corrected cycle and fix new chronology findings 6573044497. Prior reservation vs preview, cycle anchor cutoff and precise comparisons. Test red/green both clients, full contracts and types, handoff. Lina independent QA, CI, Rule 6, protected review and founder merge.",
-      "reason": "P0 CX-4 #350 epoch 3 preserve 8ef7ecf6 corrected cycle and fix new chronology findings 6573044497. Prior reservation vs preview, cycle anchor cutoff and precise comparisons. Test red/green both clients, full contracts and types, handoff. Lina independent QA, CI, Rule 6, protected review and founder merge.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-773dc6a8-eeba-5f0f-a727-3684c9736c8a"
     },
     {
       "id": "nadia-p06-12ad-31l-01a2ca4c",
@@ -37776,6 +37750,42 @@
       "releasedAt": "2026-12-31T10:25:15.780Z",
       "releaseReason": "Independent QA recheck delivered: REJECT",
       "releaseEvidence": "PR none (not opened) head 46e06c146625eaf3cd4f712c3708203e837a77d5: F2 high (payout run on current main), F3 and F4 low; sent to the builder"
+    },
+    {
+      "id": "rami-p06-12acc-31n-01a2ca4c",
+      "ticketId": "P06-12AC-C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AC-C",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami12acc31n",
+      "parentReservationId": "atlas-p06-31l-01a2ca4c",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/payouts.ts",
+        "packages/contracts/test/plan06/standalone-retained.test.ts",
+        "packages/contracts/CHANGELOG.md",
+        "docs/delivery/handoffs/P06-12AC-C.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T10:23:00.672Z",
+      "task": "P0 CX-4 #350 epoch 3 preserve 8ef7ecf6 corrected cycle and fix new chronology findings 6573044497. Prior reservation vs preview, cycle anchor cutoff and precise comparisons. Test red/green both clients, full contracts and types, handoff. Lina independent QA, CI, Rule 6, protected review and founder merge.",
+      "reason": "P0 CX-4 #350 epoch 3 preserve 8ef7ecf6 corrected cycle and fix new chronology findings 6573044497. Prior reservation vs preview, cycle anchor cutoff and precise comparisons. Test red/green both clients, full contracts and types, handoff. Lina independent QA, CI, Rule 6, protected review and founder merge.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-773dc6a8-eeba-5f0f-a727-3684c9736c8a",
+      "submission": {
+        "sessionId": "/root/rami12acc31n",
+        "sourceCommit": "7902ada0a058a5554a886811359fda91766135c4",
+        "observedAt": "2026-12-31T10:28:56.225Z",
+        "branch": "codex/P06-12AC-C"
+      },
+      "releasedAt": "2026-12-31T10:28:56.225Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Rami explicitly surrendered local epoch 3 commit.",
+      "releaseEvidence": "/root/rami12acc31n submitted 7902ada0. Fixed chronology findings 6573044497. Red 4 covering 11 cases then green 113 focused, 505 contracts and types. No server changes. New QA, CI, exact Rule 6, protected review and founder merge needed."
     }
   ],
   "ticketOwners": {
@@ -39937,7 +39947,7 @@
       "ownerToken": "dispatch-773dc6a8-eeba-5f0f-a727-3684c9736c8a",
       "branch": "codex/P06-12AC-C",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P06-12AD": {
       "epoch": 1,
