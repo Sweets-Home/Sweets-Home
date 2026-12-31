@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T04:44:34.652Z",
+  "updatedAt": "2026-12-31T04:45:19.730Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,29 +45,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
-    },
-    {
-      "id": "atlas-p06-31e-01a2ca4c",
-      "ticketId": "P06-VERIFY31E",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY31E",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify31e/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": "gpt-6.3-astra",
-      "confirmedReasoning": "high",
-      "observedAt": "2026-12-31T04:40:28.606Z",
-      "task": "P0 publish submitted P06-16 epoch 8 after scope and provenance checks. Coordinate separate QA on the new client correction only, CI, named approval. Same thread implemented earlier, no self-review. Founder merge only.",
-      "reason": "P0 publish submitted P06-16 epoch 8 after scope and provenance checks. Coordinate separate QA on the new client correction only, CI, named approval. Same thread implemented earlier, no self-review. Founder merge only.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-bac4582b-1f4a-5f31-92e1-c3aef6d7a24a"
     }
   ],
   "releases": [
@@ -37242,6 +37219,33 @@
       "releaseKind": "terminal",
       "releaseReason": "Observed completion and explicit surrender.",
       "releaseEvidence": "/root/reem31l independently passed correction only, #346 64f074b4 against 888a13f5. Old client 18 failures, 99 passes. Updated 117 focused, 448 full, extra distinct agreement maker checks, types and diff passed. Full PR approval outstanding."
+    },
+    {
+      "id": "atlas-p06-31e-01a2ca4c",
+      "ticketId": "P06-VERIFY31E",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31E",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31e/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": "gpt-6.3-astra",
+      "confirmedReasoning": "high",
+      "observedAt": "2026-12-31T04:40:28.606Z",
+      "task": "P0 publish submitted P06-16 epoch 8 after scope and provenance checks. Coordinate separate QA on the new client correction only, CI, named approval. Same thread implemented earlier, no self-review. Founder merge only.",
+      "reason": "P0 publish submitted P06-16 epoch 8 after scope and provenance checks. Coordinate separate QA on the new client correction only, CI, named approval. Same thread implemented earlier, no self-review. Founder merge only.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-bac4582b-1f4a-5f31-92e1-c3aef6d7a24a",
+      "releasedAt": "2026-12-31T04:45:19.730Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas cleanly surrenders all coordination actions after publishing and recording independent scope review.",
+      "releaseEvidence": "P06-16 #346 64f074b4 vs 888a13f5. #346 comment 8244436206, Reem review 6570377014 passed epoch 8 correction only. 474 combined with #349 and contract types passed. Two CI test runs still pending. Full PR QA, Rule 6 and protected founder merge required. Do not restart stopped review paths. #349 pending protected review, #348 awaits #349. P06-17 depends on #346. No activation."
     }
   ],
   "ticketOwners": {
