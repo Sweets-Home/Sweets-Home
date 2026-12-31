@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:17:07.780Z",
+  "updatedAt": "2026-12-31T10:17:38.343Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -90,6 +90,29 @@
       "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d"
+    },
+    {
+      "id": "lina-p06-12acc-31m-01a2ca4c",
+      "ticketId": "P06-12AC-C-QA31M",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AC-C-QA31M",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31l-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12acc-31m-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T10:17:38.343Z",
+      "task": "P0 independent Finance contract QA #350 8ef7ecf6 vs 10643a95 for all four files after calendar correction 6572925962. Verify exact standalone cycle checks, marked retained groups, fees, history, replay, client behavior. Full contracts suite and types. Verdict before protected review, Rule 6 and founder merge.",
+      "reason": "P0 independent Finance contract QA #350 8ef7ecf6 vs 10643a95 for all four files after calendar correction 6572925962. Verify exact standalone cycle checks, marked retained groups, fees, history, replay, client behavior. Full contracts suite and types. Verdict before protected review, Rule 6 and founder merge.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-5a473ff4-f6f1-51ac-9d48-43276be66c2a"
     }
   ],
   "releases": [
