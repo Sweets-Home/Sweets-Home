@@ -75,7 +75,7 @@
       "branch": "codex/P06-VERIFY31L",
       "employeeId": "atlas",
       "role": "coordinator",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": null,
       "exclusiveWritePaths": [
