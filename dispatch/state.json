@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T06:16:47.719Z",
+  "updatedAt": "2026-12-31T06:20:06.094Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,30 +68,6 @@
       "reason": "P0 explicit founder authorization to request Ahmedsalah882 full independent human GitHub review for #346. Verify merged tree 72645542, record request, coordinate #349 conflict and current Plan 06 dependencies. No self-approval or merge.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-c40d87df-75b4-58c9-a64d-1037fa94cd94"
-    },
-    {
-      "id": "rami-p06-12ab-31h-01a2ca4c",
-      "ticketId": "P06-12AB",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AB",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami12abh",
-      "parentReservationId": "atlas-p06-31h-01a2ca4c",
-      "exclusiveWritePaths": [
-        "packages/contracts/CHANGELOG.md",
-        "docs/delivery/handoffs/P06-12AB.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "high",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T06:16:47.719Z",
-      "task": "P0 #349 epoch 3. Resolve changelog-only conflict by incorporating main 72645542 into 5d2f62a5 on existing branch. Main files imported unchanged. Preserve both complete entries and record verification in handoff. Reproduce conflict, run offline contracts, types and diff checks. Independent Lina QA, CI and Rule 6 required. No behavior changes.",
-      "reason": "P0 #349 epoch 3. Resolve changelog-only conflict by incorporating main 72645542 into 5d2f62a5 on existing branch. Main files imported unchanged. Preserve both complete entries and record verification in handoff. Reproduce conflict, run offline contracts, types and diff checks. Independent Lina QA, CI and Rule 6 required. No behavior changes.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-1513e79f-ef56-5108-aad0-9a28c8572ff6"
     }
   ],
   "releases": [
@@ -37374,6 +37350,40 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas ends this coordination run with a local review packet. No self-review, full acceptance, or notification.",
       "releaseEvidence": "P06-16 #346 64f074b4 vs 888a13f5. Both CI tests passed, full independent verdict still open. Local codex/P06-VERIFY31G worktree docs/delivery/qa/p06-verify31g/PR-346-review.md contains validated checklist for 14 files and 30 source links. Human GitHub review candidate identified, notification awaits permission. Fresh state admission and revision check required before external actions. No implementation or merge changes."
+    },
+    {
+      "id": "rami-p06-12ab-31h-01a2ca4c",
+      "ticketId": "P06-12AB",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AB",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami12abh",
+      "parentReservationId": "atlas-p06-31h-01a2ca4c",
+      "exclusiveWritePaths": [
+        "packages/contracts/CHANGELOG.md",
+        "docs/delivery/handoffs/P06-12AB.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T06:16:47.719Z",
+      "task": "P0 #349 epoch 3. Resolve changelog-only conflict by incorporating main 72645542 into 5d2f62a5 on existing branch. Main files imported unchanged. Preserve both complete entries and record verification in handoff. Reproduce conflict, run offline contracts, types and diff checks. Independent Lina QA, CI and Rule 6 required. No behavior changes.",
+      "reason": "P0 #349 epoch 3. Resolve changelog-only conflict by incorporating main 72645542 into 5d2f62a5 on existing branch. Main files imported unchanged. Preserve both complete entries and record verification in handoff. Reproduce conflict, run offline contracts, types and diff checks. Independent Lina QA, CI and Rule 6 required. No behavior changes.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-1513e79f-ef56-5108-aad0-9a28c8572ff6",
+      "releasedAt": "2026-12-31T06:20:06.094Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Observed Rami explicit surrender after local conflict resolution.",
+      "releaseEvidence": "/root/rami12abh submitted 0e43d290 combining main and #349. Both changelog entries intact and source/tests identical to parents. 82 focused, 474 full, types and diff passed. Fresh independent QA, CI, Rule 6 and founder merge remain.",
+      "submission": {
+        "sessionId": "/root/rami12abh",
+        "sourceCommit": "0e43d2907bc31be51bbf8d4fab6c0db595114e81",
+        "observedAt": "2026-12-31T06:20:06.094Z",
+        "branch": "codex/P06-12AB"
+      }
     }
   ],
   "ticketOwners": {
@@ -39527,7 +39537,7 @@
       "ownerToken": "dispatch-1513e79f-ef56-5108-aad0-9a28c8572ff6",
       "branch": "codex/P06-12AB",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
