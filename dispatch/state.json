@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T19:32:35.462Z",
+  "updatedAt": "2026-12-31T20:13:31.799Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -47,29 +47,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T11:23:47.870Z",
       "evidence": "Founder approved on 2026-12-31 that this ticket changes ledger/payouts/cancellation-positions.ts for its two endings; needs Abdulrahman's sign-off on the PR"
-    },
-    {
-      "id": "atlas-p06-31n-01a2ca4c",
-      "ticketId": "P06-VERIFY31N",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY31N",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify31n/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T19:05:15.767Z",
-      "task": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349 and QA, named signoff, protected reviews and CI #350/#351/#352. Continue eligible tasks with independent QA, no overlap or live effects.",
-      "reason": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349 and QA, named signoff, protected reviews and CI #350/#351/#352. Continue eligible tasks with independent QA, no overlap or live effects.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-507a048e-76bf-57d4-9a26-19dfba892451"
     },
     {
       "id": "lina-p03-14a-qa-5-mybylf79",
@@ -38416,6 +38393,33 @@
       "releasedAt": "2026-12-31T19:32:35.462Z",
       "releaseReason": "Security rebase check delivered: ACCEPT",
       "releaseEvidence": "PR none (not opened) head 9f8b982886ba9d3991301e3432fc37cfeeac360d: No new findings with main f184f7e5"
+    },
+    {
+      "id": "atlas-p06-31n-01a2ca4c",
+      "ticketId": "P06-VERIFY31N",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31N",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31n/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T19:05:15.767Z",
+      "task": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349 and QA, named signoff, protected reviews and CI #350/#351/#352. Continue eligible tasks with independent QA, no overlap or live effects.",
+      "reason": "P0 Plan 06 Finance verification. Reconcile Ahmed reviews #346/#349 and QA, named signoff, protected reviews and CI #350/#351/#352. Continue eligible tasks with independent QA, no overlap or live effects.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-507a048e-76bf-57d4-9a26-19dfba892451",
+      "releasedAt": "2026-12-31T20:13:31.799Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas ceases all engineering and coordination actions for 31N.",
+      "releaseEvidence": "Main f184f7e5. #346 and #349 no Ahmed verdict, so keep 17/18/19A held for full #346 review. #350/351/352 merged without formal approval visible, CI passed all three. After-merge QA 6577837134 raised #350 open desk hold, #351 and #352 passed QA 6577838595/6577839591. Founder accepted sandbox continuation 8263447546/8263449733 after merge only. #353 a306b0b0 against f184f7e5 corrects #350, QA 6577916260, Rule 6 8263442275, both CI 53024095600/53024048948 passed and ready. Protected review and founder integration needed. Recheck after head/base change. Hold standalone server exposure pending correction. No live actions. PG stopped and databases retained."
     }
   ],
   "ticketOwners": {
