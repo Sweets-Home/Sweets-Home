@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T04:45:19.730Z",
+  "updatedAt": "2026-12-31T05:25:15.219Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -45,6 +45,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T00:30:40.293Z",
       "evidence": "Re-reservation of omar-p03-14-myab6t8a with orders/reschedule.ts"
+    },
+    {
+      "id": "atlas-p06-31f-01a2ca4c",
+      "ticketId": "P06-VERIFY31F",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31F",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31f/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "high",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T05:25:15.219Z",
+      "task": "P0 founder requests full independent functional review and CI verification of #346 epoch 8 against 888a13f5. Verify review coverage and evidence, record verdict. Same thread previously implemented, cannot self-accept. No merges.",
+      "reason": "P0 founder requests full independent functional review and CI verification of #346 epoch 8 against 888a13f5. Verify review coverage and evidence, record verdict. Same thread previously implemented, cannot self-accept. No merges.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-0f408db4-96d2-5aa2-a1ac-09f8da8a2895"
     }
   ],
   "releases": [
