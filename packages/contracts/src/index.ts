@@ -23,3 +23,6 @@ export * from './mixed-credit';
 export * from './trust';
 export * from './economics';
 export * from './plan05-fixtures';
+export * as Subscriptions from './subscriptions';
+export type { SubscriptionRecovery } from './subscriptions/client';
+export { subscriptionFixtures } from './subscriptions/fixtures';
