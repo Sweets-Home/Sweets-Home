@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T10:54:55.835Z",
+  "updatedAt": "2026-12-31T10:59:59.089Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -68,29 +68,6 @@
       "reason": "Plan 06 P0 payout and independent acceptance gates. Verify Ahmed reviews on #346 and #349, protected review on #348, dependencies and eligible tasks. Founder retains #348 reviewer selection. No live effects. Inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
       "ownerToken": "dispatch-b946a3fe-e7cc-5c47-aaf2-5c1ae95b780d"
-    },
-    {
-      "id": "lina-p06-12acc-31p-01a2ca4c",
-      "ticketId": "P06-12AC-C-QA31P",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AC-C-QA31P",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina12acc31p",
-      "parentReservationId": "atlas-p06-31l-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-12acc-31p-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T10:54:55.835Z",
-      "task": "P0 independent Finance contract QA #350 b8467c91 vs 10643a95 all four files after Finance hold correction 6573239038. Verify hold release cases, chronology, monetary arithmetic, history and both clients. Full contracts and types. Report verdict before Rule 6, CI, protected review and founder merge.",
-      "reason": "P0 independent Finance contract QA #350 b8467c91 vs 10643a95 all four files after Finance hold correction 6573239038. Verify hold release cases, chronology, monetary arithmetic, history and both clients. Full contracts and types. Report verdict before Rule 6, CI, protected review and founder merge.",
-      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
-      "ownerToken": "dispatch-7142cc5d-7fe3-529c-87a4-763a9a6aa02d"
     }
   ],
   "releases": [
@@ -38009,6 +37986,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after accepting all five files.",
       "releaseEvidence": "/root/lina12ad31m accepted #351 f2587d13 vs 10643a95 with independent sandbox tests. 7/7 and dispatch rerun, types and DB totals, one 1427 settlement, principal 1512, zero maker liability. No activation."
+    },
+    {
+      "id": "lina-p06-12acc-31p-01a2ca4c",
+      "ticketId": "P06-12AC-C-QA31P",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AC-C-QA31P",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina12acc31p",
+      "parentReservationId": "atlas-p06-31l-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12acc-31p-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T10:54:55.835Z",
+      "task": "P0 independent Finance contract QA #350 b8467c91 vs 10643a95 all four files after Finance hold correction 6573239038. Verify hold release cases, chronology, monetary arithmetic, history and both clients. Full contracts and types. Report verdict before Rule 6, CI, protected review and founder merge.",
+      "reason": "P0 independent Finance contract QA #350 b8467c91 vs 10643a95 all four files after Finance hold correction 6573239038. Verify hold release cases, chronology, monetary arithmetic, history and both clients. Full contracts and types. Report verdict before Rule 6, CI, protected review and founder merge.",
+      "evidence": "Included allowance only. Independent functional QA and required CI before named approval. Founder integration. No live effects.",
+      "ownerToken": "dispatch-7142cc5d-7fe3-529c-87a4-763a9a6aa02d",
+      "releasedAt": "2026-12-31T10:59:59.089Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered after acceptance of b8467c91.",
+      "releaseEvidence": "Independent QA accepts all four files of #350 b8467c91 vs 10643a95. 511 contracts and both types passed. All four prior findings resolved. Existing earned-sale preview on sealed dates separate CX-3 follow-up. No server or activation claim."
     }
   ],
   "ticketOwners": {
