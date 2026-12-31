@@ -370,9 +370,10 @@ async function evidenceRole(tx: Tx, actor: Actor, order: OrderRow, caseId?: stri
  * for an earlier window does not show a delivery in the one agreed since. When a photo was received is what the record keeps, and it was
  * never uploaded later than that. For the same reason a photo of an earlier delivery does not count for this one.
  *
- * `seen` is how many reports of each side the reviewer had seen. Whoever names none has seen none, so an order without a report needs no numbers.
+ * `seen` is how many reports of each side the reviewer had seen, and the number of the last decision. Whoever names none has seen none, so an order
+ * without a report and a decision needs no numbers.
  */
-export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: string, seen: Reports = { customer: 0, maker: 0 }) {
+export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: string, seen: { reports?: Reports; decision?: number } = {}) {
   const { tx, order, reviewer } = ctx;
   const photos = ctx.completedMethod ? [] : await proofsOf(tx, order.id);
   if (photos.length) {
@@ -388,8 +389,13 @@ export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: strin
       throw opens ? beforeWindow(opens) : err.conflict('photo_too_old');
     }
   }
-  const reports = ctx.completedMethod ? undefined : (await latestAttempt(tx, order.id))?.reports;
-  if (reports && (reports.customer !== seen.customer || reports.maker !== seen.maker)) throw err.conflict('reports_changed', { reports });
+  const attempt = ctx.completedMethod ? undefined : await latestAttempt(tx, order.id);
+  if (attempt) {
+    const { reports } = attempt;
+    if (reports.customer !== (seen.reports?.customer ?? 0) || reports.maker !== (seen.reports?.maker ?? 0)) throw err.conflict('reports_changed', { reports });
+    const decision = attempt.decided?.decision ?? 0;
+    if (decision !== (seen.decision ?? 0)) throw err.conflict('decision_changed', { decision });
+  }
   return completeHandoffByReview(ctx, evidenceNote);
 }
 

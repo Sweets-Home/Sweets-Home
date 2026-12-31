@@ -110,7 +110,7 @@ describe('P03-14 wait clocks, refusal and held food', () => {
     FROM attempt_events e JOIN seller_orders o ON o.id = e.seller_order_id WHERE o.id = $1 AND e.kind IN ('refusal', 'problem')`, orderId))[0];
   const review = async (orderId: string, body: Row, person: string = P.support, id = 'current') =>
     call(person, 'POST', `/v1/ops/orders/${orderId}/attempts/${id}/review`, { note: JUDGED, reports: await reportsOn(orderId), ...body });
-  const completeReview = async (orderId: string, over?: Row) => call(P.support, 'POST', `/v1/ops/orders/${orderId}/handoffs/complete-review`, { evidenceNote: JUDGED, ...(over ?? { reports: await reportsOn(orderId) }) });
+  const completeReview = async (orderId: string, over?: Row) => call(P.support, 'POST', `/v1/ops/orders/${orderId}/handoffs/complete-review`, { evidenceNote: JUDGED, ...(over ?? { reports: await reportsOn(orderId), decision: (await events(orderId, 'reviewed')).length }) });
   const HERE = { site: { basis: 'pickup_place' } };
   /** The customer said it on the phone just now. */
   const said = (over: Row = {}) => ({ site: { basis: 'customer_confirmed', confirmed: { channel: 'phone', at: sb.clock.now().toISOString(), ...over } } });
@@ -214,6 +214,7 @@ describe('P03-14 wait clocks, refusal and held food', () => {
   /** What the customer is told is at stake: when the order ends, what comes back and what stays paid. */
   const stake = async (orderId: string, endsAt: Date) => ({ endsAt: endsAt.toISOString(), returnMinor: 0, keptMinor: (await rows('SELECT total_minor FROM seller_orders WHERE id = $1', orderId))[0].total_minor });
   const told = (orderId: string, person: string) => rows(`SELECT payload FROM notifications WHERE kind = 'handoff.not_delivered' AND payload->>'orderId' = $1 AND recipient_id = $2 ORDER BY created_at, event_key`, orderId, person).then((all) => all.map(({ payload }) => payload));
+  const shortened = (orderId: string) => rows(`SELECT recipient_id, payload FROM notifications WHERE kind = 'handoff.hold_shortened' AND payload->>'orderId' = $1 ORDER BY created_at, event_key`, orderId);
   const outcome = (reply: any) => (typeof reply === 'number' ? 'timer' : reply.status < 300 ? reply.status : `${reply.status} ${reply.body.error.code}`);
 
   beforeAll(async () => {
@@ -391,6 +392,18 @@ describe('P03-14 wait clocks, refusal and held food', () => {
         expect((await refused(review(orderId, noShow(HERE)), 409, 'no_show_not_proven')).missing).toEqual(['notice', 'contact']);
         await did(orderId, 'refusal', { reason: 'change_of_mind' });
         expect((await refused(review(orderId, { result: 'refused', fault: 'customer', ...HERE }), 409, 'refusal_not_proven')).missing).toEqual(['notice', 'customer_word']);
+      });
+
+      it('does not take a change of mind from between the two times', async () => {
+        const { orderId, startsAt } = await moved(); // it was ready for the earlier time
+        const refusal = { result: 'refused', fault: 'customer', ...HERE };
+        sb.clock.advance(MIN);
+        await did(orderId, 'refusal', { reason: 'change_of_mind' }, P.buyer1);
+        at(startsAt);
+        await did(orderId, 'ready');
+        expect((await refused(review(orderId, refusal), 409, 'refusal_not_proven')).missing).toEqual(['customer_word']);
+        await did(orderId, 'refusal', { reason: 'change_of_mind' }, P.buyer1); // in the same moment as the tap
+        await expectStatus(review(orderId, refusal), 200);
       });
 
       it('counts a tap from after the acceptance, not one in the same moment, and tells the customer again', async () => {
@@ -666,6 +679,18 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       await expectStatus(review(orderId, { ...refusal, ...ADMITTED }), 200);
     });
 
+    it('takes a change of mind only from after the maker was there', async () => {
+      const { orderId, startsAt } = await onTheWay();
+      const refusal = { result: 'refused', fault: 'customer', ...ADMITTED };
+      await did(orderId, 'refusal', { reason: 'change_of_mind' }, P.buyer1);
+      sb.clock.advance(1);
+      await did(orderId, 'arrival');
+      at(startsAt);
+      expect((await refused(review(orderId, refusal), 409, 'refusal_not_proven')).missing).toEqual(['customer_word']);
+      await did(orderId, 'refusal', { reason: 'change_of_mind' }, P.buyer1);
+      await expectStatus(review(orderId, refusal), 200);
+    });
+
     it('is no refusal before the agreed time begins: refused one second before, accepted at that second', async () => {
       const { orderId, startsAt } = await onTheWay();
       sb.clock.advance(MIN); // one minute after the maker left
@@ -900,7 +925,7 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       const earliest = plus(sb.clock.now(), HOUR);
       expect(await refused(event(orderId, 'hold', { until: plus(sb.clock.now(), HOUR - SEC) }), 422, 'hold_too_early')).toMatchObject({ earliest });
       expect(await did(orderId, 'hold', { until: earliest })).toMatchObject({ holdUntil: earliest });
-      expect(await rows(`SELECT payload FROM notifications WHERE kind = 'handoff.hold_shortened' AND payload->>'orderId' = $1`, orderId)).toEqual([{ payload: { orderId, holdUntil: earliest } }]);
+      expect(await shortened(orderId)).toEqual([{ recipient_id: P.buyer1, payload: { orderId, holdUntil: earliest, objectUntil: earliest, ...await stake(orderId, new Date(earliest)) } }]);
       expect((await seenBy(orderId, P.makerA)).nextActions).toEqual([]); // nothing earlier is left
       at(earliest, -SEC);
       await drain(sb);
@@ -908,6 +933,46 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       sb.clock.advance(SEC);
       await drain(sb);
       expect(await statusOf(orderId)).toBe('canceled');
+    });
+
+    it('tells the customer the new time to object, and a report after it is refused', async () => {
+      const { orderId } = await nobodyOpened(); // it is 14:17
+      await expectStatus(review(orderId, noShow(said())), 200);
+      expect((await told(orderId, P.buyer1))[0]).toMatchObject({ objectUntil: today('18:00').toISOString() });
+      const until = today('15:30');
+      await did(orderId, 'hold', { until: until.toISOString() });
+      expect((await shortened(orderId))[0].payload).toMatchObject({ endsAt: until.toISOString(), objectUntil: until.toISOString() });
+      at(until);
+      await drain(sb);
+      expect(await statusOf(orderId)).toBe('canceled');
+      expect((await event(orderId, 'problem', { reason: 'late' }, P.buyer1)).status).toBe(409);
+    });
+
+    it('names no time to object when the maker gives it up after a final decision', async () => {
+      const { orderId } = await nobodyCame();
+      await expectStatus(review(orderId, noShow(HERE)), 200);
+      await did(orderId, 'problem', { reason: 'late' }, P.buyer1);
+      await expectStatus(review(orderId, noShow(HERE)), 200);
+      const until = today('16:00');
+      await did(orderId, 'hold', { until: until.toISOString() });
+      expect(await shortened(orderId)).toEqual([{ recipient_id: P.buyer1, payload: { orderId, holdUntil: until.toISOString(), ...await stake(orderId, until) } }]);
+    });
+
+    it('says that money is at stake, without amounts, when they cannot be worked out, and support can still decide', async () => {
+      const { orderId } = await nobodyOpened();
+      const name = (from: string, to: string) => withTx(db, async (tx) => { // the books are append-only, so the test forges the gap
+        await tx.query("SET LOCAL session_replication_role = 'replica'");
+        expect((await tx.query("UPDATE journals SET economic_event_key = replace(economic_event_key, $2, $3) WHERE seller_order_id = $1 AND kind = 'capture'", [orderId, from, to])).rowCount).toBe(1);
+      });
+      await name('capture:', 'lost:');
+      await expectStatus(review(orderId, noShow(said())), 200);
+      const closing = today('18:00').toISOString();
+      expect(await told(orderId, P.buyer1)).toEqual([{ orderId, holdUntil: closing, objectUntil: closing, endsAt: closing, amountsUnknown: true }]);
+      expect(await told(orderId, P.makerA)).toEqual([{ orderId, holdUntil: closing }]);
+      const until = today('16:00').toISOString();
+      await did(orderId, 'hold', { until });
+      expect((await shortened(orderId)).map(({ payload }) => payload)).toEqual([{ orderId, holdUntil: until, objectUntil: until, endsAt: until, amountsUnknown: true }]);
+      await name('lost:', 'capture:');
     });
 
     it('is given up at most three times, each by a whole minute', async () => {
@@ -1400,6 +1465,21 @@ describe('P03-14 wait clocks, refusal and held food', () => {
       await did(orderId, 'problem', { reason: 'cannot_reach' });
       expect(await refused(completeReview(orderId, {}), 409, 'reports_changed')).toMatchObject({ reports: { customer: 0, maker: 1 } });
       await expectStatus(completeReview(orderId), 200);
+    });
+
+    it('must also have seen the last decision to record a handover', async () => {
+      const { orderId } = await contested(true);
+      const seen = { reports: { customer: 1, maker: 0 } };
+      expect(await listed(orderId)).toMatchObject({ attempt: { decision: 1 } });
+      expect(await refused(completeReview(orderId, seen), 409, 'decision_changed')).toMatchObject({ decision: 1 }); // whoever names none has seen none
+      const decides = () => call(P.support, 'POST', `/v1/ops/orders/${orderId}/attempts/current/review`, { note: JUDGED, ...seen, result: 'failed', fault: 'maker' });
+      expect((await behind(orderId, [decides, () => completeReview(orderId, { ...seen, decision: 1 })])).map(outcome)).toEqual([200, '409 decision_changed']);
+      expect(await statusOf(orderId)).toBe('confirmed');
+      expect(await listed(orderId)).toMatchObject({ attempt: { decision: 2 } });
+      expect(await refused(completeReview(orderId, { ...seen, decision: 3 }), 409, 'decision_changed')).toMatchObject({ decision: 2 });
+      await expectStatus(completeReview(orderId, { ...seen, decision: -1 }), 422);
+      await expectStatus(completeReview(orderId, { ...seen, decision: 2 }), 200);
+      expect(await statusOf(orderId)).toBe('completed');
     });
 
     it.each(both)('lets support record that it was handed over after all, also after the hold: %s', async (_name, delivery) => {

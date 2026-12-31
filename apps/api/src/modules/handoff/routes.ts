@@ -11,7 +11,7 @@ import { listHandoffReviews } from '../operations/inbox';
 import { getOrder, makerPersonId } from '../orders/repo';
 import { uuid } from '../orders/validation';
 import { uncollectedPreview } from '../payments/cancellation-effects';
-import { attemptsView, recordAttemptEvent, reviewAttempt } from './attempts';
+import { attemptsView, recordAttemptEvent, reviewAttempt, type AtStake } from './attempts';
 import { handoffCodeFor, submissionFingerprint } from './code';
 import {
   authorizeHandoff, canHandoff, confirmHandoff, requestHandoffReview, requireDistinctCodeParties,
@@ -54,6 +54,8 @@ const attemptReview = z.strictObject({
     // The channel is a list, so that no phone number or address is written here.
     z.strictObject({ basis: z.literal('customer_confirmed'), confirmed: z.strictObject({ channel: z.enum(['phone', 'chat', 'email']), at: z.iso.datetime() }).optional() })]).optional(),
 });
+/** What the customer loses if the order ends on them. */
+const atStake = ({ tx, order }: AuthorizedHandoff): AtStake => (result) => uncollectedPreview(tx, order, result);
 const marketQuery = z.strictObject({ marketId: uuid });
 const supportQuery = z.strictObject({ purpose: z.string().trim().regex(/^[^\u0000]{1,200}$/u).optional(), supportCaseId: uuid.optional() });
 
@@ -140,8 +142,8 @@ export const handoffRoutes: RouteModule = (app, deps) => {
     async (ctx, { reason }) => ok(await requestHandoffReview(ctx, reason))));
 
   app.post('/v1/ops/orders/:orderId/handoffs/complete-review', handoffCommand(deps, 'handoff.complete_review', 'reviewer',
-    z.strictObject({ evidenceNote: reviewEvidence, reports: seenReports.optional() }),
-    async (ctx, { evidenceNote, reports }) => ok(await completeReview(ctx, evidenceNote, reports))));
+    z.strictObject({ evidenceNote: reviewEvidence, reports: seenReports.optional(), decision: z.int().nonnegative().optional() }),
+    async (ctx, { evidenceNote, ...seen }) => ok(await completeReview(ctx, evidenceNote, seen))));
 
   app.post('/v1/orders/:orderId/door-permission', command(deps, 'handoff.door_permission', doorPermission,
     async (ctx, { params, body }) => ok(await setDoorPermission(ctx, uuid.parse(params.orderId), body))));
@@ -156,10 +158,10 @@ export const handoffRoutes: RouteModule = (app, deps) => {
     }));
 
   app.post('/v1/orders/:orderId/attempts/:id/events', handoffCommand(deps, 'handoff.attempt_event', 'party', attemptEvent,
-    async (ctx, body, _prepared, id) => ok(await recordAttemptEvent(ctx, id, body))));
+    async (ctx, body, _prepared, id) => ok(await recordAttemptEvent(ctx, id, body, atStake(ctx)))));
   app.get('/v1/orders/:orderId/attempts', query(deps, (ctx, { params }) => attemptsView(ctx, uuid.parse(params.orderId))));
   app.post('/v1/ops/orders/:orderId/attempts/:id/review', handoffCommand(deps, 'handoff.attempt_review', 'support', attemptReview,
-    async (ctx, body, _prepared, id) => ok(await reviewAttempt(ctx, id, body, (result) => uncollectedPreview(ctx.tx, ctx.order, result)))));
+    async (ctx, body, _prepared, id) => ok(await reviewAttempt(ctx, id, body, atStake(ctx)))));
 
   app.get('/v1/orders/:orderId/handoffs', query(deps, (ctx, { params }) => handoffView(ctx, uuid.parse(params.orderId))));
   app.get('/v1/orders/:orderId/handoffs/proofs/:proofId/photo', photoRead(deps, partyPhoto));
