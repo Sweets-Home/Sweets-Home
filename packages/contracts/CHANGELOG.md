@@ -7,6 +7,7 @@
 - Both readers verify exact preview times and the calendar for standalone batches while that version is available. Ambiguous or missing local times fail validation. A new standalone preview cannot reuse a reserved date. A later cycle change preserves earlier reservations.
 - On statements with standalone earnings, both readers check every visible batch against the preview and the upcoming cycle. A reservation can precede a later run. For a sent, failed or paid batch, the run itself must fall no later than the preview expiry and strictly before any upcoming cycle takes effect.
 - Both clients check each visible cycle against its first cutoff. Schedule timestamps may include extra trailing zeros but cannot lose precision when read as milliseconds.
+- Finance checks hold and release times on statements with standalone earnings. Every linked hold on a credit or mandatory cost must predate cutoff. A recorded release must take effect by reservation. Future review deadlines remain valid.
 - The sandbox server must verify eligibility before emitting the marker. Scheduling, replay, dispatch and payment authority are unchanged.
 
 ## Unreleased · P06-12AB cancellation amounts on payout statements

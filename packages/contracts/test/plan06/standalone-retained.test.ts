@@ -350,6 +350,68 @@ it('blocks a scheduled batch on a later hold and preserves a verified payment', 
   expect((await client.ops.payouts(target)).batches[0].state).toBe('paid');
 });
 
+async function rejectInFinance(page: object, ...safeguards: object[]) {
+  const { client, reply } = setup();
+  reply({ ...page, safeguards });
+  const result = await client.ops.payouts(target).then(() => 'accepted', error => error.code);
+  expect.soft(result).toBe('invalid_response');
+}
+
+it.each([
+  ['retained credit', canceled.payableId],
+  ['mandatory processor cost', other.payableId],
+] as const)('requires every Finance hold on the %s to clear in time', async (_, payableId) => {
+  const { read } = setup();
+  const entries = [retained, discount, cost];
+  const lines = [canceled, other];
+  const proposed = preview(entries, 1189, lines);
+  const reserved = history(entries, 1189, lines);
+  const cleared = { ...fixturePayoutDesk().finance.safeguards[0], payableId, reviewAt: '2027-01-15T05:00:00.000Z' };
+  const another = { ...cleared, holdId: id(971), evidenceRef: id(972) };
+
+  // The preview expires at the run. A sealed batch already needed a release at reservation.
+  await read(proposed, [cleared, { ...another, releasedAt: run.runAt }]);
+  await read(reserved, [{ ...cleared, releasedAt: '2026-12-16T05:00:00.000000Z' }, another]);
+  for (const releasedAt of ['2026-12-17T05:00:00.000Z', '2026-12-16T14:00:00.000001Z']) {
+    await rejectInFinance(proposed, { ...cleared, releasedAt });
+    await rejectInFinance(proposed, another, { ...cleared, releasedAt });
+  }
+  for (const releasedAt of ['2026-12-16T06:00:00.000Z', '2026-12-16T05:00:00.000001Z']) {
+    await rejectInFinance(reserved, { ...cleared, releasedAt });
+    await rejectInFinance(reserved, { ...cleared, releasedAt }, another);
+  }
+
+  const scheduledAt = '2026-12-16T07:00:00.000Z';
+  const later = { ...reserved, batches: [{ ...reserved.batches[0], scheduledAt }] };
+  const afterCutoff = { ...cleared, releasedAt: '2026-12-16T06:00:00.000Z' };
+  await read(later, [afterCutoff, { ...another, releasedAt: scheduledAt }]);
+  // A release can follow cutoff. A desk hold cannot start on an already reversed payable.
+  for (const createdAt of [run.cutoffAt, '2026-12-16T05:30:00.000Z']) {
+    await rejectInFinance(proposed, { ...afterCutoff, createdAt });
+    await rejectInFinance(later, { ...afterCutoff, createdAt });
+  }
+});
+
+it('bounds observed Finance actions on other orders but permits future review deadlines', async () => {
+  const { read } = setup();
+  const reviewAt = '2027-01-15T05:00:00.000Z';
+  const sibling = { ...hold, payableId: other.payableId, reviewAt, createdAt: run.runAt };
+  const cleared = { ...fixturePayoutDesk().finance.safeguards[0], payableId: other.payableId, reviewAt };
+  const lines = [canceled, { ...other, reviewAt }];
+  const proposed = preview([retained], 1512, lines);
+  await read(proposed, [sibling]);
+  await rejectInFinance(proposed, { ...sibling, createdAt: '2026-12-16T14:00:00.000001Z' });
+  await rejectInFinance(proposed, { ...cleared, releasedAt: '2026-12-16T14:00:00.001Z' });
+
+  const nextCycle = { ...cycle, version: 'future', anchor: nextRun.runDate, effectiveAt: '2026-12-16T06:00:00.000Z' };
+  const transition = { ...history([retained], 1512, lines), nextRun: null, scheduleReason: 'cycle_transition', nextCycle };
+  const before = '2026-12-16T05:59:59.999Z';
+  await read(transition, [{ ...sibling, createdAt: before }]);
+  await read(transition, [{ ...cleared, releasedAt: before }]);
+  await rejectInFinance(transition, { ...sibling, createdAt: nextCycle.effectiveAt });
+  await rejectInFinance(transition, { ...cleared, releasedAt: nextCycle.effectiveAt });
+});
+
 it('requires an explicit included credit on a reversed, unallocated, zero payable', () => {
   for (const entry of [legacy, credit, { ...legacy, standalone: true }, { ...retained, standalone: false },
     { ...retained, standalone: 'true' }, { ...retained, includedInPreview: false }, { ...retained, amountMinor: -1512 },

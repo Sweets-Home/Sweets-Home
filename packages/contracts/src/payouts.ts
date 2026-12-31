@@ -5,7 +5,8 @@ const id = z.uuid().toLowerCase();
 const instant = z.iso.datetime();
 // Date.parse truncates submillisecond digits. Allow extra zeros, but never
 // round a schedule timestamp onto the boundary used for a comparison.
-const scheduleInstant = instant.refine(value => !/\.\d{3}0*[1-9]/.test(value));
+const exactMilliseconds = (value: string) => !/\.\d{3}0*[1-9]/.test(value);
+const scheduleInstant = instant.refine(exactMilliseconds);
 const requestTime = z.iso.datetime({ offset: true, precision: 3 }).transform(value => new Date(value).toISOString());
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const version = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/);
@@ -159,6 +160,16 @@ function matchesCycle(w: z.infer<typeof window>, c: RecordedCycle) {
   return cutoffAt === Date.parse(w.cutoffAt) && runAt === Date.parse(w.runAt);
 }
 
+const hasStandalonePreview = (s: Statement) =>
+  s.adjustments.some(a => 'standalone' in a && a.standalone && a.includedInPreview);
+
+// The desk rechecks both boundaries after reading all history and safeguards.
+function observedInTime(s: Statement, value: string) {
+  const at = Date.parse(value);
+  return exactMilliseconds(value) && (!s.nextRun || at <= Date.parse(s.nextRun.runAt)) &&
+    (!s.nextCycle || at < Date.parse(s.nextCycle.effectiveAt));
+}
+
 function validSchedule(s: Statement, standalonePreview: boolean) {
   const { cycle: current, nextCycle, nextRun, scheduleReason } = s;
   if ((current && !validAnchor(current)) || (nextCycle && !validAnchor(nextCycle))) return false;
@@ -173,9 +184,7 @@ function validSchedule(s: Statement, standalonePreview: boolean) {
     // A reservation may precede a later run. Once an attempt is visible,
     // the statement cannot predate that run, even for a retired cycle.
     for (const b of s.batches) {
-      const earliest = Date.parse(b.attempts.length ? b.runAt : b.scheduledAt);
-      if ((nextRun && earliest > Date.parse(nextRun.runAt)) ||
-          (nextCycle && earliest >= Date.parse(nextCycle.effectiveAt))) return false;
+      if (!observedInTime(s, b.attempts.length ? b.runAt : b.scheduledAt)) return false;
     }
   }
   if (standalonePreview && s.batches.some(b => b.runDate === nextRun?.runDate)) return false;
@@ -292,7 +301,7 @@ function cancellationAmount(
 
 // Reconcile each source to its batch exactly once. An unallocated paid import has its own provider reference.
 function validStatement(s: Statement) {
-  const standalonePreview = s.adjustments.some(a => 'standalone' in a && a.standalone && a.includedInPreview);
+  const standalonePreview = hasStandalonePreview(s);
   try { if (!validSchedule(s, standalonePreview)) return false; } catch { return false; }
   const lines = new Map(s.lines.map(l => [l.payableId, l]));
   const byOrder = new Map(s.lines.map(l => [l.orderId, l]));
@@ -422,15 +431,42 @@ function validStatement(s: Statement) {
 
 export const MakerPayouts = statement.refine(validStatement);
 export type MakerPayouts = z.infer<typeof MakerPayouts>;
+
+// Desk holds reference payables. Standalone credits and mandatory costs
+// reference the same orders through adjustments, never through payable items.
+function standaloneWindows(s: Statement) {
+  const windows = new Map<string, { cutoffAt: string; scheduledAt?: string }>();
+  if (s.nextRun && hasStandalonePreview(s)) {
+    for (const a of s.adjustments) {
+      if ('includedInPreview' in a && a.includedInPreview) windows.set(a.orderId, s.nextRun);
+    }
+  }
+  for (const b of s.batches) {
+    if (b.items.some(i => i.payableId)) continue;
+    for (const i of b.items) windows.set(i.orderId, b);
+  }
+  return windows;
+}
+
 const financeBatch = batch.extend({ attempts: z.array(financeAttempt) }).refine(validBatch);
 export const FinancePayouts = statement.extend({
   batches: z.array(financeBatch), safeguards: z.array(PayoutHold),
 }).refine(validStatement).refine(s => {
   const payables = new Map(s.lines.map(l => [l.payableId, l]));
+  const windows = standaloneWindows(s);
   const returns = s.batches.flatMap(b => b.attempts.flatMap(a => a.returnRef ? [a.returnRef] : []));
   return unique(returns) && unique(s.safeguards.map(h => h.holdId)) && s.safeguards.every(h => {
     const l = payables.get(h.payableId);
     if (!l) return false;
+    if (windows.size) {
+      // A review deadline may still be ahead. Creation and release are observed facts.
+      if (!observedInTime(s, h.createdAt) || (h.releasedAt && !observedInTime(s, h.releasedAt))) return false;
+      const claim = windows.get(l.orderId);
+      // Holds cannot be added after reversal. Release may follow cutoff, but
+      // cannot retroactively clear a hold active at reservation.
+      if (claim && Date.parse(h.createdAt) >= Date.parse(claim.cutoffAt)) return false;
+      if (claim?.scheduledAt && h.releasedAt && Date.parse(h.releasedAt) > Date.parse(claim.scheduledAt)) return false;
+    }
     if (h.releasedAt) return true;
     const canceled = l.state === 'reversed' && l.amountMinor === 0;
     return (l.state === 'held' || canceled) && !!l.reviewAt && Date.parse(l.reviewAt) <= Date.parse(h.reviewAt);
