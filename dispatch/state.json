@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T00:16:58.450Z",
+  "updatedAt": "2026-12-31T00:20:17.169Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -89,29 +89,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-30T22:42:16.957Z",
       "evidence": "Review of head a8f84979a457cc9a55e2dc9453c90464638e895d on main 1dbc76d42de55b0175b0928e7dc6588542417733"
-    },
-    {
-      "id": "lina-p06-12ab-30w-01a2c629",
-      "ownerToken": "lina-p06-12ab-30w-01a2c629-owner",
-      "ticketId": "P06-12AB-QA30W",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AB-QA30W",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina12ab",
-      "parentReservationId": "atlas-p06-30s-01a2c629",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-12ab-30w-01a2c629/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2026-12-31T00:16:58.450Z",
-      "task": "P0 independent client functional QA #349 0e461f2d vs 1dbc76d4. Confirm signed maker and Finance preview and scheduling compatibility with nine P06-12AA cases and legacy examples. Report to Atlas before founder gates.",
-      "reason": "P0 independent client functional QA #349 0e461f2d vs 1dbc76d4. Confirm signed maker and Finance preview and scheduling compatibility with nine P06-12AA cas",
-      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge."
     }
   ],
   "releases": [
@@ -36402,6 +36379,33 @@
         "observedAt": "2026-12-31T00:15:46.883Z",
         "branch": "codex/P06-12AB"
       }
+    },
+    {
+      "id": "lina-p06-12ab-30w-01a2c629",
+      "ownerToken": "lina-p06-12ab-30w-01a2c629-owner",
+      "ticketId": "P06-12AB-QA30W",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AB-QA30W",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina12ab",
+      "parentReservationId": "atlas-p06-30s-01a2c629",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12ab-30w-01a2c629/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T00:16:58.450Z",
+      "task": "P0 independent client functional QA #349 0e461f2d vs 1dbc76d4. Confirm signed maker and Finance preview and scheduling compatibility with nine P06-12AA cases and legacy examples. Report to Atlas before founder gates.",
+      "reason": "P0 independent client functional QA #349 0e461f2d vs 1dbc76d4. Confirm signed maker and Finance preview and scheduling compatibility with nine P06-12AA cas",
+      "evidence": "Plan 06 continuation. Two Plan 06 roles maximum, four shared at this runtime. No production, spending or merge. Independent QA, founder review and protected merge.",
+      "releasedAt": "2026-12-31T00:20:17.169Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina independent QA ACCEPT and clean surrender.",
+      "releaseEvidence": "Thread 01a2c974-ef49-75d0-b79c-c37273a73fcb. #349 0e461f2d vs 1dbc76d4, 73 focused 348 total, types and diff checks. Atlas 41 combined PG16 checks. Requires #347 integration, fresh base review, hosted checks and founder gates."
     }
   ],
   "ticketOwners": {
