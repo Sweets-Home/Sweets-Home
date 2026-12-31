@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2026-12-31T03:03:04.982Z",
+  "updatedAt": "2026-12-31T03:04:35.874Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -67,6 +67,35 @@
       "observedAt": "2026-12-31T03:02:54.993Z",
       "task": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
       "reason": "P0 resume #346 #348 #349 on #347 main, check Ahmed payout examples and evidence, independent QA, P06-17 after integration. No merges.",
+      "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only."
+    },
+    {
+      "id": "nadia-p06-12aa-31c-01a2ca0a",
+      "ownerToken": "26c9240c-c094-58ec-9b03-2229f14bbd57",
+      "ticketId": "P06-12AA",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AA",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31c-01a2ca0a",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/cancellation-positions.ts",
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/batch.ts",
+        "apps/api/src/modules/ledger/desk/statement.ts",
+        "apps/api/test/plan03/cancel-payouts.test.ts",
+        "apps/api/test/payments/order-change-economics.test.ts",
+        "docs/delivery/handoffs/P06-12AA.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2026-12-31T03:04:35.874Z",
+      "task": "P0 #348 epoch 4 correct three CI regressions for discounted delivery cancellations without weakening existing tests. Preserve other maker earnings and Finance checks. #345 integrated. PG16 tests, types and handoff, then Lina QA and Rule 6.",
+      "reason": "P0 #348 epoch 4 correct three CI regressions for discounted delivery cancellations without weakening existing tests. Preserve other maker earnings and Finance checks. #345 int",
       "evidence": "Plan 06 P0 payout correctness and subscription dependencies. Independent review, CI, Rule 6 and founder merges. Included only."
     }
   ],
@@ -39012,12 +39041,12 @@
       "status": "released"
     },
     "P06-12AA": {
-      "epoch": 3,
-      "reservationId": "nadia-p06-12aa-31a-01a2c629",
-      "ownerToken": "nadia-p06-12aa-31a-01a2c629-owner",
+      "epoch": 4,
+      "reservationId": "nadia-p06-12aa-31c-01a2ca0a",
+      "ownerToken": "26c9240c-c094-58ec-9b03-2229f14bbd57",
       "branch": "codex/P06-12AA",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     },
     "P06-16CI": {
       "epoch": 1,
