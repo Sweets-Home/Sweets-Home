@@ -5,6 +5,7 @@
 - Maker and Finance statements accept `standalone: true` on a signed `customer_late_cancel_retained` credit when no earned sale funds that preview or batch. The original canceled line stays reversed, unallocated and at zero. Older responses and payouts with earned sales keep their existing format.
 - Web and mobile readers reconcile each marked credit with all its price changes and deduct signed processor costs once. Zero and negative balances show zero available. An adjustment-only batch needs a marked retained credit, a positive net after offsets and exact source amounts.
 - Both readers verify exact preview times and the calendar for standalone batches while that version is available. Ambiguous or missing local times fail validation. A new standalone preview cannot reuse a reserved date. A later cycle change preserves earlier reservations.
+- On statements with standalone earnings, every visible reservation must have been made by the preview run time, even when the batch will run later. Both clients check each visible cycle against its first cutoff. Schedule timestamps may include extra trailing zeros but cannot lose precision when read as milliseconds.
 - The sandbox server must verify eligibility before emitting the marker. Scheduling, replay, dispatch and payment authority are unchanged.
 
 ## Unreleased · P06-12AB cancellation amounts on payout statements

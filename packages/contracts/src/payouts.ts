@@ -3,6 +3,9 @@ import { z } from 'zod';
 
 const id = z.uuid().toLowerCase();
 const instant = z.iso.datetime();
+// Date.parse truncates submillisecond digits. Allow extra zeros, but never
+// round a schedule timestamp onto the boundary used for a comparison.
+const scheduleInstant = instant.refine(value => !/\.\d{3}0*[1-9]/.test(value));
 const requestTime = z.iso.datetime({ offset: true, precision: 3 }).transform(value => new Date(value).toISOString());
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const version = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/);
@@ -22,7 +25,7 @@ const cycle = z.strictObject({
 });
 const validCycle = (v: z.infer<typeof cycle>) => v.cutoffDaysBefore < cadenceDays(v.cadence) &&
   (v.cutoffDaysBefore > 0 || v.cutoffTime < v.runTime);
-const recordedCycle = cycle.extend({ timezone: zone, effectiveAt: instant }).refine(validCycle);
+const recordedCycle = cycle.extend({ timezone: zone, effectiveAt: scheduleInstant }).refine(validCycle);
 export const PayoutTarget = z.strictObject({ marketId: id, makerId: id });
 export type PayoutTarget = z.infer<typeof PayoutTarget>;
 export const PayoutCycle = cycle.refine(validCycle);
@@ -52,7 +55,7 @@ export type PayoutHold = z.infer<typeof PayoutHold>;
 // Neither a run nor processor confirmation is evidence of the seller's bank arrival.
 const arrival = { expectedBankArrivalAt: z.null(), actualBankArrivalAt: z.null() };
 const provider = { ...arrival, providerRef: reference.nullable() };
-const window = z.strictObject({ runDate: z.iso.date(), cutoffAt: instant, runAt: instant });
+const window = z.strictObject({ runDate: z.iso.date(), cutoffAt: scheduleInstant, runAt: scheduleInstant });
 const attempt = z.strictObject({
   status: z.enum(['sent','failed','paid']), attemptId: id, replaces: id.nullable(),
   providerRef: reference, balanceReturned: z.boolean(),
@@ -63,7 +66,7 @@ const item = z.strictObject({
   orderId: id, payableId: id.nullable(), adjustmentId: id.nullable(), amountMinor: z.int(),
 }).refine(i => (i.payableId !== null) !== (i.adjustmentId !== null) && (!i.payableId || i.amountMinor > 0));
 const batch = window.extend({
-  ...provider, batchId: id, version, scheduledAt: instant, netMinor: minimum, offsetMinor: minor,
+  ...provider, batchId: id, version, scheduledAt: scheduleInstant, netMinor: minimum, offsetMinor: minor,
   items: z.array(item).min(1), attempts: z.array(attempt),
   state: z.enum(['scheduled','held','sent','failed','paid']),
   reason: z.enum(['financial_hold','awaiting_confirmation','provider_failed']).nullable(),
@@ -124,34 +127,52 @@ type Statement = z.infer<typeof statement>;
 
 // Resolve both ends independently, just as the payout scheduler does. A
 // repeated hour has two possible instants and a skipped hour has none.
-function exactWallTime(value: string, date: string, time: string, timezone: string) {
-  // Date.parse truncates fractions beyond milliseconds.
-  if (/\.\d*[1-9]/.test(value)) return false;
+function wallTime(date: string, time: string, timezone: string) {
   const label = date + 'T' + time;
   const { from, to } = localDayRange(date, timezone);
   const offsets = new Set([from, new Date(to.getTime() - 1)].map(t => localTimeWithOffset(t, timezone).slice(-6)));
   const matches = [...offsets].map(offset => new Date(label + offset))
     .filter(t => localTimeWithOffset(t, timezone).slice(0, 16) === label);
-  return matches.length === 1 && matches[0].getTime() === Date.parse(value);
+  if (matches.length !== 1) throw new RangeError('payout wall time requires review');
+  return matches[0].getTime();
 }
 
-function matchesCycle(w: z.infer<typeof window>, c: z.infer<typeof recordedCycle>) {
+type RecordedCycle = z.infer<typeof recordedCycle>;
+function windowTimes(runDate: string, c: RecordedCycle) {
+  const cutoffDay = new Date(Date.parse(runDate) - c.cutoffDaysBefore * 86400000).toISOString().slice(0, 10);
+  return {
+    cutoffAt: wallTime(cutoffDay, c.cutoffTime, c.timezone),
+    runAt: wallTime(runDate, c.runTime, c.timezone),
+  };
+}
+
+// recordPayoutCycle checks the first window, even if the desk shows a later one.
+function validAnchor(c: RecordedCycle) {
+  const { cutoffAt, runAt } = windowTimes(c.anchor, c);
+  return Date.parse(c.effectiveAt) <= cutoffAt && cutoffAt < runAt;
+}
+
+function matchesCycle(w: z.infer<typeof window>, c: RecordedCycle) {
   const days = (Date.parse(w.runDate) - Date.parse(c.anchor)) / 86400000;
   if (days < 0 || days % cadenceDays(c.cadence) !== 0 || Date.parse(c.effectiveAt) > Date.parse(w.cutoffAt)) return false;
-  const cutoffDay = new Date(Date.parse(w.runDate) - c.cutoffDaysBefore * 86400000).toISOString().slice(0, 10);
-  return exactWallTime(w.cutoffAt, cutoffDay, c.cutoffTime, c.timezone) &&
-    exactWallTime(w.runAt, w.runDate, c.runTime, c.timezone);
+  const { cutoffAt, runAt } = windowTimes(w.runDate, c);
+  return cutoffAt === Date.parse(w.cutoffAt) && runAt === Date.parse(w.runAt);
 }
 
 function validSchedule(s: Statement, standalonePreview: boolean) {
   const { cycle: current, nextCycle, nextRun, scheduleReason } = s;
+  if ((current && !validAnchor(current)) || (nextCycle && !validAnchor(nextCycle))) return false;
   const standalone = s.batches.filter(b => !b.items.some(i => i.payableId));
   if (!current) return !standalone.length && !nextRun && scheduleReason === 'cycle_required';
   if (nextCycle && (nextCycle.version === current.version ||
     Date.parse(nextCycle.effectiveAt) <= Date.parse(current.effectiveAt))) return false;
   // A run date is unique per statement scope. A prior cycle may have sealed a
   // future date that the desk still displays, but it cannot fund a new claim.
-  if ((standalonePreview || standalone.length) && !unique(s.batches.map(b => b.runDate))) return false;
+  if (standalonePreview || standalone.length) {
+    if (!unique(s.batches.map(b => b.runDate))) return false;
+    // A prior batch may run later, but its reservation cannot postdate the preview's expiry.
+    if (nextRun && s.batches.some(b => Date.parse(b.scheduledAt) > Date.parse(nextRun.runAt))) return false;
+  }
   if (standalonePreview && s.batches.some(b => b.runDate === nextRun?.runDate)) return false;
   for (const b of standalone) {
     if (b.version !== current.version) {

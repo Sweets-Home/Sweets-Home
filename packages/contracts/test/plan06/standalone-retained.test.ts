@@ -156,6 +156,59 @@ it('binds the version at reservation and keeps a prior batch through a later pla
     batches: [{ ...batch, version: replacement.version }] });
 });
 
+it('rejects a preview that expired before a displayed reservation', async () => {
+  const page = history([retained], 1512, [canceled, other]);
+  const batch = { ...page.batches[0], ...nextRun, scheduledAt: nextRun.cutoffAt };
+  const expired = { ...page, batches: [batch], nextRun: run };
+  const sale = { ...available, batchId, state: 'scheduled' };
+  const payable = { orderId: sale.orderId, payableId: sale.payableId, adjustmentId: null, amountMinor: sale.amountMinor };
+  await rejectInBothClients(
+    { ...expired, adjustments: [...page.adjustments, second], availableMinor: 1512, scheduleReason: null },
+    expired,
+    { ...preview([retained], 1512, [canceled, sale]), batches: [{ ...batch, items: [payable], netMinor: sale.amountMinor }] },
+  );
+});
+
+it('checks the first cutoff even when only a later window is visible', async () => {
+  const late = { ...cycle, effectiveAt: '2026-12-17T05:00:00.000Z' };
+  const page = history([retained], 1512);
+  const batch = { ...page.batches[0], ...nextRun, scheduledAt: nextRun.cutoffAt };
+  await rejectInBothClients(
+    { ...preview([retained], 1512), cycle: late, nextRun },
+    { ...page, cycle: late, batches: [batch], nextRun: null, scheduleReason: 'cycle_review' },
+    { ...preview([retained], 1512), nextCycle: { ...late, version: 'next' } },
+  );
+});
+
+it('uses the local cutoff day of the anchor for both visible versions', async () => {
+  const { read } = setup();
+  const rule = { ...cycle, cutoffDaysBefore: 1, effectiveAt: '2026-12-15T05:00:00.000Z' };
+  const later = { ...preview([retained], 1512), cycle: rule,
+    nextRun: { ...nextRun, cutoffAt: '2026-12-29T05:00:00.000Z' } };
+  const upcoming = { ...rule, version: 'next', anchor: nextRun.runDate, effectiveAt: later.nextRun.cutoffAt };
+  const earlier = { ...preview([retained], 1512), nextCycle: upcoming };
+  await read(later);
+  await read(earlier);
+  await rejectInBothClients(
+    { ...later, cycle: { ...rule, effectiveAt: '2026-12-15T05:00:00.001Z' } },
+    { ...earlier, nextCycle: { ...upcoming, effectiveAt: '2026-12-29T05:00:00.000001Z' } },
+  );
+});
+
+it('preserves exact boundaries but rejects one microsecond beyond cutoff or run', async () => {
+  const { read } = setup();
+  const page = history([retained], 1512);
+  const exact = { ...cycle, effectiveAt: '2026-12-16T05:00:00.000000Z' };
+  const late = { ...cycle, effectiveAt: '2026-12-16T05:00:00.000001Z' };
+  const batch = { ...page.batches[0], scheduledAt: '2026-12-16T14:00:00.000000Z' };
+  await read({ ...page, cycle: exact, batches: [batch] });
+  await rejectInBothClients(
+    { ...preview([retained], 1512), cycle: late },
+    { ...page, cycle: late },
+    { ...page, batches: [{ ...batch, scheduledAt: '2026-12-16T14:00:00.000001Z' }] },
+  );
+});
+
 it('prevents two distinct batches or new retained proceeds claiming one date', () => {
   const page = history([retained], 1512, [canceled, other]);
   const another = history([second], 1512, [other]);
@@ -177,6 +230,10 @@ it('keeps a sealed date visible after a shorter cycle starts but refuses a stand
   const scheduledAt = '2026-12-23T05:00:00.000Z';
   const batch = { ...recent.batches[0], batchId: recentId, version: current.version, runDate: current.anchor,
     cutoffAt: scheduledAt, scheduledAt, runAt: '2026-12-23T14:00:00.000Z' };
+  // The December 30 reservation already exists when December 23 is previewed.
+  await read({ ...earlier, cycle: current, lines: [canceled, other], batches: [prior],
+    adjustments: [...earlier.adjustments, second], availableMinor: 1512, scheduleReason: null,
+    nextRun: { runDate: batch.runDate, cutoffAt: batch.cutoffAt, runAt: batch.runAt } });
   // The desk advances once from December 23. The prior cycle already sealed December 30.
   const page = { ...earlier, cycle: current, lines: [canceled, other], batches: [prior, batch],
     adjustments: [...earlier.adjustments, { ...recent.adjustments[0], batchId: recentId }] };
