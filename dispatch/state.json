@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T19:00:11.011Z",
+  "updatedAt": "2027-01-01T19:06:29.002Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,31 +73,6 @@
       "reason": "P0 coordinate independent integrated QA, review status and next eligible Plan 06 steps for payment and authority dependencies. Xhigh requested due to financial effects, runtime setting unavailable. No activation.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-21d8a044-475d-59ed-a7d0-a5d771d1b506"
-    },
-    {
-      "id": "zain-p06-02b-01j-01a2ca4c",
-      "ticketId": "P06-02B",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-02B",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/zain02b01j",
-      "parentReservationId": "atlas-p06-01j-01a2ca4c",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/markets/subscription-offers/catalog.ts",
-        "apps/api/test/platform/subscription-offer-catalog.test.ts",
-        "docs/delivery/handoffs/P06-02B.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T18:56:22.300Z",
-      "task": "P1 CX-1 Plan 06 D6 scoped offer catalog read at 9f8e9ed9 after P06-01, 02 and 02A. Xhigh for scope and authority. Internal only, no route, permission or client changes. Verify explicit market and maker, version history, rejection and expiry, test first synthetic PG16, offers regression, API TypeScript and diff. Independent Lina QA, exact CI, Rule 6 and protected integration. No billing.",
-      "reason": "P1 CX-1 Plan 06 D6 scoped offer catalog read at 9f8e9ed9 after P06-01, 02 and 02A. Xhigh for scope and authority. Internal only, no route, permission or client changes. Verify explicit market and maker, version history, rejection and expiry, test first synthetic PG16, offers regression, API TypeScript and diff. Independent Lina QA, exact CI, Rule 6 and protected integration. No billing.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-3b8adab7-70a9-5a1f-94ea-57b7e0b9c8a3"
     }
   ],
   "releases": [
@@ -39707,6 +39682,41 @@
       "releaseKind": "surrendered",
       "releaseReason": "Observed final verdict and explicit surrender from /root/linaint01j. No external writes.",
       "releaseEvidence": "P06-INT01J PASS at 9f8e9ed9. #360 eaa4877d on db520f25, #362 74ea32c7 on eaa4877d, #363 3a038e92 on 74ea32c7, #364 9f8e9ed9 on 3a038e92. 79/79 tests plus three controls, API tsc, 554 inputs and all 17 changed paths verified. Post-merge sandbox QA only. No retrospective approvals or rollout."
+    },
+    {
+      "id": "zain-p06-02b-01j-01a2ca4c",
+      "ticketId": "P06-02B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-02B",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/zain02b01j",
+      "parentReservationId": "atlas-p06-01j-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/markets/subscription-offers/catalog.ts",
+        "apps/api/test/platform/subscription-offer-catalog.test.ts",
+        "docs/delivery/handoffs/P06-02B.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T18:56:22.300Z",
+      "task": "P1 CX-1 Plan 06 D6 scoped offer catalog read at 9f8e9ed9 after P06-01, 02 and 02A. Xhigh for scope and authority. Internal only, no route, permission or client changes. Verify explicit market and maker, version history, rejection and expiry, test first synthetic PG16, offers regression, API TypeScript and diff. Independent Lina QA, exact CI, Rule 6 and protected integration. No billing.",
+      "reason": "P1 CX-1 Plan 06 D6 scoped offer catalog read at 9f8e9ed9 after P06-01, 02 and 02A. Xhigh for scope and authority. Internal only, no route, permission or client changes. Verify explicit market and maker, version history, rejection and expiry, test first synthetic PG16, offers regression, API TypeScript and diff. Independent Lina QA, exact CI, Rule 6 and protected integration. No billing.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-3b8adab7-70a9-5a1f-94ea-57b7e0b9c8a3",
+      "releasedAt": "2027-01-01T19:06:29.002Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Observed local source, final test evidence and explicit surrender from /root/zain02b01j.",
+      "releaseEvidence": "P06-02B exact scope from 9f8e9ed9. Test-first, 9 new plus 20 existing cases, TypeScript and diff checks passed. No route, activation or permissions. Independent QA required.",
+      "submission": {
+        "sessionId": "/root/zain02b01j",
+        "sourceCommit": "5cabfd75d4a38b11db1bbaceafee48c425427d5b",
+        "observedAt": "2027-01-01T19:06:29.002Z",
+        "branch": "codex/P06-02B"
+      }
     }
   ],
   "ticketOwners": {
@@ -41988,7 +41998,7 @@
       "ownerToken": "dispatch-3b8adab7-70a9-5a1f-94ea-57b7e0b9c8a3",
       "branch": "codex/P06-02B",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
