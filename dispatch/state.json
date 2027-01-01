@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T06:48:32.042Z",
+  "updatedAt": "2027-01-01T06:50:58.732Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -48,6 +48,29 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T23:28:13.205Z",
       "evidence": "Founder said start part B on 2027-01-01; stacked on PR 354 head 9f8b982886ba9d3991301e3432fc37cfeeac360d until it merges"
+    },
+    {
+      "id": "atlas-p06-01c-01a2ca4c",
+      "ticketId": "P06-VERIFY01C",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY01C",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify01c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T06:50:58.732Z",
+      "task": "P0 Plan 06. Founder directs Ahmed protected review request on #358. Verify exact identity, refs, Finance QA, CI and approvals. Check #346 #349 #357 verdicts then eligible scope only. Requested xhigh for money dependencies, runtime confirmation unavailable.",
+      "reason": "P0 Plan 06. Founder directs Ahmed protected review request on #358. Verify exact identity, refs, Finance QA, CI and approvals. Check #346 #349 #357 verdicts then eligible scope only. Requested xhigh for money dependencies, runtime confirmation unavailable.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-73cbc2c8-b60c-518a-b843-e5d549bee476"
     }
   ],
   "releases": [
