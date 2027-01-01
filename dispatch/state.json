@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T03:59:30.943Z",
+  "updatedAt": "2027-01-01T04:09:01.321Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -71,6 +71,32 @@
       "reason": "P0 verify Ahmed review evidence for #346/#349 and exact CI, QA, Rule 6 and protected review for #355/#356. Reconcile Plan 06 eligibility. Respect existing owner choices and all funding limits. Requested xhigh for payout dependencies, inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-91b6f79b-44bb-543f-b72b-39affcdb744c"
+    },
+    {
+      "id": "nadia-p06-12ai-31s-01a2ca4c",
+      "ticketId": "P06-12AI",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AI",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31s-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/retained-proceeds.ts",
+        "apps/api/test/plan06/standalone-retained.test.ts",
+        "docs/delivery/handoffs/P06-12AI.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T04:09:01.321Z",
+      "task": "P0 CX-3 Plan 06 task 12, internal retained earnings reconciliation after #355 and #356. Founder accepted integrated sandbox #356 on actual parent after QA (8272729330). Prove each verified credit and its own price changes, charge each verified mandatory cost once in existing position order and preserve one cent per source before offsets. Do not widen eligibility. No durable claims, consumer, live activation or external action. PG16 TDD, adjacent regressions, types. Lina Finance QA, CI, new Rule 6 and protected founder integration. xhigh for money integrity.",
+      "reason": "P0 CX-3 Plan 06 task 12, internal retained earnings reconciliation after #355 and #356. Founder accepted integrated sandbox #356 on actual parent after QA (8272729330). Prove each verified credit and its own price changes, charge each verified mandatory cost once in existing position order and preserve one cent per source before offsets. Do not widen eligibility. No durable claims, consumer, live activation or external action. PG16 TDD, adjacent regressions, types. Lina Finance QA, CI, new Rule 6 and protected founder integration. xhigh for money integrity.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-7046d896-8623-5a1e-bbaf-6b724bc71466"
     }
   ],
   "releases": [
@@ -40970,6 +40996,14 @@
       "branch": "codex/P06-12AH",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P06-12AI": {
+      "epoch": 1,
+      "reservationId": "nadia-p06-12ai-31s-01a2ca4c",
+      "ownerToken": "dispatch-7046d896-8623-5a1e-bbaf-6b724bc71466",
+      "branch": "codex/P06-12AI",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
