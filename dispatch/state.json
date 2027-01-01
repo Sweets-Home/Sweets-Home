@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T19:51:14.016Z",
+  "updatedAt": "2027-01-01T20:38:47.019Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -50,6 +50,29 @@
       "confirmedReasoning": null,
       "observedAt": "2027-01-01T06:58:03.636Z",
       "evidence": "Founder answered Yes, change it in the builder session on 2027-01-01"
+    },
+    {
+      "id": "atlas-p06-01k-01a2ca4c",
+      "ticketId": "P06-VERIFY01K",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY01K",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify01k/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T20:38:47.019Z",
+      "task": "P0 Plan 06 GitHub reviews 346,349,357-365 and eligible follow-up work on verified dependencies. Xhigh requested for financial approval boundaries, inherited execution settings unavailable. No activation or approval by proxy.",
+      "reason": "P0 Plan 06 GitHub reviews 346,349,357-365 and eligible follow-up work on verified dependencies. Xhigh requested for financial approval boundaries, inherited execution settings unavailable. No activation or approval by proxy.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-085742cf-f473-5ff0-b4a7-9fa1f6cf143e"
     }
   ],
   "releases": [
