@@ -75,7 +75,9 @@ it.each([
     const [, init] = fetch.mock.calls.at(-1)!;
     expect(new Headers(init?.headers).get('idempotency-key')).toBe(key.idempotencyKey);
     expect(JSON.parse(String(init?.body))).toEqual({ makerId: target.makerId, action: 'schedule', runDate: run.runDate });
-    await read(history([...entries], netMinor, [...lines]));
+    const reserved = history([...entries], netMinor, [...lines]);
+    await read(reserved);
+    await read(reserved, [fixturePayoutDesk().finance.safeguards[0]]);
   }
   reply({ ...receipt, netMinor: netMinor + 1 });
   await expect(client.ops.schedulePayoutRun(reviewed, key)).rejects.toMatchObject({ code: 'response_identity_mismatch' });
@@ -329,6 +331,9 @@ it('preserves old waiting credits, held siblings and unrelated new earnings afte
   const held = { ...other, reviewAt: hold.reviewAt };
   await read(preview([retained, { ...waiting, orderId: other.orderId, adjustmentId: second.adjustmentId }], 1512, [canceled, held]),
     [{ ...hold, payableId: held.payableId }]);
+  const reserved = history([retained], 1512, [canceled, held]);
+  await read({ ...reserved, adjustments: [...reserved.adjustments, { ...waiting, orderId: held.orderId, adjustmentId: second.adjustmentId }] },
+    [{ ...hold, payableId: held.payableId }]);
   await read({ ...history([retained], 1512, [canceled, available]), availableMinor: available.amountMinor, scheduleReason: null });
   await read(preview([credit], 1512 + available.amountMinor, [canceled, available]));
   reject(preview([retained], 1512 + available.amountMinor, [canceled, available]));
@@ -341,12 +346,17 @@ it('blocks a scheduled batch on a later hold and preserves a verified payment', 
   const page = history([retained], 1512, [held]);
   reject(page);
   const [batch] = page.batches;
-  await read({ ...page, batches: [{ ...batch, state: 'held', reason: 'financial_hold', nextAction: 'review_hold' }] }, safeguards);
+  const paused = { ...page, batches: [{ ...batch, state: 'held', reason: 'financial_hold', nextAction: 'review_hold' }] };
+  await read(paused);
+  // This desk hold began December 14 and was still open at the December 16 reservation.
+  await rejectInFinance(paused, ...safeguards);
   const attempt = maker.batches[0].attempts[1];
   const settled = { ...batch, providerRef: attempt.providerRef, state: 'paid', nextAction: null };
   reply({ ...page, batches: [{ ...settled, attempts: [{ ...attempt, replaces: null }] }] });
   expect((await client.makerPayouts(target)).batches[0].state).toBe('paid');
-  reply({ ...page, safeguards, batches: [{ ...settled, attempts: [{ ...attempt, replaces: null, returnRef: null }] }] });
+  const confirmed = { ...page, batches: [{ ...settled, attempts: [{ ...attempt, replaces: null, returnRef: null }] }] };
+  await rejectInFinance(confirmed, ...safeguards);
+  reply({ ...confirmed, safeguards: [] });
   expect((await client.ops.payouts(target)).batches[0].state).toBe('paid');
 });
 
@@ -389,6 +399,44 @@ it.each([
   for (const createdAt of [run.cutoffAt, '2026-12-16T05:30:00.000Z']) {
     await rejectInFinance(proposed, { ...afterCutoff, createdAt });
     await rejectInFinance(later, { ...afterCutoff, createdAt });
+  }
+});
+
+it.each([
+  ['retained credit', canceled.payableId],
+  ['mandatory processor cost', other.payableId],
+] as const)('distinguishes later risk from an open desk hold on a claimed %s', async (_, payableId) => {
+  const { client, reply } = setup();
+  const reviewAt = '2026-12-19T15:00:00.000Z';
+  const lines = [canceled, other].map(line => line.payableId === payableId ? { ...line, reviewAt } : line);
+  const entries = [retained, discount, cost];
+  const page = history(entries, 1189, lines);
+  const open = { ...hold, payableId, reviewAt };
+  const cleared = { ...fixturePayoutDesk().finance.safeguards[0], payableId, releasedAt: run.cutoffAt,
+    holdId: id(973), evidenceRef: id(974) };
+  await rejectInFinance(preview(entries, 1189, lines), open);
+  await rejectInFinance(page, open);
+  reject(page); // A later risk signal alone must pause an unsent batch.
+
+  const [returned, paid] = fixturePayoutDesk().finance.batches[0].attempts;
+  const attempt = { ...paid, replaces: null };
+  for (const [state, reason, nextAction, attempts] of [
+    ['held', 'financial_hold', 'review_hold', []],
+    ['sent', 'awaiting_confirmation', 'verify_provider_status', [{ ...attempt, status: 'sent' }]],
+    ['failed', 'provider_failed', 'verify_return', [{ ...attempt, status: 'failed' }]],
+    ['failed', 'provider_failed', 'review_hold', [returned]],
+    ['paid', null, null, [returned, paid]],
+  ] as const) {
+    const batch = { ...page.batches[0], state, reason, nextAction, attempts, providerRef: attempts.at(-1)?.providerRef ?? null };
+    const historyPage = { ...page, batches: [batch] };
+    for (const safeguards of [[], [cleared]]) {
+      const finance = { ...historyPage, safeguards };
+      reply(finance);
+      expect(await client.ops.payouts(target)).toEqual(finance);
+    }
+    await rejectInFinance(historyPage, open);
+    await rejectInFinance(historyPage, cleared, open);
+    await rejectInFinance(historyPage, open, cleared);
   }
 });
 
