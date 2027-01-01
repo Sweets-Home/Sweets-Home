@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T09:33:03.804Z",
+  "updatedAt": "2027-01-01T09:40:59.722Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,32 +100,6 @@
       "reason": "P0 CX-3 P06-12AL after #359. Verify optional recovery offsets in read-only standalone sandbox preview and recheck under Finance and maker locks. Share existing recovery validation, test both lock orders, exact evidence, holds, minimum and timing, no writes or scheduling. PG16 synthetic TDD, regressions and types. No authority change. Independent Lina QA, CI, Rule 6 and founder integration. Requested xhigh for money concurrency.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-c7004c7e-a585-5818-b7e4-1c43a6434225"
-    },
-    {
-      "id": "zain-p06-02a-01e-01a2ca4c",
-      "ticketId": "P06-02A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-02A",
-      "employeeId": "zain",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/zain02a01e",
-      "parentReservationId": "atlas-p06-01e-01a2ca4c",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/markets/subscription-offers/index.ts",
-        "apps/api/src/modules/markets/subscription-offers/schema.ts",
-        "apps/api/test/plan06/offers.test.ts",
-        "docs/delivery/handoffs/P06-02A.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T09:33:03.804Z",
-      "task": "P1 CX-1 P06-02A from P06-16 explicit request for missing P06-02 reasoned rejection under D6. Internal sandbox only. Reuse independent owner, reason, scope, audit, outbox, stale and replay checks on pending drafts. No permissions, migrations, routes or activation. TDD PG16 both race orders, adjacent tests and types. Independent QA, CI, Rule 6 and founder integration required. Requested xhigh for offer authority and concurrency.",
-      "reason": "P1 CX-1 P06-02A from P06-16 explicit request for missing P06-02 reasoned rejection under D6. Internal sandbox only. Reuse independent owner, reason, scope, audit, outbox, stale and replay checks on pending drafts. No permissions, migrations, routes or activation. TDD PG16 both race orders, adjacent tests and types. Independent QA, CI, Rule 6 and founder integration required. Requested xhigh for offer authority and concurrency.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-b03d3398-ff1b-54a3-a4e1-91d52f885684"
     }
   ],
   "releases": [
@@ -39185,6 +39159,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas concludes 01D. All Plan 06 engineering by this session ended.",
       "releaseEvidence": "Verified #346 #349 #357 #358 merged, no Ahmed verdict. #346 full review blocks P06-17/18/19A. #358 exact QA and Rule 6 on 3f0d4f60, merged externally at bae48227 without approving GitHub review. Main CI 53109680118 passed. #359 a54de2fc37a03141a18e3ad844c0fd2764647077 on bae48227022ae895c465fbc6a2f042f36350b90a ready. Independent Finance QA 6582141657, Rule 6 8276902475, CI 53111407349 and 53111371381 passed. No new reviewer assigned. Await protected review and founder integration. No activation or payments. QA container stopped with data retained."
+    },
+    {
+      "id": "zain-p06-02a-01e-01a2ca4c",
+      "ticketId": "P06-02A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-02A",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/zain02a01e",
+      "parentReservationId": "atlas-p06-01e-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/markets/subscription-offers/index.ts",
+        "apps/api/src/modules/markets/subscription-offers/schema.ts",
+        "apps/api/test/plan06/offers.test.ts",
+        "docs/delivery/handoffs/P06-02A.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T09:33:03.804Z",
+      "task": "P1 CX-1 P06-02A from P06-16 explicit request for missing P06-02 reasoned rejection under D6. Internal sandbox only. Reuse independent owner, reason, scope, audit, outbox, stale and replay checks on pending drafts. No permissions, migrations, routes or activation. TDD PG16 both race orders, adjacent tests and types. Independent QA, CI, Rule 6 and founder integration required. Requested xhigh for offer authority and concurrency.",
+      "reason": "P1 CX-1 P06-02A from P06-16 explicit request for missing P06-02 reasoned rejection under D6. Internal sandbox only. Reuse independent owner, reason, scope, audit, outbox, stale and replay checks on pending drafts. No permissions, migrations, routes or activation. TDD PG16 both race orders, adjacent tests and types. Independent QA, CI, Rule 6 and founder integration required. Requested xhigh for offer authority and concurrency.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-b03d3398-ff1b-54a3-a4e1-91d52f885684",
+      "releasedAt": "2027-01-01T09:40:59.722Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Zain explicitly surrendered all engineering work with one local commit.",
+      "releaseEvidence": "Atlas observed d249271d on 6039a4db clean, four files. Six red then green, 57 offers/quotes/consent/enrollment passed, tsc and diff passed. Internal service only. Pending independent QA, CI, Rule 6 and protected founder integration.",
+      "submission": {
+        "sessionId": "/root/zain02a01e",
+        "sourceCommit": "d249271d778360b351d3098128af05a2402906c5",
+        "observedAt": "2027-01-01T09:40:59.722Z",
+        "branch": "codex/P06-02A"
+      }
     }
   ],
   "ticketOwners": {
@@ -41434,7 +41444,7 @@
       "ownerToken": "dispatch-b03d3398-ff1b-54a3-a4e1-91d52f885684",
       "branch": "codex/P06-02A",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
