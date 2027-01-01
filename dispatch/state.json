@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T21:59:18.378Z",
+  "updatedAt": "2027-01-01T21:59:56.083Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -102,8 +102,8 @@
       "branch": "codex/P06-19A1",
       "employeeId": "rami",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/rami19a101m",
       "parentReservationId": "atlas-p06-01m-01a2ca4c",
       "exclusiveWritePaths": [
         "apps/web/src/components/plan06-staff/",
@@ -113,7 +113,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2027-01-01T21:59:18.378Z",
+      "observedAt": "2027-01-01T21:59:56.083Z",
       "task": "P1 CX-4 after P06-16 for P06-19A D6. Isolated read-only staff investigation panels with shared synthetic contracts. Finance invoice review distinct from minimal Support history. Prove role, market, account and grant changes, keyboard and bilingual presentation. Xhigh for authority and sensitive financial data. Independent Lina review. No routing or controls. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
       "reason": "P1 CX-4 after P06-16 for P06-19A D6. Isolated read-only staff investigation panels with shared synthetic contracts. Finance invoice review distinct from minimal Support history. Prove role, market, account and grant changes, keyboard and bilingual presentation. Xhigh for authority and sensitive financial data. Independent Lina review. No routing or controls. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
