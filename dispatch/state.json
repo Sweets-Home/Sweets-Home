@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T18:55:40.624Z",
+  "updatedAt": "2027-01-01T18:56:22.300Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -102,8 +102,8 @@
       "branch": "codex/P06-02B",
       "employeeId": "zain",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/zain02b01j",
       "parentReservationId": "atlas-p06-01j-01a2ca4c",
       "exclusiveWritePaths": [
         "apps/api/src/modules/markets/subscription-offers/catalog.ts",
@@ -114,7 +114,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2027-01-01T18:55:40.624Z",
+      "observedAt": "2027-01-01T18:56:22.300Z",
       "task": "P1 CX-1 Plan 06 D6 scoped offer catalog read at 9f8e9ed9 after P06-01, 02 and 02A. Xhigh for scope and authority. Internal only, no route, permission or client changes. Verify explicit market and maker, version history, rejection and expiry, test first synthetic PG16, offers regression, API TypeScript and diff. Independent Lina QA, exact CI, Rule 6 and protected integration. No billing.",
       "reason": "P1 CX-1 Plan 06 D6 scoped offer catalog read at 9f8e9ed9 after P06-01, 02 and 02A. Xhigh for scope and authority. Internal only, no route, permission or client changes. Verify explicit market and maker, version history, rejection and expiry, test first synthetic PG16, offers regression, API TypeScript and diff. Independent Lina QA, exact CI, Rule 6 and protected integration. No billing.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
