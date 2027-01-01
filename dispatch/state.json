@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T02:17:48.164Z",
+  "updatedAt": "2027-01-01T02:18:38.195Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -71,6 +71,29 @@
       "reason": "P0 Plan 06 finance and contract gates. Reconcile Ahmed #346/#349, #355 checks and exact review, verify prerequisites and dispatch only eligible independent work. Founder selects reviewer. Runtime settings inherited, confirmation unavailable.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-44ef3c57-9c20-58e5-8a64-6ef251080b62"
+    },
+    {
+      "id": "lina-p06-12ah-31q-01a2ca4c",
+      "ticketId": "P06-12AH-QA31Q",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AH-QA31Q",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31q-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12ah-31q-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T02:18:38.195Z",
+      "task": "P1 independent Finance QA #356 4941ca38 vs 0c9c3190. Full diff, account-backed fee and reversal, whole sale, partial and renewal restrictions, holds, cutoff, extra fee and fake dispatch. Synthetic PG16 focused tests and typecheck. xhigh for payout integrity. No external writes. Report verdict to Atlas, Rule 6, CI and protected founder integration separate.",
+      "reason": "P1 independent Finance QA #356 4941ca38 vs 0c9c3190. Full diff, account-backed fee and reversal, whole sale, partial and renewal restrictions, holds, cutoff, extra fee and fake dispatch. Synthetic PG16 focused tests and typecheck. xhigh for payout integrity. No external writes. Report verdict to Atlas, Rule 6, CI and protected founder integration separate.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-e13f4326-42fb-57a2-864c-b02ef06f28a9"
     }
   ],
   "releases": [
