@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
 import { appliedChanges, orderChangeReason } from '../../reconciliation/money-trail';
@@ -592,6 +593,13 @@ async function readPayoutCandidates(
 export async function inspectStandaloneRetained(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null,
 ) {
+  const read = await readStandaloneRetained(tx, scope, runDate, clock, account);
+  return read && read.value;
+}
+
+async function readStandaloneRetained(
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null,
+) {
   if (!account || !scopeSchema.shape.account.safeParse(account).success) return null;
   const market = await lockPayoutScope(tx, scope);
   if (!market.enabled) return null;
@@ -626,6 +634,45 @@ export async function inspectStandaloneRetained(
   // Keep the existing allocation proof and due-renewal priority. A calendar
   // or coverage change through the run requires a fresh decision.
   const window = await payoutDecision(tx, scope, clock, account, view, 'preview');
-  if (!window || window.until <= view.runAt.getTime() || clock() > view.runAt) return null;
-  return { amountMinor: proof.amountMinor, positions };
+  if (!window || window.until <= view.runAt.getTime()) return null;
+  const observedAt = clock().getTime();
+  if (observedAt > view.runAt.getTime()) return null;
+  return { value: { amountMinor: proof.amountMinor, positions }, account, observedAt, window,
+    cycle: view.cycle, cutoffAt: view.cutoffAt.getTime(), runAt: view.runAt.getTime() };
+}
+
+/** Server-only snapshot. Keep the observation separate so an unchanged
+ * proposal can still be checked later in the same window. */
+export async function previewStandaloneRetained(
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null,
+) {
+  const { makerId, marketId, currency } = scope;
+  const read = await readStandaloneRetained(tx, { makerId, marketId, currency }, runDate, clock, account);
+  if (!read || !Number.isFinite(read.observedAt) || read.observedAt < read.window.observed) return null;
+  const { value, cycle, cutoffAt, runAt, observedAt } = read;
+  const proposal = Object.freeze({
+    makerId, marketId, currency, account: read.account, runDate, cutoffAt, runAt,
+    cycle: Object.freeze({ ...cycle, effectiveAt: cycle.effectiveAt.getTime() }),
+    amountMinor: value.amountMinor, positions: Object.freeze(value.positions.map(p => Object.freeze(p))),
+  });
+  return Object.freeze({ observedAt, proposal });
+}
+
+type RetainedPreview = NonNullable<Awaited<ReturnType<typeof previewStandaloneRetained>>>;
+
+/** Re-read under the caller's transaction locks. A matching total alone
+ * cannot identify the orders, price changes or fee shares. This is a read,
+ * never a durable claim or permission to send. */
+export async function recheckStandaloneRetained(
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null, expected: RetainedPreview,
+) {
+  const { observedAt, proposal } = expected;
+  // A mismatched request must not lock a different maker or resolve a
+  // different calendar using the original observation.
+  if (scope.makerId !== proposal.makerId || scope.marketId !== proposal.marketId || scope.currency !== proposal.currency ||
+      account !== proposal.account || runDate !== proposal.runDate) return null;
+  if (!Number.isFinite(observedAt) || observedAt < proposal.cutoffAt || observedAt > proposal.runAt ||
+      !(observedAt <= clock().getTime())) return null;
+  const fresh = await previewStandaloneRetained(tx, scope, runDate, clock, account);
+  return fresh && fresh.observedAt >= observedAt && isDeepStrictEqual(fresh.proposal, proposal) ? fresh : null;
 }

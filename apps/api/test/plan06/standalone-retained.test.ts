@@ -5,7 +5,8 @@ import {
   inspectPayout, inspectSubscriptionPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout,
 } from '../../src/modules/ledger/payouts';
 import { reconcileRetained } from '../../src/modules/ledger/payouts/retained-proceeds';
-import { inspectStandaloneRetained } from '../../src/modules/ledger/payouts/eligibility';
+import { lockPayoutScope, type PayoutScope } from '../../src/modules/ledger/payouts/inputs';
+import { inspectStandaloneRetained, previewStandaloneRetained, recheckStandaloneRetained } from '../../src/modules/ledger/payouts/eligibility';
 import { subscriptionPayoutResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
 import { collectRenewalEarnings, materializeRenewal } from '../../src/modules/payments/subscriptions';
 import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provider';
@@ -113,6 +114,154 @@ describe('P06-12AG · signed cancellation positions without an earned sale', () 
     await drain(sb);
     return { orderId, payableId, holdId };
   }
+
+  describe('P06-12AJ · recheck standalone proceeds before a future reservation', () => {
+    const preview = () => tx(c => previewStandaloneRetained(c, scope, run, clock, sb.fake.account));
+    type Snapshot = NonNullable<Awaited<ReturnType<typeof preview>>>;
+    const recheck = (expected: Snapshot) =>
+      tx(c => recheckStandaloneRetained(c, scope, run, clock, sb.fake.account, expected));
+
+    async function waitForReaderOrWriter(c: Tx) {
+      const { rows: [{ pid }] } = await c.query('SELECT pg_backend_pid() AS pid');
+      await vi.waitFor(async () => expect((await sb.deps.pool.query(
+        'SELECT FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).rows).toHaveLength(1),
+      { timeout: 5000 });
+    }
+
+    it('matches the exact ordered adjustments, account, scope, amount and run without making a claim', async () => {
+      await order({ delta: -300 });
+      await order({ fee: 85 });
+      sb.clock.set(cutoff);
+      const saved = (await preview())!;
+      const { proposal } = saved;
+      expect(proposal).toMatchObject({ ...scope, account: sb.fake.account, runDate: run, cycle: { version: 'basic' },
+        cutoffAt: Date.parse(cutoff), runAt: Date.parse('2027-02-01T14:00:00Z'), amountMinor: 1189 });
+      expect(proposal.positions).toHaveLength(3);
+      expect(await inspect()).toEqual({ amountMinor: proposal.amountMinor, positions: proposal.positions });
+      sb.clock.advance(1);
+      const fresh = (await recheck(saved))!;
+      expect(fresh.proposal).toEqual(proposal);
+      expect(fresh.observedAt).toBeGreaterThan(saved.observedAt);
+      expect(await recheck(saved)).toEqual(fresh);
+      for (const change of [
+        { makerId: randomUUID() }, { marketId: randomUUID() }, { currency: 'EUR' }, { account: 'acct_other' },
+        { runDate: '2027-02-15' }, { amountMinor: 1190 }, { runAt: proposal.runAt + 1 },
+        { cutoffAt: proposal.cutoffAt - 1 }, { positions: [...proposal.positions].reverse() },
+      ]) expect(await recheck({ ...saved, proposal: { ...proposal, ...change } })).toBeNull();
+      expect(await tx(c => recheckStandaloneRetained(c, scope, run, clock, 'acct_other', saved))).toBeNull();
+      sb.clock.set('2027-02-01T14:00:00Z');
+      expect((await recheck(saved))?.proposal).toEqual(proposal);
+      sb.clock.advance(1);
+      expect(await recheck(saved)).toBeNull();
+      expect((await sb.deps.pool.query(`SELECT FROM payout_batches UNION ALL SELECT FROM payout_items
+        UNION ALL SELECT FROM payout_execution_commands UNION ALL SELECT FROM payout_settlements`)).rows).toEqual([]);
+    });
+
+    it('binds the original maker and calendar before consulting another scope', async () => {
+      await order();
+      sb.clock.set(cutoff);
+      const original: PayoutScope = { ...scope };
+      const saved = (await tx(c => previewStandaloneRetained(c, original, run, clock, sb.fake.account)))!;
+      original.makerId = randomUUID();
+      expect(saved.proposal.makerId).toBe(scope.makerId);
+      for (const part of [saved, saved.proposal, saved.proposal.cycle, saved.proposal.positions,
+        ...saved.proposal.positions]) expect(Object.isFrozen(part)).toBe(true);
+      for (const other of [original, { ...scope, marketId: randomUUID() }, { ...scope, currency: 'EUR' }]) {
+        expect(await tx(c => recheckStandaloneRetained(c, other, run, clock, sb.fake.account, saved))).toBeNull();
+      }
+      expect(await tx(c => recheckStandaloneRetained(c, scope, '2027-02-02', clock, sb.fake.account, saved))).toBeNull();
+      expect(await tx(c => recheckStandaloneRetained(c, scope, run, clock, null, saved))).toBeNull();
+      expect(await recheck(saved)).toEqual(saved);
+    });
+
+    it('rejects an equal replacement credit when a hold commits first on the maker lock', async () => {
+      const first = await order();
+      const second = await order();
+      const reference = randomUUID();
+      await tx(c => recordPayoutSignal(c, scope, { kind: 'hold', reference, payableId: second.payableId,
+        observedAt: clock(), reason: 'review' }));
+      sb.clock.set(cutoff);
+      const saved = (await preview())!;
+      expect(saved.proposal).toMatchObject({ amountMinor: base, positions: [{ orderId: first.orderId }] });
+      const c = await sb.deps.pool.connect();
+      try {
+        await c.query('BEGIN');
+        await recordPayoutSignal(c, scope, { kind: 'hold', reference: randomUUID(), payableId: first.payableId,
+          observedAt: clock(), reason: 'review' });
+        await recordPayoutSignal(c, scope, { kind: 'release', holdRef: reference, reference: randomUUID(),
+          observedAt: clock(), reason: 'resolved' });
+        const pending = recheck(saved);
+        await waitForReaderOrWriter(c);
+        await c.query('COMMIT');
+        const observed = await pending;
+        const current = (await preview())!;
+        expect(current.proposal).toMatchObject({ amountMinor: base, positions: [{ orderId: second.orderId }] });
+        expect(observed).toBeNull();
+        expect(await recheck(current)).toEqual(current);
+      } finally {
+        await c.query('ROLLBACK');
+        c.release();
+      }
+    });
+
+    it('keeps the lock through the reader transaction then sees a later mandatory cost hold', async () => {
+      await order();
+      const { payableId } = await order({ fee: 85 });
+      sb.clock.set(cutoff);
+      const saved = (await preview())!;
+      expect(saved.proposal.amountMinor).toBe(base - 85);
+      const c = await sb.deps.pool.connect();
+      try {
+        await c.query('BEGIN');
+        expect(await recheckStandaloneRetained(c, scope, run, clock, sb.fake.account, saved)).toEqual(saved);
+        const pending = hold(payableId);
+        await waitForReaderOrWriter(c);
+        await c.query('COMMIT');
+        const release = await pending;
+        expect(await recheck(saved)).toBeNull();
+        await release();
+        expect(await recheck(saved)).toEqual(saved);
+      } finally {
+        await c.query('ROLLBACK');
+        c.release();
+      }
+    });
+
+    it('rejects a changed version even if the window and amount did not change', async () => {
+      await order();
+      sb.clock.set(cutoff);
+      const saved = (await preview())!;
+      await tx(c => recordPayoutCycle(c, scope, { ...cycle, version: 'successor', effectiveAt: new Date(cutoff) }));
+      expect(await recheck(saved)).toBeNull();
+      const replacement = (await preview())!;
+      expect(replacement.proposal).toMatchObject({ cycle: { version: 'successor' }, amountMinor: base,
+        runAt: saved.proposal.runAt, cutoffAt: saved.proposal.cutoffAt, positions: saved.proposal.positions });
+      expect(await recheck(replacement)).toEqual(replacement);
+    });
+
+    it('checks observation time and the run deadline after a wait', async () => {
+      await order();
+      sb.clock.set(cutoff);
+      sb.clock.advance(1);
+      const saved = (await preview())!;
+      sb.clock.set(cutoff);
+      expect(await recheck(saved)).toBeNull();
+      sb.clock.set('2027-02-01T14:00:00Z');
+      const c = await sb.deps.pool.connect();
+      try {
+        await c.query('BEGIN');
+        await lockPayoutScope(c, scope);
+        const pending = recheck(saved);
+        await waitForReaderOrWriter(c);
+        sb.clock.advance(1);
+        await c.query('COMMIT');
+        expect(await pending).toBeNull();
+      } finally {
+        await c.query('ROLLBACK');
+        c.release();
+      }
+    });
+  });
 
   it('P06-12AI · reconciles a discounted order and an increased order with two separate fees before offsets', async () => {
     const first = await order({ delta: -300 });
