@@ -8,6 +8,7 @@ import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/pos
 import { payoutWindow } from './calendar';
 import { cancellationPositions } from './cancellation-positions';
 import { refundedChangeIds } from './cancelled-changes';
+import { reconcileRetained } from './retained-proceeds';
 import { lockPayoutScope, scopeArgs, type CycleVersion, type PayoutScope } from './inputs';
 
 export type PayoutMode = 'whole' | 'withResiduals';
@@ -601,10 +602,8 @@ export async function inspectStandaloneRetained(
   // changes and each mandatory fee. Never add the ordinary preview's fees again.
   const positions = adjustments.filter(a => signed.has(a.adjustmentId))
     .map(({ adjustmentId, orderId, reason, amountMinor }) => ({ adjustmentId, orderId, reason, amountMinor }));
-  const credits = positions.filter(a => a.reason === 'customer_late_cancel_retained');
-  if (!credits.length || positions.length !== signed.size) return null;
-  const total = positions.reduce((sum, a) => sum + BigInt(a.amountMinor), 0n);
-  if (total < BigInt(credits.length) || total < BigInt(view.cycle.minimumMinor)) return null;
+  const proof = reconcileRetained(positions, signed);
+  if (!proof || proof.amountMinor < view.cycle.minimumMinor) return null;
 
   // The scope lock spans all calendar versions. The residual read also locked
   // paid sales, whose outstanding debits can be absent from a new proposal.
@@ -628,5 +627,5 @@ export async function inspectStandaloneRetained(
   // or coverage change through the run requires a fresh decision.
   const window = await payoutDecision(tx, scope, clock, account, view, 'preview');
   if (!window || window.until <= view.runAt.getTime() || clock() > view.runAt) return null;
-  return { amountMinor: safeMinor(total), positions };
+  return { amountMinor: proof.amountMinor, positions };
 }
