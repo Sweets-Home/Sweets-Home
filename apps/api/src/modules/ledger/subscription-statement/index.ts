@@ -3,17 +3,39 @@ import type { Clock } from '../../../platform/clock';
 import { err } from '../../../platform/errors';
 import { billingDue, localWithOffset } from '../../markets/subscription-quotes/calendar';
 import { renewalPreference } from '../../payments/subscriptions/funding';
-import { owner, uuid } from '../../payments/subscriptions/acceptance';
+import { owner, stale, uuid, type ConsentPolicy } from '../../payments/subscriptions/acceptance';
 import { transitionState } from '../../payments/subscriptions/transitions';
 import { statement as payoutStatement } from '../desk/statement';
 import { lockPayoutScope } from '../payouts/inputs';
 import { subscriptionResiduals } from '../payouts/subscription-earnings';
 import { history, invoiceView, timeline } from './records';
+import { invoiceDetail } from './invoice-detail';
 
 /** Authenticated sandbox read only. Preserve the legacy order and payout contracts.
  * Eligibility is live and excludes reservations. The deduction line keeps the
  * original remaining balance even after that remainder is scheduled for payout. */
 export async function makerSubscriptionStatement(
+  tx: Tx, personId: string, clock: Clock, account: string, invoiceId?: string,
+) {
+  return (await snapshot(tx, personId, clock, account, invoiceId)).statement;
+}
+
+/** Internal projection only. A reader that waited for the maker must see
+ * the writer's commit, even if the caller previously read this invoice. */
+export async function makerInvoiceDetail(
+  tx: Tx, personId: string, clock: Clock, policy: ConsentPolicy, account: string, invoiceId: string,
+) {
+  const { rows: [row] } = await tx.query("SELECT current_setting('transaction_isolation') AS isolation");
+  if (row.isolation !== 'read committed') throw stale();
+  const id = uuid.safeParse(invoiceId);
+  if (!id.success) throw err.notFound();
+  const { statement, who, now, state } = await snapshot(tx, personId, clock, account, id.data);
+  const active = state?.activeInvoice;
+  return invoiceDetail(tx, who, clock, policy, now, statement.invoices[0],
+    active?.invoiceId === id.data ? active : null);
+}
+
+async function snapshot(
   tx: Tx, personId: string, clock: Clock, account: string, invoiceId?: string,
 ) {
   const who = await owner(tx, personId);
@@ -72,7 +94,8 @@ export async function makerSubscriptionStatement(
     invoiceId: i.invoiceId, at: i.paidAt, amountMinor: -i.earningsDeductedMinor,
     remainingMinor: i.remainingAfterDeductionMinor, payoutBatchIds: i.payoutBatchIds,
   }));
-  return { makerId, marketId, currency, plan, period, awaitingInvoice, renewal, eligibleMinor,
+  const statement = { makerId, marketId, currency, plan, period, awaitingInvoice, renewal, eligibleMinor,
     deductions, payoutCycle, nextPayout, nextCutoffAt: payouts.nextRun?.cutoffAt.toISOString() ?? null,
     nextRunAt: payouts.nextRun?.runAt.toISOString() ?? null, invoices, timeline: await timeline(tx, who, now) };
+  return { statement, who, now, state };
 }
