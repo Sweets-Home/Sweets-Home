@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T11:40:33.305Z",
+  "updatedAt": "2027-01-01T11:40:50.900Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -107,7 +107,7 @@
       "branch": "codex/P06-15A",
       "employeeId": "nadia",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-p06-01g-01a2ca4c",
       "exclusiveWritePaths": [
@@ -122,7 +122,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2027-01-01T11:40:33.305Z",
+      "observedAt": "2027-01-01T11:40:50.900Z",
       "task": "P0 CX-3 P06-15A internal maker invoice detail per P06-16 handoff and section 5 after #344. Read-only scoped verified invoice, settlement and consent, action projection and monotone revision. No public registration, permission or billing. TDD synthetic PG16, actual Invoice schema, F9 and collection races, types and adjacent suites. Independent Lina QA and CI Rule 6 protected founder integration. Requested xhigh for money, scope and concurrency.",
       "reason": "P0 CX-3 P06-15A internal maker invoice detail per P06-16 handoff and section 5 after #344. Read-only scoped verified invoice, settlement and consent, action projection and monotone revision. No public registration, permission or billing. TDD synthetic PG16, actual Invoice schema, F9 and collection races, types and adjacent suites. Independent Lina QA and CI Rule 6 protected founder integration. Requested xhigh for money, scope and concurrency.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
