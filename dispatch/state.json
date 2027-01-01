@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T12:18:43.171Z",
+  "updatedAt": "2027-01-01T12:19:15.118Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -109,8 +109,8 @@
       "branch": "codex/P06-14E-QA01G",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/lina14e01g",
       "parentReservationId": "atlas-p06-01g-01a2ca4c",
       "exclusiveWritePaths": [
         "docs/delivery/qa/lina-p06-14e-01g-01a2ca4c/"
@@ -119,7 +119,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2027-01-01T12:18:43.171Z",
+      "observedAt": "2027-01-01T12:19:15.118Z",
       "task": "Independent platform QA #363 on 993865a608f091135b3bd6787962d12e907ad182 vs db520f25. P0 internal notice history P06-14E. Verify recipient and source evidence, mapping and historical accuracy in both locales, no actions or delivery writes. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
       "reason": "Independent platform QA #363 on 993865a608f091135b3bd6787962d12e907ad182 vs db520f25. P0 internal notice history P06-14E. Verify recipient and source evidence, mapping and historical accuracy in both locales, no actions or delivery writes. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
