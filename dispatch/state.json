@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T12:24:34.238Z",
+  "updatedAt": "2027-01-01T12:28:46.286Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,29 +73,6 @@
       "reason": "P0 Plan 06 continuation. Verify pending reviews and receipts, active gates, identify eligible independent work in the existing plan. No activation. Requested xhigh for approval dependencies, runtime confirmation unavailable.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-96d9e20b-56e3-560c-9ba5-1d7cd4a62b5f"
-    },
-    {
-      "id": "lina-p06-15a-01g-01a2ca4c",
-      "ticketId": "P06-15A-QA01G",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-15A-QA01G",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina15a01g",
-      "parentReservationId": "atlas-p06-01g-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-15a-01g-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T12:22:00.227Z",
-      "task": "Independent Finance QA #364 on d03e37c2e22e847e05e6e1068fd2ce8e9a140e53 vs db520f25. P0 maker invoice detail, contract, attempts and paid term history, action and consent freshness, holds, owner isolation, timing and concurrency. No activation or public exposure. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
-      "reason": "Independent Finance QA #364 on d03e37c2e22e847e05e6e1068fd2ce8e9a140e53 vs db520f25. P0 maker invoice detail, contract, attempts and paid term history, action and consent freshness, holds, owner isolation, timing and concurrency. No activation or public exposure. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-552fca6a-8a95-58c1-8c7a-50dd4f2e353f"
     }
   ],
   "releases": [
@@ -39599,6 +39576,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered and ceased independent engineering work.",
       "releaseEvidence": "Independent platform QA accepted Sweets-Home/Sweets-Home PR363 993865a608f091135b3bd6787962d12e907ad182 against db520f25c46c2e6714f953dc0b8358ec9cb14c29. All 35 checked-in and 5 additional controls passed. 507 inputs, types, diff, both locales, time and ownership verified. Full archive restoration and HTTP remain outside scope. CI, Rule 6, protected review and founder integration remain separate."
+    },
+    {
+      "id": "lina-p06-15a-01g-01a2ca4c",
+      "ticketId": "P06-15A-QA01G",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-15A-QA01G",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina15a01g",
+      "parentReservationId": "atlas-p06-01g-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-15a-01g-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T12:22:00.227Z",
+      "task": "Independent Finance QA #364 on d03e37c2e22e847e05e6e1068fd2ce8e9a140e53 vs db520f25. P0 maker invoice detail, contract, attempts and paid term history, action and consent freshness, holds, owner isolation, timing and concurrency. No activation or public exposure. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "reason": "Independent Finance QA #364 on d03e37c2e22e847e05e6e1068fd2ce8e9a140e53 vs db520f25. P0 maker invoice detail, contract, attempts and paid term history, action and consent freshness, holds, owner isolation, timing and concurrency. No activation or public exposure. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-552fca6a-8a95-58c1-8c7a-50dd4f2e353f",
+      "releasedAt": "2027-01-01T12:28:46.286Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered and ceased independent engineering work.",
+      "releaseEvidence": "Independent Finance QA accepted Sweets-Home/Sweets-Home PR364 d03e37c2e22e847e05e6e1068fd2ce8e9a140e53 against db520f25c46c2e6714f953dc0b8358ec9cb14c29. Full five-file review, 99 tests and 7 additional controls, types, diff and 507 comparison passed. Maker read-only invoice, no activation. CI, Rule 6, protected review and founder integration remain separate."
     }
   ],
   "ticketOwners": {
