@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T10:36:43.614Z",
+  "updatedAt": "2027-01-01T10:37:27.470Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -99,6 +99,29 @@
       "reason": "P0 CX-3 P06-12AM integrate locked recovery offset proof after #361 with #359 standalone read-only Finance preview and recheck. Only deduct the full matching reclassified paid-order debit once with all checks. Keep other debits and no-offset exclusion, scope, holds, time and minimum. No writes, claims, migration, contract or activation. PG16 synthetic TDD 1512 minus 840, races, types. Independent Lina QA, CI, Rule 6 and protected founder integration. Requested xhigh for money and concurrency.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-e0d28e18-d5c9-5561-b043-02e365745d79"
+    },
+    {
+      "id": "lina-p06-02a-r3-01e-01a2ca4c",
+      "ticketId": "P06-02A-QA3-01E",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-02A-QA3-01E",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-01e-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-02a-r3-01e-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T10:37:27.470Z",
+      "task": "Independent platform QA #360 on ecbd461d56e2a9bc17e77808940ace72e4b3c7ca vs db520f25. P0 P06-02A epoch 3 full review after #361 integration. Verify original expiry reproduction, authority, approvals, scope and handoff. Fresh evidence mandatory. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "reason": "Independent platform QA #360 on ecbd461d56e2a9bc17e77808940ace72e4b3c7ca vs db520f25. P0 P06-02A epoch 3 full review after #361 integration. Verify original expiry reproduction, authority, approvals, scope and handoff. Fresh evidence mandatory. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-e9cfdeb6-4c21-51e7-ae2a-2d6a89af6fe2"
     }
   ],
   "releases": [
