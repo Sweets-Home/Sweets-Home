@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { isSandboxEnvironment } from '../../../config';
 import { withTx, type Tx } from '../../../db/pool';
@@ -27,6 +28,8 @@ type RetainedReview = Readonly<{
   source: NonNullable<Awaited<ReturnType<typeof previewStandaloneRetained>>>;
   authority: Readonly<{ personId: string; grantId: string; marketId: string | null; expiresAt: number | null }>;
   destinationRef: string;
+  offset?: Readonly<ScheduledOffset>;
+  netMinor?: number;
 }>;
 
 function settlement(clock: () => Date): PrepareSettlement {
@@ -127,7 +130,14 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
   // Use the caller's transaction so the maker, grant and sources stay locked
   // together. The old review can only narrow what Finance may read now.
   async function consultRetained(tx: Tx, personId: string, input: PayoutScope, runDate: string,
-    expected: RetainedReview | null) {
+    expected: RetainedReview | null, requested?: ScheduledOffset) {
+    // Bind the request before any wait. Only the freshly checked proof can
+    // deduct a debit, never the proposed amount or a previous review alone.
+    const offset = requested && Object.freeze({
+      scope: Object.freeze({ ...requested.scope }), id: requested.id, authorizationRef: requested.authorizationRef,
+      refundId: requested.refundId, amountMinor: requested.amountMinor,
+    });
+    if (expected && !isDeepStrictEqual(expected.offset, offset)) return null;
     const { makerId, marketId, currency } = input;
     const scope = { makerId, marketId, currency };
     if (expected) {
@@ -146,10 +156,15 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
       expiresAt: grant.expiresAt?.getTime() ?? null });
     if (original && !isDeepStrictEqual(authority, original)) return null;
 
+    const request = offset && {
+      batchId: expected?.source.proposal.recovery?.event.batchId ?? randomUUID(), authority, scope: offset.scope,
+      command: { id: offset.id, authorizationRef: offset.authorizationRef, refundId: offset.refundId,
+        amountMinor: offset.amountMinor, actor: personId },
+    };
     const source = expected
-      ? await recheckStandaloneRetained(tx, scope, runDate, current, account, expected.source)
-      : await previewStandaloneRetained(tx, scope, runDate, current, account);
-    if (!source) return null;
+      ? await recheckStandaloneRetained(tx, scope, runDate, current, account, expected.source, request)
+      : await previewStandaloneRetained(tx, scope, runDate, current, account, request);
+    if (!source || (expected && expected.netMinor !== source.proposal.recovery?.netMinor)) return null;
 
     // The reference identifies an immutable observation. Never fall back to
     // an older verified address when the latest evidence is unavailable.
@@ -163,15 +178,17 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
     verifyRuntime();
     const at = current().getTime();
     if (at > source.proposal.runAt || (authority.expiresAt !== null && at >= authority.expiresAt)) return null;
-    return Object.freeze({ source, authority, destinationRef: dest.reference });
+    return Object.freeze({ source, authority, destinationRef: dest.reference,
+      ...(offset && source.proposal.recovery ? { offset, netMinor: source.proposal.recovery.netMinor } : {}) });
   }
 
-  function previewRetained(tx: Tx, personId: string, scope: PayoutScope, runDate: string) {
-    return consultRetained(tx, personId, scope, runDate, null);
+  function previewRetained(tx: Tx, personId: string, scope: PayoutScope, runDate: string, offset?: ScheduledOffset) {
+    return consultRetained(tx, personId, scope, runDate, null, offset);
   }
 
-  async function recheckRetained(tx: Tx, personId: string, scope: PayoutScope, runDate: string, expected: RetainedReview) {
-    return expected ? consultRetained(tx, personId, scope, runDate, expected) : null;
+  async function recheckRetained(tx: Tx, personId: string, scope: PayoutScope, runDate: string,
+    expected: RetainedReview, offset?: ScheduledOffset) {
+    return expected ? consultRetained(tx, personId, scope, runDate, structuredClone(expected), offset) : null;
   }
 
   async function schedule(mode: 'whole' | 'withResiduals', personId: string, scope: PayoutScope, runDate: string, offset?: ScheduledOffset,
