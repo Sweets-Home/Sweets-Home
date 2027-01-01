@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T08:12:33.447Z",
+  "updatedAt": "2027-01-01T08:18:45.315Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,29 +73,6 @@
       "reason": "P0 Plan 06. Check Ahmed reviews on #346 #349 #357 #358 and reconcile integrated #358 exact QA, CI, Rule 6 and dependencies. Dispatch only eligible sandbox work. Requested xhigh for money dependencies, runtime confirmation unavailable.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-0c8ec696-3b7f-5f8a-b02c-a5905696e814"
-    },
-    {
-      "id": "lina-p06-12ak-01d-01a2ca4c",
-      "ticketId": "P06-12AK-QA01D",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AK-QA01D",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina12ak01d",
-      "parentReservationId": "atlas-p06-01d-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-12ak-01d-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T08:12:33.447Z",
-      "task": "P0 independent Finance QA #359 on a54de2fc vs bae48227 after #358. Verify entire diff, locked FIN grant and destination, revalidation, time and no effects, PG16 synthetic tests and types, extra checks. Requested xhigh for money and concurrency. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
-      "reason": "P0 independent Finance QA #359 on a54de2fc vs bae48227 after #358. Verify entire diff, locked FIN grant and destination, revalidation, time and no effects, PG16 synthetic tests and types, extra checks. Requested xhigh for money and concurrency. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-1309ae60-914e-578a-828f-b851516f7b42"
     }
   ],
   "releases": [
@@ -39101,6 +39078,33 @@
         "observedAt": "2027-01-01T08:11:11.739Z",
         "branch": "codex/P06-12AK"
       }
+    },
+    {
+      "id": "lina-p06-12ak-01d-01a2ca4c",
+      "ticketId": "P06-12AK-QA01D",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AK-QA01D",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina12ak01d",
+      "parentReservationId": "atlas-p06-01d-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-12ak-01d-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T08:12:33.447Z",
+      "task": "P0 independent Finance QA #359 on a54de2fc vs bae48227 after #358. Verify entire diff, locked FIN grant and destination, revalidation, time and no effects, PG16 synthetic tests and types, extra checks. Requested xhigh for money and concurrency. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "reason": "P0 independent Finance QA #359 on a54de2fc vs bae48227 after #358. Verify entire diff, locked FIN grant and destination, revalidation, time and no effects, PG16 synthetic tests and types, extra checks. Requested xhigh for money and concurrency. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-1309ae60-914e-578a-828f-b851516f7b42",
+      "releasedAt": "2027-01-01T08:18:45.315Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered and ceased independent engineering work.",
+      "releaseEvidence": "Independent Finance QA accepted Sweets-Home/Sweets-Home PR359 a54de2fc37a03141a18e3ad844c0fd2764647077 against bae48227022ae895c465fbc6a2f042f36350b90a. Entire three-file diff, offline PG16 53 standalone and settlement tests, 14 adjacent races, 10 extra in-memory checks, API types and diff passed. No edits or external posts. CI, Rule 6, protected review and founder integration remain separate."
     }
   ],
   "ticketOwners": {
