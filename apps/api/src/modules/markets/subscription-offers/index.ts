@@ -108,11 +108,15 @@ export async function subscriptionOfferCommand(tx: Tx, personId: string, clock: 
 
   // Recheck both signers after waits. A former administrator cannot prevent retirement.
   async function current() {
-    if (authorId) {
-      const author = await lockActorAuthority(tx, authorId, () => clock.now());
-      requireAnyRole(author.actor, ['ADM'], c.marketId);
-    }
+    const author = authorId ? await lockActorAuthority(tx, authorId, () => clock.now()) : undefined;
     const access = await lockActorAuthority(tx, actorId, () => clock.now());
+    if (author) {
+      // A grant can expire during the Owner lock wait even while its row
+      // stays locked. Evaluate both signers at the same final instant.
+      const grants = author.actor.grants.filter(g =>
+        g.grantedAt <= access.now && (!g.expiresAt || access.now < g.expiresAt));
+      requireAnyRole({ ...author.actor, grants }, ['ADM'], c.marketId);
+    }
     authorize(access.actor, c);
     if (expiresAt && access.now >= expiresAt) throw err.conflict('offer_expired');
     return access.now;

@@ -146,6 +146,55 @@ describe('P06-02A reasoned offer rejection', () => {
     await expect(act(target, 'publish')).rejects.toMatchObject({ code: 'offer_stage_changed' });
   });
 
+  it.each([1, 0])('checks the Administrator at the final Owner lock with %i ms left', async remaining => {
+    const target = scope();
+    await draft(target);
+    await db.query("UPDATE role_grants SET expires_at=$1 WHERE person_id=$2 AND role='ADM'", [opensAt, admin]);
+    const key = randomUUID();
+    const outbox = await db.connect();
+    const grantLock = await db.connect();
+    const waitForCommand = async (blocker: typeof outbox) => {
+      const { rows: [{ pid }] } = await blocker.query('SELECT pg_backend_pid() AS pid');
+      await expect.poll(async () => (await db.query(
+        'SELECT FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).rowCount,
+      { timeout: 5000 }).toBe(1);
+    };
+    try {
+      await outbox.query('BEGIN');
+      await outbox.query('LOCK outbox IN ACCESS EXCLUSIVE MODE');
+      const pending = Promise.allSettled([run(owner, { ...target, action: 'reject', expectedVersion: 1 }, key)]);
+      await waitForCommand(outbox);
+
+      // The first authority check already locked the Owner's original rows.
+      // An unrelated new grant delays only the final Owner read.
+      const { rows: [extra] } = await db.query(
+        "INSERT INTO role_grants(person_id,role,market_id,granted_at) VALUES ($1,'SUP',$2,$3) RETURNING id",
+        [owner, london, clock.now()]);
+      await grantLock.query('BEGIN');
+      await grantLock.query('SELECT FROM role_grants WHERE id=$1 FOR UPDATE', [extra.id]);
+      await outbox.query('ROLLBACK');
+      await waitForCommand(grantLock);
+      clock.set(new Date(Date.parse(opensAt) - remaining).toISOString());
+      await grantLock.query('ROLLBACK');
+
+      const result = await pending;
+      const expectedCount = remaining ? 1 : 0;
+      expect((await db.query("SELECT FROM audit_events WHERE action='subscription_offer.reject'")).rowCount).toBe(expectedCount);
+      expect((await db.query("SELECT FROM outbox WHERE event_type='subscription_offer.reject'")).rowCount).toBe(expectedCount);
+      expect((await db.query('SELECT FROM commands WHERE idempotency_key=$1', [key])).rowCount).toBe(expectedCount);
+      if (remaining) {
+        expect(result).toMatchObject([{ status: 'fulfilled', value: { body: { action: 'reject' } } }]);
+      } else {
+        expect(result).toMatchObject([{ status: 'rejected', reason: { httpStatus: 403, code: 'missing_grant' } }]);
+      }
+    } finally {
+      await grantLock.query('ROLLBACK');
+      grantLock.release();
+      await outbox.query('ROLLBACK');
+      outbox.release();
+    }
+  });
+
   it('rolls back the rejection and receipt if the Owner expires during the outbox wait', async () => {
     const target = scope();
     await draft(target);
