@@ -4,7 +4,7 @@ import { withTx, type Tx } from '../../src/db/pool';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
 import { applyRecovery } from '../../src/modules/ledger/recovery';
 import { sale } from '../payments/recovery/fixture';
-import { recordPayoutDestination, sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
+import { recordPayoutDestination, sandboxBatchPayouts, type ScheduledOffset } from '../../src/modules/ledger/execution/bridge';
 import {
   inspectPayout, inspectSubscriptionPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout,
 } from '../../src/modules/ledger/payouts';
@@ -137,6 +137,179 @@ describe('P06-12AG · signed cancellation positions without an earned sale', () 
     const anotherGrant = async (person: string, market: string) => (await sb.deps.pool.query(
       `INSERT INTO role_grants(person_id,role,market_id,granted_at) VALUES ($1,'FIN',$2,$3) RETURNING id`,
       [person, market, start])).rows[0].id as string;
+
+    describe('P06-12AM · recovery offsets on retained proceeds', () => {
+      async function debt(suffix = '') {
+        const old = await sale(sb);
+        const apply = (event: Parameters<typeof applyRecovery>[2]) =>
+          tx(c => applyRecovery(c, old.scope, event, clock));
+        await apply({ id: 'old' + suffix, actor: founderA, kind: 'paid', payableId: old.payableId, payoutMinor: 4160,
+          amountMinor: 4160, payoutRef: 'old_group' + suffix, allocationRef: 'old_alloc' + suffix, paidAt: '2026-12-03T15:00:00Z' });
+        await old.settle();
+        await apply({ id: 'debt' + suffix, actor: founderA, kind: 'receivable', refundId: old.refundId });
+        const claim = { id: 'reserve' + suffix, authorizationRef: 'terms' + suffix, refundId: old.refundId, amountMinor: 840 };
+        await apply({ ...claim, id: 'auth' + suffix, actor: founderA, kind: 'authorized', method: 'offset' });
+        return { offset: { ...claim, scope: old.scope }, apply, old };
+      }
+
+      async function setupOffset() {
+        const prior = await debt();
+        await order();
+        sb.clock.set(cutoff);
+        await tx(c => destination(c));
+        return prior;
+      }
+
+      const read = (offset: ScheduledOffset) => tx(c => bridge().previewRetained(c, founderA, scope, run, offset));
+      const again = (saved: Review, offset: ScheduledOffset) =>
+        tx(c => bridge().recheckRetained(c, founderA, scope, run, saved, offset));
+
+      it('quotes the verified deduction exactly once without writing an offset or a batch', async () => {
+        const { offset } = await setupOffset();
+        expect(await preview()).toBeNull();
+        const saved = await read(offset);
+        expect(saved).toMatchObject({ offset, netMinor: 672, source: { proposal: { amountMinor: base } } });
+        expect(await again(saved!, offset)).toEqual(saved);
+        expect(await recheck(saved!)).toBeNull();
+        expect(await again({ ...saved!, netMinor: 673 }, offset)).toBeNull();
+        expect(await again(saved!, { ...offset, id: 'different' })).toBeNull();
+        expect((await sb.deps.pool.query(`SELECT FROM payout_recovery_events WHERE event->>'kind'='offset'
+          UNION ALL SELECT FROM payout_batches UNION ALL SELECT FROM payout_items
+          UNION ALL SELECT FROM payout_execution_commands UNION ALL SELECT FROM payout_settlements`)).rows).toEqual([]);
+      });
+
+      it('cannot use a partial claim, different account, different sale, wrong terms or mismatched refund', async () => {
+        const { offset } = await setupOffset();
+        expect(await read({ ...offset, amountMinor: 839 })).toBeNull();
+        expect(await read({ ...offset, scope: { ...offset.scope, account: 'acct_other' } })).toBeNull();
+        expect(await read({ ...offset, scope: { ...offset.scope, sellerOrderId: randomUUID() } })).toBeNull();
+        await expect(read({ ...offset, authorizationRef: 'different' })).rejects.toThrow(/authorization/);
+        await expect(read({ ...offset, refundId: randomUUID() })).rejects.toThrow(/authorization/);
+        expect((await read(offset))?.netMinor).toBe(672);
+      });
+
+      it('accounts for every paid debit even when each has a valid independent authorization', async () => {
+        const { offset } = await debt();
+        const other = await debt('_2');
+        await order();
+        sb.clock.set(cutoff);
+        await tx(c => destination(c));
+        expect(await read(offset)).toBeNull();
+        expect(await read(other.offset)).toBeNull();
+      });
+
+      it('preserves the payout minimum, holds on the paid sale and calendar changes', async () => {
+        const { offset, old } = await setupOffset();
+        const release = await hold(old.payableId);
+        expect(await read(offset)).toBeNull();
+        await release();
+        const minimum = (minimumMinor: number) => tx(c => recordPayoutCycle(c, scope, {
+          ...cycle, effectiveAt: new Date(+clock() - (674 - minimumMinor)), minimumMinor, version: 'v' + minimumMinor,
+        }));
+        await minimum(672);
+        const saved = (await read(offset))!;
+        expect(saved.netMinor).toBe(672);
+        await minimum(673);
+        expect(await again(saved, offset)).toBeNull();
+        expect(await read(offset)).toBeNull();
+      });
+
+      it('serializes both hold orders and refuses a stale recovery history at the same net', async () => {
+        const { offset, old, apply } = await setupOffset();
+        const pause = { kind: 'held' as const, actor: founderA, id: 'pause', holdId: 'review', refundId: old.refundId };
+        const c = await sb.deps.pool.connect();
+        try {
+          await c.query('BEGIN');
+          const saved = (await bridge().previewRetained(c, founderA, scope, run, offset))!;
+          expect(saved.netMinor).toBe(672);
+          const pending = apply(pause);
+          await waitForReaderOrWriter(c);
+          await c.query('COMMIT');
+          await pending;
+          await expect(again(saved, offset)).rejects.toThrow(/held/);
+          await c.query('BEGIN');
+          await applyRecovery(c, old.scope, { ...pause, kind: 'released', id: 'release' }, clock);
+          const fresh = again(saved, offset);
+          await waitForReaderOrWriter(c);
+          await c.query('COMMIT');
+          expect(await fresh).toBeNull();
+          expect((await read(offset))?.netMinor).toBe(672);
+        } finally {
+          await c.query('ROLLBACK');
+          c.release();
+        }
+      });
+
+      it('copies offset inputs before waiting on the maker and keeps the saved review immutable', async () => {
+        const { offset } = await setupOffset();
+        const original = structuredClone(offset);
+        const c = await sb.deps.pool.connect();
+        try {
+          await c.query('BEGIN');
+          await lockPayoutScope(c, scope);
+          const pending = read(offset);
+          await waitForReaderOrWriter(c);
+          offset.scope.account = 'changed';
+          offset.amountMinor = 839;
+          await c.query('COMMIT');
+          const saved = (await pending)!;
+          expect(saved.offset).toEqual(original);
+          expect(Object.isFrozen(saved.offset) && Object.isFrozen(saved.offset?.scope)).toBe(true);
+          expect(await again(saved, original)).toEqual(saved);
+        } finally {
+          await c.query('ROLLBACK');
+          c.release();
+        }
+      });
+
+      it('binds the recovery request and prior amount before a source wait', async () => {
+        const { offset } = await setupOffset();
+        const saved = (await read(offset))!;
+        const { scope: sale, ...fields } = offset;
+        const request = { authority: saved.authority, scope: sale, batchId: randomUUID(),
+          command: { ...fields, actor: founderA } };
+        const c = await sb.deps.pool.connect();
+        try {
+          await c.query('BEGIN');
+          await lockPayoutScope(c, scope);
+          const pending = tx(w => previewStandaloneRetained(w, scope, run, clock, sb.fake.account, request));
+          await waitForReaderOrWriter(c);
+          request.command.amountMinor = 839;
+          await c.query('COMMIT');
+          expect((await pending)?.proposal.recovery?.netMinor).toBe(672);
+
+          await c.query('BEGIN');
+          await lockPayoutScope(c, scope);
+          const changed = { ...saved, netMinor: 672 };
+          const checked = again(changed, offset);
+          await waitForReaderOrWriter(c);
+          changed.netMinor = 673;
+          await c.query('COMMIT');
+          expect(await checked).toEqual(saved);
+        } finally {
+          await c.query('ROLLBACK');
+          c.release();
+        }
+      });
+
+      it('refuses an expired run after waiting on the recovery terms lock', async () => {
+        const { offset } = await setupOffset();
+        const saved = (await read(offset))!;
+        const c = await sb.deps.pool.connect();
+        try {
+          await c.query('BEGIN');
+          await c.query("SELECT pg_advisory_xact_lock(hashtextextended('tier-recourse:terms',0))");
+          const pending = again(saved, offset).catch((error: unknown) => error);
+          await waitForReaderOrWriter(c);
+          sb.clock.set('2027-02-01T14:00:00.001Z');
+          await c.query('COMMIT');
+          expect(await pending).toEqual(new Error('Invalid offset timeline'));
+        } finally {
+          await c.query('ROLLBACK');
+          c.release();
+        }
+      });
+    });
 
     it('P06-12AL · an unallocated paid debit still blocks the ordinary standalone reader', async () => {
       const old = await sale(sb);

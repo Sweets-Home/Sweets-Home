@@ -3,6 +3,7 @@ import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
 import { appliedChanges, orderChangeReason } from '../../reconciliation/money-trail';
 import { safeMinor } from '../journals';
+import { inspectOffset, type RecoveryScope } from '../recovery';
 import { scopeSchema } from '../recovery/replay';
 import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
@@ -597,8 +598,49 @@ export async function inspectStandaloneRetained(
   return read && read.value;
 }
 
+type RetainedOffset = Pick<Parameters<typeof inspectOffset>[3], 'batchId' | 'authority'> & {
+  scope: RecoveryScope; command: Parameters<typeof inspectOffset>[2];
+};
+
+// The residual reader already locked the scope, orders and attempts. Read
+// every outstanding debit before consulting recovery. Never filter the query
+// by an ID supplied by the caller, which could hide a second unpaid debit.
+async function retainedDeduction(
+  tx: Tx, scope: PayoutScope, view: Preview, account: string, availableMinor: number,
+  clock: () => Date, request?: RetainedOffset,
+) {
+  const { rows } = await tx.query<{ id: string; orderId: string; amount: number; eligible: boolean }>(`
+    SELECT a.id, o.id AS "orderId", a.amount_minor AS amount,
+      (a.reason='missing_item' AND a.created_at<$4 AND p.status='earned' AND subscription_source_already_paid(p.id)
+       AND NOT EXISTS (SELECT FROM payout_signals h WHERE h.kind='hold' AND h.payable_id=p.id
+         AND NOT EXISTS (SELECT FROM payout_signals r WHERE r.hold_ref=h.reference AND r.observed_at<=$5))
+       AND NOT EXISTS (SELECT FROM reconciliation_exceptions e WHERE e.seller_order_id=o.id AND e.status='open')
+       AND NOT EXISTS (SELECT FROM payment_reconciliation_exceptions e WHERE e.seller_order_id=o.id AND e.status='open')
+      ) AS eligible
+    FROM maker_adjustments a JOIN seller_orders o ON o.id=a.seller_order_id
+    LEFT JOIN payables p ON p.seller_order_id=o.id
+    WHERE a.maker_id=$1 AND o.market_id=$2 AND a.currency=$3 AND a.amount_minor<0
+      AND NOT EXISTS (SELECT FROM payout_items i WHERE i.adjustment_id=a.id)
+      AND (p.id IS NULL OR subscription_source_already_paid(p.id)
+        OR EXISTS (SELECT FROM payout_items i WHERE i.payable_id=p.id))
+    LIMIT 2`, [...scopeArgs(scope), view.cutoffAt, view.now]);
+  if (!request) return rows.length ? null : {};
+  const { scope: sale, command, batchId, authority } = request;
+  const [debit] = rows;
+  if (rows.length !== 1 || !debit.eligible || debit.orderId !== sale.sellerOrderId ||
+      sale.account !== account || -debit.amount !== command.amountMinor ||
+      availableMinor - command.amountMinor < view.cycle.minimumMinor) return null;
+  const captures = await payoutCaptures(tx, scope, [debit.orderId], account);
+  if (captures.length !== 1 || captures[0].blocked || captures[0].paymentAttemptId !== sale.paymentAttemptId) return null;
+  const recovery = await inspectOffset(tx, sale, command, {
+    ...scope, account, authority, batchId, availableMinor, minimumMinor: view.cycle.minimumMinor, runAt: +view.runAt,
+  }, clock);
+  if (recovery.adjustmentId !== debit.id || recovery.correction.principalMinor !== recovery.event.amountMinor) return null;
+  return { recovery };
+}
+
 async function readStandaloneRetained(
-  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null,
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null, request?: RetainedOffset,
 ) {
   if (!account || !scopeSchema.shape.account.safeParse(account).success) return null;
   const market = await lockPayoutScope(tx, scope);
@@ -613,44 +655,43 @@ async function readStandaloneRetained(
   const proof = reconcileRetained(positions, signed);
   if (!proof || proof.amountMinor < view.cycle.minimumMinor) return null;
 
-  // The scope lock spans all calendar versions. The residual read also locked
-  // paid sales, whose outstanding debits can be absent from a new proposal.
+  // Check the paid sale as well as the retained sources for Finance holds.
+  const orderIds = positions.map(a => a.orderId);
+  if (request) orderIds.push(request.scope.sellerOrderId);
   const blocked = await tx.query(`
     SELECT FROM markets WHERE id=$2 AND state<>'active'
     UNION ALL SELECT FROM payout_batches WHERE maker_id=$1 AND market_id=$2 AND currency=$3 AND run_date=$4
-    UNION ALL SELECT FROM maker_adjustments a JOIN seller_orders o ON o.id=a.seller_order_id
-      LEFT JOIN payables p ON p.seller_order_id=o.id
-      WHERE a.maker_id=$1 AND o.market_id=$2 AND a.currency=$3 AND a.amount_minor<0
-        AND NOT EXISTS (SELECT FROM payout_items i WHERE i.adjustment_id=a.id)
-        AND (p.id IS NULL OR subscription_source_already_paid(p.id)
-          OR EXISTS (SELECT FROM payout_items i WHERE i.payable_id=p.id))
     UNION ALL SELECT FROM finance_desk_actions h JOIN payables p ON p.id=h.payable_id
       WHERE h.kind='hold' AND p.seller_order_id=ANY($5::uuid[])
         AND (h.at>=$6 OR NOT EXISTS (SELECT FROM finance_desk_actions r WHERE r.hold_id=h.id AND r.kind='release'
           AND r.at BETWEEN h.at AND $7))
-    LIMIT 1`, [...scopeArgs(scope), runDate, positions.map(a => a.orderId), view.cutoffAt, view.now]);
+    LIMIT 1`, [...scopeArgs(scope), runDate, orderIds, view.cutoffAt, view.now]);
   if (blocked.rowCount) return null;
 
   // Keep the existing allocation proof and due-renewal priority. A calendar
   // or coverage change through the run requires a fresh decision.
   const window = await payoutDecision(tx, scope, clock, account, view, 'preview');
   if (!window || window.until <= view.runAt.getTime()) return null;
+  const deduction = await retainedDeduction(tx, scope, view, account, proof.amountMinor, clock, request);
+  if (!deduction) return null;
   const observedAt = clock().getTime();
   if (observedAt > view.runAt.getTime()) return null;
-  return { value: { amountMinor: proof.amountMinor, positions }, account, observedAt, window,
+  return { deduction, value: { amountMinor: proof.amountMinor, positions }, account, observedAt, window,
     cycle: view.cycle, cutoffAt: view.cutoffAt.getTime(), runAt: view.runAt.getTime() };
 }
 
 /** Server-only snapshot. Keep the observation separate so an unchanged
  * proposal can still be checked later in the same window. */
 export async function previewStandaloneRetained(
-  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null,
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null, request?: RetainedOffset,
 ) {
   const { makerId, marketId, currency } = scope;
-  const read = await readStandaloneRetained(tx, { makerId, marketId, currency }, runDate, clock, account);
+  const read = await readStandaloneRetained(tx, { makerId, marketId, currency }, runDate, clock, account,
+    request && structuredClone(request));
   if (!read || !Number.isFinite(read.observedAt) || read.observedAt < read.window.observed) return null;
   const { value, cycle, cutoffAt, runAt, observedAt } = read;
   const proposal = Object.freeze({
+    ...read.deduction,
     makerId, marketId, currency, account: read.account, runDate, cutoffAt, runAt,
     cycle: Object.freeze({ ...cycle, effectiveAt: cycle.effectiveAt.getTime() }),
     amountMinor: value.amountMinor, positions: Object.freeze(value.positions.map(p => Object.freeze(p))),
@@ -665,14 +706,15 @@ type RetainedPreview = NonNullable<Awaited<ReturnType<typeof previewStandaloneRe
  * never a durable claim or permission to send. */
 export async function recheckStandaloneRetained(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null, expected: RetainedPreview,
+  request?: RetainedOffset,
 ) {
-  const { observedAt, proposal } = expected;
+  const { observedAt, proposal } = structuredClone(expected);
   // A mismatched request must not lock a different maker or resolve a
   // different calendar using the original observation.
   if (scope.makerId !== proposal.makerId || scope.marketId !== proposal.marketId || scope.currency !== proposal.currency ||
       account !== proposal.account || runDate !== proposal.runDate) return null;
   if (!Number.isFinite(observedAt) || observedAt < proposal.cutoffAt || observedAt > proposal.runAt ||
       !(observedAt <= clock().getTime())) return null;
-  const fresh = await previewStandaloneRetained(tx, scope, runDate, clock, account);
+  const fresh = await previewStandaloneRetained(tx, scope, runDate, clock, account, request);
   return fresh && fresh.observedAt >= observedAt && isDeepStrictEqual(fresh.proposal, proposal) ? fresh : null;
 }
