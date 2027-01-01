@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Tx } from '../../src/db/pool';
 import { FakePayoutProvider } from '../../src/modules/ledger/execution';
+import { applyRecovery } from '../../src/modules/ledger/recovery';
+import { sale } from '../payments/recovery/fixture';
 import { recordPayoutDestination, sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import {
   inspectPayout, inspectSubscriptionPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout,
@@ -135,6 +137,25 @@ describe('P06-12AG · signed cancellation positions without an earned sale', () 
     const anotherGrant = async (person: string, market: string) => (await sb.deps.pool.query(
       `INSERT INTO role_grants(person_id,role,market_id,granted_at) VALUES ($1,'FIN',$2,$3) RETURNING id`,
       [person, market, start])).rows[0].id as string;
+
+    it('P06-12AL · an unallocated paid debit still blocks the ordinary standalone reader', async () => {
+      const old = await sale(sb);
+      const apply = (event: Parameters<typeof applyRecovery>[2]) =>
+        tx(c => applyRecovery(c, old.scope, event, clock));
+      await apply({ id: 'old', actor: founderA, kind: 'paid', payableId: old.payableId, payoutMinor: 4160,
+        amountMinor: 4160, payoutRef: 'old_group', allocationRef: 'old_alloc', paidAt: '2026-12-03T15:00:00Z' });
+      await old.settle();
+      await apply({ id: 'debt', actor: founderA, kind: 'receivable', refundId: old.refundId });
+      await apply({ actor: founderA, kind: 'authorized', method: 'offset', id: 'auth',
+        authorizationRef: 'terms', refundId: old.refundId, amountMinor: 840 });
+      await order();
+      sb.clock.set(cutoff);
+      await tx(c => destination(c));
+      expect(base - 840).toBeGreaterThanOrEqual(cycle.minimumMinor);
+      expect(await preview()).toBeNull();
+      expect((await sb.deps.pool.query("SELECT FROM payout_recovery_events WHERE event->>'kind'='offset'")).rows)
+        .toEqual([]);
+    });
 
     it('requires the latest verified destination in this account and reads without creating a claim', async () => {
       await order();
