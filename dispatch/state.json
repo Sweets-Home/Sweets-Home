@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T22:03:06.295Z",
+  "updatedAt": "2027-01-01T22:11:16.508Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,30 +73,6 @@
       "reason": "P0 Plan 06 reconcile founder confirmation of independent review, proceed with eligible sandbox development and QA. Xhigh requested for financial and authority dependencies. Runtime confirmation unavailable. No live activation or retroactive approval.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-840ec0ab-53fd-5f2d-9a6f-071c2c0a5e7f"
-    },
-    {
-      "id": "rami-p06-19a1-01m-01a2ca4c",
-      "ticketId": "P06-19A1",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-19A1",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami19a101m",
-      "parentReservationId": "atlas-p06-01m-01a2ca4c",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/plan06-staff/",
-        "docs/delivery/handoffs/P06-19A1.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T21:59:56.083Z",
-      "task": "P1 CX-4 after P06-16 for P06-19A D6. Isolated read-only staff investigation panels with shared synthetic contracts. Finance invoice review distinct from minimal Support history. Prove role, market, account and grant changes, keyboard and bilingual presentation. Xhigh for authority and sensitive financial data. Independent Lina review. No routing or controls. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
-      "reason": "P1 CX-4 after P06-16 for P06-19A D6. Isolated read-only staff investigation panels with shared synthetic contracts. Finance invoice review distinct from minimal Support history. Prove role, market, account and grant changes, keyboard and bilingual presentation. Xhigh for authority and sensitive financial data. Independent Lina review. No routing or controls. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-e811409c-71f9-5d50-a50c-cdfe247113a3"
     }
   ],
   "releases": [
@@ -39965,6 +39941,40 @@
       "releaseKind": "surrendered",
       "releaseReason": "Observed independent verdict and explicit clean surrender by /root/lina18a01m.",
       "releaseEvidence": "P06-18A #367 d5457905 against 9f8e9ed9 accepted. 15 focused and 458 total web tests, 24 Chromium cases plus independent DST and session checks, build, typecheck and diff passed. No wiring, rollout or integrated acceptance."
+    },
+    {
+      "id": "rami-p06-19a1-01m-01a2ca4c",
+      "ticketId": "P06-19A1",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-19A1",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami19a101m",
+      "parentReservationId": "atlas-p06-01m-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/plan06-staff/",
+        "docs/delivery/handoffs/P06-19A1.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T21:59:56.083Z",
+      "task": "P1 CX-4 after P06-16 for P06-19A D6. Isolated read-only staff investigation panels with shared synthetic contracts. Finance invoice review distinct from minimal Support history. Prove role, market, account and grant changes, keyboard and bilingual presentation. Xhigh for authority and sensitive financial data. Independent Lina review. No routing or controls. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
+      "reason": "P1 CX-4 after P06-16 for P06-19A D6. Isolated read-only staff investigation panels with shared synthetic contracts. Finance invoice review distinct from minimal Support history. Prove role, market, account and grant changes, keyboard and bilingual presentation. Xhigh for authority and sensitive financial data. Independent Lina review. No routing or controls. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-e811409c-71f9-5d50-a50c-cdfe247113a3",
+      "releasedAt": "2027-01-01T22:11:16.508Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Observed final submission and explicit surrender by /root/rami19a101m. Local source and exact scope verified.",
+      "releaseEvidence": "P06-19A1 isolated staff views. 99 focused and OpsConsole tests, 503 web tests, types, build, keyboard, layout, English and Arabic checks passed. No route or command. Independent QA required.",
+      "submission": {
+        "sessionId": "/root/rami19a101m",
+        "sourceCommit": "306cbb7d77659ca15f27045fd87b0adfdbf39a1d",
+        "observedAt": "2027-01-01T22:11:16.508Z",
+        "branch": "codex/P06-19A1"
+      }
     }
   ],
   "ticketOwners": {
@@ -42270,7 +42280,7 @@
       "ownerToken": "dispatch-e811409c-71f9-5d50-a50c-cdfe247113a3",
       "branch": "codex/P06-19A1",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
