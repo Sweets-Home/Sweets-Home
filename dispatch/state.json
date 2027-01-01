@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T09:27:02.934Z",
+  "updatedAt": "2027-01-01T09:29:48.144Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,6 +73,33 @@
       "reason": "P0 Plan 06. Reconcile Ahmed reviews #346 #349 #357 #358 and #359 protected request, verify merged PR evidence and CI, count remaining tasks and coordinate eligible work with independent QA. Requested xhigh for payout and integration risk, runtime confirmation unavailable.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-cc7cea7e-c1f7-5840-bbfd-492dc6377fc0"
+    },
+    {
+      "id": "nadia-p06-12al-01e-01a2ca4c",
+      "ticketId": "P06-12AL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AL",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-01e-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/execution/bridge.ts",
+        "apps/api/src/modules/ledger/recovery/index.ts",
+        "apps/api/test/plan06/standalone-retained.test.ts",
+        "apps/api/test/payments/bridge/settlement.test.ts",
+        "docs/delivery/handoffs/P06-12AL.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T09:29:48.144Z",
+      "task": "P0 CX-3 P06-12AL after #359. Verify optional recovery offsets in read-only standalone sandbox preview and recheck under Finance and maker locks. Share existing recovery validation, test both lock orders, exact evidence, holds, minimum and timing, no writes or scheduling. PG16 synthetic TDD, regressions and types. No authority change. Independent Lina QA, CI, Rule 6 and founder integration. Requested xhigh for money concurrency.",
+      "reason": "P0 CX-3 P06-12AL after #359. Verify optional recovery offsets in read-only standalone sandbox preview and recheck under Finance and maker locks. Share existing recovery validation, test both lock orders, exact evidence, holds, minimum and timing, no writes or scheduling. PG16 synthetic TDD, regressions and types. No authority change. Independent Lina QA, CI, Rule 6 and founder integration. Requested xhigh for money concurrency.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-c7004c7e-a585-5818-b7e4-1c43a6434225"
     }
   ],
   "releases": [
@@ -41366,6 +41393,14 @@
       "branch": "codex/P06-12AK",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P06-12AL": {
+      "epoch": 1,
+      "reservationId": "nadia-p06-12al-01e-01a2ca4c",
+      "ownerToken": "dispatch-c7004c7e-a585-5818-b7e4-1c43a6434225",
+      "branch": "codex/P06-12AL",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
