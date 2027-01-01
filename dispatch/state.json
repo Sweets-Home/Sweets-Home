@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T12:22:00.227Z",
+  "updatedAt": "2027-01-01T12:24:34.238Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,29 +73,6 @@
       "reason": "P0 Plan 06 continuation. Verify pending reviews and receipts, active gates, identify eligible independent work in the existing plan. No activation. Requested xhigh for approval dependencies, runtime confirmation unavailable.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-96d9e20b-56e3-560c-9ba5-1d7cd4a62b5f"
-    },
-    {
-      "id": "lina-p06-14e-01g-01a2ca4c",
-      "ticketId": "P06-14E-QA01G",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-14E-QA01G",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina14e01g",
-      "parentReservationId": "atlas-p06-01g-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-14e-01g-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T12:19:15.118Z",
-      "task": "Independent platform QA #363 on 993865a608f091135b3bd6787962d12e907ad182 vs db520f25. P0 internal notice history P06-14E. Verify recipient and source evidence, mapping and historical accuracy in both locales, no actions or delivery writes. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
-      "reason": "Independent platform QA #363 on 993865a608f091135b3bd6787962d12e907ad182 vs db520f25. P0 internal notice history P06-14E. Verify recipient and source evidence, mapping and historical accuracy in both locales, no actions or delivery writes. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-fcb0afa5-b4ec-5442-afc2-0330686b5fb0"
     },
     {
       "id": "lina-p06-15a-01g-01a2ca4c",
@@ -39595,6 +39572,33 @@
         "observedAt": "2027-01-01T12:21:02.464Z",
         "branch": "codex/P06-15A"
       }
+    },
+    {
+      "id": "lina-p06-14e-01g-01a2ca4c",
+      "ticketId": "P06-14E-QA01G",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-14E-QA01G",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina14e01g",
+      "parentReservationId": "atlas-p06-01g-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-14e-01g-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T12:19:15.118Z",
+      "task": "Independent platform QA #363 on 993865a608f091135b3bd6787962d12e907ad182 vs db520f25. P0 internal notice history P06-14E. Verify recipient and source evidence, mapping and historical accuracy in both locales, no actions or delivery writes. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "reason": "Independent platform QA #363 on 993865a608f091135b3bd6787962d12e907ad182 vs db520f25. P0 internal notice history P06-14E. Verify recipient and source evidence, mapping and historical accuracy in both locales, no actions or delivery writes. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-fcb0afa5-b4ec-5442-afc2-0330686b5fb0",
+      "releasedAt": "2027-01-01T12:24:34.238Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina explicitly surrendered and ceased independent engineering work.",
+      "releaseEvidence": "Independent platform QA accepted Sweets-Home/Sweets-Home PR363 993865a608f091135b3bd6787962d12e907ad182 against db520f25c46c2e6714f953dc0b8358ec9cb14c29. All 35 checked-in and 5 additional controls passed. 507 inputs, types, diff, both locales, time and ownership verified. Full archive restoration and HTTP remain outside scope. CI, Rule 6, protected review and founder integration remain separate."
     }
   ],
   "ticketOwners": {
