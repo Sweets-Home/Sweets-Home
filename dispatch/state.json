@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T05:24:32.854Z",
+  "updatedAt": "2027-01-01T05:25:36.312Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -48,29 +48,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T23:28:13.205Z",
       "evidence": "Founder said start part B on 2027-01-01; stacked on PR 354 head 9f8b982886ba9d3991301e3432fc37cfeeac360d until it merges"
-    },
-    {
-      "id": "atlas-p06-01a-01a2ca4c",
-      "ticketId": "P06-VERIFY01A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY01A",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify01a/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T05:24:32.854Z",
-      "task": "P0 Plan 06 coordinator. Verify #346 and #349 review evidence and #357 integration, CI, exact Finance QA and signoff. Proceed only with eligible scope and independent review. Requested xhigh for money dependencies, inherited settings unconfirmed.",
-      "reason": "P0 Plan 06 coordinator. Verify #346 and #349 review evidence and #357 integration, CI, exact Finance QA and signoff. Proceed only with eligible scope and independent review. Requested xhigh for money dependencies, inherited settings unconfirmed.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-a8bcfb3f-fae6-5828-99d4-c86540125a00"
     }
   ],
   "releases": [
@@ -38850,6 +38827,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas 31S concludes Plan 06 integration checks and P06-12AI publication, QA and CI. All engineering from this run ended.",
       "releaseEvidence": "No verdict by Ahmed for #346/#349. Clients await #346 full review. #355 merged a599bfe0 and #356 2533f327 passed hosted CI and independent post-merge review. No APPROVED review recorded. #356 changed first parent, founder accepted continued sandbox only (8272729330), not retroactive. #357 120c9ccf against 2533f327 has independent QA 6581087652, Rule 6 record 8273096690 and passing CI 53088098512 and 53087868164. Ready, awaits protected review and founder integration. Standalone reservation and payment consumers remain gated. PG16 stopped with data retained."
+    },
+    {
+      "id": "atlas-p06-01a-01a2ca4c",
+      "ticketId": "P06-VERIFY01A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY01A",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify01a/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T05:24:32.854Z",
+      "task": "P0 Plan 06 coordinator. Verify #346 and #349 review evidence and #357 integration, CI, exact Finance QA and signoff. Proceed only with eligible scope and independent review. Requested xhigh for money dependencies, inherited settings unconfirmed.",
+      "reason": "P0 Plan 06 coordinator. Verify #346 and #349 review evidence and #357 integration, CI, exact Finance QA and signoff. Proceed only with eligible scope and independent review. Requested xhigh for money dependencies, inherited settings unconfirmed.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-a8bcfb3f-fae6-5828-99d4-c86540125a00",
+      "releasedAt": "2027-01-01T05:25:36.312Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas 01A completed Plan 06 verification. No workers launched or pending engineering.",
+      "releaseEvidence": "No posted Ahmed verdict on merged #346/#349. Client tickets 17, 18, 19A await full #346 review. #357 120c9ccf vs 2533f327 has exact QA 6581087652, Rule 6 8273096690 and successful CI 53088098512 and 53087868164. Await protected review and founder integration. Before standalone use, batch and settlement proofs still require separate work. No activation or changes to application files."
     }
   ],
   "ticketOwners": {
