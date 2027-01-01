@@ -4,6 +4,7 @@ import { withTx, type Tx } from '../../src/db/pool';
 import {
   inspectPayout, inspectSubscriptionPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout,
 } from '../../src/modules/ledger/payouts';
+import { reconcileRetained } from '../../src/modules/ledger/payouts/retained-proceeds';
 import { inspectStandaloneRetained } from '../../src/modules/ledger/payouts/eligibility';
 import { subscriptionPayoutResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
 import { collectRenewalEarnings, materializeRenewal } from '../../src/modules/payments/subscriptions';
@@ -112,6 +113,39 @@ describe('P06-12AG · signed cancellation positions without an earned sale', () 
     await drain(sb);
     return { orderId, payableId, holdId };
   }
+
+  it('P06-12AI · reconciles a discounted order and an increased order with two separate fees before offsets', async () => {
+    const first = await order({ delta: -300 });
+    const second = await order({ delta: 300 });
+    await order({ fee: 1600 });
+    await order({ fee: 200 });
+    sb.clock.set(cutoff);
+    const before = await inspect();
+    expect(before?.amountMinor).toBe(1224);
+    const { rows } = await sb.deps.pool.query(`SELECT id AS "adjustmentId",seller_order_id AS "orderId",
+        reason,amount_minor AS "amountMinor" FROM maker_adjustments ORDER BY id`);
+    expect(rows).toHaveLength(6);
+    expect(before?.positions).toEqual(rows);
+    const result = reconcileRetained(before!.positions, new Set(rows.map(r => r.adjustmentId)));
+    expect(result?.amountMinor).toBe(1224);
+    const credits = rows.filter(r => r.reason === 'customer_late_cancel_retained');
+    expect(credits.map(c => c.orderId).sort()).toEqual([first.orderId, second.orderId].sort());
+    expect(result?.lines.map(l => l.creditId)).toEqual(credits.map(c => c.adjustmentId));
+    expect(result?.lines.map(l => l.proceedsMinor)).toEqual([1, 1223]);
+    for (const line of result!.lines) {
+      expect(line.saleMinor).toBe(line.orderId === first.orderId ? 1274 : 1750);
+      expect(line.changeIds).toEqual([rows.find(r => r.orderId === line.orderId && r.reason === 'order_change').adjustmentId]);
+      expect(line.proceedsMinor + line.costShares.reduce((sum, s) => sum + s.amountMinor, 0)).toBe(line.saleMinor);
+    }
+    for (const fee of rows.filter(r => r.reason === 'unrecovered_processor_cost')) {
+      const shares = result!.lines.flatMap(l => l.costShares).filter(s => s.adjustmentId === fee.adjustmentId);
+      expect(shares.every(s => s.orderId === fee.orderId)).toBe(true);
+      expect(shares.reduce((sum, s) => sum + s.amountMinor, 0)).toBe(-fee.amountMinor);
+    }
+    expect(await inspect()).toEqual(before);
+    expect((await sb.deps.pool.query(`SELECT FROM payout_batches UNION ALL SELECT FROM payout_items
+      UNION ALL SELECT FROM payout_execution_commands UNION ALL SELECT FROM payout_settlements`)).rows).toEqual([]);
+  });
 
   it('counts the signed discount and cost once on replay without changing either existing preview or scheduling', async () => {
     const credit = await order({ delta: -300 });
@@ -359,5 +393,74 @@ describe('P06-12AG · signed cancellation positions without an earned sale', () 
       .rejects.toThrow('a resolved attempt keeps its facts');
     await sb.deps.pool.query('UPDATE handoff_attempts SET disposition=NULL WHERE seller_order_id=$1', [orderId]);
     expect(await inspect()).toBeNull();
+  });
+});
+
+describe('P06-12AI · retained proceeds before offsets', () => {
+  const credit = (amountMinor: number) => ({
+    adjustmentId: randomUUID(), orderId: randomUUID(), reason: 'customer_late_cancel_retained', amountMinor,
+  });
+  const cost = (amountMinor: number) => ({ ...credit(-amountMinor), reason: 'unrecovered_processor_cost' });
+  const price = (orderId: string, amountMinor: number) => ({
+    adjustmentId: randomUUID(), orderId, reason: 'order_change', amountMinor,
+  });
+  const signed = (positions: { adjustmentId: string }[]) => new Set(positions.map(p => p.adjustmentId));
+
+  it('follows credit order even when a price change appears first and a fee spans two credits', () => {
+    const a = credit(110), b = credit(50);
+    const less = price(a.orderId, -20), more = price(b.orderId, 10), final = price(a.orderId, 1);
+    const fee = cost(95), second = cost(4);
+    const positions = [more, a, fee, less, b, second, final];
+    const snapshot = structuredClone(positions);
+    const result = reconcileRetained(positions, signed(positions));
+    expect(result).toEqual({
+      amountMinor: 52, lines: [
+        { orderId: a.orderId, creditId: a.adjustmentId, changeIds: [less.adjustmentId, final.adjustmentId],
+          saleMinor: 91, proceedsMinor: 1, costShares: [
+            { orderId: fee.orderId, adjustmentId: fee.adjustmentId, amountMinor: 90 },
+          ] },
+        { orderId: b.orderId, creditId: b.adjustmentId, changeIds: [more.adjustmentId],
+          saleMinor: 60, proceedsMinor: 51, costShares: [
+            { orderId: fee.orderId, adjustmentId: fee.adjustmentId, amountMinor: 5 },
+            { orderId: second.orderId, adjustmentId: second.adjustmentId, amountMinor: 4 },
+          ] },
+      ],
+    });
+    expect(reconcileRetained(positions, signed(positions))).toEqual(result);
+    expect(positions).toEqual(snapshot);
+  });
+
+  it('requires each signed position exactly once and binds each change to its own positive credit', () => {
+    const a = credit(5), b = credit(100), fee = cost(1);
+    const valid = [a, b, fee];
+    expect(reconcileRetained(valid, signed([a, b]))).toBeNull();
+    expect(reconcileRetained(valid, signed([a, b, cost(1)]))).toBeNull();
+    for (const malformed of [null, [null], [{ ...a, reason: undefined }], [{ ...a, payableId: randomUUID() }]]) {
+      expect(reconcileRetained(malformed, signed([a]))).toBeNull();
+    }
+    expect(reconcileRetained([a, b], signed(valid))).toBeNull();
+    expect(reconcileRetained([a, b, b], signed(valid))).toBeNull();
+    for (const items of [
+      [], [fee], [a, { ...credit(30), orderId: a.orderId }], [a, fee, { ...cost(3), orderId: fee.orderId }],
+      [a, { ...fee, orderId: a.orderId }], [a, price(b.orderId, 1)], [a, fee, price(fee.orderId, 1)],
+      [a, price(a.orderId, -5), b], [a, price(a.orderId, -6), b], [a, b, cost(104)],
+      [a, { ...fee, reason: 'processor_cost_correction' }], [a, { ...fee, reason: 'order_change_reversed' }],
+      [a, cost(-5)], [a, credit(-1)], [a, price(a.orderId, 0)], [a, credit(0)], [a, cost(0)],
+      [a, { ...fee, orderId: null }], [a, { ...fee, adjustmentId: '' }], [a, { ...fee, orderId: ' ' }],
+      [a, credit(1.5)], [a, cost(0.5)], [a, credit(NaN)], [a, credit(Infinity)], [a, credit(2 ** 53)],
+      [a, credit(Number.MAX_SAFE_INTEGER)], [a, price(a.orderId, Number.MAX_SAFE_INTEGER), cost(6)],
+    ]) expect(reconcileRetained(items, signed(items))).toBeNull();
+  });
+
+  it('keeps one cent per credit and never loses a cent to a large intermediate total', () => {
+    const a = credit(Number.MAX_SAFE_INTEGER), b = credit(2), fee = cost(Number.MAX_SAFE_INTEGER);
+    const positions = [a, b, fee];
+    const result = reconcileRetained(positions, signed(positions));
+    expect(result?.amountMinor).toBe(2);
+    expect(result?.lines.map(line => line.proceedsMinor)).toEqual([1, 1]);
+    expect(result?.lines.map(line => line.costShares[0].amountMinor)).toEqual([Number.MAX_SAFE_INTEGER - 1, 1]);
+    expect(reconcileRetained([a], signed([a]))).toMatchObject({
+      amountMinor: Number.MAX_SAFE_INTEGER, lines: [{ proceedsMinor: Number.MAX_SAFE_INTEGER, costShares: [] }],
+    });
   });
 });
