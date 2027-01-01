@@ -19,6 +19,7 @@ import { addStock } from '../../src/modules/inventory/stock';
 
 import { recordPayoutSignal, schedulePayout, recordPayoutCycle } from '../../src/modules/ledger/payouts';
 import { lockPayoutScope } from '../../src/modules/ledger/payouts/inputs';
+import { subscriptionResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
 import { applyRecovery } from '../../src/modules/ledger/recovery';
 
 import { api, drain, setupPayment, placeConfirmedOrder, type Sandbox } from '../../src/sandbox/driver';
@@ -234,27 +235,54 @@ describe('P06-12 · payout and subscription serialization',()=>{
 
     describe('P06-12AD · cancellation cost after an earnings renewal',()=>{
       const nextRun='2027-02-08';
-      async function afterRenewal(prior=1999, fresh=1512) {
+      async function refundDiscount(order:string) {
+        const {buyer1}=SANDBOX_IDS.people;
+        const url='/v1/orders/'+order;
+        const {body:{changeId}}=await api(sb,buyer1,'POST',url+'/changes',{expectedVersion:1,note:'Synthetic'});
+        const {body:{revisionId,version}}=await api(sb,makerA,'POST',url+'/revisions',
+          {expectedVersion:1,changeId,deltaMinor:-300});
+        for (const actor of [buyer1,makerA]) {
+          expect((await api(sb,actor,'POST',url+'/revisions/'+revisionId+'/votes',
+            {expectedVersion:version,decision:'approve'})).status).toBe(200);
+        }
+        await drain(sb);
+        expect(await query('SELECT state FROM order_revisions WHERE id=$1',[revisionId])).toEqual([{state:'activated'}]);
+        sb.clock.advance(1);
+      }
+
+      async function cancelSale(discount:boolean, lateRefund=false) {
+        const canceled=await sell(1512,false);
+        sb.clock.advance(1);
+        if (discount) await refundDiscount(canceled.order);
+        const [{version}]=await query('SELECT version FROM seller_orders WHERE id=$1',[canceled.order]);
+        expect(await api(sb,makerA,'POST','/v1/orders/'+canceled.order+'/maker-cancel',
+          {expectedVersion:version,reason:'Synthetic cancellation',disposition:'waste'})).toMatchObject({status:200});
+        if (lateRefund) sb.clock.set('2027-02-07T05:00:00Z'); // Weekly cutoff, before the February 8 run.
+        await drain(sb);
+        const [fee]=await query(`SELECT id,reason,amount_minor FROM maker_adjustments
+          WHERE seller_order_id=$1 AND reason='unrecovered_processor_cost'`,[canceled.order]);
+        expect(fee).toMatchObject({reason:'unrecovered_processor_cost',amount_minor:-85});
+        const refunds=await query('SELECT amount_minor,settled_at FROM refund_reservations WHERE seller_order_id=$1 ORDER BY created_at',
+          [canceled.order]);
+        expect(refunds.map(r=>r.amount_minor)).toEqual(discount?[300,1608]:[1908]);
+        expect(refunds.every(r=>r.settled_at!==null)).toBe(true);
+        if (discount) expect(refunds[0].settled_at.getTime()).toBeLessThan(refunds[1].settled_at.getTime());
+        return {canceled,feeId:fee.id};
+      }
+
+      async function afterRenewal(prior=1999, fresh=1512, options:{discount?:boolean; lateRefund?:boolean; extraFee?:boolean}={}) {
         const {invoiceId,agreementId}=await issue();
         const old=await sell(prior);
         expect(await collect(invoiceId)).toMatchObject({status:'settled',remainingMinor:prior-1999,
           portions:[{payableId:old.payableId,amountMinor:1999}]});
 
-        // Both later orders occur after the first renewal and before the next weekly cutoff.
+        // The later orders occur after the first renewal and before the next weekly cutoff.
         sb.clock.set(feb);
         const sale=await sell(fresh);
-        const canceled=await sell(1512,false);
-        sb.clock.advance(1);
-        const [{version}]=await query('SELECT version FROM seller_orders WHERE id=$1',[canceled.order]);
-        expect(await api(sb,makerA,'POST','/v1/orders/'+canceled.order+'/maker-cancel',
-          {expectedVersion:version,reason:'Synthetic cancellation',disposition:'waste'})).toMatchObject({status:200});
-        await drain(sb);
-        const [fee]=await query('SELECT id,reason,amount_minor FROM maker_adjustments WHERE seller_order_id=$1',[canceled.order]);
-        expect(fee).toMatchObject({reason:'unrecovered_processor_cost',amount_minor:-85});
-        expect(await query('SELECT settled_at IS NOT NULL AS settled FROM refund_reservations WHERE seller_order_id=$1',
-          [canceled.order])).toEqual([{settled:true}]);
+        const {canceled,feeId}=await cancelSale(!!options.discount,options.lateRefund);
+        if (options.extraFee) await cancelSale(false);
         sb.clock.set(nextRun+'T06:00:00Z');
-        return {old,sale,canceled,feeId:fee.id,agreementId};
+        return {old,sale,canceled,feeId,agreementId};
       }
 
       async function statements() {
@@ -266,8 +294,8 @@ describe('P06-12 · payout and subscription serialization',()=>{
         return [MakerPayouts.parse(maker.body),FinancePayouts.parse(finance.body)];
       }
 
-      it('reserves just the later whole sale less the verified fee once on both statements and Finance replay',async()=>{
-        const {old,sale,canceled,feeId}=await afterRenewal();
+      it.each([false,true])('reserves just the later whole sale less the verified fee once on both statements and Finance replay (discount %s)',async discount=>{
+        const {old,sale,canceled,feeId}=await afterRenewal(1999,1512,{discount});
         const before=await statements();
         const idempotencyKey=randomUUID();
         const reserve=()=>api(sb,founderA,'POST','/v1/ops/payout-runs',
@@ -287,8 +315,15 @@ describe('P06-12 · payout and subscription serialization',()=>{
           expect(view.lines).toContainEqual(expect.objectContaining({payableId:sale.payableId,amountMinor:1512,
             state:booked?'scheduled':'available',batchId}));
           expect(view.lines).toContainEqual(expect.objectContaining({payableId:canceled.payableId,amountMinor:0,state:'reversed',batchId:null}));
-          expect(view.adjustments).toEqual([{orderId:canceled.order,adjustmentId:feeId,reason:'unrecovered_processor_cost',
-            amountMinor:-85,batchId,includedInPreview:!booked}]);
+          const fee={orderId:canceled.order,adjustmentId:feeId,reason:'unrecovered_processor_cost',
+            amountMinor:-85,batchId,includedInPreview:!booked};
+          if (discount) {
+            const history={orderId:canceled.order,adjustmentId:expect.any(String),batchId:null};
+            expect([...view.adjustments].sort((a,b)=>a.amountMinor-b.amountMinor)).toEqual([
+              {...history,reason:'order_change',amountMinor:-238,includedInPreview:false},fee,
+              {...history,reason:'order_change_reversed',amountMinor:238},
+            ]);
+          } else expect(view.adjustments).toEqual([fee]);
         }
         expect(await query('SELECT payable_id,amount_minor FROM subscription_allocations'))
           .toEqual([{payable_id:old.payableId,amount_minor:1999}]);
@@ -300,11 +335,12 @@ describe('P06-12 · payout and subscription serialization',()=>{
         expect(await query('SELECT 1 FROM payout_execution_commands')).toEqual([]);
       });
 
-      it('rechecks the fee after reservation and settles only the whole sale once through the fake bridge',async()=>{
-        const {sale,canceled}=await afterRenewal();
+      it.each([false,true])('rechecks the fee after reservation and settles only the whole sale once through the fake bridge (discount %s)',async discount=>{
+        const {sale,canceled}=await afterRenewal(1999,1512,{discount});
         const finance=bridge();
         const batch=await finance.scheduleWithResiduals(founderA,scope,nextRun);
         expect(batch).toMatchObject({netMinor:1427});
+        if (discount) expect(await withTx(db,tx=>subscriptionResiduals(tx,scope,sb.clock,account))).toBeNull();
         const send=command(batch!.batchId);
         sb.clock.set(batch!.runAt.toISOString());
         const key=await finance.queue(founderA,send);
@@ -327,19 +363,39 @@ describe('P06-12 · payout and subscription serialization',()=>{
           .toEqual([{economic_event_key:'payout-paid:'+sale.payableId}]);
       });
 
-      it.each(['partial sale','held partial','held fee','prior refund','renewal due'] as const)('keeps %s in review',async fault=>{
-        const partial=fault==='partial sale' || fault==='held partial';
-        const {old,canceled,agreementId}=await afterRenewal(partial?2000:1999,fault==='renewal due'?2200:1512);
+      it('sends a whole sale less both verified fees when only one cancellation had a discount',async()=>{
+        const {sale}=await afterRenewal(1999,1512,{discount:true,extraFee:true});
+        const finance=bridge();
+        const batch=await finance.scheduleWithResiduals(founderA,scope,nextRun);
+        expect(batch).toMatchObject({netMinor:1342});
+        expect(await query('SELECT payable_id,amount_minor FROM payout_items ORDER BY position')).toEqual([
+          {payable_id:sale.payableId,amount_minor:1512},
+          {payable_id:null,amount_minor:-85},{payable_id:null,amount_minor:-85},
+        ]);
+        sb.clock.set(batch!.runAt.toISOString());
+        const send=command(batch!.batchId);
+        const key=await finance.queue(founderA,send);
+        await tick();
+        expect(fake.lookup(key)?.instruction).toMatchObject({...send,amountMinor:1342});
+      });
+
+      it.each(['partial sale','held partial','held fee','prior refund','renewal due',
+        'discount with partial sale','discount on hold','discount with renewal due','discount with late refund'] as const)('keeps %s in review',async fault=>{
+        const partial=fault==='partial sale' || fault==='held partial' || fault==='discount with partial sale';
+        const discount=fault.startsWith('discount');
+        const due=fault==='renewal due' || fault==='discount with renewal due';
+        const {old,canceled,agreementId}=await afterRenewal(partial?2000:1999,due?2200:1512,
+          {discount,lateRefund:fault==='discount with late refund'});
         let date=nextRun;
-        if (fault==='held fee' || fault==='held partial') {
-          const payableId=fault==='held fee'?canceled.payableId:old.payableId;
+        if (fault==='held fee' || fault==='held partial' || fault==='discount on hold') {
+          const payableId=fault==='held partial'?old.payableId:canceled.payableId;
           await withTx(db,tx=>recordPayoutSignal(tx,scope,{kind:'hold',reference:randomUUID(),payableId,
             observedAt:sb.clock.now(),reason:'synthetic'}));
         } else if (fault==='prior refund') {
           const [{id:attemptId}]=await query("SELECT id FROM payment_attempts WHERE seller_order_id=$1 AND status='succeeded'",[old.order]);
           await withTx(db,tx=>requestRefund(tx,{attemptId,sellerOrderId:old.order,amountMinor:1,
             currency:'USD',reason:'manual_refund',remedyKey:randomUUID(),now:sb.clock.now()}));
-        } else if (fault==='renewal due') {
+        } else if (due) {
           date='2027-03-01';
           sb.clock.set(mar);
           clock.set(mar);
@@ -349,8 +405,13 @@ describe('P06-12 · payout and subscription serialization',()=>{
           expect(await collect(invoice.invoiceId)).toMatchObject({status:'review'});
         }
         for (const view of await statements()) {
-          expect(view).toMatchObject({availableMinor:0,scheduleReason:'finance_review',batches:[],
-            adjustments:[{batchId:null,includedInPreview:false}]});
+          expect(view).toMatchObject({availableMinor:0,scheduleReason:'finance_review',batches:[]});
+          expect(view.adjustments).toHaveLength(discount?3:1);
+          for (const a of view.adjustments) {
+            expect(a.batchId).toBeNull();
+            if (a.reason==='order_change_reversed') expect(a).not.toHaveProperty('includedInPreview');
+            else expect(a).toMatchObject({includedInPreview:false});
+          }
         }
         expect(await bridge().scheduleWithResiduals(founderA,scope,date)).toBeNull();
         expect(await query('SELECT 1 FROM payout_items')).toEqual([]);

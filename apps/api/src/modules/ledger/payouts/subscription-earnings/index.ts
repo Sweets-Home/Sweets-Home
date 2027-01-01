@@ -6,7 +6,7 @@ import { frozenPayables } from '../../recovery/evidence';
 import { ACCOUNTS, safeMinor } from '../../journals';
 import { orderChangeReason } from '../../../reconciliation/money-trail';
 import { cancellationPositions } from '../cancellation-positions';
-import { allocationSources, changeMinor, classify, isSaleAdjustment, validResidualSales } from '../eligibility';
+import { allocationSources, changeMinor, classify, isSaleAdjustment, payoutCaptures, sources, validResidualSales } from '../eligibility';
 import { lockPayoutScope, scopeArgs, type PayoutScope } from '../inputs';
 
 export interface Portion {
@@ -167,10 +167,41 @@ async function verifiedDiscounts(tx:Tx,discounts:PendingDiscount[],account:strin
   return active.rowCount===discounts.length;
 }
 
+// A reserved fee no longer appears among free adjustments, but its price
+// change and reversal remain in history. Only the dispatch of that exact
+// whole batch can use the sealed fee to verify the pair. Re-read backing at
+// its original cutoff under the same sale locks as the subscription proof.
+async function sealedDiscounts(tx:Tx,scope:PayoutScope,now:Date,account:string,batchId:string) {
+  const {rows:costs}=await tx.query<{orderId:string;id:string;cutoffAt:Date}>(`
+    SELECT a.seller_order_id AS "orderId",a.id,b.cutoff_at AS "cutoffAt"
+    FROM payout_batches b JOIN payout_subscription_checks k ON k.batch_id=b.id AND k.account=$4
+    JOIN payout_items i ON i.batch_id=b.id JOIN maker_adjustments a ON a.id=i.adjustment_id
+    WHERE (b.maker_id,b.market_id,b.currency)=($1,$2,$3) AND b.id=$5 AND b.scheduled_at<=$6
+      AND a.reason='unrecovered_processor_cost' AND i.amount_minor=a.amount_minor
+      AND NOT EXISTS (SELECT FROM payout_items p WHERE p.batch_id=b.id AND p.subscription_allocation_ids IS NOT NULL)`,
+  [...scopeArgs(scope),account,batchId,now]);
+  const neutral=new Set<string>();
+  if (!costs.length) return neutral;
+  const cutoff=costs[0].cutoffAt;
+  // Include this batch's own items. A second fee need not have a price
+  // change to make it visible among otherwise unallocated adjustments.
+  const orders=costs.map(c=>c.orderId);
+  const source=await sources(tx,scope,orders,now,cutoff,batchId);
+  const captures=await payoutCaptures(tx,scope,orders,account);
+  const proof=await cancellationPositions(tx,scope,{...source,captures},account,now,cutoff,batchId);
+  if (costs.some(c=>!proof.signed.has(c.id))) return null;
+  const charged=new Set(orders);
+  for (const a of source.adjustments) {
+    if (a.orderId && charged.has(a.orderId) && proof.excluded.has(a.adjustmentId)) neutral.add(a.adjustmentId);
+  }
+  return neutral;
+}
+
 /** Both readers use the scheduler's sale, capture, payable lock order. Only
  * the provider backing and sale eligibility use a calendar cutoff. Deductions,
  * commitments, holds and refund reviews are always read after the waits. */
-async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:string, cutoffAt?:Date,pending?:ResidualCommand) {
+async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:string, cutoffAt?:Date,
+    dispatch?:{batchId:string;pending?:ResidualCommand}) {
   const market=await lockPayoutScope(tx,scope);
   const orders=await tx.query<{id:string}>(
     `SELECT o.id FROM seller_orders o WHERE o.maker_id=$1 AND o.market_id=$2 AND o.currency=$3
@@ -190,7 +221,7 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
   const evidence=await allocationEvidence(tx,scope,now);
   if (!evidence) return null;
   const {used,fences}=evidence;
-  const frozen=await sealedRemainders(tx,scope,account,now,[...used.keys()].filter(id=>sealed.has(id)),pending);
+  const frozen=await sealedRemainders(tx,scope,account,now,[...used.keys()].filter(id=>sealed.has(id)),dispatch?.pending);
   if (!frozen) return null;
   const {verified,recovered}=frozen;
   const cutoff=cutoffAt ?? new Date(now.getTime()+1);
@@ -199,18 +230,32 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
   // Only the payout reader has a cutoff. Leave verified fees on the whole
   // proposal as their own signed positions, never as renewal deductions.
   const costIds=new Set<string>();
+  let neutral=new Set<string>();
   if (cutoffAt && used.size && adjustments.some(a=>a.reason==='unrecovered_processor_cost')) {
-    const {signed}=await cancellationPositions(tx,scope,source,account,now,cutoff);
+    const {signed,excluded}=await cancellationPositions(tx,scope,source,account,now,cutoff);
+    const charged=new Set<string>();
     for (const a of adjustments) {
       if (a.reason!=='unrecovered_processor_cost') continue;
-      if (!signed.has(a.adjustmentId)) return null;
+      if (!a.orderId || !signed.has(a.adjustmentId)) return null;
       costIds.add(a.adjustmentId);
+      charged.add(a.orderId);
     }
+    // Other excluded rows can be deferred credits. Require the signed
+    // processor cost on the same order as each neutral price adjustment.
+    for (const a of adjustments) {
+      if (a.orderId && charged.has(a.orderId) && excluded.has(a.adjustmentId)) neutral.add(a.adjustmentId);
+    }
+  } else if (dispatch && !dispatch.pending && adjustments.some(a=>a.reason==='order_change_reversed')) {
+    const history=await sealedDiscounts(tx,scope,now,account,dispatch.batchId);
+    if (!history) return null;
+    neutral=history;
   }
   const deductions=new Map<string,{amount:bigint;ids:string[]}>();
   const pendingDiscounts:PendingDiscount[]=[];
   for (const a of adjustments) {
     if (costIds.has(a.adjustmentId)) continue;
+    if (neutral.has(a.adjustmentId) && ((a.reason===orderChangeReason && a.amountMinor<0) ||
+        (a.reason==='order_change_reversed' && a.amountMinor>0))) continue;
     // A missing reversal can leave just a positive price increase. Require
     // the same complete cancellation proof for either sign.
     if (a.reason==='order_change_reversed' || (a.reason===orderChangeReason &&
@@ -286,8 +331,8 @@ async function lockedResiduals(tx:Tx, scope:PayoutScope, clock:Clock, account:st
 }
 
 // No balance is exposed for a pending execution, even to its own worker.
-export async function pendingResidualEvidence(tx:Tx,scope:PayoutScope,clock:Clock,account:string,pending:ResidualCommand) {
-  return !!await lockedResiduals(tx,scope,clock,account,undefined,pending);
+export async function dispatchResidualEvidence(tx:Tx,scope:PayoutScope,clock:Clock,account:string,batchId:string,pending?:ResidualCommand) {
+  return !!await lockedResiduals(tx,scope,clock,account,undefined,{batchId,pending});
 }
 
 /** Renewal funding uses current availability, independently of any bank calendar or minimum. */
