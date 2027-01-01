@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T05:54:36.006Z",
+  "updatedAt": "2027-01-01T06:48:32.042Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -48,29 +48,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T23:28:13.205Z",
       "evidence": "Founder said start part B on 2027-01-01; stacked on PR 354 head 9f8b982886ba9d3991301e3432fc37cfeeac360d until it merges"
-    },
-    {
-      "id": "atlas-p06-01b-01a2ca4c",
-      "ticketId": "P06-VERIFY01B",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY01B",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify01b/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T05:26:48.317Z",
-      "task": "P0 Plan 06 coordinator. Reconcile Ahmed #346 and #349 and exact #357 Finance evidence, CI and review status with task dependencies. Dispatch only eligible work. Requested xhigh for financial integrity, runtime confirmation unavailable.",
-      "reason": "P0 Plan 06 coordinator. Reconcile Ahmed #346 and #349 and exact #357 Finance evidence, CI and review status with task dependencies. Dispatch only eligible work. Requested xhigh for financial integrity, runtime confirmation unavailable.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-dfbd0faa-4b57-56df-9afe-e2f8b8190b5d"
     }
   ],
   "releases": [
@@ -38940,6 +38917,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after the final independent verdict.",
       "releaseEvidence": "ACCEPT #358 f9c086e3 vs 3f0d4f60. All three files reviewed, 558 matched, PG16 27/27 and 2 independent controls, API types and diff checks passed. CI, Rule 6 and protected founder integration separate."
+    },
+    {
+      "id": "atlas-p06-01b-01a2ca4c",
+      "ticketId": "P06-VERIFY01B",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY01B",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify01b/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T05:26:48.317Z",
+      "task": "P0 Plan 06 coordinator. Reconcile Ahmed #346 and #349 and exact #357 Finance evidence, CI and review status with task dependencies. Dispatch only eligible work. Requested xhigh for financial integrity, runtime confirmation unavailable.",
+      "reason": "P0 Plan 06 coordinator. Reconcile Ahmed #346 and #349 and exact #357 Finance evidence, CI and review status with task dependencies. Dispatch only eligible work. Requested xhigh for financial integrity, runtime confirmation unavailable.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-dfbd0faa-4b57-56df-9afe-e2f8b8190b5d",
+      "releasedAt": "2027-01-01T06:48:32.042Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas 01B concludes Plan 06 review, P06-12AJ publication, Finance QA and CI. All 01B engineering ended.",
+      "releaseEvidence": "Ahmed verdicts pending #346/#349/#357. #357 merged 3f0d4f60 on approved base with no GitHub approving review observed, CI passed, post-merge request 8274012896 sent at founder direction. #358 f9c086e3 on 3f0d4f60 has QA 6581417855, Rule 6 record 8274425194 and passing CI 53096531732 and 53096504631. Ready, awaits protected review and founder integration. No reviewer assigned on #358. Client work awaits full #346 review. No payment consumer or live activation. PG16 stopped, data retained."
     }
   ],
   "ticketOwners": {
