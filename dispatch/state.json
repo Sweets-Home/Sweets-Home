@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T00:11:30.158Z",
+  "updatedAt": "2027-01-01T00:11:55.912Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -79,7 +79,7 @@
       "branch": "codex/P06-12AG",
       "employeeId": "nadia",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-p06-31o-01a2ca4c",
       "exclusiveWritePaths": [
@@ -92,7 +92,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2027-01-01T00:11:30.158Z",
+      "observedAt": "2027-01-01T00:11:55.912Z",
       "task": "P0 CX-3 P06-12AG prerequisite for P06-12AC. Internal non-exposed calculation of standalone retained cancellation sources and mandatory costs after #353/#354. No consumer, reservation, schema or activation. Reuse account-backed signed evidence, holds, cutoff, pending debit, priority, minimum checks. Synthetic PG16 red and green plus adjacent suites and typecheck. Lina QA and CI, Rule 6, protected founder integration.",
       "reason": "P0 CX-3 P06-12AG prerequisite for P06-12AC. Internal non-exposed calculation of standalone retained cancellation sources and mandatory costs after #353/#354. No consumer, reservation, schema or activation. Reuse account-backed signed evidence, holds, cutoff, pending debit, priority, minimum checks. Synthetic PG16 red and green plus adjacent suites and typecheck. Lina QA and CI, Rule 6, protected founder integration.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
