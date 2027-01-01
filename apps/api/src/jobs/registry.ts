@@ -70,3 +70,7 @@ Object.assign(jobHandlers, { 'order.window_expiry': handleWindowExpiry });
 import { subscriptionHandlers } from '../platform/subscriptions';
 
 Object.assign(jobHandlers, subscriptionHandlers);
+
+import { handleFoodExpiry, handleWait } from '../modules/handoff/wait-jobs';
+
+Object.assign(jobHandlers, { 'handoff.wait': handleWait, 'handoff.food_expiry': handleFoodExpiry });

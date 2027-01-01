@@ -44,22 +44,34 @@ type Attempt = {
 };
 
 // A timer only opens review. Recompute it from the same attempt as the site,
-// notice and contact, then reconcile its window with the agreement below.
+// notice and contact, then reconcile its window with the agreement below. Both
+// taps must follow the acceptance of that window: the columns keep only the
+// first ones, so after a move the later events answer (`firstTap` in
+// handoff/attempts.ts). A tap for an earlier time proves nothing about this one,
+// and neither does a try to reach the customer before the agreed start.
+const tapAfter = (column: string, kinds: string) => `CASE WHEN agreed.at IS NULL OR a.${column}>agreed.at THEN a.${column}
+        ELSE (SELECT min(e.occurred_at) FROM attempt_events e JOIN makers m ON m.id=a.maker_id AND m.person_id=e.actor_id
+          WHERE e.attempt_id=a.id AND e.seller_order_id=a.seller_order_id AND e.kind IN (${kinds}) AND e.occurred_at>agreed.at) END`;
 async function attemptsAt(tx: Tx, order: OrderRow, at: Date) {
   const { rows } = await tx.query<Attempt>(`
     SELECT a.id,a.sequence,a.agreed_starts_at AS start,a.agreed_ends_at AS "end",a.window_proposal_id AS proposal,
       a.created_at AS created,a.resolved_at AS resolved,a.result,ready.id AS ready,
-      a.site_verified AND a.notified_at>=a.created_at AND a.contacted_at BETWEEN a.notified_at AND a.eligible_at
+      a.site_verified AND tap.notified>=a.created_at AND tap.contacted BETWEEN GREATEST(tap.notified,a.agreed_starts_at) AND a.eligible_at
         AND a.eligible_at<=a.resolved_at AND CASE WHEN $3='delivery' THEN
-          a.arrived_at BETWEEN a.created_at AND a.agreed_ends_at AND a.notified_at>=a.arrived_at
+          a.arrived_at BETWEEN a.created_at AND a.agreed_ends_at AND tap.notified>=a.arrived_at
           AND a.eligible_at=GREATEST(a.arrived_at,a.agreed_starts_at)+interval '10 minutes'
-        ELSE ready.id IS NOT NULL AND a.notified_at<=a.agreed_ends_at
+        ELSE ready.id IS NOT NULL AND tap.notified<=a.agreed_ends_at
           AND a.eligible_at=a.agreed_ends_at+interval '30 minutes' END AS waited
     FROM handoff_attempts a
+    LEFT JOIN LATERAL (SELECT r.decided_at AS at FROM window_responses r
+      WHERE r.proposal_id=a.window_proposal_id AND r.decision='accept') agreed ON true
+    CROSS JOIN LATERAL (SELECT ${tapAfter('notified_at', "'ready','arrival'")} AS notified,
+      ${tapAfter('contacted_at', "'contact'")} AS contacted) tap
     LEFT JOIN LATERAL (
       SELECT e.id FROM attempt_events e JOIN makers m ON m.id=a.maker_id AND m.person_id=e.actor_id
       WHERE e.attempt_id=a.id AND e.seller_order_id=a.seller_order_id AND e.kind='ready'
-        AND e.occurred_at>=a.created_at AND e.created_at BETWEEN e.occurred_at AND a.notified_at
+        AND e.occurred_at>=a.created_at AND (agreed.at IS NULL OR e.occurred_at>agreed.at)
+        AND e.created_at BETWEEN e.occurred_at AND tap.notified
       ORDER BY e.occurred_at,e.id LIMIT 1
     ) ready ON true
     WHERE a.seller_order_id=$1 AND a.created_at<=$2 ORDER BY a.sequence`, [order.id, at, order.method]);

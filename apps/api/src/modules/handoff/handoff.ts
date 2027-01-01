@@ -13,11 +13,13 @@ import { markPayableEarned } from '../ledger/payables';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { lockOrder, makerPersonId, updateOrder, type OrderRow } from '../orders/repo';
 import { windowInForce } from '../orders/reschedule';
+import { foodExpired, isOver, latestAttempt } from './attempts';
 import { codesMatch, handoffCodeFor } from './code';
 
 export type Method = 'code' | 'dual_confirmation' | 'support_review' | 'door_photo';
 type Party = 'customer' | 'maker';
-export type HandoffAccess = 'maker' | 'party' | 'reviewer';
+/** `support` decides who was at fault, so it is narrower than `reviewer`: the roles that may see a photo and its location. */
+export type HandoffAccess = 'maker' | 'party' | 'reviewer' | 'support';
 
 export interface AuthorizedHandoff {
   tx: Tx;
@@ -30,8 +32,23 @@ export interface AuthorizedHandoff {
   reviewer: Actor | null;
 }
 
-/** How many photos the maker has sent for an order, in SQL. A number only: it says nothing about what a photo shows. */
-export const photoCount = (orderId: string) => `(SELECT count(*)::int FROM handoff_proofs p WHERE p.seller_order_id = ${orderId})`;
+/**
+ * How many photos the maker has sent for the latest delivery of an order, in SQL. A photo of an earlier one says nothing about this one, so it
+ * is not counted. A number only: it says nothing about what a photo shows.
+ */
+export const photoCount = (orderId: string) => `(SELECT count(*)::int FROM handoff_proofs p WHERE p.attempt_id =
+  (SELECT a.id FROM handoff_attempts a WHERE a.seller_order_id = ${orderId} ORDER BY a.sequence DESC LIMIT 1))`;
+
+/**
+ * After support has decided about a delivery, there is nothing to hand over until the next one begins. An order without any attempt has not begun
+ * one. With `now` it also refuses food that has expired. A reviewer who finds that it was handed over in time leaves `now` out: they may put a
+ * decision right until the order has ended.
+ */
+export async function requireOpenAttempt(tx: Tx, orderId: string, now?: Date): Promise<void> {
+  const latest = await latestAttempt(tx, orderId);
+  if (latest && (now ? isOver(latest) : latest.result)) throw err.conflict('no_open_attempt');
+  if (latest && now && foodExpired(latest, now)) throw err.conflict('food_expired');
+}
 
 export function canHandoff(order: OrderRow): boolean {
   return order.status === 'confirmed' && hasPaidOrder(order) && (order.method !== 'delivery' || !!order.dispatchedAt);
@@ -53,10 +70,10 @@ export async function authorizeHandoff(
   let party: Party | null = null;
   let reviewedAt: Date | undefined;
   let reviewer: Actor | null = null;
-  if (access === 'reviewer') {
+  if (access === 'reviewer' || access === 'support') {
     const maker = await makerPersonId(tx, order.makerId);
     const { actor, now } = await lockActorAuthority(tx, personId, () => deps.clock.now());
-    requireAnyRole(actor, ['OPS', 'SUP', 'LEAD'], order.marketId);
+    requireAnyRole(actor, access === 'support' ? ['SUP', 'LEAD'] : ['OPS', 'SUP', 'LEAD'], order.marketId);
     if (personId === order.customerId || personId === maker) {
       throw err.forbidden('reviewer_is_party');
     }
@@ -120,6 +137,7 @@ export async function ensureFirstAttempt(tx: Tx, order: OrderRow, by: { actorId:
 /** The one place an order becomes handed over. `doorPermissionId` is the permission a door photo relied on. */
 export async function completeHandoff(ctx: AuthorizedHandoff, method: Method, evidenceNote?: string, doorPermissionId?: string): Promise<void> {
   const { tx, order, personId, now } = ctx;
+  await requireOpenAttempt(tx, order.id);
   await ensureFirstAttempt(tx, order, { actorId: personId, now });
   await tx.query(
     `INSERT INTO handoffs (seller_order_id, method, actor_id, evidence_note, completed_at) VALUES ($1, $2, $3, $4, $5)`,
@@ -148,6 +166,7 @@ export async function completeHandoff(ctx: AuthorizedHandoff, method: Method, ev
 export async function submitHandoffCode(ctx: AuthorizedHandoff, code: string, secret: string): Promise<CommandResult> {
   const { tx, order, personId, now, completedMethod } = ctx;
   if (completedMethod) return ok({ status: 'completed', method: completedMethod, alreadyCompleted: true });
+  await requireOpenAttempt(tx, order.id, now);
   const { rows: [attempts] } = await tx.query<{ failed: number; lockedUntil: Date | null }>(
     `SELECT failed_attempts AS failed, locked_until AS "lockedUntil" FROM handoff_code_attempts WHERE seller_order_id = $1`, [order.id],
   );
@@ -177,6 +196,7 @@ export async function confirmHandoff(ctx: AuthorizedHandoff) {
   const { tx, order, personId, party, now, completedMethod } = ctx;
   if (!party) throw new Error('Handoff confirmation requires party authority');
   if (!completedMethod) {
+    await requireOpenAttempt(tx, order.id, now);
     await tx.query(`INSERT INTO handoff_confirmations (seller_order_id, party, actor_id, confirmed_at) VALUES ($1, $2, $3, $4)
       ON CONFLICT DO NOTHING`, [order.id, party, personId, now]);
   }

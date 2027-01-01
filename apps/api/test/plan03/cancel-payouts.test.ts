@@ -9,6 +9,7 @@ import { chargeMakerProcessorCost } from '../../src/modules/ledger/postings';
 import { lockSources } from '../../src/modules/ledger/payouts/batch';
 import { lockOrder } from '../../src/modules/orders/repo';
 import { applyRecovery, readRecovery } from '../../src/modules/ledger/recovery';
+import { applyRefundSnapshot } from '../../src/modules/payments/refunds';
 import { runDueJobs } from '../../src/platform/jobs';
 import { inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout } from '../../src/modules/ledger/payouts';
 import { accept, api, drain, placeConfirmedOrder, releaseToMaker, setupPayment, type Sandbox } from '../../src/sandbox/driver';
@@ -36,7 +37,9 @@ const FEE = 85; // The fake provider reports 2.9% of 1908 plus 30.
 
 interface Case {
   cancelled: string;
-  order: 'pickup' | 'delivery' | 'dated'; change?: number; by: 'maker' | 'support_for_maker' | 'customer' | 'customer_free';
+  order: 'pickup' | 'delivery' | 'dated'; change?: number; by: 'maker' | 'support_for_maker' | 'customer' | 'customer_free' | 'no_show' | 'refused';
+  /** The delivery has left when the customer cancels. */
+  left?: true;
   /** The bank takes a fee for the payment. */
   fee?: true;
   /** The run without a provider account. */
@@ -60,7 +63,19 @@ const CASES: Case[] = [
   { cancelled: 'the customer, after a change of −3.00', order: 'pickup', change: -300, by: 'customer', kept: SALE - CHANGE, today: paid(2 * SALE - CHANGE) },
   { cancelled: 'the customer, a confirmed pickup', order: 'pickup', by: 'customer', kept: SALE, today: paid(2 * SALE) },
   { cancelled: 'the customer, a delivery before it leaves', order: 'delivery', by: 'customer', kept: SALE, today: paid(2 * SALE) },
+  // P03-14: nobody cancels. Support decided that it was the customer, the food expired, and the order ended by itself.
+  { cancelled: 'nobody, a pickup that the customer did not collect', order: 'pickup', by: 'no_show', kept: SALE, today: paid(2 * SALE) },
+  { cancelled: 'nobody, a pickup that the customer refused', order: 'pickup', by: 'refused', kept: SALE, today: paid(2 * SALE) },
+  { cancelled: 'nobody, a delivery with nobody at the door', order: 'delivery', by: 'no_show', kept: SALE + 450, today: paid(2 * SALE + 450) },
+  { cancelled: 'nobody, a delivery refused at the door', order: 'delivery', by: 'refused', kept: SALE + 450, today: paid(2 * SALE + 450) },
+  { cancelled: 'nobody, a pickup not collected after a change of +3.00', order: 'pickup', change: 300, by: 'no_show', kept: SALE + CHANGE, today: paid(2 * SALE + CHANGE) },
+  { cancelled: 'nobody, a delivery refused after a change of −3.00', order: 'delivery', change: -300, by: 'refused', kept: SALE + 450 - CHANGE, today: paid(2 * SALE + 450 - CHANGE) },
+  // The same money as after a late cancellation by the customer. The bank fee is not the maker's in either.
+  { cancelled: 'the customer, a delivery that has left', order: 'delivery', left: true, by: 'customer', kept: SALE + 450, today: paid(2 * SALE + 450) },
+  { cancelled: 'the customer, a confirmed pickup with a bank fee', order: 'pickup', by: 'customer', fee: true, kept: SALE, today: paid(2 * SALE) },
+  { cancelled: 'nobody, a pickup not collected with a bank fee', order: 'pickup', by: 'no_show', fee: true, kept: SALE, today: paid(2 * SALE) },
 ];
+const ENDINGS = { no_show: 'customer_no_show', refused: 'customer_undelivered' } as const;
 
 describe('P03-12B payouts after a cancellation', () => {
   let sb: Sandbox;
@@ -115,11 +130,41 @@ describe('P03-12B payouts after a cancellation', () => {
     await ok(P.buyer1, 'POST', `/v1/orders/${orderId}/windows/${proposalId}/respond`, { expectedVersion: await versionOf(orderId), decision: 'reject' });
     return orderId;
   }
-  async function changed(orderId: string, deltaMinor: number) {
+  const depart = async (orderId: string) => ok(P.makerA, 'POST', `/v1/orders/${orderId}/start-delivery`, { expectedVersion: await versionOf(orderId) });
+  /** The maker is there, and the customer does not come or says no. A delivery has left before. */
+  async function attended(orderId: string, method: 'pickup' | 'delivery', result: 'no_show' | 'refused') {
+    const event = (kind: string, over: Row = {}) => ok(P.makerA, 'POST', `/v1/orders/${orderId}/attempts/current/events`, { kind, ...over });
+    const { eligibleAt } = await event(method === 'pickup' ? 'ready' : 'arrival');
+    sb.clock.advance(60_000);
+    await event('contact');
+    if (result === 'refused') await event('refusal', { reason: 'change_of_mind' });
+    else { sb.clock.set(eligibleAt); await drain(sb); }
+  }
+  async function decide(orderId: string, result: 'no_show' | 'refused' | 'failed', fault: 'customer' | 'unclear', customer = 0) {
+    const [{ maker }] = await rows("SELECT count(*)::int AS maker FROM attempt_events WHERE seller_order_id = $1 AND kind = 'refusal'", orderId);
+    const decision = await ok(P.support, 'POST', `/v1/ops/orders/${orderId}/attempts/current/review`, { result, fault, note: 'Synthetic', reports: { customer, maker },
+      ...(fault === 'customer' ? { site: { basis: 'customer_confirmed', confirmed: { channel: 'phone', at: sb.clock.now().toISOString() } } } : {}) });
+    await drain(sb);
+    return decision;
+  }
+  const objects = async (orderId: string) => { sb.clock.advance(60_000); await ok(P.buyer1, 'POST', `/v1/orders/${orderId}/attempts/current/events`, { kind: 'problem', reason: 'late' }); };
+  /** Support decides against the customer, and the order ends when the food has expired. */
+  async function endsByItself(orderId: string, method: 'pickup' | 'delivery', result: 'no_show' | 'refused') {
+    await attended(orderId, method, result);
+    await decide(orderId, result, 'customer');
+    sb.clock.advance(3 * 86_400_000);
+    await drain(sb);
+  }
+  /** Both agree, and no money has moved yet. */
+  async function agreed(orderId: string, deltaMinor: number) {
     const url = `/v1/orders/${orderId}`;
     const { changeId } = await ok(P.buyer1, 'POST', `${url}/changes`, { expectedVersion: 1, note: 'Synthetic change' });
     const { revisionId, version } = await ok(P.makerA, 'POST', `${url}/revisions`, { expectedVersion: 1, changeId, deltaMinor });
     for (const person of [P.buyer1, P.makerA]) await ok(person, 'POST', `${url}/revisions/${revisionId}/votes`, { expectedVersion: version, decision: 'approve' });
+    return revisionId as string;
+  }
+  async function changed(orderId: string, deltaMinor: number) {
+    const revisionId = await agreed(orderId, deltaMinor);
     await drain(sb);
     expect(await rows('SELECT state FROM order_revisions WHERE id = $1', revisionId)).toEqual([{ state: 'activated' }]);
   }
@@ -139,7 +184,7 @@ describe('P03-12B payouts after a cancellation', () => {
   const payables = (orderId: string) => rows('SELECT status FROM payables WHERE seller_order_id = $1', orderId);
 
   /** One finished sale, one cancelled order, and the state of both before a payout runs. */
-  async function world({ order, change, by, fee, kept }: Case, feeMinor = FEE,
+  async function world({ order, change, by, fee, kept, left }: Case, feeMinor = FEE,
     options: { increaseFunds?: number; cancelAt?: string; orderAt?: string } = {}) {
     if (!fee) Object.assign(sb.fake, { feeBps: 0, feeFixedMinor: 0 });
     await finishedSale();
@@ -157,17 +202,23 @@ describe('P03-12B payouts after a cancellation', () => {
     const body = { expectedVersion: await versionOf(orderId) };
     if (by === 'maker') await ok(P.makerA, 'POST', `/v1/orders/${orderId}/maker-cancel`, { ...body, reason: 'Oven broken', disposition: 'waste' });
     else if (by === 'support_for_maker') await ok(P.support, 'POST', `/v1/ops/orders/${orderId}/cancel-for-maker`, { ...body, reason: 'Oven broken' });
-    else await ok(P.buyer1, 'POST', `/v1/orders/${orderId}/cancel`, body);
+    else if (by === 'no_show' || by === 'refused') {
+      if (order === 'delivery') await depart(orderId);
+      await endsByItself(orderId, order === 'delivery' ? order : 'pickup', by);
+    } else {
+      if (left) await depart(orderId);
+      await ok(P.buyer1, 'POST', `/v1/orders/${orderId}/cancel`, { expectedVersion: await versionOf(orderId) });
+    }
     await drain(sb);
     // The setup is what the row says: who cancelled, what the maker keeps, and what the bank took.
     expect((await rows('SELECT trigger_kind FROM cancel_decisions WHERE seller_order_id = $1', orderId))[0].trigger_kind)
-      .toBe(by === 'customer' ? (order === 'delivery' ? 'customer_before_departure' : 'customer_pickup') : by);
+      .toBe(by === 'no_show' || by === 'refused' ? ENDINGS[by] : by === 'customer' ? (left ? 'customer_after_departure' : order === 'delivery' ? 'customer_before_departure' : 'customer_pickup') : by);
     expect(await payables(orderId)).toEqual([{ status: 'reversed' }]);
     // The share of a price change has its own entry, so what is kept is everything booked for the maker except the bank fee.
     const [booked] = await rows(`SELECT coalesce(sum(amount_minor) FILTER (WHERE reason <> 'unrecovered_processor_cost'), 0)::int AS kept,
         coalesce(sum(amount_minor) FILTER (WHERE reason = 'unrecovered_processor_cost'), 0)::int AS fee FROM maker_adjustments WHERE seller_order_id = $1`, orderId);
     expect(booked.kept).toBe(kept);
-    expect(booked.fee).toBe(fee ? -feeMinor : 0);
+    expect(booked.fee).toBe(fee && !kept ? -feeMinor : 0);
     return orderId;
   }
   async function run({ noAccount }: Case): Promise<Payout> {
@@ -395,7 +446,11 @@ describe('P03-12B payouts after a cancellation', () => {
       }
     });
 
-    it.each([fee, increase, reduction, beforeDeparture])('settles once with a separate adjustment for $cancelled', async entry => {
+    const byItself = (order: string, by: string) => CASES.find(c => c.order === order && c.by === by)!;
+    const notCollected = byItself('pickup', 'no_show');
+    const refusedAtDoor = byItself('delivery', 'refused');
+
+    it.each([fee, increase, reduction, beforeDeparture, notCollected, refusedAtDoor])('settles once with a separate adjustment for $cancelled', async entry => {
       const orderId = await world(entry);
       const [{ id: payableId }] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', orderId);
       const fake = new FakePayoutProvider(sb.fake.account);
@@ -403,7 +458,7 @@ describe('P03-12B payouts after a cancellation', () => {
       await destination();
       sb.clock.set(cutoff);
       const expected = entry.today.paid!;
-      const signed = entry.fee ? [-FEE] : [SALE, ...(entry.change ? [Math.sign(entry.change) * CHANGE] : [])];
+      const signed = entry.fee ? [-FEE] : [entry.kept - Math.sign(entry.change ?? 0) * CHANGE, ...(entry.change ? [Math.sign(entry.change) * CHANGE] : [])];
       const preview = await inspect();
       expect(preview).toMatchObject({ availableMinor: expected, requiresReview: false });
       expect(preview.adjustments.map(a => a.amountMinor).sort()).toEqual([...signed].sort());
@@ -521,7 +576,231 @@ describe('P03-12B payouts after a cancellation', () => {
       expect(await rows('SELECT amount_minor FROM payout_items WHERE adjustment_id IS NOT NULL')).toEqual([{ amount_minor: -FEE }]);
     });
 
-    it.each([fee, increase, reduction, beforeDeparture])('requires intact evidence on $cancelled', async entry => {
+    describe('P03-14 an order that ended by itself', () => {
+      const D = 'UPDATE cancel_decisions SET', T = 'UPDATE handoff_attempts SET', E = "UPDATE attempt_events SET", OF = ' WHERE seller_order_id=$1';
+      const REVIEWED = OF + " AND kind='reviewed'";
+      /** A second decision of support, as `reviewAttempt` writes one. */
+      const again = (result: string, fault: string) => `INSERT INTO attempt_events (attempt_id,seller_order_id,market_id,kind,evidence_id,occurred_at,details,actor_id,created_at)
+        SELECT attempt_id,seller_order_id,market_id,kind,gen_random_uuid(),occurred_at,details||'{"decision":2,"result":"${result}","fault":"${fault}"}',actor_id,created_at FROM attempt_events${REVIEWED}`;
+      const FACTS: [string, string][] = [
+        ['somebody cancelled it: the customer', `${D} actor_id=customer_id${OF}`],
+        ['somebody cancelled it: support', `${D} actor_id='${P.support}'${OF}`],
+        ['a cancellation by the customer names nobody', `${D} trigger_kind=(SELECT CASE method WHEN 'pickup' THEN 'customer_pickup' ELSE 'customer_after_departure' END FROM seller_orders WHERE id=$1)${OF}`],
+        ['the other of the two endings', `${D} trigger_kind=CASE trigger_kind WHEN 'customer_no_show' THEN 'customer_undelivered' ELSE 'customer_no_show' END${OF}`],
+        ['an ending that nobody knows', `${D} trigger_kind='customer_unknown'${OF}`],
+        ['the reason of another cancellation', `UPDATE seller_orders SET cancel_reason=CASE method WHEN 'pickup' THEN 'customer_delivery_cancel_after_dispatch' ELSE 'customer_pickup_cancel' END WHERE id=$1`],
+        ['the attempt was closed at another time', `${T} resolved_at=resolved_at-interval '1 second'${OF}`],
+        ['the attempt has another result', `${T} result='failed'${OF}`],
+        ['the attempt has another reason', `${T} reason='order_canceled'${OF}`],
+        ['the place was not shown', `${T} site_verified=NULL${OF}`],
+        ['the food did not expire', `${T} disposition=NULL${OF}`],
+        ['no decision of support', `${E} kind='problem'${REVIEWED}`],
+        ['the decision has another result', `${E} details=details||'{"result":"failed"}'${REVIEWED}`],
+        ['the decision does not blame the customer', `${E} details=details||'{"fault":"maker"}'${REVIEWED}`],
+        ['a later decision does not blame the customer', again('failed', 'maker')],
+        ['the decision names nobody', `${E} actor_id=NULL${REVIEWED}`],
+        ['the customer decided', `${E} actor_id='${P.buyer1}'${REVIEWED}`],
+        ['the maker decided', `${E} actor_id='${P.makerA}'${REVIEWED}`],
+        ['the decision came after the end', `${E} occurred_at=occurred_at+interval '30 days'${REVIEWED}`],
+        ['the food was still held', `${E} details=details||'{"holdUntil":"2027-03-01T00:00:00Z"}'${REVIEWED}`],
+        ['no hold', `${E} details=details-'holdUntil'${REVIEWED}`],
+        ['a later attempt', `INSERT INTO handoff_attempts (seller_order_id,maker_id,market_id,sequence,created_at,updated_at) SELECT seller_order_id,maker_id,market_id,sequence+1,created_at,updated_at FROM handoff_attempts${OF}`],
+      ];
+      const DELIVERED: [string, string][] = [
+        ['the order never left', 'UPDATE seller_orders SET dispatched_at=NULL WHERE id=$1'],
+        ['the order left after it ended', "UPDATE seller_orders SET dispatched_at=terminal_at+interval '1 second' WHERE id=$1"],
+        ['the ending names no departure', `${D} departure_id=NULL${OF}`],
+        ['the attempt names no departure', `${T} departure_id=NULL${OF}`],
+        ['money is owed for the delivery', `${D} delivery_minor=450,refund_total_minor=450${OF}`],
+      ];
+      it.each([notCollected, refusedAtDoor])('requires every fact of the ending: $cancelled', async entry => {
+        const id = await world(entry);
+        sb.clock.set(cutoff);
+        await tx(async c => {
+          const review = async () => (await inspectPayout(c, scope, RUN_DATE, clock, sb.fake.account)).requiresReview;
+          await c.query("SET LOCAL session_replication_role='replica'"); // records that the database normally protects
+          expect(await review()).toBe(false);
+          const missed: string[] = [];
+          for (const [name, sql] of entry.order === 'delivery' ? [...FACTS, ...DELIVERED] : FACTS) {
+            await c.query('SAVEPOINT fact');
+            expect((await c.query(sql, [id])).rowCount, name).toBe(1);
+            const seen = await inspectPayout(c, scope, RUN_DATE, clock, sb.fake.account);
+            if (!seen.requiresReview || seen.adjustments.length) missed.push(name);
+            await c.query('ROLLBACK TO SAVEPOINT fact');
+          }
+          expect(missed).toEqual([]);
+          expect(await review()).toBe(false);
+          await c.query(FACTS[0][1], [id]);
+          expect(await schedulePayout(c, scope, RUN_DATE, clock, undefined, sb.fake.account)).toBeNull();
+        });
+        expect(await rows('SELECT 1 FROM payout_batches')).toEqual([]);
+      });
+
+      /** One finished sale, and a delivery whose maker stands at the door of a customer who said no. */
+      async function atTheDoor() {
+        Object.assign(sb.fake, { feeBps: 0, feeFixedMinor: 0 });
+        await finishedSale();
+        const id = await delivery();
+        await funds(id);
+        await depart(id);
+        await attended(id, 'delivery', 'refused');
+        return id;
+      }
+      const ended = async (id: string) => {
+        await drain(sb);
+        expect(await rows('SELECT trigger_kind, actor_id, refund_total_minor FROM cancel_decisions WHERE seller_order_id=$1', id))
+          .toEqual([{ trigger_kind: 'customer_undelivered', actor_id: null, refund_total_minor: 0 }]);
+      };
+      const KEPT = SALE + 450;
+
+      it.each([['second', false], ['second, both against the customer', true], ['third', false]] as const)('pays after a %s decision', async (which, blamedFirst) => {
+        const id = await atTheDoor();
+        await decide(id, blamedFirst ? 'refused' : 'failed', blamedFirst ? 'customer' : 'unclear');
+        await objects(id);
+        let last = await decide(id, 'refused', 'customer', 1);
+        if (which === 'third') { await objects(id); last = await decide(id, 'refused', 'customer', 2); }
+        expect(last.decision).toBe(which === 'third' ? 3 : 2);
+        sb.clock.advance(3 * 86_400_000);
+        await ended(id);
+        sb.clock.set(cutoff);
+        expect(await inspect()).toMatchObject({ requiresReview: false, availableMinor: SALE + KEPT });
+        expect(await allocate()).toMatchObject({ netMinor: SALE + KEPT });
+      });
+
+      it('pays after the maker has shortened the hold, from that time', async () => {
+        const id = await atTheDoor();
+        const { holdUntil } = await decide(id, 'refused', 'customer');
+        const until = new Date(clock().getTime() + 2 * 3_600_000);
+        expect(until.getTime()).toBeLessThan(Date.parse(holdUntil));
+        await ok(P.makerA, 'POST', `/v1/orders/${id}/attempts/current/events`, { kind: 'hold', until: until.toISOString() });
+        sb.clock.set(until.toISOString());
+        await ended(id);
+        expect(await rows('SELECT terminal_at FROM seller_orders WHERE id=$1', id)).toEqual([{ terminal_at: until }]); // the first hold is not over yet
+        sb.clock.set(cutoff);
+        expect(await allocate()).toMatchObject({ netMinor: SALE + KEPT });
+      });
+
+      /** The next run takes what is left, once, with another finished sale. A third run finds nothing. */
+      async function nextRuns(left: number) {
+        await finishedSale();
+        sb.clock.set('2027-02-15T06:00:00Z');
+        const reserve = (date: string) => tx(c => schedulePayout(c, scope, date, clock, undefined, sb.fake.account));
+        expect(await reserve('2027-02-15')).toMatchObject({ netMinor: SALE + left });
+        sb.clock.set('2027-03-01T06:00:00Z');
+        expect(await reserve('2027-03-01')).toBeNull();
+        expect(await rows('SELECT amount_minor FROM payout_items WHERE adjustment_id IS NOT NULL')).toEqual([{ amount_minor: KEPT }]);
+        expect((await rows('SELECT sum(net_minor)::int AS paid FROM payout_batches'))[0].paid).toBe(2 * SALE + KEPT);
+      }
+      it.each([['just before', -1], ['at', 0]] as const)('pays once when the order ends %s the cutoff', async (_name, offset) => {
+        const id = await atTheDoor();
+        await decide(id, 'refused', 'customer');
+        sb.clock.set(new Date(Date.parse(boundary) + offset).toISOString());
+        await ended(id);
+        sb.clock.set(cutoff);
+        const now = offset < 0 ? KEPT : 0;
+        expect(await inspect()).toMatchObject({ requiresReview: false, availableMinor: SALE + now });
+        const batch = await allocate();
+        expect(batch).toMatchObject({ netMinor: SALE + now });
+        expect(await allocate()).toEqual(batch);
+        await nextRuns(KEPT - now);
+      });
+
+      it.each(['the end of the order', 'the payout run'])('pays once when both run at the same moment and %s is first', async first => {
+        const id = await atTheDoor();
+        await decide(id, 'refused', 'customer');
+        sb.clock.set(cutoff); // the worker was behind
+        const holder = await sb.deps.pool.connect();
+        const running: Promise<unknown>[] = [];
+        try {
+          await holder.query('BEGIN');
+          await holder.query('SELECT id FROM seller_orders WHERE maker_id=$1 FOR UPDATE', [C.makers.a]);
+          for (const start of first === 'the payout run' ? [allocate, () => drain(sb)] : [() => drain(sb), allocate]) {
+            const started = start();
+            void started.catch(() => undefined);
+            running.push(started);
+            const waiting = `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock'`;
+            await expect.poll(async () => (await rows(waiting))[0].n, { timeout: 20_000 }).toBe(running.length);
+          }
+        } finally {
+          await holder.query('ROLLBACK');
+          holder.release();
+        }
+        const results = await Promise.all(running);
+        expect(results[first === 'the payout run' ? 0 : 1]).toMatchObject({ netMinor: SALE });
+        await ended(id);
+        expect(await allocate()).toMatchObject({ netMinor: SALE });
+        await nextRuns(KEPT);
+      });
+
+      it('does not pay an ending that paid something back, even if every other record agrees', async () => {
+        const id = await world(beforeDeparture); // the customer got the delivery fee back
+        sb.clock.set(cutoff);
+        await tx(async c => {
+          await c.query("SET LOCAL session_replication_role='replica'");
+          expect(await inspectPayout(c, scope, RUN_DATE, clock, sb.fake.account)).toMatchObject({ requiresReview: false });
+          const departure = randomUUID();
+          await c.query("UPDATE seller_orders SET cancel_reason='customer_delivery_cancel_after_dispatch', dispatched_at=confirmed_at WHERE id=$1", [id]);
+          await c.query(`${D} trigger_kind='customer_undelivered', actor_id=NULL, departure_id=$2${OF}`, [id, departure]);
+          await c.query(`DELETE FROM handoff_attempts${OF}`, [id]);
+          const { rows: [attempt] } = await c.query(`INSERT INTO handoff_attempts (seller_order_id,maker_id,market_id,sequence,departure_id,site_verified,reason,result,disposition,resolved_at,created_at,updated_at)
+            SELECT id,maker_id,market_id,1,$2,true,'customer','refused','expired',terminal_at,terminal_at,terminal_at FROM seller_orders WHERE id=$1 RETURNING id`, [id, departure]);
+          await c.query(`INSERT INTO attempt_events (attempt_id,seller_order_id,market_id,kind,evidence_id,occurred_at,details,actor_id,created_at)
+            SELECT $2,id,market_id,'reviewed',gen_random_uuid(),terminal_at,jsonb_build_object('decision',1,'result','refused','fault','customer','holdUntil',terminal_at),$3,terminal_at FROM seller_orders WHERE id=$1`,
+          [id, attempt.id, P.support]);
+          expect(await inspectPayout(c, scope, RUN_DATE, clock, sb.fake.account)).toMatchObject({ requiresReview: true, adjustments: [] });
+        });
+      });
+
+      it('waits for a hold on its money, and pays the other sale', async () => {
+        const id = await world(notCollected);
+        const [{ id: payableId }] = await rows('SELECT id FROM payables WHERE seller_order_id=$1', id);
+        await tx(c => recordPayoutSignal(c, scope, { kind: 'hold', payableId, reason: 'review', reference: randomUUID(), observedAt: clock() }));
+        sb.clock.set(cutoff);
+        expect(await inspect()).toMatchObject({ requiresReview: false, availableMinor: SALE, adjustments: [], reviewAdjustments: [] });
+        expect(await allocate()).toMatchObject({ netMinor: SALE });
+      });
+
+      it.each(['customer', 'no_show', 'refused'] as const)('leaves only the price change to Finance when a discount was still open at the departure: %s', async by => {
+        Object.assign(sb.fake, { feeBps: 0, feeFixedMinor: 0 });
+        await finishedSale();
+        const id = await delivery();
+        await funds(id);
+        const revisionId = await agreed(id, -300);
+        sb.fake.scriptRefunds('pending');
+        await depart(id);
+        if (by === 'customer') await ok(P.buyer1, 'POST', `/v1/orders/${id}/cancel`, { expectedVersion: await versionOf(id) });
+        else await endsByItself(id, 'delivery', by);
+        await drain(sb);
+        // The bank pays the discount back only now.
+        const [{ ref }] = await rows(`SELECT r.provider_object_id AS ref FROM refunds r JOIN refund_reservations b ON b.id=r.reservation_id WHERE b.seller_order_id=$1`, id);
+        sb.fake.settleRefund(ref, 'succeeded');
+        const snapshot = await sb.fake.retrieveRefund(ref);
+        await tx(c => applyRefundSnapshot(c, { snapshot, now: clock() }));
+        await drain(sb);
+        sb.clock.advance(86_400_000);
+        await drain(sb);
+        expect(await rows('SELECT state FROM order_revisions WHERE id=$1', revisionId)).toEqual([{ state: 'settling' }]);
+        expect(await rows('SELECT trigger_kind FROM cancel_decisions WHERE seller_order_id=$1', id)).toEqual([{ trigger_kind: by === 'customer' ? 'customer_after_departure' : ENDINGS[by] }]);
+        expect(await rows('SELECT reason, amount_minor FROM maker_adjustments WHERE seller_order_id=$1 ORDER BY amount_minor', id))
+          .toEqual([{ reason: 'order_change', amount_minor: -CHANGE }, { reason: 'customer_late_cancel_retained', amount_minor: SALE + 450 }]);
+        sb.clock.set(cutoff);
+        const seen = await inspect();
+        expect(seen).toMatchObject({ requiresReview: true, adjustments: [] });
+        expect(seen.reviewAdjustments.map(a => a.reason)).toEqual(['order_change']);
+        if (by === 'customer') return;
+        await tx(async c => { // the same proof is asked for here
+          await c.query("SET LOCAL session_replication_role='replica'");
+          for (const sql of [`${T} site_verified=NULL${OF}`, `${D} actor_id=customer_id${OF}`]) {
+            await c.query('SAVEPOINT fact');
+            await c.query(sql, [id]);
+            expect((await inspectPayout(c, scope, RUN_DATE, clock, sb.fake.account)).reviewAdjustments.map(a => a.reason).sort()).toEqual(['customer_late_cancel_retained', 'order_change']);
+            await c.query('ROLLBACK TO SAVEPOINT fact');
+          }
+        });
+      });
+    });
+
+    it.each([fee, increase, reduction, beforeDeparture, notCollected, refusedAtDoor])('requires intact evidence on $cancelled', async entry => {
       const id = await world(entry);
       sb.clock.set(cutoff);
       await tx(async c => {

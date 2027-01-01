@@ -10,6 +10,8 @@ import { loadActor } from '../identity/actor';
 import { listHandoffReviews } from '../operations/inbox';
 import { getOrder, makerPersonId } from '../orders/repo';
 import { uuid } from '../orders/validation';
+import { uncollectedPreview } from '../payments/cancellation-effects';
+import { attemptsView, recordAttemptEvent, reviewAttempt, type AtStake } from './attempts';
 import { handoffCodeFor, submissionFingerprint } from './code';
 import {
   authorizeHandoff, canHandoff, confirmHandoff, requestHandoffReview, requireDistinctCodeParties,
@@ -20,6 +22,7 @@ import {
 } from './proof';
 
 const orderParams = z.strictObject({ orderId: uuid });
+const attemptParams = z.strictObject({ orderId: uuid, id: z.union([z.literal('current'), uuid]).optional() });
 const reviewReason = z.string().trim().regex(/^[^\u0000]{3,500}$/u);
 const reviewEvidence = z.string().trim().regex(/^[^\u0000]{1,1000}$/u);
 const version = z.number().int().positive().max(2_147_483_647);
@@ -30,6 +33,29 @@ const photo = z.strictObject({
     latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180), accuracyMeters: z.number().min(0).max(1_000_000).optional(),
   }).optional(),
 });
+const note = z.string().trim().regex(/^[^\u0000]{1,500}$/u);
+/** "Other" says nothing by itself, so it needs words. */
+const report = <K extends string, R extends [string, ...string[]]>(kind: K, reasons: R) =>
+  z.strictObject({ kind: z.literal(kind), reason: z.enum(reasons), note: note.optional() }).refine((body) => body.reason !== 'other' || !!body.note, { path: ['note'] });
+/** No event carries a time of its own: the server stamps it. Only a hold names one, and that lies ahead. */
+const attemptEvent = z.union([
+  z.strictObject({ kind: z.literal('ready') }),
+  z.strictObject({ kind: z.literal('arrival'), proofId: uuid.optional() }),
+  z.strictObject({ kind: z.literal('contact') }),
+  report('refusal', ['change_of_mind', 'wrong_item', 'damaged', 'other']),
+  report('problem', ['late', 'wrong_place', 'cannot_reach', 'other']),
+  z.strictObject({ kind: z.literal('hold'), until: z.iso.datetime() }),
+]);
+const seenReports = z.strictObject({ customer: z.int().nonnegative(), maker: z.int().nonnegative() }); // as shown in the list
+const attemptReview = z.strictObject({
+  result: z.enum(['no_show', 'refused', 'failed']), fault: z.enum(['customer', 'maker', 'unclear']), note: reviewEvidence,
+  reports: seenReports,
+  site: z.union([z.strictObject({ basis: z.literal('photo'), proofId: uuid }), z.strictObject({ basis: z.literal('pickup_place') }),
+    // The channel is a list, so that no phone number or address is written here.
+    z.strictObject({ basis: z.literal('customer_confirmed'), confirmed: z.strictObject({ channel: z.enum(['phone', 'chat', 'email']), at: z.iso.datetime() }).optional() })]).optional(),
+});
+/** What the customer loses if the order ends on them. */
+const atStake = ({ tx, order }: AuthorizedHandoff): AtStake => (result) => uncollectedPreview(tx, order, result);
 const marketQuery = z.strictObject({ marketId: uuid });
 const supportQuery = z.strictObject({ purpose: z.string().trim().regex(/^[^\u0000]{1,200}$/u).optional(), supportCaseId: uuid.optional() });
 
@@ -62,7 +88,7 @@ function photoRead(
 
 function handoffCommand<S extends z.ZodTypeAny, Prepared = undefined>(
   deps: AppDeps, verb: string, access: HandoffAccess, schema: S,
-  act: (ctx: AuthorizedHandoff, body: z.infer<S>, prepared: Prepared) => Promise<CommandResult>,
+  act: (ctx: AuthorizedHandoff, body: z.infer<S>, prepared: Prepared, attemptId: string) => Promise<CommandResult>,
   fingerprint?: (orderId: string, body: z.infer<S>) => string,
   /** Slow work that must finish before the transaction opens. */
   prepare?: (personId: string, orderId: string, body: z.infer<S>) => Promise<Prepared>,
@@ -72,16 +98,16 @@ function handoffCommand<S extends z.ZodTypeAny, Prepared = undefined>(
     const personId = requirePerson(req);
     const key = req.headers['idempotency-key'];
     if (typeof key !== 'string' || key.length < 8 || key.length > 200 || key.includes(',')) throw err.invalid('idempotency_key_required');
-    const { orderId } = orderParams.parse(req.params);
+    const { orderId, id } = attemptParams.parse(req.params);
     const body = schema.parse(req.body ?? {}) as z.infer<S>;
-    const commandBody = { orderId, body: fingerprint ? fingerprint(orderId, body) : body };
+    const commandBody = { orderId, ...(id ? { id } : {}), body: fingerprint ? fingerprint(orderId, body) : body };
     const prepared = await prepare?.(personId, orderId, body) as Prepared;
     const result = await withTx(deps.pool, async (tx) => {
       const now = deps.clock.now();
       await loadActor(tx, personId, now);
       const authorize = () => authorizeHandoff(tx, deps, personId, orderId, access);
       const recorded = await runIdempotent(tx, { actorId: personId, verb, key, body: commandBody, now },
-        async () => act(await authorize(), body, prepared)).catch(async (error: unknown) => {
+        async () => act(await authorize(), body, prepared, id ?? 'current')).catch(async (error: unknown) => {
         if (error instanceof DomainError && error.code === 'idempotency_key_reused') await authorize();
         throw error;
       });
@@ -116,8 +142,8 @@ export const handoffRoutes: RouteModule = (app, deps) => {
     async (ctx, { reason }) => ok(await requestHandoffReview(ctx, reason))));
 
   app.post('/v1/ops/orders/:orderId/handoffs/complete-review', handoffCommand(deps, 'handoff.complete_review', 'reviewer',
-    z.strictObject({ evidenceNote: reviewEvidence }),
-    async (ctx, { evidenceNote }) => ok(await completeReview(ctx, evidenceNote))));
+    z.strictObject({ evidenceNote: reviewEvidence, reports: seenReports.optional(), decision: z.int().nonnegative().optional() }),
+    async (ctx, { evidenceNote, ...seen }) => ok(await completeReview(ctx, evidenceNote, seen))));
 
   app.post('/v1/orders/:orderId/door-permission', command(deps, 'handoff.door_permission', doorPermission,
     async (ctx, { params, body }) => ok(await setDoorPermission(ctx, uuid.parse(params.orderId), body))));
@@ -130,6 +156,12 @@ export const handoffRoutes: RouteModule = (app, deps) => {
       requirePhotoShape(body);
       return inspectPhoto(deps, personId, orderId, body.mediaId);
     }));
+
+  app.post('/v1/orders/:orderId/attempts/:id/events', handoffCommand(deps, 'handoff.attempt_event', 'party', attemptEvent,
+    async (ctx, body, _prepared, id) => ok(await recordAttemptEvent(ctx, id, body, atStake(ctx)))));
+  app.get('/v1/orders/:orderId/attempts', query(deps, (ctx, { params }) => attemptsView(ctx, uuid.parse(params.orderId))));
+  app.post('/v1/ops/orders/:orderId/attempts/:id/review', handoffCommand(deps, 'handoff.attempt_review', 'support', attemptReview,
+    async (ctx, body, _prepared, id) => ok(await reviewAttempt(ctx, id, body, atStake(ctx)))));
 
   app.get('/v1/orders/:orderId/handoffs', query(deps, (ctx, { params }) => handoffView(ctx, uuid.parse(params.orderId))));
   app.get('/v1/orders/:orderId/handoffs/proofs/:proofId/photo', photoRead(deps, partyPhoto));

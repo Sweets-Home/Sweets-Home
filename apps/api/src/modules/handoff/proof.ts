@@ -9,8 +9,9 @@ import { hasRole, loadActor, type Actor } from '../identity/actor';
 import { viewRoles } from '../operations/cases/records';
 import { requireMakerOrderAccess } from '../orders/maker-actions';
 import { getOrder, lockOrder, makerPersonId, resolveViewer, type OrderRow } from '../orders/repo';
+import { decisionsOf, latestAttempt, openState, reportsOf, type Reports } from './attempts';
 import {
-  completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, windowOpensAt, type AuthorizedHandoff, type Method,
+  completeHandoff, completeHandoffByReview, ensureFirstAttempt, requestHandoffReview, requireOpenAttempt, windowOpensAt, type AuthorizedHandoff, type Method,
 } from './handoff';
 
 // P03-13 · Door-drop permission and proof (R13.01).
@@ -32,6 +33,9 @@ export const MEDIA_TIMEOUT_MS = 3_000;
 export const MAX_PICTURE_BYTES = 10 * 1024 * 1024;
 /** For one handoff attempt. A door photo is not counted, so the limit never stops a delivery from completing. */
 export const REVIEW_PHOTO_LIMIT = 10;
+/** Support is warned about a location that is rougher than this, or that does not say how rough it is. It refuses nothing. */
+export const ACCURACY_LIMIT_METERS = 50;
+const accuracyWarning = ({ accuracyMeters }: ProofRow) => (accuracyMeters === null ? 'missing' : accuracyMeters > ACCURACY_LIMIT_METERS ? 'poor' : null);
 const reviewRoles: StaffRole[] = ['SUP', 'LEAD'];
 const starts = (bytes: Uint8Array, at: number, ...expected: number[]) => expected.every((byte, i) => bytes[at + i] === byte);
 /** The types that may leave here, each with the first bytes of a real one. */
@@ -188,11 +192,13 @@ function requireUsable(facts: Inspected, ctx: AuthorizedHandoff): MediaFacts & {
   return { ...facts, uploadedAt };
 }
 
-interface OpenAttempt { id: string; sequence: number; createdAt: Date }
+interface OpenAttempt { id: string; sequence: number; createdAt: Date; departedAt: Date | null }
 async function openAttempt(ctx: AuthorizedHandoff): Promise<OpenAttempt> {
+  await requireOpenAttempt(ctx.tx, ctx.order.id, ctx.now);
   await ensureFirstAttempt(ctx.tx, ctx.order, { actorId: ctx.personId, now: ctx.now });
   const { rows: [open] } = await ctx.tx.query<OpenAttempt>(
-    'SELECT id, sequence, created_at AS "createdAt" FROM handoff_attempts WHERE seller_order_id = $1 AND result IS NULL', [ctx.order.id]);
+    `SELECT a.id, a.sequence, a.created_at AS "createdAt", d.departed_at AS "departedAt" FROM handoff_attempts a
+     LEFT JOIN delivery_departures d ON d.id = a.departure_id WHERE a.seller_order_id = $1 AND a.result IS NULL`, [ctx.order.id]);
   if (!open) throw err.conflict('no_open_attempt');
   return open;
 }
@@ -226,9 +232,6 @@ const beforeWindow = (opens: Date) => err.conflict('photo_too_old', { windowStar
 async function storeProof(ctx: AuthorizedHandoff, attempt: OpenAttempt, media: MediaFacts, mediaId: string,
   purpose: 'door_photo' | 'delivery_review', at?: PhotoInput['location']): Promise<void> {
   const { tx, order, personId, now } = ctx;
-  const { rowCount: elsewhere } = await tx.query(
-    'SELECT 1 FROM handoff_proofs WHERE media_id = $1 AND attempt_id <> $2', [mediaId, attempt.id]);
-  if (elsewhere) throw err.conflict('photo_already_used');
   if (purpose === 'delivery_review') {
     // The order lock makes the count exact. A photo that is already there may be sent again.
     const { rows: [{ others }] } = await tx.query<{ others: number }>(
@@ -263,8 +266,13 @@ export async function submitPhoto(ctx: AuthorizedHandoff, input: PhotoInput, fac
   if (opens && media.uploadedAt < opens) throw beforeWindow(opens);
   const attempt = await openAttempt(ctx);
   const permission = input.permissionId ? await requirePermission(ctx, input.permissionId, attempt) : null;
-  // A photo from before the maker left, or before the customer agreed to this door, does not show the order at it.
-  if (media.uploadedAt < order.dispatchedAt! || (permission && media.uploadedAt < permission.grantedAt)) throw err.conflict('photo_too_old');
+  const { rowCount: elsewhere } = await ctx.tx.query(
+    'SELECT 1 FROM handoff_proofs WHERE media_id = $1 AND attempt_id <> $2', [input.mediaId, attempt.id]);
+  if (elsewhere) throw err.conflict('photo_already_used');
+  // A photo from before the maker left for this delivery, or before the customer agreed to this door, does not show the order at it. The order
+  // keeps only the first departure.
+  const left = attempt.departedAt ?? (attempt.sequence > 1 ? attempt.createdAt : order.dispatchedAt!);
+  if (media.uploadedAt < left || (permission && media.uploadedAt < permission.grantedAt)) throw err.conflict('photo_too_old');
 
   if (permission) {
     await storeProof(ctx, attempt, media, input.mediaId, 'door_photo');
@@ -279,25 +287,27 @@ export async function submitPhoto(ctx: AuthorizedHandoff, input: PhotoInput, fac
 // ---- who can see it ------------------------------------------------------------------------------------------------------
 
 interface ProofRow {
-  proofId: string; purpose: string; submittedAt: Date; ref: string;
+  proofId: string; attemptId: string; attempt: number; purpose: string; submittedAt: Date; arrivedAt: Date | null; ref: string;
   latitude: number | null; longitude: number | null; accuracyMeters: number | null;
 }
 async function proofsOf(db: Queryable, orderId: string, proofId: string | null = null): Promise<ProofRow[]> {
   return (await db.query<ProofRow>(
-    `SELECT id AS "proofId", purpose, created_at AS "submittedAt", media_ref AS ref, latitude, longitude, accuracy_meters AS "accuracyMeters"
-     FROM handoff_proofs WHERE seller_order_id = $1 AND ($2::uuid IS NULL OR id = $2) ORDER BY created_at, id`, [orderId, proofId])).rows;
+    `SELECT p.id AS "proofId", p.attempt_id AS "attemptId", a.sequence AS attempt, p.purpose, p.created_at AS "submittedAt", a.arrived_at AS "arrivedAt", p.media_ref AS ref, p.latitude, p.longitude, p.accuracy_meters AS "accuracyMeters"
+     FROM handoff_proofs p JOIN handoff_attempts a ON a.id = p.attempt_id WHERE p.seller_order_id = $1 AND ($2::uuid IS NULL OR p.id = $2) ORDER BY p.created_at, p.id`, [orderId, proofId])).rows;
 }
 const forParties = ({ proofId, purpose, submittedAt }: ProofRow) => ({ proofId, purpose, submittedAt });
 
 /** "Under review" and "Delivered" are different states. A pickup has no approved wording here, so its label is null. */
-async function handoffState(db: Queryable, order: OrderRow) {
+async function handoffState(db: Queryable, order: OrderRow, now: Date) {
   const { rows: [row] } = await db.query<{ method: Method | null; reviewing: boolean }>(
     `SELECT (SELECT method FROM handoffs WHERE seller_order_id = $1) AS method,
        EXISTS (SELECT 1 FROM handoff_review_requests WHERE seller_order_id = $1 AND resolved_at IS NULL) AS reviewing`, [order.id]);
   const method = row.method;
   if (order.status === 'completed') return { state: 'completed', label: order.method === 'delivery' ? DELIVERED : null, method };
   if (order.status !== 'confirmed') return { state: 'not_available', label: null, method };
-  return row.reviewing ? { state: 'under_review', label: UNDER_REVIEW, method } : { state: 'awaiting_handoff', label: null, method };
+  const state = openState(await latestAttempt(db, order.id), row.reviewing, now);
+  if (state === 'under_review') return { state, label: UNDER_REVIEW, method };
+  return { state: state === 'held' || state === 'expired' ? state : 'awaiting_handoff', label: null, method };
 }
 
 export async function handoffView(ctx: TxContext, orderId: string) {
@@ -306,7 +316,7 @@ export async function handoffView(ctx: TxContext, orderId: string) {
   await resolveViewer(tx, order, ctx.actor);
   const [live, destination] = [await livePermission(tx, order.id), await destinationVersion(tx, order)];
   return {
-    ...await handoffState(tx, order), destinationVersion: destination,
+    ...await handoffState(tx, order, ctx.deps.clock.now()), destinationVersion: destination,
     doorPermission: live ? { permissionId: live.id, grantedAt: live.grantedAt, usable: order.status === 'confirmed' && live.destinationVersion === destination } : null,
     proofs: (await proofsOf(tx, order.id)).map(forParties),
   };
@@ -358,9 +368,12 @@ async function evidenceRole(tx: Tx, actor: Actor, order: OrderRow, caseId?: stri
  * A review with a photo is approved only by someone who may see that photo. Runs under the order lock, so a photo that arrived first
  * counts. The refusal is the ordinary one for a missing role and says nothing about a photo. The window holds here as well: a photo taken
  * for an earlier window does not show a delivery in the one agreed since. When a photo was received is what the record keeps, and it was
- * never uploaded later than that.
+ * never uploaded later than that. For the same reason a photo of an earlier delivery does not count for this one.
+ *
+ * `seen` is how many reports of each side the reviewer had seen, and the number of the last decision. Whoever names none has seen none, so an order
+ * without a report and a decision needs no numbers.
  */
-export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: string) {
+export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: string, seen: { reports?: Reports; decision?: number } = {}) {
   const { tx, order, reviewer } = ctx;
   const photos = ctx.completedMethod ? [] : await proofsOf(tx, order.id);
   if (photos.length) {
@@ -370,7 +383,18 @@ export async function completeReview(ctx: AuthorizedHandoff, evidenceNote: strin
     for (const { id } of cases) role ??= await evidenceRole(tx, reviewer, order, id);
     if (!role) throw err.forbidden('missing_grant', { required: reviewRoles });
     const opens = await requireWindowOpen(ctx);
-    if (opens && photos.every(({ submittedAt }) => submittedAt < opens)) throw beforeWindow(opens);
+    const { rows: [open] } = await tx.query<{ id: string }>('SELECT id FROM handoff_attempts WHERE seller_order_id = $1 AND result IS NULL', [order.id]);
+    if (!open) throw err.conflict('no_open_attempt');
+    if (!photos.some(({ attemptId, submittedAt }) => attemptId === open.id && (!opens || submittedAt >= opens))) {
+      throw opens ? beforeWindow(opens) : err.conflict('photo_too_old');
+    }
+  }
+  const attempt = ctx.completedMethod ? undefined : await latestAttempt(tx, order.id);
+  if (attempt) {
+    const { reports } = attempt;
+    if (reports.customer !== (seen.reports?.customer ?? 0) || reports.maker !== (seen.reports?.maker ?? 0)) throw err.conflict('reports_changed', { reports });
+    const decision = attempt.decided?.decision ?? 0;
+    if (decision !== (seen.decision ?? 0)) throw err.conflict('decision_changed', { decision });
   }
   return completeHandoffByReview(ctx, evidenceNote);
 }
@@ -389,14 +413,17 @@ async function supportAccess(ctx: TxContext, orderId: string, q: SupportQuery) {
   return { order, log };
 }
 
-/** The evidence with the maker's location. The log entry commits with the read, so a view that cannot be logged is not given. */
+/** The evidence with the maker's location, what both sides reported in their own words, and the reviewer's note. The log entry commits with the read, so a view that cannot be logged is not given. */
 export async function supportEvidence(ctx: TxContext, orderId: string, q: SupportQuery) {
   const { order, log } = await supportAccess(ctx, orderId, q);
   const proofs = await proofsOf(ctx.tx, order.id);
-  await log('handoff.evidence_viewed', { proofs: proofs.length });
+  const reports = await reportsOf(ctx.tx, order);
+  const reviewNote = (await latestAttempt(ctx.tx, order.id))?.siteNote ?? null;
+  await log('handoff.evidence_viewed', { proofs: proofs.length, reports: reports.length, note: reviewNote !== null });
   return {
-    ...await handoffState(ctx.tx, order), dispatchedAt: order.dispatchedAt ?? null,
-    proofs: proofs.map((proof) => ({ ...forParties(proof), location: proof.latitude === null ? null
+    ...await handoffState(ctx.tx, order, ctx.deps.clock.now()), dispatchedAt: order.dispatchedAt ?? null,
+    reports, decisions: await decisionsOf(ctx.tx, order.id), reviewNote,
+    proofs: proofs.map((proof) => ({ ...forParties(proof), attempt: proof.attempt, arrivedAt: proof.arrivedAt, accuracyWarning: proof.latitude === null ? null : accuracyWarning(proof), location: proof.latitude === null ? null
       : { latitude: proof.latitude, longitude: proof.longitude, accuracyMeters: proof.accuracyMeters } })),
   };
 }
