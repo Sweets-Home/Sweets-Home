@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T18:49:05.488Z",
+  "updatedAt": "2027-01-01T18:50:47.983Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,6 +73,27 @@
       "reason": "P0 coordinate independent integrated QA, review status and next eligible Plan 06 steps for payment and authority dependencies. Xhigh requested due to financial effects, runtime setting unavailable. No activation.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-21d8a044-475d-59ed-a7d0-a5d771d1b506"
+    },
+    {
+      "id": "lina-p06-int01j-01a2ca4c",
+      "ticketId": "P06-INT01J",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-INT01J",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-01j-01a2ca4c",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T18:50:47.983Z",
+      "task": "P0 independent post-merge Finance and platform QA for #360, #362, #363, #364 first-parent diffs into 9f8e9ed9. Xhigh due to changed financial and permission bases. Read-only. Review prior QA, handoffs, run offline synthetic focused suites and typecheck, report exact results and limits to Atlas. No self approval or release actions.",
+      "reason": "P0 independent post-merge Finance and platform QA for #360, #362, #363, #364 first-parent diffs into 9f8e9ed9. Xhigh due to changed financial and permission bases. Read-only. Review prior QA, handoffs, run offline synthetic focused suites and typecheck, report exact results and limits to Atlas. No self approval or release actions.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-8bbbf724-2f14-5a16-aa2d-68c5894db332"
     }
   ],
   "releases": [
