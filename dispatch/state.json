@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T12:28:46.286Z",
+  "updatedAt": "2027-01-01T13:16:21.634Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -50,29 +50,6 @@
       "confirmedReasoning": null,
       "observedAt": "2027-01-01T06:58:03.636Z",
       "evidence": "Founder answered Yes, change it in the builder session on 2027-01-01"
-    },
-    {
-      "id": "atlas-p06-01g-01a2ca4c",
-      "ticketId": "P06-VERIFY01G",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY01G",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify01g/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T11:37:16.887Z",
-      "task": "P0 Plan 06 continuation. Verify pending reviews and receipts, active gates, identify eligible independent work in the existing plan. No activation. Requested xhigh for approval dependencies, runtime confirmation unavailable.",
-      "reason": "P0 Plan 06 continuation. Verify pending reviews and receipts, active gates, identify eligible independent work in the existing plan. No activation. Requested xhigh for approval dependencies, runtime confirmation unavailable.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-96d9e20b-56e3-560c-9ba5-1d7cd4a62b5f"
     }
   ],
   "releases": [
@@ -39603,6 +39580,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered and ceased independent engineering work.",
       "releaseEvidence": "Independent Finance QA accepted Sweets-Home/Sweets-Home PR364 d03e37c2e22e847e05e6e1068fd2ce8e9a140e53 against db520f25c46c2e6714f953dc0b8358ec9cb14c29. Full five-file review, 99 tests and 7 additional controls, types, diff and 507 comparison passed. Maker read-only invoice, no activation. CI, Rule 6, protected review and founder integration remain separate."
+    },
+    {
+      "id": "atlas-p06-01g-01a2ca4c",
+      "ticketId": "P06-VERIFY01G",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY01G",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify01g/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T11:37:16.887Z",
+      "task": "P0 Plan 06 continuation. Verify pending reviews and receipts, active gates, identify eligible independent work in the existing plan. No activation. Requested xhigh for approval dependencies, runtime confirmation unavailable.",
+      "reason": "P0 Plan 06 continuation. Verify pending reviews and receipts, active gates, identify eligible independent work in the existing plan. No activation. Requested xhigh for approval dependencies, runtime confirmation unavailable.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-96d9e20b-56e3-560c-9ba5-1d7cd4a62b5f",
+      "releasedAt": "2027-01-01T13:16:21.634Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas concludes 01G with completed workers and reviewers surrendered. No engineering continues from this session.",
+      "releaseEvidence": "On db520f25, ready #360 ecbd461d and #362 f88e403f await Ahmed protected review. Draft #363 993865a6 P06-14E notices 35 + 5 controls QA 6583295953, draft #364 d03e37c2 P06-15A scoped invoice detail 99 + 7 controls QA 6583315166. Both CI pairs passed, Rule 6 and reviewer decisions requested and pending. New base requires fresh QA and owner review. #346 full review remains pending, blocking P06-17/18/19A and then 19B and 20. Wait for #364 integration before statement and receipt consumers, #362 before reservation. No rollout, routes, payments or acceptance. Both offline containers stopped with data retained."
     }
   ],
   "ticketOwners": {
