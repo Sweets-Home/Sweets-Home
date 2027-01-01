@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withTx, type Tx } from '../../src/db/pool';
+import { FakePayoutProvider } from '../../src/modules/ledger/execution';
+import { recordPayoutDestination, sandboxBatchPayouts } from '../../src/modules/ledger/execution/bridge';
 import {
   inspectPayout, inspectSubscriptionPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout,
 } from '../../src/modules/ledger/payouts';
@@ -115,18 +117,189 @@ describe('P06-12AG · signed cancellation positions without an earned sale', () 
     return { orderId, payableId, holdId };
   }
 
+  async function waitForReaderOrWriter(c: Tx) {
+    const { rows: [{ pid }] } = await c.query('SELECT pg_backend_pid() AS pid');
+    await vi.waitFor(async () => expect((await sb.deps.pool.query(
+      'SELECT FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).rows).toHaveLength(1),
+    { timeout: 5000 });
+  }
+
+  describe('P06-12AK · Finance consultation before a standalone reservation', () => {
+    const bridge = (account = sb.fake.account) => sandboxBatchPayouts(sb.deps, new FakePayoutProvider(account));
+    const preview = (actor: string = founderA) => tx(c => bridge().previewRetained(c, actor, scope, run));
+    type Review = NonNullable<Awaited<ReturnType<typeof preview>>>;
+    const recheck = (saved: Review) => tx(c => bridge().recheckRetained(c, founderA, scope, run, saved));
+    const destination = (c: Tx, verified = true, account = sb.fake.account, observedAt = clock()) =>
+      recordPayoutDestination(c, scope, { provider: 'fake', environment: 'test', account, destination: 'fake_destination',
+        reference: randomUUID(), verified, observedAt });
+    const anotherGrant = async (person: string, market: string) => (await sb.deps.pool.query(
+      `INSERT INTO role_grants(person_id,role,market_id,granted_at) VALUES ($1,'FIN',$2,$3) RETURNING id`,
+      [person, market, start])).rows[0].id as string;
+
+    it('requires the latest verified destination in this account and reads without creating a claim', async () => {
+      await order();
+      sb.clock.set(cutoff);
+      expect(await preview()).toBeNull();
+      await tx(c => destination(c));
+      const saved = (await preview())!;
+      expect(saved).toMatchObject({ authority: { personId: founderA, expiresAt: null },
+        source: { proposal: { ...scope, amountMinor: base, runDate: run, account: sb.fake.account } } });
+      expect(Object.isFrozen(saved) && Object.isFrozen(saved.authority)).toBe(true);
+      expect(JSON.stringify(saved)).not.toContain('fake_destination');
+      expect(await recheck(saved)).toEqual(saved);
+      expect(await recheck({ ...saved, destinationRef: randomUUID() })).toBeNull();
+      for (const [verified, account] of [[false, sb.fake.account], [true, 'acct_other']] as const) {
+        sb.clock.advance(1);
+        await tx(c => destination(c, verified, account));
+        expect(await preview()).toBeNull();
+        expect(await recheck(saved)).toBeNull();
+      }
+      await tx(c => destination(c, true, sb.fake.account, new Date(+clock() + 1)));
+      expect(await preview()).toBeNull();
+      sb.clock.advance(1);
+      expect(await preview()).toBeTruthy();
+      expect(await recheck(saved)).toBeNull();
+      expect((await sb.deps.pool.query(`SELECT FROM payout_batches UNION ALL SELECT FROM payout_items
+        UNION ALL SELECT FROM payout_executions UNION ALL SELECT FROM payout_execution_commands
+        UNION ALL SELECT FROM payout_settlements`)).rows).toEqual([]);
+    });
+
+    it('requires the same scoped Finance grant and expiry, even when another grant now covers the maker', async () => {
+      await order();
+      sb.clock.set(cutoff);
+      await tx(c => destination(c));
+      const other = SANDBOX_IDS.people.founderB;
+      await anotherGrant(other, SANDBOX_IDS.markets.london);
+      await expect(preview(other)).rejects.toThrow('no_eligible_approval_slot');
+      await expect(tx(c => bridge('acct_other').previewRetained(c, founderA, scope, run)))
+        .rejects.toThrow('Payout scheduling fenced');
+      const saved = (await preview())!;
+      await anotherGrant(other, scope.marketId);
+      expect(await preview(other)).toBeTruthy();
+      expect(await tx(c => bridge().recheckRetained(c, other, scope, run, saved))).toBeNull();
+      const { grantId } = saved.authority;
+      await sb.deps.pool.query('UPDATE role_grants SET expires_at=$2 WHERE id=$1', [grantId, new Date(+clock() + 100)]);
+      expect(await recheck(saved)).toBeNull();
+      const bounded = (await preview())!;
+      expect(bounded.authority.expiresAt).toBe(+clock() + 100);
+      await anotherGrant(founderA, scope.marketId);
+      await sb.deps.pool.query(`UPDATE role_grants SET revoked_at=$2, revoked_by=$3, revoke_reason='synthetic'
+        WHERE id=$1`, [grantId, clock(), other]);
+      await expect(recheck(bounded)).rejects.toThrow('no_eligible_approval_slot');
+      expect((await preview())!.authority.grantId).not.toBe(grantId);
+    });
+
+    it('preserves exact source, cycle, scope and hold checks through the Finance bridge', async () => {
+      const { payableId } = await order();
+      sb.clock.set(cutoff);
+      await tx(c => destination(c));
+      const saved = (await preview())!;
+      const { source } = saved;
+      expect(await recheck({ ...saved, source: { ...source, proposal: { ...source.proposal, amountMinor: base + 1 } } }))
+        .toBeNull();
+      expect(await tx(c => bridge().recheckRetained(c, founderA, { ...scope, makerId: randomUUID() }, run, saved)))
+        .toBeNull();
+      expect(await tx(c => bridge().recheckRetained(c, founderA, scope, '2027-02-15', saved))).toBeNull();
+      const release = await hold(payableId);
+      expect(await recheck(saved)).toBeNull();
+      await release();
+      expect(await recheck(saved)).toEqual(saved);
+      await tx(c => recordPayoutCycle(c, scope, { ...cycle, version: 'revised', effectiveAt: clock() }));
+      expect(await recheck(saved)).toBeNull();
+      expect((await preview())!.source.proposal.cycle.version).toBe('revised');
+    });
+
+    it('serializes identical destination re-verifications in both lock orders', async () => {
+      await order();
+      sb.clock.set(cutoff);
+      await tx(c => destination(c));
+      const saved = (await preview())!;
+      const c = await sb.deps.pool.connect();
+      try {
+        sb.clock.advance(1);
+        await c.query('BEGIN');
+        await destination(c);
+        const pending = recheck(saved);
+        await waitForReaderOrWriter(c);
+        await c.query('COMMIT');
+        expect(await pending).toBeNull();
+        const fresh = (await preview())!;
+        expect(fresh.destinationRef).not.toBe(saved.destinationRef);
+        expect(fresh.source.proposal).toEqual(saved.source.proposal);
+
+        await c.query('BEGIN');
+        expect(await bridge().recheckRetained(c, founderA, scope, run, fresh)).toEqual(fresh);
+        sb.clock.advance(1);
+        const writing = tx(w => destination(w));
+        await waitForReaderOrWriter(c);
+        await c.query('COMMIT');
+        await writing;
+        expect(await recheck(fresh)).toBeNull();
+      } finally {
+        await c.query('ROLLBACK');
+        c.release();
+      }
+    });
+
+    it('does not substitute another Finance grant when the selected grant expires during a source wait', async () => {
+      const { orderId } = await order();
+      sb.clock.set(cutoff);
+      await tx(c => destination(c));
+      await sb.deps.pool.query("UPDATE role_grants SET expires_at=$2 WHERE person_id=$1 AND role='FIN'",
+        [founderA, new Date(+clock() + 1)]);
+      const saved = (await preview())!;
+      await anotherGrant(founderA, scope.marketId);
+      const c = await sb.deps.pool.connect();
+      try {
+        await c.query('BEGIN');
+        await c.query('SELECT FROM seller_orders WHERE id=$1 FOR UPDATE', [orderId]);
+        const pending = expect(recheck(saved)).rejects.toThrow('Payout authority expired');
+        await waitForReaderOrWriter(c);
+        sb.clock.advance(1);
+        await c.query('COMMIT');
+        await pending;
+        expect((await preview())!.authority.grantId).not.toBe(saved.authority.grantId);
+      } finally {
+        await c.query('ROLLBACK');
+        c.release();
+      }
+    });
+
+    it('checks the run deadline again after the last Finance lock wait', async () => {
+      const { orderId } = await order();
+      sb.clock.set('2027-02-01T14:00:00Z');
+      await tx(c => destination(c));
+      const saved = (await preview())!;
+      const c = await sb.deps.pool.connect();
+      const grantLock = await sb.deps.pool.connect();
+      try {
+        await c.query('BEGIN');
+        await c.query('SELECT FROM seller_orders WHERE id=$1 FOR UPDATE', [orderId]);
+        const pending = recheck(saved);
+        await waitForReaderOrWriter(c);
+        // A new secondary grant was absent at the first authority check.
+        const extra = await anotherGrant(founderA, SANDBOX_IDS.markets.london);
+        await grantLock.query('BEGIN');
+        await grantLock.query('SELECT FROM role_grants WHERE id=$1 FOR UPDATE', [extra]);
+        await c.query('COMMIT');
+        await waitForReaderOrWriter(grantLock);
+        sb.clock.advance(1);
+        await grantLock.query('COMMIT');
+        expect(await pending).toBeNull();
+      } finally {
+        await c.query('ROLLBACK');
+        await grantLock.query('ROLLBACK');
+        c.release();
+        grantLock.release();
+      }
+    });
+  });
+
   describe('P06-12AJ · recheck standalone proceeds before a future reservation', () => {
     const preview = () => tx(c => previewStandaloneRetained(c, scope, run, clock, sb.fake.account));
     type Snapshot = NonNullable<Awaited<ReturnType<typeof preview>>>;
     const recheck = (expected: Snapshot) =>
       tx(c => recheckStandaloneRetained(c, scope, run, clock, sb.fake.account, expected));
-
-    async function waitForReaderOrWriter(c: Tx) {
-      const { rows: [{ pid }] } = await c.query('SELECT pg_backend_pid() AS pid');
-      await vi.waitFor(async () => expect((await sb.deps.pool.query(
-        'SELECT FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).rows).toHaveLength(1),
-      { timeout: 5000 });
-    }
 
     it('matches the exact ordered adjustments, account, scope, amount and run without making a claim', async () => {
       await order({ delta: -300 });
