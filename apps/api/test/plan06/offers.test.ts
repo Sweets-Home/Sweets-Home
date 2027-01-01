@@ -54,6 +54,122 @@ const read = (person: string, at = opensAt) => resolveSubscriptionOffer(db, pers
 const accept = (person: string, id: string) => withTx(db, tx => requireCurrentSubscriptionOffer(tx, person, clock, id));
 const status = (httpStatus: number) => ({ httpStatus });
 
+describe('P06-02A reasoned offer rejection', () => {
+  it('keeps one scoped audit and receipt, closes the rejected draft and permits a corrected revision', async () => {
+    const target = scope(pilot, a);
+    const first = (await draft(target, grant)).body;
+    const reason = 'Correct the start of this grant';
+    const reject = { ...target, action: 'reject', expectedVersion: 1, reason };
+    const key = randomUUID();
+    const replies = await Promise.all([run(owner, reject, key), run(owner, reject, key)]);
+    const receipt = { ...first, action: 'reject' };
+    expect(replies.map(x => x.replayed).sort()).toEqual([false, true]);
+    for (const reply of replies) expect(reply).toMatchObject({ statusCode: 200, body: receipt });
+    await expect(run(owner, { ...reject, reason: 'Changed' }, key)).rejects.toMatchObject({ code: 'idempotency_key_reused' });
+    for (const decision of ['reject', 'approve', 'publish', 'retire']) {
+      await expect(act(target, decision)).rejects.toMatchObject({ code: 'offer_stage_changed' });
+    }
+    expect(await read(makerA)).toBeNull();
+    expect((await db.query('SELECT FROM subscription_publications')).rowCount).toBe(0);
+    const audits = await db.query(
+      "SELECT subject_id,actor_id,market_id,reason,before,after FROM audit_events WHERE action='subscription_offer.reject'");
+    expect(audits.rows).toEqual([{ subject_id: first.offerId, actor_id: owner, market_id: pilot, reason,
+      before: expect.objectContaining({ version: 1, approvedBy: null, published: false }), after: receipt }]);
+    const events = await db.query(
+      "SELECT aggregate_id,aggregate_version,market_id,payload FROM outbox WHERE event_type='subscription_offer.reject'");
+    expect(events.rows).toEqual([{ aggregate_id: target.offerRef, aggregate_version: 1, market_id: pilot, payload: receipt }]);
+
+    const next = (await draft(target, paid, 1)).body;
+    await expect(act(target, 'reject', 1)).rejects.toMatchObject({ code: 'offer_version_changed' });
+    await act(target, 'approve', 2);
+    await expect(act(target, 'reject', 2)).rejects.toMatchObject({ code: 'offer_stage_changed' });
+    await act(target, 'publish', 2);
+    await expect(act(target, 'reject', 2)).rejects.toMatchObject({ code: 'offer_stage_changed' });
+    expect((await read(makerA))?.offerId).toBe(next.offerId);
+    expect(await run(owner, reject, key)).toEqual({ statusCode: 200, body: receipt, replayed: true });
+    expect((await db.query('SELECT FROM subscription_agreements')).rowCount).toBe(0);
+    expect((await db.query('SELECT FROM subscription_invoices')).rowCount).toBe(0);
+    await db.query("UPDATE role_grants SET expires_at=$1 WHERE person_id=$2 AND role='OWN'", [opensAt, owner]);
+    clock.set(opensAt);
+    await expect(run(owner, reject, key)).rejects.toMatchObject(status(403));
+  });
+
+  it('requires a reason, exact scope and a distinct platform Owner before deciding a pending draft', async () => {
+    const target = scope(pilot, a);
+    await draft(target);
+    const body = { ...target, action: 'reject', expectedVersion: 1 };
+    for (const invalid of [{ reason: '   ' }, { reason: undefined }, { terms: paid }, { expectedVersion: 0 }]) {
+      await expect(run(owner, { ...body, ...invalid })).rejects.toMatchObject(status(422));
+    }
+    await expect(run(admin, body)).rejects.toMatchObject({ code: 'distinct_owner_required' });
+    await expect(run(support, body)).rejects.toMatchObject(status(403));
+    await expect(run(owner, { ...body, makerId: b })).rejects.toMatchObject(status(404));
+    await expect(run(owner, { ...body, marketId: london })).rejects.toMatchObject(status(404));
+    await expect(run(owner, { ...body, offerRef: randomUUID() })).rejects.toMatchObject(status(404));
+    clock.set(endsAt);
+    await expect(run(owner, body)).rejects.toMatchObject({ code: 'offer_expired' });
+    expect((await db.query("SELECT FROM audit_events WHERE subject_type='subscription_offer'")).rowCount).toBe(1);
+    expect((await db.query("SELECT FROM outbox WHERE aggregate_type='subscription_offer'")).rowCount).toBe(1);
+  });
+
+  it.each([['approve', 'reject'], ['reject', 'approve']])(
+    'serializes a committed %s against a waiting %s on the same revision', async (first, second) => {
+      const target = scope();
+      await draft(target);
+      const tx = await db.connect();
+      try {
+        await tx.query('BEGIN');
+        await subscriptionOfferCommand(tx, owner, clock, randomUUID(), { ...target, action: first, expectedVersion: 1 });
+        const pending = Promise.allSettled([act(target, second)]);
+        await expect.poll(async () => (await tx.query(
+          'SELECT FROM pg_stat_activity WHERE pg_backend_pid()=ANY(pg_blocking_pids(pid))')).rowCount,
+        { timeout: 5000 }).toBe(1);
+        await tx.query('COMMIT');
+        expect(await pending).toMatchObject([{ status: 'rejected', reason: { code: 'offer_stage_changed' } }]);
+      } finally {
+        await tx.query('ROLLBACK');
+        tx.release();
+      }
+      const actions = await db.query("SELECT action FROM audit_events WHERE subject_type='subscription_offer'");
+      expect(actions.rows.map(r => r.action).sort()).toEqual(['subscription_offer.draft', 'subscription_offer.' + first].sort());
+    });
+
+  it('cannot approve a rejected draft through a transaction snapshot predating the decision', async () => {
+    const target = scope();
+    await draft(target);
+    await expect(withTx(db, async tx => {
+      await tx.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+      await tx.query('SELECT FROM subscription_offers');
+      await act(target, 'reject');
+      return subscriptionOfferCommand(tx, owner, clock, randomUUID(), { ...target, action: 'approve', expectedVersion: 1 });
+    })).rejects.toMatchObject({ code: 'offer_stage_changed' });
+    await expect(act(target, 'publish')).rejects.toMatchObject({ code: 'offer_stage_changed' });
+  });
+
+  it('rolls back the rejection and receipt if the Owner expires during the outbox wait', async () => {
+    const target = scope();
+    await draft(target);
+    await db.query("UPDATE role_grants SET expires_at=$1 WHERE person_id=$2 AND role='OWN'", [opensAt, owner]);
+    const key = randomUUID();
+    const lock = await db.connect();
+    await lock.query('BEGIN');
+    await lock.query('LOCK outbox IN ACCESS EXCLUSIVE MODE');
+    const pending = Promise.allSettled([run(owner, { ...target, action: 'reject', expectedVersion: 1 }, key)]);
+    try {
+      await expect.poll(async () => (await db.query(
+        "SELECT FROM pg_locks WHERE relation='outbox'::regclass AND NOT granted")).rowCount, { timeout: 5000 }).toBe(1);
+      clock.set(opensAt);
+    } finally {
+      await lock.query('ROLLBACK');
+      lock.release();
+    }
+    expect(await pending).toMatchObject([{ status: 'rejected', reason: status(403) }]);
+    expect((await db.query("SELECT FROM audit_events WHERE action='subscription_offer.reject'")).rowCount).toBe(0);
+    expect((await db.query("SELECT FROM outbox WHERE event_type='subscription_offer.reject'")).rowCount).toBe(0);
+    expect((await db.query('SELECT FROM commands WHERE idempotency_key=$1', [key])).rowCount).toBe(0);
+  });
+});
+
 describe('P06-02 offer lifecycle', () => {
   it('requires a current scoped Administrator, then approval and publication by a distinct platform Owner', async () => {
     const s = scope();
