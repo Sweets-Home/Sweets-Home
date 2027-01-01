@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T09:47:17.254Z",
+  "updatedAt": "2027-01-01T09:47:44.854Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -96,6 +96,32 @@
       "reason": "Independent Finance QA #361 on b33edc64aed2d70201b14ce7aeb43e7ca6c92b0d vs 6039a4db. P0 P06-12AL recovery-only offset inspection. Check shared replay, proof, grant, authority and time through waits, debtor lock and current exclusion. Combined eligibility remains outside scope. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-5519ef8d-100b-5b22-beeb-da17e859a5a8"
+    },
+    {
+      "id": "zain-p06-02a-r2-01e-01a2ca4c",
+      "ticketId": "P06-02A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-02A",
+      "employeeId": "zain",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-01e-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/markets/subscription-offers/index.ts",
+        "apps/api/src/modules/markets/subscription-offers/schema.ts",
+        "apps/api/test/plan06/offers.test.ts",
+        "docs/delivery/handoffs/P06-02A.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T09:47:44.854Z",
+      "task": "P0 #360 epoch 2 repair on d249271d vs 6039a4db after independent QA. Zain CX-1 verify both signers at final timestamp after lock waits, preserve retirement and scope. Regression PG16 TDD, adjacent tests, types. Independent fresh Lina QA, CI Rule 6 and protected integration. Requested xhigh for grant expiry.",
+      "reason": "P0 #360 epoch 2 repair on d249271d vs 6039a4db after independent QA. Zain CX-1 verify both signers at final timestamp after lock waits, preserve retirement and scope. Regression PG16 TDD, adjacent tests, types. Independent fresh Lina QA, CI Rule 6 and protected integration. Requested xhigh for grant expiry.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-b97be073-1dc5-5aaa-b1b8-7a0eaa678a36"
     }
   ],
   "releases": [
@@ -41499,12 +41525,12 @@
       "status": "released"
     },
     "P06-02A": {
-      "epoch": 1,
-      "reservationId": "zain-p06-02a-01e-01a2ca4c",
-      "ownerToken": "dispatch-b03d3398-ff1b-54a3-a4e1-91d52f885684",
+      "epoch": 2,
+      "reservationId": "zain-p06-02a-r2-01e-01a2ca4c",
+      "ownerToken": "dispatch-b97be073-1dc5-5aaa-b1b8-7a0eaa678a36",
       "branch": "codex/P06-02A",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "released"
+      "status": "active"
     }
   },
   "quarantinedBranches": [
