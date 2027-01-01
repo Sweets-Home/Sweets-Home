@@ -5,7 +5,8 @@ import { FakePayoutProvider } from '../../../src/modules/ledger/execution';
 import { sandboxBatchPayouts, recordPayoutDestination } from '../../../src/modules/ledger/execution/bridge';
 import { ACCOUNTS, accountBalance } from '../../../src/modules/ledger/journals';
 import { inspectPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout, type PayoutSignal } from '../../../src/modules/ledger/payouts';
-import { applyRecovery, readRecovery } from '../../../src/modules/ledger/recovery';
+import { recordAudit } from '../../../src/platform/audit';
+import { applyRecovery, inspectOffset, readRecovery, reserveOffset } from '../../../src/modules/ledger/recovery';
 import { runDueJobs } from '../../../src/platform/jobs';
 import { accept, api, drain, getOrderAs, type Sandbox } from '../../../src/sandbox/driver';
 import { SANDBOX_IDS as S, CATALOG_IDS as C } from '../../../src/sandbox/seed';
@@ -127,9 +128,9 @@ it('keeps a bridge-paid $41.60 sale linked to its later settled $10.60 remedy an
   });
 });
 
-async function debt() {
+async function debt(clock?: () => Date) {
   const f = await sale(sb);
-  const apply = (event: Parameters<typeof applyRecovery>[2]) => tx(c => applyRecovery(c, f.scope, event));
+  const apply = (event: Parameters<typeof applyRecovery>[2]) => tx(c => applyRecovery(c, f.scope, event, clock));
   await apply({ id: 'old', actor: fin, kind: 'paid', payableId: f.payableId, payoutMinor: 4160, amountMinor: 4160,
     payoutRef: 'old_group', allocationRef: 'old_alloc', paidAt: '2026-12-03T15:00:00Z' });
   await f.settle();
@@ -138,6 +139,159 @@ async function debt() {
   await apply({ ...offset, actor: fin, kind: 'authorized', method: 'offset', id: 'auth' });
   return { ...f, apply, offset: { ...offset, scope: f.scope } };
 }
+
+// Preview the recovery leg in isolation. The standalone payout reader still
+// excludes paid-order debits until it can prove this exact adjustment.
+async function offsetCase() {
+  const now = () => sb.clock.now();
+  const old = await debt(now);
+  sb.clock.set(cutoff);
+  const [{ id: grantId, market_id: marketId }] = await rows(
+    "SELECT id,market_id FROM role_grants WHERE person_id=$1 AND role='FIN' AND revoked_at IS NULL ORDER BY id", [fin]);
+  const authority = { personId: fin, grantId: String(grantId), marketId: marketId as string | null, expiresAt: null as number | null };
+  const batch = { ...scope, account: sb.fake.account, batchId: randomUUID(), availableMinor: 1512,
+    minimumMinor: 672, runAt: Date.parse(run), authority };
+  const { scope: recovery, ...fields } = old.offset;
+  const claim = { ...fields, actor: fin };
+  const read = () => tx(c => inspectOffset(c, recovery, claim, batch, now));
+  return { old, read, claim, batch, now };
+}
+
+async function waitForOffsetLock(c: Tx) {
+  const { rows: [{ pid }] } = await c.query('SELECT pg_backend_pid() AS pid');
+  await vi.waitFor(async () => expect(await rows(
+    'SELECT FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).toHaveLength(1), { timeout: 5000 });
+}
+
+it('P06-12AL · verifies exact Finance and receivable proof at the minimum without claiming funds', async () => {
+  const { old, read, claim, batch } = await offsetCase();
+  const before = await rows('SELECT event_id,journal_id FROM payout_recovery_events ORDER BY sequence');
+  const saved = await read();
+  const [{ id }] = await rows('SELECT id FROM maker_adjustments WHERE seller_order_id=$1', [old.scope.sellerOrderId]);
+  expect(saved).toMatchObject({ scope: old.scope, event: { ...claim, kind: 'offset', batchId: batch.batchId,
+    availableMinor: 1512 }, authorizationId: 'auth', adjustmentId: id, netMinor: 672, minimumMinor: 672,
+    authority: batch.authority, correction: { principalMinor: 840, refundId: old.refundId } });
+  expect(await read()).toEqual(saved);
+  expect([saved, saved.scope, saved.event, saved.authority, saved.correction].every(Object.isFrozen)).toBe(true);
+  batch.minimumMinor++;
+  await expect(read()).rejects.toThrow(/minimum/);
+  expect(await rows('SELECT event_id,journal_id FROM payout_recovery_events ORDER BY sequence')).toEqual(before);
+  expect(await balance('asset:maker_receivable')).toBe(840);
+  expect(await rows("SELECT FROM payout_batches UNION ALL SELECT FROM journals WHERE kind='recovery_offset'")).toEqual([]);
+});
+
+it('P06-12AL · rejects mismatched actor, grant, scope, account, stale reads and invalid offset commands', async () => {
+  const { old, claim, batch, now } = await offsetCase();
+  const read = (b: Parameters<typeof inspectOffset>[3] = batch, cmd: Parameters<typeof inspectOffset>[2] = claim) =>
+    tx(c => inspectOffset(c, old.scope, cmd, b, now));
+  for (const fields of [{ makerId: randomUUID() }, { marketId: randomUUID() }, { currency: 'EUR' },
+    { account: 'other' }, { authority: { ...batch.authority, grantId: randomUUID() } },
+    { authority: { ...batch.authority, personId: S.people.support } }, { minimumMinor: 0 }, { runAt: NaN }]) {
+    await expect(read({ ...batch, ...fields })).rejects.toThrow();
+  }
+  for (const fields of [{ actor: S.people.support }, { authorizationRef: 'other' }, { amountMinor: 0 },
+    { amountMinor: 841 }, { refundId: randomUUID() }, { id: 'old' }]) {
+    await expect(read({ ...batch, minimumMinor: 1 }, { ...claim, ...fields })).rejects.toThrow();
+  }
+  await expect(tx(async c => {
+    await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    return inspectOffset(c, old.scope, claim, batch, now);
+  })).rejects.toThrow(/isolation/);
+  const partial = await read(batch, { ...claim, amountMinor: 800 });
+  expect(partial).toMatchObject({ netMinor: 712, correction: { principalMinor: 840 } });
+  expect(await read()).toMatchObject({ netMinor: 672 });
+});
+
+it('P06-12AL · prevents reuse of consumed authority or capacity and never accepts an existing claim as a quote', async () => {
+  const { old, read, claim, batch, now } = await offsetCase();
+  const saved = await read();
+  await tx(c => reserveOffset(c, old.scope, claim, { ...scope, batchId: batch.batchId, availableMinor: 1512 }, now));
+  await expect(read()).rejects.toThrow();
+  const other = { ...claim, id: 'next' };
+  const next = { ...batch, batchId: randomUUID() };
+  await expect(tx(c => inspectOffset(c, old.scope, other, next, now))).rejects.toThrow(/authorization/);
+  const terms = { ...other, authorizationRef: 'more' };
+  await tx(c => applyRecovery(c, old.scope, { ...terms, id: 'new_auth', kind: 'authorized', method: 'offset' }, now));
+  await expect(tx(c => inspectOffset(c, old.scope, terms, next, now))).rejects.toThrow(/debt cap/);
+  expect(saved.event.id).toBe('reserve');
+  expect(await rows("SELECT FROM payout_recovery_events WHERE event->>'kind'='offset'")).toHaveLength(1);
+});
+
+it('P06-12AL · holds the sale through the read and observes a competing recovery hold in either lock order', async () => {
+  const { old, read, claim, batch, now } = await offsetCase();
+  const hold = { kind: 'held' as const, actor: fin, id: 'pause', holdId: 'review', refundId: old.refundId };
+  const c = await sb.deps.pool.connect();
+  try {
+    await c.query('BEGIN');
+    const saved = await inspectOffset(c, old.scope, claim, batch, now);
+    const pending = tx(w => applyRecovery(w, old.scope, hold, now));
+    await waitForOffsetLock(c);
+    await c.query('COMMIT');
+    await pending;
+    await expect(read()).rejects.toThrow(/held/);
+    await c.query('BEGIN');
+    await applyRecovery(c, old.scope, { ...hold, kind: 'released', id: 'release' }, now);
+    const fresh = read();
+    await waitForOffsetLock(c);
+    await c.query('COMMIT');
+    expect(await fresh).toEqual({ ...saved, through: 'release' });
+  } finally {
+    await c.query('ROLLBACK');
+    c.release();
+  }
+});
+
+it('P06-12AL · checks posted tier terms after the competing writer commits', async () => {
+  const { read } = await offsetCase();
+  const c = await sb.deps.pool.connect();
+  try {
+    await c.query('BEGIN');
+    await c.query("SELECT pg_advisory_xact_lock(hashtextextended('tier-recourse:terms',0))");
+    await recordAudit(c, { actorId: fin, subjectId: randomUUID(), subjectType: 'correction_line',
+      action: 'tier.posted', marketId: scope.marketId, after: { recourseRef: 'TERMS' }, at: sb.clock.now() });
+    const pending = read().catch((e: unknown) => e);
+    await waitForOffsetLock(c);
+    await c.query('COMMIT');
+    expect(await pending).toMatchObject({ message: expect.stringMatching(/tier correction/) });
+  } finally {
+    await c.query('ROLLBACK');
+    c.release();
+  }
+});
+
+it.each(['snapshot', 'deadline', 'grant'])('P06-12AL · checks %s across the final tier wait', async mode => {
+  const { read, claim, batch, old } = await offsetCase();
+  const initial = await read();
+  if (mode === 'grant') {
+    batch.authority.expiresAt = +sb.clock.now() + 1;
+    await rows('UPDATE role_grants SET expires_at=$2 WHERE id=$1',
+      [batch.authority.grantId, new Date(batch.authority.expiresAt)]);
+    await rows("INSERT INTO role_grants (person_id,role,market_id,granted_at) VALUES ($1,'FIN',$2,$3)",
+      [fin, scope.marketId, sb.clock.now()]);
+  }
+  if (mode === 'deadline') sb.clock.set(run);
+  const c = await sb.deps.pool.connect();
+  try {
+    await c.query('BEGIN');
+    await c.query("SELECT pg_advisory_xact_lock(hashtextextended('tier-recourse:terms',0))");
+    const pending = read().catch((e: unknown) => e);
+    await waitForOffsetLock(c);
+    old.scope.account = 'changed';
+    claim.id = 'changed';
+    batch.authority.grantId = randomUUID();
+    batch.runAt += 100;
+    sb.clock.advance(1);
+    await c.query('COMMIT');
+    if (mode === 'snapshot') expect(await pending).toEqual(initial);
+    else expect(await pending).toMatchObject({
+      message: mode === 'deadline' ? 'Invalid offset timeline' : 'Offset authority changed',
+    });
+    expect(await rows("SELECT FROM payout_recovery_events WHERE event->>'kind'='offset'")).toEqual([]);
+  } finally {
+    await c.query('ROLLBACK');
+    c.release();
+  }
+});
 
 it('F5 locks one authorized offset against $20, pays $11.60 and clears the original debt only on verified payment', async () => {
   const old = await debt();
