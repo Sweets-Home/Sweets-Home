@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T03:48:31.150Z",
+  "updatedAt": "2027-01-01T03:59:30.943Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -71,29 +71,6 @@
       "reason": "P0 verify Ahmed review evidence for #346/#349 and exact CI, QA, Rule 6 and protected review for #355/#356. Reconcile Plan 06 eligibility. Respect existing owner choices and all funding limits. Requested xhigh for payout dependencies, inherited settings unconfirmed.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-91b6f79b-44bb-543f-b72b-39affcdb744c"
-    },
-    {
-      "id": "lina-p06-integrated-31s-01a2ca4c",
-      "ticketId": "P06-INTEGRATED31S",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-INTEGRATED31S",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina06integrated31s",
-      "parentReservationId": "atlas-p06-31s-01a2ca4c",
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/lina-p06-integrated-31s-01a2ca4c/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T03:48:31.150Z",
-      "task": "P0 independent Plan 06 Finance QA of #355 and #356 on actual merged first parents 0c9c3190 and a599bfe0, exact integrated main 2533f327. Full diffs, evidence scope, focused PG16, concurrency controls, typecheck. No edits or posts. Report separate verdicts to Atlas. No retroactive approval or live activation. Requested xhigh due to payout integrity.",
-      "reason": "P0 independent Plan 06 Finance QA of #355 and #356 on actual merged first parents 0c9c3190 and a599bfe0, exact integrated main 2533f327. Full diffs, evidence scope, focused PG16, concurrency controls, typecheck. No edits or posts. Report separate verdicts to Atlas. No retroactive approval or live activation. Requested xhigh due to payout integrity.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-f4ba83bf-bc43-5d78-846d-2c33d69c729c"
     }
   ],
   "releases": [
@@ -38756,6 +38733,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas 31R completed review and compatibility checks. All engineering ended.",
       "releaseEvidence": "Ahmed has not posted a verdict on merged #346 or #349. P06-17,18,19A await full #346 review. #355 e2487daa and #356 4941ca38 on 0c9c3190 have exact QA, Rule 6, passing CI and pending protected review. Offline combined tree 3049802953d6aa17be2a755fd4fca7ae4ec7f185 in either order. API tsc passed. PG16 Vitest 31 focused P06-12AD/AG passed plus 2 scratch concurrency controls. Both advisory lock orders yielded no standalone claim and one 1342-cent replay-safe whole batch, intact renewal and zero commands. PG16 stopped, data retained. No integrated acceptance. Refresh review on changed base or head. Founder selects reviewers."
+    },
+    {
+      "id": "lina-p06-integrated-31s-01a2ca4c",
+      "ticketId": "P06-INTEGRATED31S",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-INTEGRATED31S",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina06integrated31s",
+      "parentReservationId": "atlas-p06-31s-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-integrated-31s-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T03:48:31.150Z",
+      "task": "P0 independent Plan 06 Finance QA of #355 and #356 on actual merged first parents 0c9c3190 and a599bfe0, exact integrated main 2533f327. Full diffs, evidence scope, focused PG16, concurrency controls, typecheck. No edits or posts. Report separate verdicts to Atlas. No retroactive approval or live activation. Requested xhigh due to payout integrity.",
+      "reason": "P0 independent Plan 06 Finance QA of #355 and #356 on actual merged first parents 0c9c3190 and a599bfe0, exact integrated main 2533f327. Full diffs, evidence scope, focused PG16, concurrency controls, typecheck. No edits or posts. Report separate verdicts to Atlas. No retroactive approval or live activation. Requested xhigh due to payout integrity.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-f4ba83bf-bc43-5d78-846d-2c33d69c729c",
+      "releasedAt": "2027-01-01T03:59:30.943Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Lina surrendered all QA work after final independent verdicts.",
+      "releaseEvidence": "PASS post-merge #355 a599bfe0 and #356 2533f327 on actual parents. Seven files reviewed, 557 matched. 31 focused and 4 independent concurrency and coverage controls passed. Types and diff checks passed. No retroactive approval. #356 actual base changed. Integration decisions and hosted results separate."
     }
   ],
   "ticketOwners": {
