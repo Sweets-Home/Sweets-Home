@@ -79,7 +79,7 @@
       "branch": "codex/P06-INTEGRATED31S",
       "employeeId": "lina",
       "role": "reviewer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-p06-31s-01a2ca4c",
       "exclusiveWritePaths": [
