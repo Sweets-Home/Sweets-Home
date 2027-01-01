@@ -7,7 +7,7 @@ import { lockPayoutScope, recordPayoutCycle, scopeArgs, type CycleVersion, type 
 import { tierReceipts } from '../../tiers/post';
 import { frozenPayables } from '../../recovery/evidence';
 import { payoutCaptures } from '../eligibility';
-import { pendingResidualEvidence, subscriptionPayoutResiduals, subscriptionResiduals } from '../subscription-earnings';
+import { dispatchResidualEvidence, subscriptionPayoutResiduals, subscriptionResiduals } from '../subscription-earnings';
 import type { ResidualCommand } from '../../execution/store';
 
 const stale = () => err.conflict('payout_subscription_changed');
@@ -129,9 +129,7 @@ export async function verifyDispatchEvidence(tx:Tx,batchId:string,account:string
   // week receipts before the wider sale, capture and payable locks. The
   // normal dispatch check still verifies every item and Finance grant.
   await tierReceipts(tx,scope,batchId,()=>clock.now());
-  const valid=pending ? await pendingResidualEvidence(tx,scope,clock,account,pending)
-    : await subscriptionResiduals(tx,scope,clock,account);
-  if (!valid) throw stale();
+  if (!await dispatchResidualEvidence(tx,scope,clock,account,batchId,pending)) throw stale();
 }
 
 // Prove the original account for every opt-in replay, even when the batch
