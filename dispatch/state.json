@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T21:40:10.642Z",
+  "updatedAt": "2027-01-01T21:50:48.720Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -97,30 +97,6 @@
       "reason": "P1 CX-4 after merged P06-16. Isolated web maker plan and statement display with shared synthetic fixtures, dates, F9 grace, deductions and web receipts, English and Arabic. Test isolation, status, keyboard and amounts plus types, build and diff. No routing or payment. Xhigh due to money and privacy. Independent Lina review. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-3c449d0e-7714-511b-8f58-c04a16d8e2c5"
-    },
-    {
-      "id": "noor-p06-17a-01m-01a2ca4c",
-      "ticketId": "P06-17A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-17A",
-      "employeeId": "noor",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/noor17a01m",
-      "parentReservationId": "atlas-p06-01m-01a2ca4c",
-      "exclusiveWritePaths": [
-        "apps/mobile/src/plan06/",
-        "docs/delivery/handoffs/P06-17A.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T21:38:51.446Z",
-      "task": "P1 CL-1 after merged P06-16. Isolated mobile maker plan status and earned benefits display, English and Arabic. Only synthetic fixtures, conservative D7, no entry point or transaction. Prove scoped visibility and offline/background/account changes, RN accessibility, adjacent tests, types and diff. Xhigh for privacy and distribution. Independent Lina review. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
-      "reason": "P1 CL-1 after merged P06-16. Isolated mobile maker plan status and earned benefits display, English and Arabic. Only synthetic fixtures, conservative D7, no entry point or transaction. Prove scoped visibility and offline/background/account changes, RN accessibility, adjacent tests, types and diff. Xhigh for privacy and distribution. Independent Lina review. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-23f52e7f-3a80-5f74-ae0b-fc483244c4a2"
     }
   ],
   "releases": [
@@ -39871,6 +39847,40 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas 01L ends verdict audit with no child sessions or source changes.",
       "releaseEvidence": "Founder reports Ahmed reviewed #346 #349 #357-365. Checked GitHub reviews, comments, timelines and separate records. No Ahmed verdict visible. Requested evidence, especially full #346 scope. #365 5cabfd75 against 9f8e9ed9 open REVIEW_REQUIRED, Ahmed requested, CI and QA pass. No Rule 6 assumed. Main CI pass #360 #362 #363 #364. Await #362-364 current acceptance and #365 signoff. 17/18/19A depend on reviewed 16, then 19B and 20. No integration or activation."
+    },
+    {
+      "id": "noor-p06-17a-01m-01a2ca4c",
+      "ticketId": "P06-17A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-17A",
+      "employeeId": "noor",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/noor17a01m",
+      "parentReservationId": "atlas-p06-01m-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/plan06/",
+        "docs/delivery/handoffs/P06-17A.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T21:38:51.446Z",
+      "task": "P1 CL-1 after merged P06-16. Isolated mobile maker plan status and earned benefits display, English and Arabic. Only synthetic fixtures, conservative D7, no entry point or transaction. Prove scoped visibility and offline/background/account changes, RN accessibility, adjacent tests, types and diff. Xhigh for privacy and distribution. Independent Lina review. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
+      "reason": "P1 CL-1 after merged P06-16. Isolated mobile maker plan status and earned benefits display, English and Arabic. Only synthetic fixtures, conservative D7, no entry point or transaction. Prove scoped visibility and offline/background/account changes, RN accessibility, adjacent tests, types and diff. Xhigh for privacy and distribution. Independent Lina review. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-23f52e7f-3a80-5f74-ae0b-fc483244c4a2",
+      "releasedAt": "2027-01-01T21:50:48.720Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Observed final submission and explicit surrender by /root/noor17a01m. Local source and exact scope verified.",
+      "releaseEvidence": "Noor P06-17A 48 focused and full 415 mobile tests passed, tsc and diff clean. Isolated surface only, no permissions or entry point. Independent review required.",
+      "submission": {
+        "sessionId": "/root/noor17a01m",
+        "sourceCommit": "52610f3931a2bbc907ebb512fe39bff5ee42410c",
+        "observedAt": "2027-01-01T21:50:48.720Z",
+        "branch": "codex/P06-17A"
+      }
     }
   ],
   "ticketOwners": {
@@ -42168,7 +42178,7 @@
       "ownerToken": "dispatch-23f52e7f-3a80-5f74-ae0b-fc483244c4a2",
       "branch": "codex/P06-17A",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
