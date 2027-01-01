@@ -1,0 +1,56 @@
+.panel {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.4rem;
+  padding: clamp(1rem, 4vw, 1.6rem);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+}
+.panel h2 { margin-block: .45rem .9rem; }
+.panel h3 { line-height: 1.45; }
+.panel header { border-block-end: 1px solid var(--line); padding-block-end: 1.25rem; }
+.panel bdi { font: .88rem/1.6 ui-monospace, monospace; user-select: all; }
+.byline, .states, .history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .4rem .75rem;
+}
+.byline, .history li { justify-content: space-between; }
+.byline { font-size: .93rem; color: var(--muted); }
+.byline strong, .panel summary { color: var(--brand); }
+.states strong {
+  padding: .22rem .7rem;
+  background: var(--paper);
+  border-radius: .6rem;
+  font-size: .93rem;
+}
+.states .clear { background: #e1f2e9; color: #17583f; }
+.states .warning { background: #fff0cf; color: #76400a; }
+.panel article, .panel details { margin-block-start: .8rem; }
+.panel article + article { border-block-start: 1px solid var(--line); padding-block-start: .95rem; }
+.panel .finding {
+  padding: .8rem 1rem;
+  border-inline-start: .24rem solid #c06c17;
+  background: #fff6e7;
+}
+.panel summary { min-block-size: 44px; padding-block: .65rem; cursor: pointer; font-weight: 650; }
+.panel summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+.panel summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.facts, .totals { display: grid; gap: .8rem 1rem; }
+.facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin: .65rem 0 0; }
+.facts dt { color: var(--muted); font-size: .91rem; }
+.facts dd { margin: 0; }
+.totals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.totals section { background: var(--paper); border-radius: .8rem; padding: 1rem; }
+.totals .facts { grid-template-columns: minmax(0, 1fr); }
+.totals .facts div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem; }
+.totals dd { font-weight: 650; }
+.history { margin: 0; padding: 0; }
+.history li { padding-block: .85rem; border-block-start: 1px solid var(--line); }
+.history time { color: var(--muted); }
