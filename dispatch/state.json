@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T20:38:47.019Z",
+  "updatedAt": "2027-01-01T20:42:16.613Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -50,29 +50,6 @@
       "confirmedReasoning": null,
       "observedAt": "2027-01-01T06:58:03.636Z",
       "evidence": "Founder answered Yes, change it in the builder session on 2027-01-01"
-    },
-    {
-      "id": "atlas-p06-01k-01a2ca4c",
-      "ticketId": "P06-VERIFY01K",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY01K",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify01k/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T20:38:47.019Z",
-      "task": "P0 Plan 06 GitHub reviews 346,349,357-365 and eligible follow-up work on verified dependencies. Xhigh requested for financial approval boundaries, inherited execution settings unavailable. No activation or approval by proxy.",
-      "reason": "P0 Plan 06 GitHub reviews 346,349,357-365 and eligible follow-up work on verified dependencies. Xhigh requested for financial approval boundaries, inherited execution settings unavailable. No activation or approval by proxy.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-085742cf-f473-5ff0-b4a7-9fa1f6cf143e"
     }
   ],
   "releases": [
@@ -39769,6 +39746,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas 01J stops engineering at pending human decisions. Both QA reviewers surrendered and Zain submitted. Both isolated containers restored to stopped with databases retained.",
       "releaseEvidence": "Main 9f8e9ed9. Verified all four merge trees and passing main CI, integrated 79 plus 3 controls. QA recorded #360 #362 #363 #364. No approving reviews recorded. #362 changed base. #363 and #364 merged before review requests. Current human decisions needed for continued use of #362-364, post-merge outreach pending. No Ahmed verdict on #346 #349 or #357-364. #346 full review required for 17/18/19A. P06-02B #365 draft 5cabfd75 on 9f8e9ed9 passed independent QA 6585531735 and push/PR CI 53185310130/53185365681. Rule 6, reviewer decision, protected review and founder integration pending. Refresh changed revisions. No activation."
+    },
+    {
+      "id": "atlas-p06-01k-01a2ca4c",
+      "ticketId": "P06-VERIFY01K",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY01K",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify01k/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T20:38:47.019Z",
+      "task": "P0 Plan 06 GitHub reviews 346,349,357-365 and eligible follow-up work on verified dependencies. Xhigh requested for financial approval boundaries, inherited execution settings unavailable. No activation or approval by proxy.",
+      "reason": "P0 Plan 06 GitHub reviews 346,349,357-365 and eligible follow-up work on verified dependencies. Xhigh requested for financial approval boundaries, inherited execution settings unavailable. No activation or approval by proxy.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-085742cf-f473-5ff0-b4a7-9fa1f6cf143e",
+      "releasedAt": "2027-01-01T20:42:16.613Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas 01K ends authorized review coordination. No active child sessions or source changes.",
+      "releaseEvidence": "Verified main 9f8e9ed9, actual merges, prior QA and passing CI. No Ahmed verdict on #346 #349 #357-364 or #365. Requested authorized full post-merge reviews #363 comment 8290448895 and #364 comment 8290452063. Verified #365 5cabfd75 on 9f8e9ed9 ready, Ahmed requested, REVIEW_REQUIRED, needs-human-signoff, no auto-merge. Named Rule 6 still needed for #365, current sandbox decisions for #362-364 pending. Full #346 review needed for 17/18/19A then 19B and 20. No integration, activation or payment."
     }
   ],
   "ticketOwners": {
