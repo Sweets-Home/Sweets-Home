@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T09:40:59.722Z",
+  "updatedAt": "2027-01-01T09:41:38.358Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -100,6 +100,29 @@
       "reason": "P0 CX-3 P06-12AL after #359. Verify optional recovery offsets in read-only standalone sandbox preview and recheck under Finance and maker locks. Share existing recovery validation, test both lock orders, exact evidence, holds, minimum and timing, no writes or scheduling. PG16 synthetic TDD, regressions and types. No authority change. Independent Lina QA, CI, Rule 6 and founder integration. Requested xhigh for money concurrency.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-c7004c7e-a585-5818-b7e4-1c43a6434225"
+    },
+    {
+      "id": "lina-p06-02a-01e-01a2ca4c",
+      "ticketId": "P06-02A-QA01E",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-02A-QA01E",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-01e-01a2ca4c",
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/lina-p06-02a-01e-01a2ca4c/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T09:41:38.358Z",
+      "task": "Independent platform QA #360 on d249271d778360b351d3098128af05a2402906c5 vs 6039a4db. P1 P06-02A D6 internal rejections, independent Owner role, exact scope, idempotency and decision races, audit and expiry. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "reason": "Independent platform QA #360 on d249271d778360b351d3098128af05a2402906c5 vs 6039a4db. P1 P06-02A D6 internal rejections, independent Owner role, exact scope, idempotency and decision races, audit and expiry. Verify entire diff, PG16 synthetic tests and types, extra checks. Requested xhigh for money and authority. No edits, posts or bypass. Report exact verdict to Atlas. CI, Rule 6 and protected founder integration separate.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-46f3c835-3b5b-5247-9329-ab4562973506"
     }
   ],
   "releases": [
