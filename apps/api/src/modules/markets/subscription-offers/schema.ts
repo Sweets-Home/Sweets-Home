@@ -31,7 +31,7 @@ const scope = {
 };
 const command = z.discriminatedUnion('action', [
   z.strictObject({ ...scope, action: z.literal('draft'), expectedVersion: z.int().min(0).max(2147483646), terms }),
-  z.strictObject({ ...scope, action: z.enum(['approve', 'publish', 'retire']), expectedVersion: z.int().positive().max(2147483647) }),
+  z.strictObject({ ...scope, action: z.enum(['approve', 'reject', 'publish', 'retire']), expectedVersion: z.int().positive().max(2147483647) }),
 ]).refine(c => (!c.makerId || !!c.marketId) &&
   (c.action !== 'draft' || c.terms.kind !== 'grant' || !!c.makerId));
 

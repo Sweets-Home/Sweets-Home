@@ -14,7 +14,7 @@ interface Revision {
   id: string; version: number;
   authorId: string; marketId: string | null; makerId: string | null;
   terms: Terms; approvedBy: string | null; approvedAt: Date | null;
-  published: boolean; retired: boolean;
+  rejected: boolean; published: boolean; retired: boolean;
 }
 
 interface Receipt {
@@ -32,7 +32,9 @@ function authorize(actor: Actor, c: Command) {
 async function revision(tx: Tx, c: Command) {
   const { rows: [last] } = await tx.query<Revision>(
     `SELECT o.id, o.version, o.author_id AS "authorId", o.market_id AS "marketId", o.maker_id AS "makerId",
-       o.terms, a.actor_id AS "approvedBy", a.at AS "approvedAt", p.id IS NOT NULL AS published, ${retired} AS retired
+       o.terms, a.actor_id AS "approvedBy", a.at AS "approvedAt", p.id IS NOT NULL AS published, ${retired} AS retired,
+       EXISTS (SELECT 1 FROM audit_events r WHERE r.subject_type='subscription_offer'
+         AND r.subject_id=o.id AND r.action='subscription_offer.reject') AS rejected
      FROM subscription_offers o
      LEFT JOIN audit_events a ON a.subject_type='subscription_offer' AND a.subject_id=o.id
        AND a.action='subscription_offer.approve'
@@ -106,19 +108,27 @@ export async function subscriptionOfferCommand(tx: Tx, personId: string, clock: 
 
   // Recheck both signers after waits. A former administrator cannot prevent retirement.
   async function current() {
-    if (authorId) {
-      const author = await lockActorAuthority(tx, authorId, () => clock.now());
-      requireAnyRole(author.actor, ['ADM'], c.marketId);
-    }
+    const author = authorId ? await lockActorAuthority(tx, authorId, () => clock.now()) : undefined;
     const access = await lockActorAuthority(tx, actorId, () => clock.now());
+    if (author) {
+      // A grant can expire during the Owner lock wait even while its row
+      // stays locked. Evaluate both signers at the same final instant.
+      const grants = author.actor.grants.filter(g =>
+        g.grantedAt <= access.now && (!g.expiresAt || access.now < g.expiresAt));
+      requireAnyRole({ ...author.actor, grants }, ['ADM'], c.marketId);
+    }
     authorize(access.actor, c);
     if (expiresAt && access.now >= expiresAt) throw err.conflict('offer_expired');
     return access.now;
   }
 
   const result = await runIdempotent(tx, { actorId, verb: subject, key, body: c, now: initial }, async () => {
-    // A single low-volume catalog lock serializes overlapping currency, market and maker writes.
-    await tx.query("SELECT pg_advisory_xact_lock(hashtextextended('subscription_offer_catalog', 0))");
+    // Decisions share the catalog lock. The next statement must see any
+    // approval or rejection committed while this transaction was waiting.
+    const { rows: [catalog] } = await tx.query<{ fresh: boolean }>(
+      `SELECT pg_advisory_xact_lock(hashtextextended('subscription_offer_catalog', 0)),
+        current_setting('transaction_isolation') IN ('read committed','read uncommitted') AS fresh`);
+    if (!catalog.fresh) throw err.conflict('offer_stage_changed');
     const previous = await revision(tx, c);
     const terms = c.action === 'draft' ? c.terms : previous.terms;
     if (c.action !== 'retire') {
@@ -134,8 +144,8 @@ export async function subscriptionOfferCommand(tx: Tx, personId: string, clock: 
       offerId = await draft(tx, c, actorId, now);
     } else {
       if (previous.authorId === actorId) throw err.forbidden('distinct_owner_required');
-      if (previous.retired || previous.published !== (c.action === 'retire') ||
-          (c.action === 'approve' && previous.approvedBy)) throw err.conflict('offer_stage_changed');
+      if (previous.rejected || previous.retired || previous.published !== (c.action === 'retire') ||
+          ((c.action === 'approve' || c.action === 'reject') && previous.approvedBy)) throw err.conflict('offer_stage_changed');
       if (c.action === 'publish') await publish(tx, c, previous, actorId, now);
       offerId = previous.id;
     }
@@ -145,7 +155,7 @@ export async function subscriptionOfferCommand(tx: Tx, personId: string, clock: 
     await recordAudit(tx, {
       actorId, action: eventType, subjectType: subject, subjectId: offerId, marketId: c.marketId,
       before: previous ? { offerId: previous.id, version: previous.version, approvedBy: previous.approvedBy,
-        published: previous.published, retired: previous.retired } : null,
+        rejected: previous.rejected, published: previous.published, retired: previous.retired } : null,
       after: receipt, reason: c.reason, at: now,
     });
     await appendOutbox(tx, {
