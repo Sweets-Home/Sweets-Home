@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T05:30:45.717Z",
+  "updatedAt": "2027-01-01T05:47:14.607Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -71,32 +71,6 @@
       "reason": "P0 Plan 06 coordinator. Reconcile Ahmed #346 and #349 and exact #357 Finance evidence, CI and review status with task dependencies. Dispatch only eligible work. Requested xhigh for financial integrity, runtime confirmation unavailable.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-dfbd0faa-4b57-56df-9afe-e2f8b8190b5d"
-    },
-    {
-      "id": "nadia-p06-12aj-01b-01a2ca4c",
-      "ticketId": "P06-12AJ",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-12AJ",
-      "employeeId": "nadia",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/nadia12aj01b",
-      "parentReservationId": "atlas-p06-01b-01a2ca4c",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/ledger/payouts/eligibility.ts",
-        "apps/api/src/modules/ledger/payouts/retained-preview.ts",
-        "apps/api/test/plan06/standalone-retained.test.ts",
-        "docs/delivery/handoffs/P06-12AJ.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T05:30:45.717Z",
-      "task": "P0 CX-3 P06-12AJ after #357. Stale standalone preview checks before any future reservation. Re-read exact account, maker, calendar, signed positions under existing locks. Equal amount never suffices. No consumer, writes, scheduling or payment authority. Test first, synthetic PG16 both lock orders, holds, same total, boundaries, regressions and types. Independent Lina Finance QA, CI, new Rule 6 and protected founder integration. xhigh due to money concurrency.",
-      "reason": "P0 CX-3 P06-12AJ after #357. Stale standalone preview checks before any future reservation. Re-read exact account, maker, calendar, signed positions under existing locks. Equal amount never suffices. No consumer, writes, scheduling or payment authority. Test first, synthetic PG16 both lock orders, holds, same total, boundaries, regressions and types. Independent Lina Finance QA, CI, new Rule 6 and protected founder integration. xhigh due to money concurrency.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-0f8cba44-7b2e-55de-949a-e8fa3f4b7ffa"
     }
   ],
   "releases": [
@@ -38903,6 +38877,42 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas 01A completed Plan 06 verification. No workers launched or pending engineering.",
       "releaseEvidence": "No posted Ahmed verdict on merged #346/#349. Client tickets 17, 18, 19A await full #346 review. #357 120c9ccf vs 2533f327 has exact QA 6581087652, Rule 6 8273096690 and successful CI 53088098512 and 53087868164. Await protected review and founder integration. Before standalone use, batch and settlement proofs still require separate work. No activation or changes to application files."
+    },
+    {
+      "id": "nadia-p06-12aj-01b-01a2ca4c",
+      "ticketId": "P06-12AJ",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AJ",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/nadia12aj01b",
+      "parentReservationId": "atlas-p06-01b-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/eligibility.ts",
+        "apps/api/src/modules/ledger/payouts/retained-preview.ts",
+        "apps/api/test/plan06/standalone-retained.test.ts",
+        "docs/delivery/handoffs/P06-12AJ.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T05:30:45.717Z",
+      "task": "P0 CX-3 P06-12AJ after #357. Stale standalone preview checks before any future reservation. Re-read exact account, maker, calendar, signed positions under existing locks. Equal amount never suffices. No consumer, writes, scheduling or payment authority. Test first, synthetic PG16 both lock orders, holds, same total, boundaries, regressions and types. Independent Lina Finance QA, CI, new Rule 6 and protected founder integration. xhigh due to money concurrency.",
+      "reason": "P0 CX-3 P06-12AJ after #357. Stale standalone preview checks before any future reservation. Re-read exact account, maker, calendar, signed positions under existing locks. Equal amount never suffices. No consumer, writes, scheduling or payment authority. Test first, synthetic PG16 both lock orders, holds, same total, boundaries, regressions and types. Independent Lina Finance QA, CI, new Rule 6 and protected founder integration. xhigh due to money concurrency.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-0f8cba44-7b2e-55de-949a-e8fa3f4b7ffa",
+      "releasedAt": "2027-01-01T05:47:14.607Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Nadia explicitly surrendered all engineering work with one local commit.",
+      "releaseEvidence": "Atlas observed final report, exact paths, clean source and handoff. 27 standalone plus 32 selected PG16 regressions passed. Final types and 6 focused recheck tests passed after fixture annotation. Pending independent QA, CI, Rule 6 and protected founder integration.",
+      "submission": {
+        "sessionId": "/root/nadia12aj01b",
+        "sourceCommit": "f9c086e3b513bcac614fe9be5dfa62f4ea6e3e36",
+        "observedAt": "2027-01-01T05:47:14.607Z",
+        "branch": "codex/P06-12AJ"
+      }
     }
   ],
   "ticketOwners": {
@@ -41128,7 +41138,7 @@
       "ownerToken": "dispatch-0f8cba44-7b2e-55de-949a-e8fa3f4b7ffa",
       "branch": "codex/P06-12AJ",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
