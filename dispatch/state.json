@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T02:23:47.519Z",
+  "updatedAt": "2027-01-01T02:58:39.178Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -48,29 +48,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T23:28:13.205Z",
       "evidence": "Founder said start part B on 2027-01-01; stacked on PR 354 head 9f8b982886ba9d3991301e3432fc37cfeeac360d until it merges"
-    },
-    {
-      "id": "atlas-p06-31q-01a2ca4c",
-      "ticketId": "P06-VERIFY31Q",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY31Q",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify31q/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T01:46:07.758Z",
-      "task": "P0 Plan 06 finance and contract gates. Reconcile Ahmed #346/#349, #355 checks and exact review, verify prerequisites and dispatch only eligible independent work. Founder selects reviewer. Runtime settings inherited, confirmation unavailable.",
-      "reason": "P0 Plan 06 finance and contract gates. Reconcile Ahmed #346/#349, #355 checks and exact review, verify prerequisites and dispatch only eligible independent work. Founder selects reviewer. Runtime settings inherited, confirmation unavailable.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-44ef3c57-9c20-58e5-8a64-6ef251080b62"
     }
   ],
   "releases": [
@@ -38679,6 +38656,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Lina explicitly surrendered after the final independent verdict.",
       "releaseEvidence": "ACCEPT #356 4941ca38 on 0c9c3190. All four files reviewed and 549 matched. Independent 14 focused plus 2 extra PG16 controls, typecheck and diff checks passed. Separate CI, Rule 6 and protected founder integration required."
+    },
+    {
+      "id": "atlas-p06-31q-01a2ca4c",
+      "ticketId": "P06-VERIFY31Q",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31Q",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31q/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T01:46:07.758Z",
+      "task": "P0 Plan 06 finance and contract gates. Reconcile Ahmed #346/#349, #355 checks and exact review, verify prerequisites and dispatch only eligible independent work. Founder selects reviewer. Runtime settings inherited, confirmation unavailable.",
+      "reason": "P0 Plan 06 finance and contract gates. Reconcile Ahmed #346/#349, #355 checks and exact review, verify prerequisites and dispatch only eligible independent work. Founder selects reviewer. Runtime settings inherited, confirmation unavailable.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-44ef3c57-9c20-58e5-8a64-6ef251080b62",
+      "releasedAt": "2027-01-01T02:58:39.178Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas 31Q concludes Plan 06 verification, P06-12AH publication, QA and CI. All 31Q engineering ended.",
+      "releaseEvidence": "Ahmed has not reviewed merged #346 or #349. Clients 17/18/19A await full #346 review. #355 e2487daa and #356 4941ca38 on 0c9c3190 both ready with matching Finance QA, Rule 6 and passing PR and push tests. #356 QA 6580598503 approval 8271076077. Protected review and founder integration required for both. Refresh reviews upon any changed head or base. Whole-sale discounted cancellation scope only. No standalone activation. PG16 stopped with DB retained."
     }
   ],
   "ticketOwners": {
