@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T03:33:43.257Z",
+  "updatedAt": "2027-01-01T03:40:00.991Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -48,29 +48,6 @@
       "confirmedReasoning": null,
       "observedAt": "2026-12-31T23:28:13.205Z",
       "evidence": "Founder said start part B on 2027-01-01; stacked on PR 354 head 9f8b982886ba9d3991301e3432fc37cfeeac360d until it merges"
-    },
-    {
-      "id": "atlas-p06-31r-01a2ca4c",
-      "ticketId": "P06-VERIFY31R",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY31R",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify31r/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T03:33:43.257Z",
-      "task": "P0 verify Ahmed reviews #346/#349 and #355/#356 Finance QA, CI, human and protected review against main. Evaluate only ready Plan 06 scope, preserve reviewer selection. Requested xhigh for money dependencies, runtime settings inherited unconfirmed.",
-      "reason": "P0 verify Ahmed reviews #346/#349 and #355/#356 Finance QA, CI, human and protected review against main. Evaluate only ready Plan 06 scope, preserve reviewer selection. Requested xhigh for money dependencies, runtime settings inherited unconfirmed.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-aa1896b6-cad5-53b5-8e7c-7dfaccf78b1c"
     }
   ],
   "releases": [
@@ -38706,6 +38683,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas 31Q concludes Plan 06 verification, P06-12AH publication, QA and CI. All 31Q engineering ended.",
       "releaseEvidence": "Ahmed has not reviewed merged #346 or #349. Clients 17/18/19A await full #346 review. #355 e2487daa and #356 4941ca38 on 0c9c3190 both ready with matching Finance QA, Rule 6 and passing PR and push tests. #356 QA 6580598503 approval 8271076077. Protected review and founder integration required for both. Refresh reviews upon any changed head or base. Whole-sale discounted cancellation scope only. No standalone activation. PG16 stopped with DB retained."
+    },
+    {
+      "id": "atlas-p06-31r-01a2ca4c",
+      "ticketId": "P06-VERIFY31R",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY31R",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify31r/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T03:33:43.257Z",
+      "task": "P0 verify Ahmed reviews #346/#349 and #355/#356 Finance QA, CI, human and protected review against main. Evaluate only ready Plan 06 scope, preserve reviewer selection. Requested xhigh for money dependencies, runtime settings inherited unconfirmed.",
+      "reason": "P0 verify Ahmed reviews #346/#349 and #355/#356 Finance QA, CI, human and protected review against main. Evaluate only ready Plan 06 scope, preserve reviewer selection. Requested xhigh for money dependencies, runtime settings inherited unconfirmed.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-aa1896b6-cad5-53b5-8e7c-7dfaccf78b1c",
+      "releasedAt": "2027-01-01T03:40:00.991Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas 31R completed review and compatibility checks. All engineering ended.",
+      "releaseEvidence": "Ahmed has not posted a verdict on merged #346 or #349. P06-17,18,19A await full #346 review. #355 e2487daa and #356 4941ca38 on 0c9c3190 have exact QA, Rule 6, passing CI and pending protected review. Offline combined tree 3049802953d6aa17be2a755fd4fca7ae4ec7f185 in either order. API tsc passed. PG16 Vitest 31 focused P06-12AD/AG passed plus 2 scratch concurrency controls. Both advisory lock orders yielded no standalone claim and one 1342-cent replay-safe whole batch, intact renewal and zero commands. PG16 stopped, data retained. No integrated acceptance. Refresh review on changed base or head. Founder selects reviewers."
     }
   ],
   "ticketOwners": {
