@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T13:16:56.036Z",
+  "updatedAt": "2027-01-01T13:20:26.359Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -50,29 +50,6 @@
       "confirmedReasoning": null,
       "observedAt": "2027-01-01T06:58:03.636Z",
       "evidence": "Founder answered Yes, change it in the builder session on 2027-01-01"
-    },
-    {
-      "id": "atlas-p06-01h-01a2ca4c",
-      "ticketId": "P06-VERIFY01H",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY01H",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify01h/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T13:16:56.036Z",
-      "task": "P0 Plan 06 dependency audit and authorized continuation after completed P06-14E/15A QA. Check changes, independent work and financial approval gates. No activation. Requested xhigh for authority, runtime confirmation unavailable.",
-      "reason": "P0 Plan 06 dependency audit and authorized continuation after completed P06-14E/15A QA. Check changes, independent work and financial approval gates. No activation. Requested xhigh for authority, runtime confirmation unavailable.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-3e5f98af-660c-5b68-9017-35c6e0c52363"
     }
   ],
   "releases": [
@@ -39630,6 +39607,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas concludes 01G with completed workers and reviewers surrendered. No engineering continues from this session.",
       "releaseEvidence": "On db520f25, ready #360 ecbd461d and #362 f88e403f await Ahmed protected review. Draft #363 993865a6 P06-14E notices 35 + 5 controls QA 6583295953, draft #364 d03e37c2 P06-15A scoped invoice detail 99 + 7 controls QA 6583315166. Both CI pairs passed, Rule 6 and reviewer decisions requested and pending. New base requires fresh QA and owner review. #346 full review remains pending, blocking P06-17/18/19A and then 19B and 20. Wait for #364 integration before statement and receipt consumers, #362 before reservation. No rollout, routes, payments or acceptance. Both offline containers stopped with data retained."
+    },
+    {
+      "id": "atlas-p06-01h-01a2ca4c",
+      "ticketId": "P06-VERIFY01H",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY01H",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify01h/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T13:16:56.036Z",
+      "task": "P0 Plan 06 dependency audit and authorized continuation after completed P06-14E/15A QA. Check changes, independent work and financial approval gates. No activation. Requested xhigh for authority, runtime confirmation unavailable.",
+      "reason": "P0 Plan 06 dependency audit and authorized continuation after completed P06-14E/15A QA. Check changes, independent work and financial approval gates. No activation. Requested xhigh for authority, runtime confirmation unavailable.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-3e5f98af-660c-5b68-9017-35c6e0c52363",
+      "releasedAt": "2027-01-01T13:20:26.359Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas ends Plan 06 gate check 01H. No active child sessions or source changes.",
+      "releaseEvidence": "No Ahmed verdict on #346, #349, #357 through #362. #346 needs full independent review and final human decision before P06-17/18/19A, then 19B and 20 downstream. Verified exact submissions, QA and both CI runs on db520f25 for #360 #362 (Rule 6 recorded, Ahmed protected reviews requested) and #363 #364 (drafts await Rule 6 and reviewer choice). Recheck after any head or base change. No activation or integration."
     }
   ],
   "ticketOwners": {
