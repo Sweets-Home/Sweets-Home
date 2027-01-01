@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T04:09:22.649Z",
+  "updatedAt": "2027-01-01T04:10:00.585Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -79,8 +79,8 @@
       "branch": "codex/P06-12AI",
       "employeeId": "nadia",
       "role": "implementer",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "/root/nadia12ai31s",
       "parentReservationId": "atlas-p06-31s-01a2ca4c",
       "exclusiveWritePaths": [
         "apps/api/src/modules/ledger/payouts/eligibility.ts",
@@ -92,7 +92,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2027-01-01T04:09:22.649Z",
+      "observedAt": "2027-01-01T04:10:00.585Z",
       "task": "P0 CX-3 Plan 06 task 12, internal retained earnings reconciliation after #355 and #356. Founder accepted integrated sandbox #356 on actual parent after QA (8272729330). Prove each verified credit and its own price changes, charge each verified mandatory cost once in existing position order and preserve one cent per source before offsets. Do not widen eligibility. No durable claims, consumer, live activation or external action. PG16 TDD, adjacent regressions, types. Lina Finance QA, CI, new Rule 6 and protected founder integration. xhigh for money integrity.",
       "reason": "P0 CX-3 Plan 06 task 12, internal retained earnings reconciliation after #355 and #356. Founder accepted integrated sandbox #356 on actual parent after QA (8272729330). Prove each verified credit and its own price changes, charge each verified mandatory cost once in existing position order and preserve one cent per source before offsets. Do not widen eligibility. No durable claims, consumer, live activation or external action. PG16 TDD, adjacent regressions, types. Lina Finance QA, CI, new Rule 6 and protected founder integration. xhigh for money integrity.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
