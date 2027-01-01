@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T21:59:56.083Z",
+  "updatedAt": "2027-01-01T22:03:06.295Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,27 +73,6 @@
       "reason": "P0 Plan 06 reconcile founder confirmation of independent review, proceed with eligible sandbox development and QA. Xhigh requested for financial and authority dependencies. Runtime confirmation unavailable. No live activation or retroactive approval.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-840ec0ab-53fd-5f2d-9a6f-071c2c0a5e7f"
-    },
-    {
-      "id": "lina-p06-18a-01m-01a2ca4c",
-      "ticketId": "P06-QA18A01M",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-QA18A01M",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/lina18a01m",
-      "parentReservationId": "atlas-p06-01m-01a2ca4c",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T21:58:00.729Z",
-      "task": "P1 independent QA P06-18A #367 exact d5457905edc128ca4918a482cb291e59464de48d on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for maker privacy and financial disclosures. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
-      "reason": "P1 independent QA P06-18A #367 exact d5457905edc128ca4918a482cb291e59464de48d on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for maker privacy and financial disclosures. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-04a67b07-3290-5aa6-9586-07c46c793969"
     },
     {
       "id": "rami-p06-19a1-01m-01a2ca4c",
@@ -39961,6 +39940,31 @@
       "releaseKind": "surrendered",
       "releaseReason": "Observed independent verdict and explicit clean surrender by /root/lina17a01m.",
       "releaseEvidence": "Independent P06-17A QA accepted exact 52610f39 on 9f8e9ed9. 48 focused, 415 full suite and additional in-memory checks, types and diff passed. No device or integration claims."
+    },
+    {
+      "id": "lina-p06-18a-01m-01a2ca4c",
+      "ticketId": "P06-QA18A01M",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-QA18A01M",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/lina18a01m",
+      "parentReservationId": "atlas-p06-01m-01a2ca4c",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T21:58:00.729Z",
+      "task": "P1 independent QA P06-18A #367 exact d5457905edc128ca4918a482cb291e59464de48d on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for maker privacy and financial disclosures. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
+      "reason": "P1 independent QA P06-18A #367 exact d5457905edc128ca4918a482cb291e59464de48d on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for maker privacy and financial disclosures. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-04a67b07-3290-5aa6-9586-07c46c793969",
+      "releasedAt": "2027-01-01T22:03:06.295Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Observed independent verdict and explicit clean surrender by /root/lina18a01m.",
+      "releaseEvidence": "P06-18A #367 d5457905 against 9f8e9ed9 accepted. 15 focused and 458 total web tests, 24 Chromium cases plus independent DST and session checks, build, typecheck and diff passed. No wiring, rollout or integrated acceptance."
     }
   ],
   "ticketOwners": {
