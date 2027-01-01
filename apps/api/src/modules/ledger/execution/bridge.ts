@@ -6,12 +6,13 @@ import { lockActorAuthority } from '../../identity/actor';
 import { selectSigningGrant } from '../../operations/approval-signatures';
 import { schedulePayout, type PayoutScope } from '../payouts';
 import { bindBatch, dispatchBatch, dispatchResidualBatch, lockSources, offsetSource } from '../payouts/batch';
-import { lockPayoutScope } from '../payouts/inputs';
+import { previewStandaloneRetained, recheckStandaloneRetained } from '../payouts/eligibility';
+import { lockPayoutScope, scopeArgs } from '../payouts/inputs';
 import { verifyDispatchEvidence, verifyResidualReservation, verifyWindow } from '../payouts/subscription-cycle';
 import { applyRecovery, reserveOffset, type RecoveryScope } from '../recovery';
 import { fakeRef, FakePayoutProvider, type PayoutCommand } from './fake';
 import { sandboxPayouts, type BoundPayoutGrant, type PrepareSettlement } from './index';
-import { requirePayout, residualCommand } from './store';
+import { requirePayout, residualClock, residualCommand } from './store';
 
 export { recordPayoutDestination } from '../payouts/batch';
 export interface ScheduledOffset {
@@ -21,6 +22,12 @@ export interface ScheduledOffset {
   refundId: string;
   amountMinor: number;
 }
+
+type RetainedReview = Readonly<{
+  source: NonNullable<Awaited<ReturnType<typeof previewStandaloneRetained>>>;
+  authority: Readonly<{ personId: string; grantId: string; marketId: string | null; expiresAt: number | null }>;
+  destinationRef: string;
+}>;
 
 function settlement(clock: () => Date): PrepareSettlement {
   return async (tx, instruction) => {
@@ -102,15 +109,69 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
     return dispatchResidualBatch(tx, id, account, current, pending);
   });
 
-  async function authorize(tx: Tx, personId: string, marketId: string, original?: BoundPayoutGrant) {
+  function verifyRuntime() {
     requirePayout(isSandboxEnvironment(deps.config.APP_ENV) && deps.config.RESTORE_FENCE !== '1' &&
       deps.config.PAYMENT_PROVIDER === 'fake' && deps.payments.name === 'fake' && deps.payments.environment === 'test' &&
       provider instanceof FakePayoutProvider && provider.account === account && deps.payments.account === account,
     'Payout scheduling fenced');
-    const { actor, now } = await lockActorAuthority(tx, personId, clock);
+  }
+
+  async function authorize(tx: Tx, personId: string, marketId: string, original?: BoundPayoutGrant, current = clock) {
+    verifyRuntime();
+    const { actor, now } = await lockActorAuthority(tx, personId, current);
     requirePayout(!original?.expiresAt || now < original.expiresAt, 'Payout authority expired');
     return selectSigningGrant(original ? { ...actor, grants: actor.grants.filter(g => g.id === original.grantId) } : actor,
       ['FIN'], marketId);
+  }
+
+  // Use the caller's transaction so the maker, grant and sources stay locked
+  // together. The old review can only narrow what Finance may read now.
+  async function consultRetained(tx: Tx, personId: string, input: PayoutScope, runDate: string,
+    expected: RetainedReview | null) {
+    const { makerId, marketId, currency } = input;
+    const scope = { makerId, marketId, currency };
+    if (expected) {
+      const prior = expected.source.proposal;
+      if (expected.authority.personId !== personId || prior.makerId !== makerId || prior.marketId !== marketId ||
+          prior.currency !== currency || prior.account !== account || prior.runDate !== runDate) return null;
+    }
+    const current = residualClock(clock);
+    current();
+    await lockPayoutScope(tx, scope);
+    const original = expected?.authority;
+    const grant = await authorize(tx, personId, marketId, original && {
+      grantId: original.grantId, expiresAt: original.expiresAt === null ? null : new Date(original.expiresAt),
+    }, current);
+    const authority = Object.freeze({ personId, grantId: grant.id, marketId: grant.marketId,
+      expiresAt: grant.expiresAt?.getTime() ?? null });
+    if (original && !isDeepStrictEqual(authority, original)) return null;
+
+    const source = expected
+      ? await recheckStandaloneRetained(tx, scope, runDate, current, account, expected.source)
+      : await previewStandaloneRetained(tx, scope, runDate, current, account);
+    if (!source) return null;
+
+    // The reference identifies an immutable observation. Never fall back to
+    // an older verified address when the latest evidence is unavailable.
+    const { rows: [dest] } = await tx.query<{ reference: string; account: string; verified: boolean; at: Date }>(
+      `SELECT reference,account,verified,observed_at AS at FROM payout_destinations
+       WHERE maker_id=$1 AND market_id=$2 AND currency=$3 ORDER BY observed_at DESC LIMIT 1`, scopeArgs(scope));
+    if (!dest?.verified || dest.account !== account || !(dest.at.getTime() <= source.observedAt) ||
+        (expected && expected.destinationRef !== dest.reference)) return null;
+
+    await authorize(tx, personId, marketId, { grantId: grant.id, expiresAt: grant.expiresAt }, current);
+    verifyRuntime();
+    const at = current().getTime();
+    if (at > source.proposal.runAt || (authority.expiresAt !== null && at >= authority.expiresAt)) return null;
+    return Object.freeze({ source, authority, destinationRef: dest.reference });
+  }
+
+  function previewRetained(tx: Tx, personId: string, scope: PayoutScope, runDate: string) {
+    return consultRetained(tx, personId, scope, runDate, null);
+  }
+
+  async function recheckRetained(tx: Tx, personId: string, scope: PayoutScope, runDate: string, expected: RetainedReview) {
+    return expected ? consultRetained(tx, personId, scope, runDate, expected) : null;
   }
 
   async function schedule(mode: 'whole' | 'withResiduals', personId: string, scope: PayoutScope, runDate: string, offset?: ScheduledOffset,
@@ -161,6 +222,6 @@ export function sandboxBatchPayouts(deps: AppDeps, provider: FakePayoutProvider)
     return queueResidual(personId, input);
   }
 
-  return { ...operations, schedule: schedule.bind(null, 'whole'),
+  return { ...operations, previewRetained, recheckRetained, schedule: schedule.bind(null, 'whole'),
     scheduleWithResiduals: schedule.bind(null, 'withResiduals'), start, replaceResidual };
 }
