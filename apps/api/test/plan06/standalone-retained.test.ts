@@ -1,0 +1,363 @@
+import { randomUUID } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { withTx, type Tx } from '../../src/db/pool';
+import {
+  inspectPayout, inspectSubscriptionPayout, recordPayoutCycle, recordPayoutSignal, schedulePayout,
+} from '../../src/modules/ledger/payouts';
+import { inspectStandaloneRetained } from '../../src/modules/ledger/payouts/eligibility';
+import { subscriptionPayoutResiduals } from '../../src/modules/ledger/payouts/subscription-earnings';
+import { collectRenewalEarnings, materializeRenewal } from '../../src/modules/payments/subscriptions';
+import { FakeSubscriptionGateway } from '../../src/modules/payments/fake-provider';
+import { api, drain, placeConfirmedOrder, setupPayment, type Sandbox } from '../../src/sandbox/driver';
+import { CATALOG_IDS, SANDBOX_IDS } from '../../src/sandbox/seed';
+import { freshWorld } from '../helpers/sandbox';
+import { policy } from './benefits/world';
+import { enroll, releaseEarnings } from './workers/world';
+
+const { buyer1, makerA, founderA } = SANDBOX_IDS.people;
+const scope = { makerId: CATALOG_IDS.makers.a, marketId: SANDBOX_IDS.markets.pilot, currency: 'USD' };
+const desk = `/v1/ops/markets/${scope.marketId}/makers/${scope.makerId}/payouts`;
+const start = '2027-01-01T05:00:00Z';
+const cutoff = '2027-01-31T05:00:00Z';
+const run = '2027-02-01';
+const cycle = {
+  version: 'basic', plan: 'basic', cadence: 'fortnightly', anchor: run, effectiveAt: new Date(start),
+  cutoffDaysBefore: 1, cutoffTime: '00:00', runTime: '09:00', minimumMinor: 1,
+} as const;
+const base = 1512; // Maker proceeds on a synthetic 1800-cent box.
+
+describe('P06-12AG · signed cancellation positions without an earned sale', () => {
+  let sb: Sandbox;
+  const clock = () => sb.clock.now();
+  const tx = <T>(work: (c: Tx) => Promise<T>) => withTx(sb.deps.pool, work);
+  const inspect = (date = run, account: string | null = sb.fake.account) =>
+    tx(c => inspectStandaloneRetained(c, scope, date, clock, account));
+  const signal = (payableId: string, amountMinor: number) => tx(c => recordPayoutSignal(c, scope, {
+    kind: 'available', reference: randomUUID(), observedAt: clock(), payableId, amountMinor,
+  }));
+  const hold = async (payableId: string | null) => {
+    const reference = randomUUID();
+    await tx(c => recordPayoutSignal(c, scope, { reference, kind: 'hold', payableId, observedAt: clock(), reason: 'review' }));
+    return () => tx(c => recordPayoutSignal(c, scope, {
+      holdRef: reference, reference: randomUUID(), kind: 'release', observedAt: clock(), reason: 'resolved',
+    }));
+  };
+
+  beforeEach(async () => {
+    ({ sb } = await freshWorld({ clockIso: start }));
+    await setupPayment(sb, buyer1);
+    await tx(c => recordPayoutCycle(c, scope, cycle));
+  });
+  afterEach(async () => { await sb?.app.close(); });
+
+  // Use the real capture, both revision votes, sandbox settlement and reversal.
+  // Only a maker cancellation leaves the separate mandatory processor cost.
+  async function order(options: {
+    delta?: -300 | 300; fee?: number; earn?: boolean; cancelAt?: string; safeguard?: boolean; missedPickup?: boolean;
+  } = {}) {
+    sb.clock.advance(3_600_000); // Separate repeated baskets beyond the duplicate checkout window.
+    Object.assign(sb.fake, { feeBps: 0, feeFixedMinor: options.fee ?? 0 });
+    const orderId = await placeConfirmedOrder(sb, buyer1, {
+      makerId: scope.makerId, makerPersonId: makerA, listingVersionId: CATALOG_IDS.versions.maamoul, expectedTotalMinor: 1908,
+    });
+    const path = '/v1/orders/' + orderId;
+    async function post(actor: string, route: string, body: object) {
+      const result = await api(sb, actor, 'POST', path + route, body);
+      expect(result.status, route).toBeLessThan(300);
+      return result.body;
+    }
+    const { rows: [{ id: payableId }] } = await sb.deps.pool.query<{ id: string }>(
+      'SELECT id FROM payables WHERE seller_order_id=$1', [orderId]);
+    if (options.delta) {
+      const { changeId } = await post(buyer1, '/changes', { expectedVersion: 1, note: 'Synthetic change' });
+      const { revisionId, version } = await post(makerA, '/revisions', { expectedVersion: 1, changeId, deltaMinor: options.delta });
+      for (const actor of [buyer1, makerA]) {
+        await post(actor, '/revisions/' + revisionId + '/votes', { expectedVersion: version, decision: 'approve' });
+      }
+      await drain(sb);
+    }
+    await signal(payableId, options.delta === 300 ? base + 238 : base);
+    sb.clock.advance(1);
+    if (options.cancelAt) sb.clock.set(options.cancelAt);
+    let holdId: string | undefined;
+    if (options.safeguard) {
+      const risk = await api(sb, founderA, 'POST', desk + '/safeguards', {
+        payableId, risk: 'imminent_financial_risk', evidenceRef: randomUUID(),
+        reason: 'Synthetic account discrepancy', reviewAt: '2027-02-01T14:00:00.000Z',
+      });
+      expect(risk.status).toBe(201);
+      holdId = risk.body.holdId;
+    }
+    const expectedVersion = (await api(sb, buyer1, 'GET', path)).body.version;
+    if (options.missedPickup) {
+      const events = '/attempts/current/events';
+      const { eligibleAt } = await post(makerA, events, { kind: 'ready' });
+      sb.clock.advance(60_000);
+      await post(makerA, events, { kind: 'contact' });
+      sb.clock.set(eligibleAt);
+      await drain(sb);
+      const review = await api(sb, SANDBOX_IDS.people.support, 'POST', '/v1/ops/orders/' + orderId + '/attempts/current/review', {
+        result: 'no_show', fault: 'customer', note: 'Synthetic no-show', reports: { customer: 0, maker: 0 },
+        site: { basis: 'customer_confirmed', confirmed: { channel: 'phone', at: clock().toISOString() } },
+      });
+      expect(review.status).toBeLessThan(300);
+      await drain(sb);
+      sb.clock.advance(3 * 86_400_000);
+    } else if (options.earn) {
+      const { code } = (await api(sb, buyer1, 'GET', path + '/handoff-code')).body;
+      await post(makerA, '/handoffs/code', { code });
+    } else if (options.fee) {
+      await post(makerA, '/maker-cancel', { expectedVersion, reason: 'Oven failure', disposition: 'waste' });
+    } else await post(buyer1, '/cancel', { expectedVersion });
+    await drain(sb);
+    return { orderId, payableId, holdId };
+  }
+
+  it('counts the signed discount and cost once on replay without changing either existing preview or scheduling', async () => {
+    const credit = await order({ delta: -300 });
+    const fee = await order({ fee: 85 });
+    sb.clock.set(cutoff);
+    const { rows: positions } = await sb.deps.pool.query(`
+      SELECT id AS "adjustmentId",seller_order_id AS "orderId",reason,amount_minor AS "amountMinor"
+      FROM maker_adjustments ORDER BY id`);
+    expect(positions).toHaveLength(3);
+    expect(positions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ orderId: credit.orderId, reason: 'customer_late_cancel_retained', amountMinor: base }),
+      expect.objectContaining({ orderId: credit.orderId, reason: 'order_change', amountMinor: -238 }),
+      expect.objectContaining({ orderId: fee.orderId, reason: 'unrecovered_processor_cost', amountMinor: -85 }),
+    ]));
+    const result = await inspect();
+    expect(result).toEqual({ amountMinor: 1189, positions });
+    expect(await inspect()).toEqual(result);
+    for (const preview of [inspectPayout, inspectSubscriptionPayout]) {
+      expect(await tx(c => preview(c, scope, run, clock, sb.fake.account))).toMatchObject({
+        available: [], availableMinor: -85, adjustments: [{ orderId: fee.orderId, amountMinor: -85 }],
+      });
+    }
+    expect(await tx(c => schedulePayout(c, scope, run, clock, undefined, sb.fake.account))).toBeNull();
+    expect(await tx(c => schedulePayout(c, scope, run, clock, undefined, sb.fake.account,
+      () => { throw new Error('unexpected reservation'); }, 'withResiduals'))).toBeNull();
+    for (const [actor, path] of [[makerA, '/v1/maker/payouts'], [founderA, desk]]) {
+      const page = await api(sb, actor, 'GET', path);
+      expect(page.status).toBe(200);
+      expect(page.body).toMatchObject({ availableMinor: 0, batches: [], lines: [
+        { state: 'reversed', amountMinor: 0 }, { state: 'reversed', amountMinor: 0 },
+      ] });
+      expect(page.body.adjustments.some((a: object) => 'standalone' in a)).toBe(false);
+    }
+    expect((await sb.deps.pool.query(`SELECT FROM payout_batches UNION ALL SELECT FROM payout_items
+      UNION ALL SELECT FROM payout_execution_commands UNION ALL SELECT FROM payout_settlements`)).rows).toEqual([]);
+  });
+
+  it('requires the exact account, payout scope and enabled maker, and sustained coverage for an increase', async () => {
+    const { payableId } = await order({ delta: 300 });
+    sb.clock.set(cutoff);
+    for (const account of [null, ' ', 'acct_other']) expect(await inspect(run, account)).toBeNull();
+    for (const wrong of [{ makerId: randomUUID() }, { currency: 'EUR' }, { marketId: randomUUID() }]) {
+      await expect(tx(c => inspectStandaloneRetained(c, { ...scope, ...wrong }, run, clock, sb.fake.account)))
+        .rejects.toThrow('payout_scope_mismatch');
+    }
+    await sb.deps.pool.query("UPDATE makers SET provider_status='pending' WHERE id=$1", [scope.makerId]);
+    expect(await inspect()).toBeNull();
+    await sb.deps.pool.query("UPDATE makers SET provider_status='enabled' WHERE id=$1", [scope.makerId]);
+    await sb.deps.pool.query("UPDATE markets SET state='paused' WHERE id=$1", [scope.marketId]);
+    expect(await inspect()).toBeNull();
+    await sb.deps.pool.query("UPDATE markets SET state='active' WHERE id=$1", [scope.marketId]);
+    expect(await inspect()).toMatchObject({ amountMinor: 1750 });
+    await signal(payableId, 1749);
+    sb.clock.advance(1);
+    await signal(payableId, 1750);
+    expect(await inspect()).toBeNull();
+  });
+
+  it('defers a held group together, blocks a held mandatory cost and checks scope holds', async () => {
+    const first = await order({ delta: -300 });
+    const second = await order();
+    const fee = await order({ fee: 85 });
+    const releaseCredit = await hold(first.payableId);
+    const releaseCost = await hold(fee.payableId);
+    sb.clock.set(cutoff);
+    expect(await inspect()).toBeNull();
+    await releaseCost();
+    const waiting = await inspect();
+    expect(waiting?.amountMinor).toBe(1427);
+    expect(waiting?.positions.map(a => a.orderId).sort()).toEqual([second.orderId, fee.orderId].sort());
+    const releaseScope = await hold(null);
+    await releaseCredit();
+    expect(await inspect()).toBeNull();
+    await releaseScope();
+    expect(await inspect()).toMatchObject({ amountMinor: 2701 });
+  });
+
+  it.each([1512, 1600])('leaves the credit and %i-cent cost unclaimed until the next window covers both', async fee => {
+    await order();
+    await order({ fee });
+    sb.clock.set(cutoff);
+    expect(await inspect()).toBeNull();
+    expect((await sb.deps.pool.query('SELECT FROM payout_items')).rows).toEqual([]);
+    await order();
+    sb.clock.set('2027-02-14T05:00:00Z');
+    const later = await inspect('2027-02-15');
+    expect(later?.amountMinor).toBe(2 * base - fee);
+    expect(later?.positions).toHaveLength(3);
+  });
+
+  it.each([1, 2])('requires a cent per retained order for a %i-cent balance', async cents => {
+    await order();
+    await order();
+    await order({ fee: base });
+    await order({ fee: base - cents });
+    sb.clock.set(cutoff);
+    if (cents === 1) expect(await inspect()).toBeNull();
+    else expect(await inspect()).toMatchObject({ amountMinor: 2 });
+  });
+
+  it('checks the minimum, exclusive cutoff, run time and cycle transition', async () => {
+    await order();
+    expect(await inspect()).toBeNull();
+    await order({ cancelAt: cutoff });
+    expect(await inspect()).toMatchObject({ amountMinor: base });
+    await tx(c => recordPayoutCycle(c, scope, { ...cycle, version: 'raised',
+      effectiveAt: new Date('2027-01-02T05:00:00Z'), minimumMinor: base + 1 }));
+    expect(await inspect()).toBeNull();
+    sb.clock.set('2027-02-14T05:00:00Z');
+    expect(await inspect('2027-02-15')).toMatchObject({ amountMinor: 2 * base });
+    expect(await inspect()).toBeNull();
+    await tx(c => recordPayoutCycle(c, scope, { ...cycle, version: 'later',
+      effectiveAt: new Date('2027-02-15T14:00:00Z'), anchor: '2027-03-01' }));
+    expect(await inspect('2027-02-15')).toBeNull();
+  });
+
+  it('leaves an earned companion to the normal path and cannot reuse its date after release', async () => {
+    const earned = await order({ earn: true });
+    await order({ fee: 85 });
+    const { payableId } = await order();
+    sb.clock.set(cutoff);
+    expect(await inspect()).toBeNull();
+    expect(await tx(c => inspectPayout(c, scope, run, clock, sb.fake.account))).toMatchObject({ availableMinor: 2 * base - 85 });
+    const release = await hold(payableId);
+    expect(await tx(c => schedulePayout(c, scope, run, clock, undefined, sb.fake.account))).toMatchObject({ netMinor: base - 85 });
+    await release();
+    expect(await inspect()).toBeNull();
+    sb.clock.set('2027-02-14T05:00:00Z');
+    // The fee in the earlier batch is no longer due.
+    expect(await inspect('2027-02-15')).toMatchObject({ amountMinor: base, positions: [{ amountMinor: base }] });
+    // A debit on a previously claimed sale must not disappear behind the new credit.
+    await sb.deps.pool.query(`INSERT INTO maker_adjustments
+      (adjustment_key,maker_id,seller_order_id,currency,amount_minor,reason,created_at)
+      VALUES ('synthetic-cost',$1,$2,'USD',-1,'processor_cost_correction',$3)`, [scope.makerId, earned.orderId, clock()]);
+    expect(await inspect('2027-02-15')).toBeNull();
+  });
+
+  it('rejects an unverified change instead of treating the original credit as the full amount', async () => {
+    const { orderId } = await order({ delta: -300 });
+    sb.clock.set(cutoff);
+    expect(await inspect()).toMatchObject({ amountMinor: 1274 });
+    await sb.deps.pool.query("UPDATE revision_settlements SET evidence='{}' WHERE seller_order_id=$1", [orderId]);
+    expect(await inspect()).toBeNull();
+  });
+
+  async function enrollForRenewal(route: 'earnings' | 'website') {
+    await sb.deps.pool.query("INSERT INTO role_grants(person_id,role,granted_at) VALUES ($1,'ADM',$2)", [founderA, start]);
+    const agreement = await enroll(sb, new FakeSubscriptionGateway(sb.clock));
+    await agreement.choose(route);
+    return agreement.agreementId;
+  }
+
+  it.each(['earnings', 'website'] as const)('checks %s priority on the same Basic calendar before invoice issuance', async route => {
+    await enrollForRenewal(route);
+    await order();
+    sb.clock.set('2027-02-01T05:00:00Z');
+    // Month one ended. No invoice has opened a new Premium grace interval yet.
+    if (route === 'earnings') expect(await inspect()).toBeNull();
+    else expect(await inspect()).toMatchObject({ amountMinor: base });
+    expect((await sb.deps.pool.query("SELECT FROM subscription_invoices WHERE kind='renewal'")).rows).toEqual([]);
+  });
+
+  it('reads a committed hold after waiting on the same maker lock', async () => {
+    const { payableId } = await order();
+    sb.clock.set(cutoff);
+    const blocker = await sb.deps.pool.connect();
+    try {
+      await blocker.query('BEGIN');
+      await recordPayoutSignal(blocker, scope, {
+        kind: 'hold', reference: randomUUID(), reason: 'review', payableId, observedAt: clock(),
+      });
+      const { rows: [{ pid }] } = await blocker.query('SELECT pg_backend_pid() AS pid');
+      const pending = inspect();
+      await vi.waitFor(async () => expect((await sb.deps.pool.query(
+        'SELECT FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))', [pid])).rows).toHaveLength(1));
+      await blocker.query('COMMIT');
+      expect(await pending).toBeNull();
+    } finally {
+      await blocker.query('ROLLBACK');
+      blocker.release();
+    }
+  });
+
+  it('cannot substitute a retained order for a partial sale or a missing residual proof', async () => {
+    const agreementId = await enrollForRenewal('earnings');
+    await releaseEarnings(sb);
+    sb.clock.set('2027-02-01T05:00:00Z');
+    const invoice = await tx(c => materializeRenewal(c, agreementId, clock(), sb.clock, policy));
+    if (invoice.status !== 'issued') throw new Error(invoice.status);
+    expect(await tx(c => collectRenewalEarnings(c, invoice.invoiceId, sb.clock, policy, sb.fake.account)))
+      .toMatchObject({ status: 'settled', remainingMinor: 6401 });
+    await tx(c => recordPayoutCycle(c, scope, {
+      ...cycle, plan: 'premium', cadence: 'weekly', version: 'premium', anchor: '2027-02-08', effectiveAt: clock(),
+    }));
+    await order();
+    sb.clock.set('2027-02-07T05:00:00Z');
+    const proof = () => tx(c => subscriptionPayoutResiduals(c, scope, sb.clock, sb.fake.account, clock()));
+    const residual = await proof();
+    expect(residual?.eligibleMinor).toBe(6401);
+    expect(await inspect('2027-02-08')).toBeNull();
+    await hold(residual!.items[0].payableId);
+    await order({ delta: -300 });
+    sb.clock.set('2027-02-14T05:00:00Z');
+    expect(await proof()).toBeNull();
+    expect(await inspect('2027-02-15')).toBeNull();
+  });
+
+  it('requires a timely independent Finance release even if a standalone signal cleared the desk hold', async () => {
+    await order();
+    const { holdId } = await order({ fee: 85, safeguard: true });
+    sb.clock.set(cutoff);
+    expect(await inspect()).toBeNull();
+    await tx(async c => {
+      await c.query('SAVEPOINT signal_only');
+      await recordPayoutSignal(c, scope, {
+        kind: 'release', holdRef: 'desk:' + holdId, reason: 'synthetic', reference: randomUUID(), observedAt: clock(),
+      });
+      expect(await inspectStandaloneRetained(c, scope, run, clock, sb.fake.account)).toBeNull();
+      await c.query('ROLLBACK TO SAVEPOINT signal_only');
+    });
+    sb.clock.advance(1);
+    expect((await api(sb, SANDBOX_IDS.people.founderB, 'POST', desk + '/safeguards/' + holdId + '/release',
+      { reason: 'Independent verification completed' })).status).toBe(200);
+    expect(await tx(c => inspectStandaloneRetained(c, scope, run, () => new Date(cutoff), sb.fake.account))).toBeNull();
+    expect(await inspect()).toMatchObject({ amountMinor: base - 85 });
+  });
+
+  it('rejects an unsigned additional credit on the same cancellation', async () => {
+    const { orderId } = await order();
+    sb.clock.set(cutoff);
+    expect(await inspect()).toMatchObject({ amountMinor: base });
+    await sb.deps.pool.query(`INSERT INTO maker_adjustments
+      (adjustment_key,maker_id,seller_order_id,currency,amount_minor,reason,created_at)
+      VALUES ('synthetic-unsigned',$1,$2,'USD',1,'customer_late_cancel_retained',$3)`, [scope.makerId, orderId, clock()]);
+    expect(await inspect()).toBeNull();
+  });
+
+  it('uses the P03-14 reviewed no-show evidence after the pickup hold expires', async () => {
+    const { orderId } = await order({ delta: 300, missedPickup: true });
+    sb.clock.set(cutoff);
+    expect(await inspect()).toMatchObject({ amountMinor: 1750, positions: [{ orderId }, { orderId }] });
+    // A resolved attempt preserves the site check. The follow-up disposition
+    // can still change, so require the expiry fact again on the next read.
+    await expect(sb.deps.pool.query('UPDATE handoff_attempts SET site_verified=NULL WHERE seller_order_id=$1', [orderId]))
+      .rejects.toThrow('a resolved attempt keeps its facts');
+    await sb.deps.pool.query('UPDATE handoff_attempts SET disposition=NULL WHERE seller_order_id=$1', [orderId]);
+    expect(await inspect()).toBeNull();
+  });
+});

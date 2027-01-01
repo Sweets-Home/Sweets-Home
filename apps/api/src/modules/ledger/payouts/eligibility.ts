@@ -2,6 +2,7 @@ import type { Tx } from '../../../db/pool';
 import { err } from '../../../platform/errors';
 import { appliedChanges, orderChangeReason } from '../../reconciliation/money-trail';
 import { safeMinor } from '../journals';
+import { scopeSchema } from '../recovery/replay';
 import { currentTier } from '../tiers/current';
 import { payableStage, postedTier, tierReason, tierReceipts } from '../tiers/post';
 import { payoutWindow } from './calendar';
@@ -409,6 +410,13 @@ export async function payoutCandidates(
   tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
   account: string | null = null, mode: PayoutMode = 'whole',
 ) {
+  return (await readPayoutCandidates(tx, scope, runDate, clock, market, account, mode)).view;
+}
+
+async function readPayoutCandidates(
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, market: { timezone: string; enabled: boolean },
+  account: string | null, mode: PayoutMode,
+) {
   const { verified: receipts, targets, cohort } = await tierReceipts(tx, scope, null, clock);
   const { ids, historical } = await unpaidOrders(tx, scope, cohort, mode);
   const fresh = await currentTier(tx, scope.makerId, targets, cohort, clock);
@@ -570,9 +578,55 @@ export async function payoutCandidates(
   const backed = available.reduce((sum, p) => sum + BigInt(p.fundsMinor!), retained);
   // The bridge must preserve at least one cent per settled whole sale.
   const tooSmall = signed.size > 0 && total > 0n && total < BigInt(available.length);
-  return { cycle, ...window, now, lines, available, deferred, pendingReductionCredits, adjustments: included, availableMinor: safeMinor(total),
+  const view = { cycle, ...window, now, lines, available, deferred, pendingReductionCredits, adjustments: included, availableMinor: safeMinor(total),
     reviewAdjustments, requiresReview: unsupported || tooSmall || !!pendingDebit.rowCount || reviewAdjustments.length > 0 || total > backed ||
       deadlines.some(expiry => expiry <= clock()) ||
       (included.some(a => a.amountMinor < 0 && (a.reason === tierReason || (a.orderId !== null && historical.has(a.orderId)))) &&
         total < BigInt(available.length)) };
+  return { view, signed, adjustments };
+}
+
+/** Internal, read-only calculation for the sandbox. No payable, reservation,
+ * destination verification, offset or authority to send is produced here. */
+export async function inspectStandaloneRetained(
+  tx: Tx, scope: PayoutScope, runDate: string, clock: () => Date, account: string | null,
+) {
+  if (!account || !scopeSchema.shape.account.safeParse(account).success) return null;
+  const market = await lockPayoutScope(tx, scope);
+  if (!market.enabled) return null;
+  const { view, signed, adjustments } = await readPayoutCandidates(tx, scope, runDate, clock, market, account, 'withResiduals');
+  if (view.requiresReview || view.available.length || view.now < view.cutoffAt || view.now > view.runAt) return null;
+
+  // Only cancellationPositions can sign a retained order, all its settled
+  // changes and each mandatory fee. Never add the ordinary preview's fees again.
+  const positions = adjustments.filter(a => signed.has(a.adjustmentId))
+    .map(({ adjustmentId, orderId, reason, amountMinor }) => ({ adjustmentId, orderId, reason, amountMinor }));
+  const credits = positions.filter(a => a.reason === 'customer_late_cancel_retained');
+  if (!credits.length || positions.length !== signed.size) return null;
+  const total = positions.reduce((sum, a) => sum + BigInt(a.amountMinor), 0n);
+  if (total < BigInt(credits.length) || total < BigInt(view.cycle.minimumMinor)) return null;
+
+  // The scope lock spans all calendar versions. The residual read also locked
+  // paid sales, whose outstanding debits can be absent from a new proposal.
+  const blocked = await tx.query(`
+    SELECT FROM markets WHERE id=$2 AND state<>'active'
+    UNION ALL SELECT FROM payout_batches WHERE maker_id=$1 AND market_id=$2 AND currency=$3 AND run_date=$4
+    UNION ALL SELECT FROM maker_adjustments a JOIN seller_orders o ON o.id=a.seller_order_id
+      LEFT JOIN payables p ON p.seller_order_id=o.id
+      WHERE a.maker_id=$1 AND o.market_id=$2 AND a.currency=$3 AND a.amount_minor<0
+        AND NOT EXISTS (SELECT FROM payout_items i WHERE i.adjustment_id=a.id)
+        AND (p.id IS NULL OR subscription_source_already_paid(p.id)
+          OR EXISTS (SELECT FROM payout_items i WHERE i.payable_id=p.id))
+    UNION ALL SELECT FROM finance_desk_actions h JOIN payables p ON p.id=h.payable_id
+      WHERE h.kind='hold' AND p.seller_order_id=ANY($5::uuid[])
+        AND (h.at>=$6 OR NOT EXISTS (SELECT FROM finance_desk_actions r WHERE r.hold_id=h.id AND r.kind='release'
+          AND r.at BETWEEN h.at AND $7))
+    LIMIT 1`, [...scopeArgs(scope), runDate, positions.map(a => a.orderId), view.cutoffAt, view.now]);
+  if (blocked.rowCount) return null;
+
+  // Keep the existing allocation proof and due-renewal priority. A calendar
+  // or coverage change through the run requires a fresh decision.
+  const window = await payoutDecision(tx, scope, clock, account, view, 'preview');
+  if (!window || window.until <= view.runAt.getTime() || clock() > view.runAt) return null;
+  return { amountMinor: safeMinor(total), positions };
 }
