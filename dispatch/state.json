@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T21:52:06.947Z",
+  "updatedAt": "2027-01-01T21:56:18.994Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,30 +73,6 @@
       "reason": "P0 Plan 06 reconcile founder confirmation of independent review, proceed with eligible sandbox development and QA. Xhigh requested for financial and authority dependencies. Runtime confirmation unavailable. No live activation or retroactive approval.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-840ec0ab-53fd-5f2d-9a6f-071c2c0a5e7f"
-    },
-    {
-      "id": "rami-p06-18a-01m-01a2ca4c",
-      "ticketId": "P06-18A",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-18A",
-      "employeeId": "rami",
-      "role": "implementer",
-      "status": "running",
-      "sessionId": "/root/rami18a01m",
-      "parentReservationId": "atlas-p06-01m-01a2ca4c",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/plan06/",
-        "docs/delivery/handoffs/P06-18A.md"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T21:40:10.642Z",
-      "task": "P1 CX-4 after merged P06-16. Isolated web maker plan and statement display with shared synthetic fixtures, dates, F9 grace, deductions and web receipts, English and Arabic. Test isolation, status, keyboard and amounts plus types, build and diff. No routing or payment. Xhigh due to money and privacy. Independent Lina review. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
-      "reason": "P1 CX-4 after merged P06-16. Isolated web maker plan and statement display with shared synthetic fixtures, dates, F9 grace, deductions and web receipts, English and Arabic. Test isolation, status, keyboard and amounts plus types, build and diff. No routing or payment. Xhigh due to money and privacy. Independent Lina review. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-3c449d0e-7714-511b-8f58-c04a16d8e2c5"
     },
     {
       "id": "lina-p06-17a-01m-01a2ca4c",
@@ -39902,6 +39878,40 @@
         "observedAt": "2027-01-01T21:50:48.720Z",
         "branch": "codex/P06-17A"
       }
+    },
+    {
+      "id": "rami-p06-18a-01m-01a2ca4c",
+      "ticketId": "P06-18A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-18A",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "released",
+      "sessionId": "/root/rami18a01m",
+      "parentReservationId": "atlas-p06-01m-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/plan06/",
+        "docs/delivery/handoffs/P06-18A.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T21:40:10.642Z",
+      "task": "P1 CX-4 after merged P06-16. Isolated web maker plan and statement display with shared synthetic fixtures, dates, F9 grace, deductions and web receipts, English and Arabic. Test isolation, status, keyboard and amounts plus types, build and diff. No routing or payment. Xhigh due to money and privacy. Independent Lina review. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
+      "reason": "P1 CX-4 after merged P06-16. Isolated web maker plan and statement display with shared synthetic fixtures, dates, F9 grace, deductions and web receipts, English and Arabic. Test isolation, status, keyboard and amounts plus types, build and diff. No routing or payment. Xhigh due to money and privacy. Independent Lina review. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-3c449d0e-7714-511b-8f58-c04a16d8e2c5",
+      "releasedAt": "2027-01-01T21:56:18.994Z",
+      "releaseKind": "submitted",
+      "releaseReason": "Observed final submission and explicit surrender by /root/rami18a01m. Local source and exact scope verified.",
+      "releaseEvidence": "Rami P06-18A 15 focused and 458 total web tests, 24 offline browser checks, typecheck, build and diff passed. Panel only, no route or activation. Independent review pending.",
+      "submission": {
+        "sessionId": "/root/rami18a01m",
+        "sourceCommit": "d5457905edc128ca4918a482cb291e59464de48d",
+        "observedAt": "2027-01-01T21:56:18.994Z",
+        "branch": "codex/P06-18A"
+      }
     }
   ],
   "ticketOwners": {
@@ -42191,7 +42201,7 @@
       "ownerToken": "dispatch-3c449d0e-7714-511b-8f58-c04a16d8e2c5",
       "branch": "codex/P06-18A",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P06-17A": {
       "epoch": 1,
