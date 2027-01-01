@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T19:15:52.570Z",
+  "updatedAt": "2027-01-01T19:51:14.016Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -50,29 +50,6 @@
       "confirmedReasoning": null,
       "observedAt": "2027-01-01T06:58:03.636Z",
       "evidence": "Founder answered Yes, change it in the builder session on 2027-01-01"
-    },
-    {
-      "id": "atlas-p06-01j-01a2ca4c",
-      "ticketId": "P06-VERIFY01J",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-VERIFY01J",
-      "employeeId": "atlas",
-      "role": "coordinator",
-      "status": "running",
-      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
-      "parentReservationId": null,
-      "exclusiveWritePaths": [
-        "docs/delivery/qa/p06-verify01j/"
-      ],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T18:49:05.488Z",
-      "task": "P0 coordinate independent integrated QA, review status and next eligible Plan 06 steps for payment and authority dependencies. Xhigh requested due to financial effects, runtime setting unavailable. No activation.",
-      "reason": "P0 coordinate independent integrated QA, review status and next eligible Plan 06 steps for payment and authority dependencies. Xhigh requested due to financial effects, runtime setting unavailable. No activation.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-21d8a044-475d-59ed-a7d0-a5d771d1b506"
     }
   ],
   "releases": [
@@ -39742,6 +39719,33 @@
       "releaseKind": "surrendered",
       "releaseReason": "Observed final independent verdict and explicit surrender by /root/lina02b01j.",
       "releaseEvidence": "Accepted exact #365 5cabfd75 vs 9f8e9ed9, 29/29 tracked cases plus one parity control. 565 inputs, API TypeScript and diff checks verified. No activation. CI, Rule 6, protected review and integration pending."
+    },
+    {
+      "id": "atlas-p06-01j-01a2ca4c",
+      "ticketId": "P06-VERIFY01J",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-VERIFY01J",
+      "employeeId": "atlas",
+      "role": "coordinator",
+      "status": "released",
+      "sessionId": "01a2ca4c-86c7-7f22-b2b5-ab309a715a45",
+      "parentReservationId": null,
+      "exclusiveWritePaths": [
+        "docs/delivery/qa/p06-verify01j/"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T18:49:05.488Z",
+      "task": "P0 coordinate independent integrated QA, review status and next eligible Plan 06 steps for payment and authority dependencies. Xhigh requested due to financial effects, runtime setting unavailable. No activation.",
+      "reason": "P0 coordinate independent integrated QA, review status and next eligible Plan 06 steps for payment and authority dependencies. Xhigh requested due to financial effects, runtime setting unavailable. No activation.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-21d8a044-475d-59ed-a7d0-a5d771d1b506",
+      "releasedAt": "2027-01-01T19:51:14.016Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Atlas 01J stops engineering at pending human decisions. Both QA reviewers surrendered and Zain submitted. Both isolated containers restored to stopped with databases retained.",
+      "releaseEvidence": "Main 9f8e9ed9. Verified all four merge trees and passing main CI, integrated 79 plus 3 controls. QA recorded #360 #362 #363 #364. No approving reviews recorded. #362 changed base. #363 and #364 merged before review requests. Current human decisions needed for continued use of #362-364, post-merge outreach pending. No Ahmed verdict on #346 #349 or #357-364. #346 full review required for 17/18/19A. P06-02B #365 draft 5cabfd75 on 9f8e9ed9 passed independent QA 6585531735 and push/PR CI 53185310130/53185365681. Rule 6, reviewer decision, protected review and founder integration pending. Refresh changed revisions. No activation."
     }
   ],
   "ticketOwners": {
