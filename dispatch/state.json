@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T10:31:58.432Z",
+  "updatedAt": "2027-01-01T10:32:16.522Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -107,7 +107,7 @@
       "branch": "codex/P06-12AM",
       "employeeId": "nadia",
       "role": "implementer",
-      "status": "reserved",
+      "status": "launching",
       "sessionId": null,
       "parentReservationId": "atlas-p06-01e-01a2ca4c",
       "exclusiveWritePaths": [
@@ -120,7 +120,7 @@
       "requestedReasoning": "xhigh",
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2027-01-01T10:31:58.432Z",
+      "observedAt": "2027-01-01T10:32:16.522Z",
       "task": "P0 CX-3 P06-12AM integrate locked recovery offset proof after #361 with #359 standalone read-only Finance preview and recheck. Only deduct the full matching reclassified paid-order debit once with all checks. Keep other debits and no-offset exclusion, scope, holds, time and minimum. No writes, claims, migration, contract or activation. PG16 synthetic TDD 1512 minus 840, races, types. Independent Lina QA, CI, Rule 6 and protected founder integration. Requested xhigh for money and concurrency.",
       "reason": "P0 CX-3 P06-12AM integrate locked recovery offset proof after #361 with #359 standalone read-only Finance preview and recheck. Only deduct the full matching reclassified paid-order debit once with all checks. Keep other debits and no-offset exclusion, scope, holds, time and minimum. No writes, claims, migration, contract or activation. PG16 synthetic TDD 1512 minus 840, races, types. Independent Lina QA, CI, Rule 6 and protected founder integration. Requested xhigh for money and concurrency.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
