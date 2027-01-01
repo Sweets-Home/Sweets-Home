@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T01:46:07.758Z",
+  "updatedAt": "2027-01-01T01:53:13.719Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -71,6 +71,32 @@
       "reason": "P0 Plan 06 finance and contract gates. Reconcile Ahmed #346/#349, #355 checks and exact review, verify prerequisites and dispatch only eligible independent work. Founder selects reviewer. Runtime settings inherited, confirmation unavailable.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-44ef3c57-9c20-58e5-8a64-6ef251080b62"
+    },
+    {
+      "id": "nadia-p06-12ah-31q-01a2ca4c",
+      "ticketId": "P06-12AH",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-12AH",
+      "employeeId": "nadia",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-31q-01a2ca4c",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/ledger/payouts/subscription-earnings/index.ts",
+        "apps/api/src/modules/ledger/payouts/subscription-cycle/index.ts",
+        "apps/api/test/plan06/payout-races.test.ts",
+        "docs/delivery/handoffs/P06-12AH.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T01:53:13.719Z",
+      "task": "P1 CX-3 Plan 06 task 12 after #348 and #351. Fully consumed renewal, later whole sale and verified processor fee after a fully refunded reversed discount, as in P06-12AA. Exact verified proof only. No standalone or partial payout changes, no public activation. Test first synthetic PG16, holds, renewal priority, schedule, replay and regressions, typecheck. Lina Finance QA, Rule 6, required CI and protected founder integration. Requested xhigh because payout selection affects money.",
+      "reason": "P1 CX-3 Plan 06 task 12 after #348 and #351. Fully consumed renewal, later whole sale and verified processor fee after a fully refunded reversed discount, as in P06-12AA. Exact verified proof only. No standalone or partial payout changes, no public activation. Test first synthetic PG16, holds, renewal priority, schedule, replay and regressions, typecheck. Lina Finance QA, Rule 6, required CI and protected founder integration. Requested xhigh because payout selection affects money.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-bc7cf6d8-75a6-5629-8553-27a9f0f89ba1"
     }
   ],
   "releases": [
@@ -40818,6 +40844,14 @@
       "branch": "codex/P06-12AG",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P06-12AH": {
+      "epoch": 1,
+      "reservationId": "nadia-p06-12ah-31q-01a2ca4c",
+      "ownerToken": "dispatch-bc7cf6d8-75a6-5629-8553-27a9f0f89ba1",
+      "branch": "codex/P06-12AH",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
