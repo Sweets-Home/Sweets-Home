@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-01T18:56:22.300Z",
+  "updatedAt": "2027-01-01T19:00:11.011Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,27 +73,6 @@
       "reason": "P0 coordinate independent integrated QA, review status and next eligible Plan 06 steps for payment and authority dependencies. Xhigh requested due to financial effects, runtime setting unavailable. No activation.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-21d8a044-475d-59ed-a7d0-a5d771d1b506"
-    },
-    {
-      "id": "lina-p06-int01j-01a2ca4c",
-      "ticketId": "P06-INT01J",
-      "repository": "Sweets-Home/Sweets-Home",
-      "branch": "codex/P06-INT01J",
-      "employeeId": "lina",
-      "role": "reviewer",
-      "status": "running",
-      "sessionId": "/root/linaint01j",
-      "parentReservationId": "atlas-p06-01j-01a2ca4c",
-      "exclusiveWritePaths": [],
-      "requestedModel": "gpt-6.3-astra",
-      "requestedReasoning": "xhigh",
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-01T18:51:57.379Z",
-      "task": "P0 independent post-merge Finance and platform QA for #360, #362, #363, #364 first-parent diffs into 9f8e9ed9. Xhigh due to changed financial and permission bases. Read-only. Review prior QA, handoffs, run offline synthetic focused suites and typecheck, report exact results and limits to Atlas. No self approval or release actions.",
-      "reason": "P0 independent post-merge Finance and platform QA for #360, #362, #363, #364 first-parent diffs into 9f8e9ed9. Xhigh due to changed financial and permission bases. Read-only. Review prior QA, handoffs, run offline synthetic focused suites and typecheck, report exact results and limits to Atlas. No self approval or release actions.",
-      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
-      "ownerToken": "dispatch-8bbbf724-2f14-5a16-aa2d-68c5894db332"
     },
     {
       "id": "zain-p06-02b-01j-01a2ca4c",
@@ -39703,6 +39682,31 @@
       "releaseKind": "surrendered",
       "releaseReason": "Atlas ends Plan 06 gate check 01H. No active child sessions or source changes.",
       "releaseEvidence": "No Ahmed verdict on #346, #349, #357 through #362. #346 needs full independent review and final human decision before P06-17/18/19A, then 19B and 20 downstream. Verified exact submissions, QA and both CI runs on db520f25 for #360 #362 (Rule 6 recorded, Ahmed protected reviews requested) and #363 #364 (drafts await Rule 6 and reviewer choice). Recheck after any head or base change. No activation or integration."
+    },
+    {
+      "id": "lina-p06-int01j-01a2ca4c",
+      "ticketId": "P06-INT01J",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-INT01J",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "released",
+      "sessionId": "/root/linaint01j",
+      "parentReservationId": "atlas-p06-01j-01a2ca4c",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-01T18:51:57.379Z",
+      "task": "P0 independent post-merge Finance and platform QA for #360, #362, #363, #364 first-parent diffs into 9f8e9ed9. Xhigh due to changed financial and permission bases. Read-only. Review prior QA, handoffs, run offline synthetic focused suites and typecheck, report exact results and limits to Atlas. No self approval or release actions.",
+      "reason": "P0 independent post-merge Finance and platform QA for #360, #362, #363, #364 first-parent diffs into 9f8e9ed9. Xhigh due to changed financial and permission bases. Read-only. Review prior QA, handoffs, run offline synthetic focused suites and typecheck, report exact results and limits to Atlas. No self approval or release actions.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-8bbbf724-2f14-5a16-aa2d-68c5894db332",
+      "releasedAt": "2027-01-01T19:00:11.011Z",
+      "releaseKind": "surrendered",
+      "releaseReason": "Observed final verdict and explicit surrender from /root/linaint01j. No external writes.",
+      "releaseEvidence": "P06-INT01J PASS at 9f8e9ed9. #360 eaa4877d on db520f25, #362 74ea32c7 on eaa4877d, #363 3a038e92 on 74ea32c7, #364 9f8e9ed9 on 3a038e92. 79/79 tests plus three controls, API tsc, 554 inputs and all 17 changed paths verified. Post-merge sandbox QA only. No retrospective approvals or rollout."
     }
   ],
   "ticketOwners": {
