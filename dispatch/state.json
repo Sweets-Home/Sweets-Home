@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T11:14:27.513Z",
+  "updatedAt": "2027-01-02T11:14:30.700Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,6 +115,36 @@
       "reason": "P1 independent QA P06-16A #370 exact a97598a82235aa5c259d3d7b779dc018d7b9bcea on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for scoped Owner decisions, receipt validation and replay. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-92add574-8c12-5f60-a24f-2eeacf17573d"
+    },
+    {
+      "id": "zain-p06-05b-claude-9c0055c0",
+      "ownerToken": "dispatch-2b0ff672-b534-45d5-8daa-7050baedf93b",
+      "ticketId": "P06-05B",
+      "branch": "cx3/P06-05B-start-at-payment",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P1 CX-3 P06-05 follow-up. Restart the shown offer at payment time when prices and local dates are unchanged, and accept a first payment confirmed within one minute. Anything else asks for a new review or goes to Finance. Founder choice recorded on 2027-01-02. Stacked on P06-16B. No migration or activation.",
+      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
+      "role": "implementer",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/subscriptions/acceptance.ts",
+        "apps/api/src/modules/payments/subscriptions/enrollment.ts",
+        "apps/api/src/modules/payments/subscriptions/first-charge.ts",
+        "apps/api/src/modules/payments/subscriptions/website-evidence.ts",
+        "apps/api/src/modules/markets/subscription-quotes/",
+        "apps/api/src/modules/orders/subscription-entitlements/history.ts",
+        "apps/api/test/plan06/",
+        "docs/delivery/handoffs/P06-05B.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "xhigh",
+      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T11:14:30.700Z"
     }
   ],
   "releases": [
@@ -43034,6 +43064,14 @@
       "branch": "cx4/P06-16B-start-at-payment",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P06-05B": {
+      "epoch": 1,
+      "reservationId": "zain-p06-05b-claude-9c0055c0",
+      "ownerToken": "dispatch-2b0ff672-b534-45d5-8daa-7050baedf93b",
+      "branch": "cx3/P06-05B-start-at-payment",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
