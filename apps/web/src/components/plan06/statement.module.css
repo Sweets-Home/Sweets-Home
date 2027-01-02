@@ -1,0 +1,80 @@
+.statement {
+  min-inline-size: 0;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.overview, .columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.25rem;
+}
+.overview {
+  align-items: center;
+  padding-block-end: 1.25rem;
+  border-block-end: 2px solid var(--brand);
+}
+.overview h2 {
+  color: var(--brand-deep);
+  font-size: clamp(1.65rem, 4vw, 2.25rem);
+}
+.benefits, .tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+  padding: 0;
+  margin: .75rem 0 0;
+}
+.benefits li {
+  list-style: none;
+  padding: .25rem .55rem;
+  color: var(--focus);
+  background: #ecf4ef;
+  border-radius: .4rem;
+  font-size: .9rem;
+}
+.group { padding-block-start: 1.25rem; }
+.group + .group, .disclosure {
+  margin-block-start: 1.25rem;
+  border-block-start: 1px solid var(--line);
+}
+.warning { font-weight: 650; color: var(--brand-deep); }
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(10rem, 45%)), 1fr));
+  gap: 1px;
+  margin: 1rem 0;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--line);
+}
+.figures div {
+  padding: .75rem;
+  background: var(--paper);
+  border-radius: .45rem;
+}
+.figures dt { color: var(--muted); font-size: .9rem; }
+.figures dd { margin: 0; font-size: 1.25rem; color: var(--brand-deep); font-weight: 720; }
+.fields { margin: .6rem 0 0; }
+.fields div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .65rem;
+  align-items: baseline;
+  padding-block: .35rem;
+}
+.fields dt { color: var(--muted); }
+.fields dd { margin: 0; margin-inline-start: auto; font-weight: 610; }
+.reference { font-family: ui-monospace, monospace; font-size: .88em; font-weight: 500; }
+.disclosure summary {
+  cursor: pointer;
+  min-block-size: 44px;
+  padding-block: .8rem;
+  color: var(--brand-deep);
+  font-weight: 680;
+}
+.disclosure summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+.disclosure h3 { margin-block-start: .75rem; }
+.timeline { margin: 0; padding-inline-start: 1.35rem; }
+.timeline li { padding-block-start: .65rem; }
+.timeline li div { color: var(--muted); }
