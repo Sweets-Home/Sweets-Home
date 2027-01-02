@@ -15,6 +15,7 @@ import { assertRunIdentity } from '../../api/src/ops/truncate';
 import { buildServer } from '../../api/src/server';
 import { OffsetClock, demoStart } from '../../api/src/sandbox/offset-clock';
 import { seedWorld, SANDBOX_IDS } from '../../api/src/sandbox/seed';
+import { enableIsolatedSubscriptions, seedSubscriptionWorld, steppedClock } from '../../api/src/sandbox/subscriptions';
 import { createWorkerDeps } from '../../api/src/worker-deps';
 import { createRunDatabase, dropRunDatabase, retainRunDatabase } from '../../api/test/helpers/run-db';
 
@@ -51,10 +52,17 @@ async function stop(child: ChildProcess | undefined) {
   if (child.exitCode === null && child.signalCode === null) { child.kill('SIGKILL'); await ended; }
 }
 
+interface SubscriptionRun extends Awaited<ReturnType<typeof enableIsolatedSubscriptions>> {
+  now(): Date;
+  /** Days of up to a week at a time, as the demo clock allows. */
+  goTo(iso: string): void;
+  rows(sql: string, args?: unknown[]): Promise<Record<string, unknown>[]>;
+}
+
 /** A real API and browser, with one freshly created, marker-owned database. No existing run is adopted. */
 export async function withBrowserSandbox(action: (input: {
-  browser: Browser; apiUrl: string; webUrl: string; build: string;
-}) => Promise<void>, options: { evidenceDirectory?: string } = {}) {
+  browser: Browser; apiUrl: string; webUrl: string; build: string; subscriptions?: SubscriptionRun;
+}) => Promise<void>, options: { evidenceDirectory?: string; subscriptions?: { start: string } } = {}) {
   maintenanceUrl();
   const modulePath = process.env.PLAYWRIGHT_MODULE;
   assert.ok(modulePath && isAbsolute(modulePath), 'Set PLAYWRIGHT_MODULE to the installed Playwright entry file');
@@ -75,19 +83,30 @@ export async function withBrowserSandbox(action: (input: {
   await mkdir(directory, { recursive: true });
   const log = createWriteStream(resolve(directory, 'next.log'));
   const run = await createRunDatabase();
+  const owner = { runId: process.env.E2E_RUN_ID, token: process.env.E2E_OWNER_TOKEN };
+  if (options.subscriptions) { process.env.E2E_RUN_ID = run.runId; process.env.E2E_OWNER_TOKEN = run.ownerToken; }
   let deps: Awaited<ReturnType<typeof createWorkerDeps>> | undefined;
   let api: Awaited<ReturnType<typeof buildServer>> | undefined;
   let browser: Browser | undefined;
   let next: ChildProcess | undefined;
   try {
-    deps = await createWorkerDeps(loadConfig({ ...settings, DATABASE_URL: run.url }), new OffsetClock(new Date(demoStart)));
+    const clock = options.subscriptions ? steppedClock(options.subscriptions.start) : new OffsetClock(new Date(demoStart));
+    deps = await createWorkerDeps(loadConfig({ ...settings, DATABASE_URL: run.url }), clock);
     await assertRunIdentity(deps.pool, run);
     await migrate(deps.pool);
-    await withTx(deps.pool, seedWorld);
+    await withTx(deps.pool, options.subscriptions ? seedSubscriptionWorld : seedWorld);
+    const { pool } = deps;
+    const subscriptions = options.subscriptions && { ...await enableIsolatedSubscriptions(deps),
+      now: () => clock.now(),
+      goTo(iso: string) {
+        for (let left = Date.parse(iso) - +clock.now(); left > 0;) { const step = Math.min(left, 6 * 86400_000); clock.advance(step); left -= step; }
+      },
+      rows: async (sql: string, args?: unknown[]) => (await pool.query(sql, args)).rows };
     api = await buildServer(deps);
     const apiUrl = await api.listen({ host: '127.0.0.1', port: 0 });
     const childEnvironment: NodeJS.ProcessEnv = { ...process.env, NEXT_TELEMETRY_DISABLED: '1', SAH_WEB_BACKEND: 'real',
-      SAH_WEB_API_URL: apiUrl, SAH_WEB_MARKET_ID: SANDBOX_IDS.markets.pilot };
+      SAH_WEB_API_URL: apiUrl, SAH_WEB_MARKET_ID: SANDBOX_IDS.markets.pilot,
+      ...(subscriptions && { SAH_WEB_SUBSCRIPTIONS: 'sandbox-v1' }) };
     // Only the explicitly fake API is used; no Stripe settings are passed to Next.
     for (const key of Object.keys(childEnvironment)) if (key.startsWith('STRIPE_')) delete childEnvironment[key];
     next = spawn(process.execPath, [resolve(webDirectory, '../../node_modules/next/dist/bin/next'), 'dev', '--webpack',
@@ -105,7 +124,7 @@ export async function withBrowserSandbox(action: (input: {
     }
     assert.ok(ready, 'The owned Next development server did not become ready');
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_BIN, args, headless: true });
-    await action({ browser, apiUrl, webUrl, build });
+    await action({ browser, apiUrl, webUrl, build, subscriptions });
   } finally {
     // Closing the owned clients precedes the ownership-checked drop. Never FORCE, sweep or terminate database sessions.
     const failures: unknown[] = [];
@@ -113,6 +132,9 @@ export async function withBrowserSandbox(action: (input: {
       try { await cleanup(); } catch (error) { failures.push(error); }
     }
     log.end();
+    for (const [key, value] of [['E2E_RUN_ID', owner.runId], ['E2E_OWNER_TOKEN', owner.token]] as const) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
     if (process.env.KEEP_TEST_DB === '1') await retainRunDatabase(run.dbName, run);
     else await dropRunDatabase(run.dbName, run);
     if (failures.length) throw new AggregateError(failures, 'Browser run cleanup failed');
