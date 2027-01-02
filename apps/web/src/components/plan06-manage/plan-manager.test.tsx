@@ -297,3 +297,25 @@ it('recovers a lost cancellation from its own record and never starts a payment 
   expect(sent()[2]).toEqual(lost);
   expect(screen.getByRole('region', { name: 'Change receipt' })).toBeTruthy();
 });
+
+it.each(['first due', 'after a declined payment'])('lets a maker who already chose the website confirm the invoice that is %s', async when => {
+  const open_ = f.authorized.invoice;
+  const c = open_.websiteConsent!;
+  const declined: S.Collection = { attemptId: '00000000-0000-4000-8000-000000007777', invoiceId: open_.invoiceId, number: 1, route: 'website',
+    consentId: c.consentId, consentVersion: c.version, status: 'failed', settlementId: null };
+  // The monthly website choice asks for payment. It never authorizes one, so this invoice has no consent yet.
+  const waiting = { ...open_, websiteConsent: null, actions: ['choose-invoice' as const], collection: when === 'first due' ? null : declined };
+  plan({ ...paying, invoice: waiting, actions: ['future', 'invoice', 'revoke', 'cancel'] });
+  const u = user(); await open();
+  expect(screen.queryByRole('button', { name: 'Review website payment' })).toBeNull();
+  await u.click(button('Pay this invoice on the website'));
+  expect(sent()[0]).toMatchObject({ path: '/v1/plan/renewal-preference/preview', body: { action: 'invoice', invoiceId: open_.invoiceId, route: 'website' } });
+});
+
+it('does not ask twice once this invoice has an unused website confirmation', async () => {
+  plan({ ...paying, invoice: { ...paying.invoice!, actions: ['choose-invoice', 'web-payment'] }, actions: ['future', 'invoice', 'revoke', 'cancel'] });
+  await open();
+  expect(button('Review website payment').disabled).toBe(false);
+  expect(screen.queryByRole('button', { name: 'Pay this invoice on the website' })).toBeNull();
+  expect(button('Use earnings for this invoice').disabled).toBe(false);
+});
