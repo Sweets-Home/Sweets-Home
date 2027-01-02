@@ -12,6 +12,7 @@ import { useCopy, type CopyKey } from '../copy';
 import { LocalizedText, useLocale } from '../locale';
 import { MakerPayouts } from '../order-money/MakerPayouts';
 import { localMoneyView } from '../order-money/scope';
+import { MakerPlan } from '../plan06-host/MakerPlan';
 import { screenStyles } from './styles';
 
 function adjustmentLabel(reason: string): CopyKey {
@@ -55,6 +56,7 @@ export function MakerStatement() {
   return (
     <ScrollView style={screenStyles.canvas} contentContainerStyle={screenStyles.page}>
       <LocalizedText accessibilityRole="header" style={screenStyles.heading}>{t('statement.title')}</LocalizedText>
+      <MakerPlan />
       <ErrorBanner error={error} />
       {!data && !error && <LocalizedText style={screenStyles.body}>{copy('loading')}</LocalizedText>}
       {data && (
