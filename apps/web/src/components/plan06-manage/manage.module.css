@@ -1,0 +1,11 @@
+.manager { min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.review { min-inline-size: 0; padding: 1rem; border: 1px solid var(--focus); border-radius: .75rem; background: var(--paper); overflow-wrap: anywhere; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .5rem 1rem; margin: .8rem 0 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-block-start: .5rem; }
+.actions button { white-space: normal; }
+.consent { display: flex; gap: .75rem; align-items: flex-start; min-block-size: 44px; margin-block: 1rem; cursor: pointer; }
+/* Outranks the shared full-width input rule regardless of stylesheet order. */
+.review .consent input[type="checkbox"] { flex: none; width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; margin: 0; accent-color: var(--brand); }
+.consent span { flex: 1; min-inline-size: 0; }
