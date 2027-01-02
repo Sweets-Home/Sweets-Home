@@ -125,11 +125,14 @@ const draft: S.Draft = { offerRef: offer.offerRef, expectedVersion: 0, reason: '
   kind: 'paid', currency: 'USD', regularMinor: 2999, introMinor: 1999, introMonths: 3,
   opensAt: issuedAt, endsAt: feb, qualifiesFrom: issuedAt, qualifiesUntil: feb } };
 const item: S.Offer = { ...offer, version: 1, stage: 'draft', terms: draft.terms, authorId: admin.actorId,
-  approvedBy: null, makerId: null, marketId: owner.marketId, actions: ['approve'] };
+  approvedBy: null, makerId: null, marketId: owner.marketId, actions: ['approve', 'reject'] };
 const catalog = { owner: admin, asOf: issuedAt, items: [] };
 const ownerCatalog = { owner: approver, asOf: issuedAt, items: [item] };
 const draftReceipt = { owner: admin, receipt: { ...offer, version: 1, action: 'draft' } };
 const approval = { owner: approver, receipt: { ...offer, version: 1, action: 'approve' } };
+// Alternative outcome of the same pending draft. The reason stays in the private audit.
+const rejection: S.OfferReceipt = { owner: approver, receipt: { ...offer, version: 1, action: 'reject' } };
+const rejectedCatalog: S.Catalog = { ...ownerCatalog, items: [{ ...item, stage: 'rejected', actions: [] }] };
 
 const financeTarget: S.FinanceTarget = { ...owner, role: 'FIN', actorId: id(802) };
 const supportTarget: S.SupportTarget = { ...owner, role: 'SUP', actorId: id(803) };
@@ -191,6 +194,6 @@ export const subscriptionFixtures = {
   grant: alternative(true), reactivation: alternative(false), grantDraft,
   pending: attempt('pending'), failed: attempt('failed'), review: attempt('review'),
   owner, quote, summary, enrollment, grace, earnings: statement('earnings'), website: statement('website'),
-  invoice, changes, authorized, payment, notices, admin, approver, draft, catalog, ownerCatalog, draftReceipt, approval,
+  invoice, changes, authorized, payment, notices, admin, approver, draft, catalog, ownerCatalog, draftReceipt, approval, rejection, rejectedCatalog,
   financeTarget, supportTarget, support, exceptions, explained, finance,
 };

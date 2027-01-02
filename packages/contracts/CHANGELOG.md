@@ -1,5 +1,11 @@
 # Contracts changelog
 
+## Unreleased · P06-16A subscription offer rejection
+
+- The staff catalog now sends the selected `role`, `marketId` and `makerId` on every read. The proposed GET encodes an absent ID as the literal `null`. Existing recovery identifiers remain valid.
+- Staff clients can present `reject` to an eligible, distinct Owner on a pending offer. A rejected revision has no approver or actions. Superseded rows keep their history without controls. The reason belongs only in the command. Use `ownerCatalog`, `rejectedCatalog` and `rejection` for the two states and receipt.
+- After a lost rejection, read the same catalog with the original revision in its history before explicitly resending the original command and key. Web and mobile fixtures exercise both paid and maker-specific grant decisions. English and Arabic labels are available for the action, reason, result and refresh instruction.
+
 ## Unreleased · P06-12AF Finance desk holds
 
 - Finance rejects a standalone preview or batch if any linked desk hold on a retained credit or mandatory processor cost is still open. Every release must be visible by the preview or recorded by reservation for a batch.

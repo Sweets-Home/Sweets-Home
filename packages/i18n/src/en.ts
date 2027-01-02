@@ -177,6 +177,10 @@ export const en = {
   'ops.created_at': 'Created at',
   'ops.order_total': 'Order total',
   'ops.minor_units': '{amount} minor units',
+  'ops.subscription_offer_reject': 'Reject offer',
+  'ops.subscription_offer_rejection_reason': 'Reason for rejection (required)',
+  'ops.subscription_offer_rejected': 'Offer rejected',
+  'ops.subscription_offer_refresh': 'Refresh the offer before retrying the same decision.',
   'ops.payment_status': 'Payment status',
 } as const;
 
