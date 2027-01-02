@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T09:02:18.572Z",
+  "updatedAt": "2027-01-02T09:04:03.277Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -141,30 +141,6 @@
       "confirmedModel": null,
       "confirmedReasoning": null,
       "observedAt": "2027-01-02T08:56:56.206Z"
-    },
-    {
-      "id": "rami-p06-18d-claude-9c0055c0",
-      "ownerToken": "dispatch-95f387db-b80a-4e07-ae5b-5a6754cf5c4b",
-      "ticketId": "P06-18D",
-      "branch": "cx4/P06-18D-pay-when-due",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "rami",
-      "task": "P1 CX-4 P06-18 correction. Let a maker whose route is already website confirm and pay the due invoice, including after a declined attempt. Found by the P06-19B isolated browser run. Web component and test only. No server, contract or activation change.",
-      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
-      "role": "implementer",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/plan06-manage/",
-        "docs/delivery/handoffs/P06-18D.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "xhigh",
-      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
-      "status": "running",
-      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
-      "parentReservationId": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-02T09:02:18.572Z"
     }
   ],
   "releases": [
@@ -40515,6 +40491,40 @@
         "observedAt": "2027-01-02T08:52:41.627Z",
         "branch": "cx1/P06-19B3-maker-commands"
       }
+    },
+    {
+      "id": "rami-p06-18d-claude-9c0055c0",
+      "ownerToken": "dispatch-95f387db-b80a-4e07-ae5b-5a6754cf5c4b",
+      "ticketId": "P06-18D",
+      "branch": "cx4/P06-18D-pay-when-due",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "rami",
+      "task": "P1 CX-4 P06-18 correction. Let a maker whose route is already website confirm and pay the due invoice, including after a declined attempt. Found by the P06-19B isolated browser run. Web component and test only. No server, contract or activation change.",
+      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
+      "role": "implementer",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/plan06-manage/",
+        "docs/delivery/handoffs/P06-18D.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "xhigh",
+      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
+      "status": "released",
+      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+      "parentReservationId": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T09:02:18.572Z",
+      "releaseKind": "submitted",
+      "releasedAt": "2027-01-02T09:04:03.277Z",
+      "releaseReason": "P06-18D submitted as a draft pull request",
+      "releaseEvidence": "PR #380 head e6dca26cf1a374a8b234f2eb752757e1dc87b4dc. Focused 28 and full web 642 tests pass, typecheck and build pass. Independent QA required.",
+      "submission": {
+        "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+        "sourceCommit": "e6dca26cf1a374a8b234f2eb752757e1dc87b4dc",
+        "observedAt": "2027-01-02T09:04:03.277Z",
+        "branch": "cx4/P06-18D-pay-when-due"
+      }
     }
   ],
   "ticketOwners": {
@@ -42924,7 +42934,7 @@
       "ownerToken": "dispatch-95f387db-b80a-4e07-ae5b-5a6754cf5c4b",
       "branch": "cx4/P06-18D-pay-when-due",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
