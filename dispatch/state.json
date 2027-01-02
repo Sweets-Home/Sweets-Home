@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T06:40:50.214Z",
+  "updatedAt": "2027-01-02T06:42:02.816Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,6 +115,32 @@
       "reason": "P1 independent QA P06-16A #370 exact a97598a82235aa5c259d3d7b779dc018d7b9bcea on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for scoped Owner decisions, receipt validation and replay. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-92add574-8c12-5f60-a24f-2eeacf17573d"
+    },
+    {
+      "id": "noor-p06-17d-claude-9c0055c0",
+      "ownerToken": "dispatch-f94e8b24-b0aa-46fb-aca5-afad83f87e67",
+      "ticketId": "P06-17D",
+      "branch": "cl1/P06-17D-mobile-plan-host",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "noor",
+      "task": "P1 CL-1 P06-17 connect the merged read-only plan status and statement to the maker statement screen through one shared session, build and review guard. The bundled review stays null, so the app requests and shows nothing until a human-approved decision is added. No action, permission, contract or distribution change.",
+      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish all partly built Plan 06 tickets first. #366, #369 and #371 are merged.",
+      "role": "implementer",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/plan06/useMakerPlan.ts",
+        "apps/mobile/src/plan06-host/",
+        "apps/mobile/src/screens/MakerStatement.tsx",
+        "docs/delivery/handoffs/P06-17D.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "xhigh",
+      "evidence": "Founder instruction in the Claude session on 2027-01-02. Sandbox only. Independent QA by a separate reviewer, required CI and founder integration. No live effects.",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T06:42:02.816Z"
     }
   ],
   "releases": [
@@ -42638,6 +42664,14 @@
       "branch": "cx4/P06-18C-maker-plan",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P06-17D": {
+      "epoch": 1,
+      "reservationId": "noor-p06-17d-claude-9c0055c0",
+      "ownerToken": "dispatch-f94e8b24-b0aa-46fb-aca5-afad83f87e67",
+      "branch": "cl1/P06-17D-mobile-plan-host",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
