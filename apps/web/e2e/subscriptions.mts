@@ -8,7 +8,7 @@ import { withBrowserSandbox } from './sandbox.mts';
 /** P06-19B · the isolated plan flow through the real API, screens, worker and in-app notices. Fake payments only. */
 const makerAId = '00000000-0000-4000-8000-000000000501';
 const start = '2027-01-05T15:00:00.000Z';
-const due = '2027-02-05T15:00:00.000Z';
+const due = '2027-02-05T16:00:00.000Z';
 const evidenceDirectory = resolve(process.env.W6_EVIDENCE_DIR ?? 'evidence/runs/p06-19b', randomUUID());
 await mkdir(evidenceDirectory, { recursive: true });
 const results: { name: string; passed: boolean; detail?: unknown }[] = [];
@@ -22,11 +22,11 @@ try { await withBrowserSandbox(async ({ browser, webUrl, build, subscriptions: w
   const count = async (sql: string) => (await world.rows(sql)).length;
   const income = () => count("SELECT FROM journals WHERE kind='subscription_collection'");
 
-  /** The browser shows the same instant as the stepped server clock. A later month needs a new sign-in. */
+  /** The browser clock starts with the server's and keeps running beside it. A later month needs a new sign-in. */
   async function pageAs(persona: RegExp, path: string, locale = 'en', viewport = { width: 1200, height: 900 }) {
     const context = await browser.newContext({ viewport });
     contexts.push(context);
-    await context.clock.setFixedTime(world!.now());
+    await context.clock.install({ time: world!.now() });
     const page = await context.newPage();
     page.setDefaultTimeout(20_000);
     page.on('pageerror', error => errors.push(error.message));
@@ -108,11 +108,16 @@ try { await withBrowserSandbox(async ({ browser, webUrl, build, subscriptions: w
     await press(maker, 'See plan options');
     const offer = maker.getByRole('region', { name: 'Plan offer' });
     await offer.getByText('$19.99').first().waitFor();
+    await offer.getByText('Your month starts when you pay', { exact: false }).waitFor();
     await accessible(maker, 'maker-offer');
     await offer.getByRole('checkbox').check();
     await press(maker, 'Accept and continue to payment');
     await maker.getByText('Payment confirmed. Premium is active.').waitFor();
     assert.deepEqual([await income(), await count('SELECT FROM subscription_attempts')], [1, 1]);
+    const [started] = await world.rows(`SELECT i.starts_at > shown.at AS later, r.decided_at >= i.starts_at AS confirmed FROM subscription_invoices i
+      JOIN subscription_results r ON r.invoice_id=i.id JOIN audit_events q ON q.action='subscription_quote.restarted'
+      JOIN audit_events shown ON shown.subject_id=q.subject_id AND shown.action='subscription_quote.issued'`);
+    assert.deepEqual(started, { later: true, confirmed: true });
     await world.work();
     await change(maker, 'Pay monthly on the website');
     await accessible(maker, 'maker-premium');
@@ -183,7 +188,7 @@ try { await withBrowserSandbox(async ({ browser, webUrl, build, subscriptions: w
 } finally {
   await writeFile(resolve(evidenceDirectory, 'results.json'), JSON.stringify({
     status: succeeded ? 'passed' : 'failed', error: overallError, recordedAt: new Date().toISOString(),
-    sourceRevision: process.env.W6_SOURCE_REVISION ?? 'local-unpublished', backend: 'real local PostgreSQL 16 sandbox; fake provider; stepped clock',
+    sourceRevision: process.env.W6_SOURCE_REVISION ?? 'local-unpublished', backend: 'real local PostgreSQL 16 sandbox; fake provider; running clock',
     acceptance: 'A01–A12 remain pending independent integrated QA', results,
   }, null, 2) + '\n');
   console.log(`P06-19B report: ${resolve(evidenceDirectory, 'results.json')}`);

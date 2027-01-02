@@ -7,6 +7,7 @@ import { recordAudit } from '../../../platform/audit';
 import type { Clock } from '../../../platform/clock';
 import { appendOutbox } from '../../../platform/outbox';
 import { ACCOUNTS, postJournal } from '../../ledger/journals';
+import { startsWith } from '../../markets/subscription-quotes';
 import { owner, stale, type Owner } from './acceptance';
 
 export interface Enrollment {
@@ -135,7 +136,7 @@ export async function completeFirstCharge(tx: Tx, who: Owner, receipt: Enrollmen
   }
   const at = clock.now();
   if (decision > at || (outcome === 'settled' &&
-      (decision.getTime() !== invoice.starts.getTime() || at >= invoice.expires))) return hold('review_timing');
+      (!startsWith(invoice.starts, decision) || at >= invoice.expires))) return hold('review_timing');
   // Include waits on the journal, coverage, deferred posting checks, audit and outbox.
   // Roll back only these effects so the original claim can still be reconciled.
   await tx.query('SAVEPOINT subscription_result');

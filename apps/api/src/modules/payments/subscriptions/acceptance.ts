@@ -9,7 +9,7 @@ import { appendOutbox } from '../../../platform/outbox';
 import { getMakerByPerson } from '../../catalog/makers';
 import { lockPayoutScope, type PayoutScope } from '../../ledger/payouts/inputs';
 import {
-  requireCurrentSubscriptionQuote, type SandboxQuotePolicy, type SubscriptionQuote,
+  quoteRestarted, requireCurrentSubscriptionQuote, restartSubscriptionQuote, type SandboxQuotePolicy, type SubscriptionQuote,
 } from '../../markets/subscription-quotes';
 
 export interface ConsentPolicy {
@@ -95,12 +95,13 @@ export async function acceptSubscriptionQuote(tx: Tx, personId: string, clock: C
   const { actorId } = who;
   const result = await runIdempotent(tx, { actorId, verb: event, key, body: { who, input }, now: clock.now() }, async () => {
     if (input.agreementVersion !== policy.agreementVersion) throw stale();
-    const quote = await requireCurrentSubscriptionQuote(tx, actorId, clock, policy.quote, input.quote);
-    if (input.route !== (quote.premium!.kind === 'grant' ? 'grant' : 'website')) throw stale();
+    const shown = await requireCurrentSubscriptionQuote(tx, actorId, clock, policy.quote, input.quote);
+    if (input.route !== (shown.premium!.kind === 'grant' ? 'grant' : 'website')) throw stale();
     // One presentation can be accepted only once, even if a double click generated a different key.
     if ((await tx.query(
       `SELECT 1 FROM audit_events WHERE subject_type='subscription_consent' AND action=$1 AND actor_id=$2
-        AND after->'quote'->>'quoteId'=$3 LIMIT 1`, [event, actorId, quote.quoteId])).rowCount) throw stale();
+        AND after->'quote'->>'quoteId'=$3 LIMIT 1`, [event, actorId, shown.quoteId])).rowCount || await quoteRestarted(tx, shown.quoteId)) throw stale();
+    const quote = await restartSubscriptionQuote(tx, actorId, clock, policy.quote, shown);
     const at = clock.now();
     const receipt: Acceptance = { id: randomUUID(), actorId, quote, agreementVersion: input.agreementVersion,
       route: input.route, acceptedAt: at.toISOString() };

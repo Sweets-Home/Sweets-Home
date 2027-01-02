@@ -14,7 +14,7 @@ export const subscriptionPolicy = {
   agreementVersion: 'sandbox-plan-v1', quote: { version: 'sandbox-quote-v1', ttlMs: 10 * 60_000, taxBps: 0 },
 };
 
-/** Stands still between explicit steps, because P06-05 settles a first payment at the quoted instant. */
+/** Stands still between explicit steps, for tests that compare exact instants. Enrollment does not need it. */
 export const steppedClock = (start: string) => new OffsetClock(new Date(start), () => 0);
 
 /** The ordinary synthetic world, plus both makers' recorded Basic plan and one offer Admin. */

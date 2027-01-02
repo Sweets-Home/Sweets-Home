@@ -15,7 +15,7 @@ import { assertRunIdentity } from '../../api/src/ops/truncate';
 import { buildServer } from '../../api/src/server';
 import { OffsetClock, demoStart } from '../../api/src/sandbox/offset-clock';
 import { seedWorld, SANDBOX_IDS } from '../../api/src/sandbox/seed';
-import { enableIsolatedSubscriptions, seedSubscriptionWorld, steppedClock } from '../../api/src/sandbox/subscriptions';
+import { enableIsolatedSubscriptions, seedSubscriptionWorld } from '../../api/src/sandbox/subscriptions';
 import { createWorkerDeps } from '../../api/src/worker-deps';
 import { createRunDatabase, dropRunDatabase, retainRunDatabase } from '../../api/test/helpers/run-db';
 
@@ -90,7 +90,7 @@ export async function withBrowserSandbox(action: (input: {
   let browser: Browser | undefined;
   let next: ChildProcess | undefined;
   try {
-    const clock = options.subscriptions ? steppedClock(options.subscriptions.start) : new OffsetClock(new Date(demoStart));
+    const clock = new OffsetClock(new Date(options.subscriptions?.start ?? demoStart));
     deps = await createWorkerDeps(loadConfig({ ...settings, DATABASE_URL: run.url }), clock);
     await assertRunIdentity(deps.pool, run);
     await migrate(deps.pool);

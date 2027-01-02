@@ -206,3 +206,19 @@ it('sends one decision when two submits arrive before the page updates', async (
   await act(async () => { fireEvent.submit(form); fireEvent.submit(form); });
   expect(onAccept).toHaveBeenCalledTimes(1);
 });
+
+it('says that a paid month starts at payment, and that a grant keeps its dates', () => {
+  const view = render(review());
+  expect(screen.getByText('Your month starts when you pay, so these times may be a little later. The dates and prices will not change without a new review.')).toBeTruthy();
+  view.rerender(review({ ...f.quote, quote: { ...f.quote.quote, locale: 'ar' } }, 'ar'));
+  expect(screen.getByText(/يبدأ شهرك عند الدفع/)).toBeTruthy();
+  const terms = { ...f.quote.quote.premium! };
+  view.unmount();
+  const grant = Subscriptions.QuoteView.parse({ ...f.quote, quote: { ...f.quote.quote, premium: { ...terms, kind: 'grant', scope: 'maker', offerClosesAt: '2027-01-20T05:00:00.000Z',
+    dueNow: { amountMinor: 0, taxMinor: 0, totalMinor: 0 }, anchor: { ...terms.anchor, startsAt: '2027-02-01T05:00:00.000Z', anchorLocal: '2027-02-01T00:00:00.000' },
+    coverage: { startsAt: '2027-02-01T05:00:00.000Z', endsAt: '2027-03-01T05:00:00.000Z' }, introEndsAt: null, nextRenewal: null,
+    firstFullPriceRenewal: null, schedule: [], frequency: null, initialFunding: null, renewalOptions: [] } } });
+  render(review(grant));
+  expect(screen.getByText(/You are not charged/)).toBeTruthy();
+  expect(screen.queryByText(/starts when you pay/)).toBeNull();
+});

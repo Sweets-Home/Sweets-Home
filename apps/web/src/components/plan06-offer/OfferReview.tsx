@@ -92,6 +92,8 @@ function Premium({ terms }: { terms: Terms }) {
         <dd><When iso={terms.coverage.startsAt} zone={zone}/> {say('to', 'إلى')} <When iso={terms.coverage.endsAt} zone={zone}/></dd></div>
       {!grant && <div><dt>{say('Offer closes', 'ينتهي العرض')}</dt><dd><When iso={terms.offerClosesAt} zone={zone}/></dd></div>}
     </dl>
+    {!grant && <p>{say('Your month starts when you pay, so these times may be a little later. The dates and prices will not change without a new review.',
+      'يبدأ شهرك عند الدفع، لذلك قد تتأخر هذه الأوقات قليلًا. لن تتغيّر التواريخ أو الأسعار دون مراجعة جديدة.')}</p>}
     <p>{say('Lower commission rates for eligible weekly volume and long-term referral orders.',
       'نسب عمولة أقل لحجم المبيعات الأسبوعي المؤهل ولطلبات الإحالة طويلة الأمد.')}</p>
     {grant ? <p>{say('Free access ends on the date shown. You are not charged.', 'ينتهي الوصول المجاني في التاريخ الموضّح. لن تُحصّل منك أي رسوم.')}</p> : <>

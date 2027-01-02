@@ -12,10 +12,11 @@ import { lockPayoutScope, type PayoutScope } from '../../ledger/payouts/inputs';
 import { requireCurrentSubscriptionOffer, resolveSubscriptionOffer } from '../subscription-offers';
 import { premiumSchedule, type Offer, type SandboxQuotePolicy } from './schedule';
 
-export { billingAnchor, billingDue, type BillingAnchor } from './calendar';
+export { billingAnchor, billingDue, startsWith, type BillingAnchor } from './calendar';
 export type { SandboxQuotePolicy } from './schedule';
 
 const action = 'subscription_quote.issued';
+const restarted = 'subscription_quote.restarted';
 const subject = 'subscription_quote';
 const uuid = z.uuid().toLowerCase();
 const request = z.strictObject({ locale: z.enum(['en', 'ar']), offerId: uuid.optional() });
@@ -117,6 +118,50 @@ async function current(tx: Tx, actorId: string, clock: Clock, policy: SandboxQuo
   return regenerated;
 }
 
+async function issue(tx: Tx, actorId: string, quote: SubscriptionQuote, at: Date) {
+  const { quoteId, marketId } = quote;
+  await recordAudit(tx, { actorId, action, subjectType: subject, subjectId: quoteId, marketId, after: quote, at });
+  await appendOutbox(tx, { aggregateType: subject, aggregateId: quoteId, aggregateVersion: quote.version,
+    eventType: action, marketId, payload: { quoteId }, occurredAt: at });
+}
+
+/** Everything the maker read and agreed to. The remaining times all follow from the start. */
+function agreed({ quoteId: _q, issuedAt: _i, expiresAt: _e, premium, ...quote }: SubscriptionQuote) {
+  const { anchor, coverage: _c, introEndsAt, nextRenewal: _n, firstFullPriceRenewal: _f, schedule, ...terms } = premium!;
+  return { ...quote, ...terms, timezone: anchor.timezone, intro: !!introEndsAt, bills: schedule.map(b =>
+    [b.dueLocal.slice(0, 10), b.deadlineLocal?.slice(0, 10) ?? null, b.amountMinor, b.taxMinor, b.totalMinor]) };
+}
+
+/**
+ * The first month starts when the maker pays (D2), not when the offer was shown. In the accepting
+ * transaction, issue the same offer again with this moment as its start. If a price or a local calendar
+ * date would differ, as just after midnight, refuse so that the maker reviews the new one first.
+ * A grant keeps its own dates.
+ */
+export async function restartSubscriptionQuote(tx: Tx, personId: string, clock: Clock,
+  policy: SandboxQuotePolicy, echo: unknown): Promise<SubscriptionQuote> {
+  const shown = await requireCurrentSubscriptionQuote(tx, personId, clock, policy, echo);
+  const { actorId, policy: validated } = inputs(personId, policy);
+  if (shown.premium!.kind === 'grant') return shown;
+  const context = await scope(tx, actorId);
+  const offer = await requireCurrentSubscriptionOffer(tx, actorId, clock, shown.premium!.offerId);
+  const at = clock.now();
+  validAt(shown, at);
+  if (at.toISOString() === shown.issuedAt) return shown;
+  const started = build(randomUUID(), at, shown.locale, validated, context, await history(tx, context.makerId, at), offer);
+  if (!started.premium || !isDeepStrictEqual(agreed(shown), agreed(started))) throw refresh();
+  await issue(tx, actorId, started, at);
+  await recordAudit(tx, { actorId, action: restarted, subjectType: subject, subjectId: shown.quoteId,
+    marketId: shown.marketId, after: { quoteId: started.quoteId }, at });
+  return started;
+}
+
+/** Whether this presentation was already used to start a month. */
+export async function quoteRestarted(tx: Tx, quoteId: string) {
+  return !!(await tx.query('SELECT FROM audit_events WHERE subject_type=$1 AND subject_id=$2 AND action=$3 LIMIT 1',
+    [subject, quoteId, restarted])).rowCount;
+}
+
 /** Server-only policy and authenticated identity. No enrollment, collection or active entitlement. */
 export async function subscriptionQuote(tx: Tx, personId: string, clock: Clock, policy: SandboxQuotePolicy,
   key: string, body: unknown = { locale: 'en' }): Promise<SubscriptionQuote> {
@@ -137,10 +182,7 @@ export async function subscriptionQuote(tx: Tx, personId: string, clock: Clock, 
     const facts = await history(tx, makerId, issued);
     const quoteId = randomUUID();
     const quote = build(quoteId, issued, selection.data.locale, input.policy, context, facts, offer);
-    await recordAudit(tx, { actorId, action, subjectType: subject, subjectId: quoteId,
-      marketId, after: quote, at: issued });
-    await appendOutbox(tx, { aggregateType: subject, aggregateId: quoteId, aggregateVersion: quote.version,
-      eventType: action, marketId, payload: { quoteId }, occurredAt: issued });
+    await issue(tx, actorId, quote, issued);
     return { statusCode: 201, body: quote };
   });
   return current(tx, actorId, clock, input.policy, context, result.body as SubscriptionQuote);
