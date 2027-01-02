@@ -14,6 +14,7 @@ const offers = '/v1/ops/subscription-offers';
 const exceptions = '/v1/ops/subscription-exceptions';
 const target = (a: S.SupportTarget | S.FinanceTarget) => '/v1/ops/markets/' + a.marketId + '/makers/' + a.makerId + '/subscription';
 const digest = (value: unknown) => bytesToHex(sha256(JSON.stringify(value)));
+const offerRevision = (v: S.Offer) => digest([v.offerId, v.offerRef, v.version, v.authorId, v.terms]);
 const invoiceIdentity = (a: S.Agreement, i: S.InvoiceLine) => digest([a, i.invoiceId, i.month]);
 const settlement = (i: S.InvoiceLine) => i.paidAt ? digest([i.paidAt, i.collection]) : '';
 const definitive = (invoice: S.InvoiceLine) => !invoice.review && invoice.status !== 'pending'
@@ -129,14 +130,17 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       && store.get(actor + '/summary') === digest([payment, stop]);
   }
 
-  async function read<T extends { owner: Owner }>(o: Owner, path: string, schema: z.ZodType<T>,
+  async function read<T extends { owner: Owner }>(o: Owner,
+    target: string | { url: string; resource: string; contains: (v: T, revision: string) => boolean }, schema: z.ZodType<T>,
     matches: (v: T) => boolean = () => true, recoverable: (v: T) => boolean = () => true,
     evidence?: (v: T) => Pick<S.Summary, 'owner' | 'agreement' | 'invoice' | 'version'>) {
     const actor = slot(o);
+    const path = typeof target === 'string' ? target : target.resource;
+    const url = typeof target === 'string' ? target : target.url;
     const dispatch = latest.get(actor);
     const before = dispatch?.busy ? [] : [actor, actor + '/stop'].map(key => [key, outstanding(key)] as const);
     try {
-      const value = checked(o, await get(path, z.union([schema, S.Unavailable])), matches);
+      const value = checked(o, await get(url, z.union([schema, S.Unavailable])), matches);
       // A rejected stop summary must not advance the invoice revision or
       // confer recovery rights. Check all bindings before recording either.
       const current = evidence?.(value);
@@ -148,7 +152,10 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
         // Bind a permitted stop to the actual summary and matching invoice
         // observed after payment loss. Neither read alone authorizes a stop.
         if (!stopping && identity && path === root) updates.push([actor + '/summary', digest([prior, value])]);
-        if (resource !== digest([o, path])) continue;
+        const [scope, revision] = resource.split(':');
+        if (scope !== digest([o, path])) continue;
+        if (revision && (typeof target === 'string' || !target.contains(value, revision)))
+          throw new ApiError(0, 'response_identity_mismatch');
         if (identity) {
           if (!current?.agreement || !current.invoice || !(current.version >= Number(minVersion))
             || invoiceIdentity(current.agreement, current.invoice) !== identity)
@@ -164,7 +171,8 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       return value;
     } catch (e) { throw sanitized(e); }
   }
-  async function send<T extends { owner: Owner }>(o: Owner, path: string, resource: string, body: unknown,
+  async function send<T extends { owner: Owner }>(o: Owner, path: string,
+    resource: string | { path: string; revision: string }, body: unknown,
     schema: z.ZodType<T>, call: CommandOptions, matches: (v: T) => boolean, observed?: unknown,
     guard?: RecoveryGuard) {
     const key = call?.idempotencyKey;
@@ -174,7 +182,8 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
     const stop = guard && 'stop' in guard ? guard.stop : undefined;
     const k = stop ? actor + '/stop' : actor;
     const binding = digest([o, path, key, body, observed]);
-    const pending = digest([o, resource]) + '/' + binding + (guard ? '/' + guard.identity + '/' + guard.version : '');
+    const scope = typeof resource === 'string' ? digest([o, resource]) : digest([o, resource.path]) + ':' + resource.revision;
+    const pending = scope + '/' + binding + (guard ? '/' + guard.identity + '/' + guard.version : '');
     if (!maySend(actor, pending, stop)) throw new ApiError(409, 'subscription_read_required');
     const consent = guard && 'consentId' in guard ? digest(['subscription-website', o, guard.consentId]) : undefined;
     const spent = consent && store.get(consent);
@@ -261,13 +270,17 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
     },
     offers: async (staff: S.CatalogTarget) => {
       const o = parse(S.CatalogTarget, staff);
-      return read(o, catalogPath(o), S.Catalog);
+      return read(o, {
+        url: offers + '?role=' + o.role + '&marketId=' + o.marketId + '&makerId=' + o.makerId,
+        resource: catalogResource(o),
+        contains: (catalog, revision) => catalog.items.some(i => offerRevision(i) === revision),
+      }, S.Catalog);
     },
     draft: async (staff: S.CatalogTarget, proposal: S.Draft, call: CommandOptions) => {
       const o = parse(S.CatalogTarget, staff);
       const d = parse(S.Draft, proposal);
       input(o.role === 'ADM' && (d.terms.kind !== 'grant' || o.makerId));
-      return send(o, offers, catalogPath(o), { ...d, action: 'draft', marketId: o.marketId, makerId: o.makerId },
+      return send(o, offers, catalogResource(o), { ...d, action: 'draft', marketId: o.marketId, makerId: o.makerId },
         S.OfferReceipt, call, v => v.receipt.action === 'draft' && v.receipt.offerRef === d.offerRef && v.receipt.version === d.expectedVersion + 1);
     },
     decide: async (staff: S.CatalogTarget, observed: S.Offer, decision: S.Decision, call: CommandOptions) => {
@@ -276,7 +289,10 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       const d = parse(S.Decision, decision);
       input(S.canDecide(o, offer, d.action));
       const body = { ...d, offerRef: offer.offerRef, marketId: o.marketId, makerId: o.makerId, expectedVersion: offer.version };
-      return send(o, offers + '/' + offer.offerId + '/decisions', catalogPath(o), body, S.OfferReceipt, call,
+      // A corrected draft may already be current. Recover against the original
+      // immutable row in history, even when it no longer offers any actions.
+      const resource = d.action === 'reject' ? { path: catalogResource(o), revision: offerRevision(offer) } : catalogResource(o);
+      return send(o, offers + '/' + offer.offerId + '/decisions', resource, body, S.OfferReceipt, call,
         v => v.receipt.action === d.action && v.receipt.version === offer.version && v.receipt.offerId === offer.offerId
           && v.receipt.offerRef === offer.offerRef, offer);
     },
@@ -307,6 +323,8 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
   };
 }
 
-function catalogPath(o: S.CatalogTarget) {
+// Preserve existing recovery fingerprints when the wire URL changes. The
+// owner in the digest already includes actor, selected role and both IDs.
+function catalogResource(o: S.CatalogTarget) {
   return offers + (o.marketId ? '?marketId=' + o.marketId + (o.makerId ? '&makerId=' + o.makerId : '') : '');
 }

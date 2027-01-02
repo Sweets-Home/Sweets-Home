@@ -182,5 +182,9 @@ export const ar: Record<MessageKey, string> = {
   'ops.created_at': 'تاريخ الإنشاء',
   'ops.order_total': 'إجمالي الطلب',
   'ops.minor_units': '{amount} وحدة نقدية صغرى',
+  'ops.subscription_offer_reject': 'رفض العرض',
+  'ops.subscription_offer_rejection_reason': 'سبب الرفض (مطلوب)',
+  'ops.subscription_offer_rejected': 'تم رفض العرض',
+  'ops.subscription_offer_refresh': 'حدّث العرض قبل إعادة محاولة إرسال القرار نفسه.',
   'ops.payment_status': 'حالة الدفع',
 };

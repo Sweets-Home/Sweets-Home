@@ -13,30 +13,36 @@ export const OfferTerms = z.discriminatedUnion('kind', [
 ]).refine(t => Math.max(Date.parse(t.opensAt), Date.parse(t.qualifiesFrom)) < Math.min(Date.parse(t.endsAt), Date.parse(t.qualifiesUntil))
   && (t.kind === 'paid' || (Date.parse(t.endsAt) <= Date.parse(t.grantStartsAt) && Date.parse(t.grantStartsAt) < Date.parse(t.grantEndsAt))));
 const reason = z.string().trim().min(1).max(500).regex(/^[^\u0000]*$/);
-const decision = z.enum(['approve','publish','retire']);
+const decision = z.enum(['approve','reject','publish','retire']);
 export const Draft = z.strictObject({ offerRef: id, reason, expectedVersion: minor.max(2147483646), terms: OfferTerms });
 export type Draft = z.infer<typeof Draft>;
 export const Decision = z.strictObject({ action: decision, reason });
 export type Decision = z.infer<typeof Decision>;
-const refs = { offerRef: id, offerId: id, version };
+const refs = { offerRef: id, offerId: id, version: version.max(2147483647) };
+function allowsAction(row: { stage: string; approvedBy: string | null }, action: Decision['action']) {
+  if (action === 'approve' || action === 'reject') return row.stage === 'draft' && row.approvedBy === null;
+  return !!row.approvedBy && ((action === 'publish' && row.stage === 'approved') || (action === 'retire' && row.stage === 'published'));
+}
 export const Offer = z.strictObject({ ...audience, ...refs, terms: OfferTerms, authorId: id, approvedBy: id.nullable(),
-  stage: z.enum(['draft','approved','published','retired']), actions: z.array(decision).refine(unique) })
+  stage: z.enum(['draft','approved','rejected','published','retired']), actions: z.array(decision).refine(unique) })
   .refine(r => validScope(r) && (r.terms.kind !== 'grant' || !!r.makerId) && r.authorId !== r.approvedBy
-    && (r.stage === 'draft') === !r.approvedBy && r.actions.every(action =>
-      (action === 'approve' && r.stage === 'draft') || (action === 'publish' && r.stage === 'approved')
-      || (action === 'retire' && r.stage === 'published')));
+    && (r.stage === 'draft' || r.stage === 'rejected') === !r.approvedBy && r.actions.every(action => allowsAction(r, action)));
 export type Offer = z.infer<typeof Offer>;
 export function canDecide(t: CatalogTarget, o: Offer, action: Decision['action']) {
   return t.role === 'OWN' && t.actorId !== o.authorId && t.marketId === o.marketId && t.makerId === o.makerId
-    && (action !== 'publish' || o.approvedBy === t.actorId) && o.actions.includes(action);
+    && (action !== 'publish' || o.approvedBy === t.actorId) && o.actions.includes(action) && allowsAction(o, action);
 }
 export const Catalog = z.strictObject({ owner: CatalogTarget, asOf: instant, items: z.array(Offer) })
-  .refine(c => unique(c.items.map(i => i.offerId)) && unique(c.items.map(i => i.offerRef + ':' + i.version))
-    && c.items.every(i => i.makerId === c.owner.makerId && i.marketId === c.owner.marketId
-      && i.actions.every(a => canDecide(c.owner, i, a) && (a === 'retire'
-        || Date.parse(c.asOf) < Math.min(Date.parse(i.terms.endsAt), Date.parse(i.terms.qualifiesUntil))))));
+  .refine(c => {
+    const latest = new Map<string, number>();
+    for (const i of c.items) latest.set(i.offerRef, Math.max(latest.get(i.offerRef) ?? 0, i.version));
+    return unique(c.items.map(i => i.offerId)) && unique(c.items.map(i => i.offerRef + ':' + i.version))
+      && c.items.every(i => i.makerId === c.owner.makerId && i.marketId === c.owner.marketId
+        && i.actions.every(a => latest.get(i.offerRef) === i.version && canDecide(c.owner, i, a) && (a === 'retire'
+          || Date.parse(c.asOf) < Math.min(Date.parse(i.terms.endsAt), Date.parse(i.terms.qualifiesUntil)))));
+  });
 export const OfferReceipt = z.strictObject({ owner: CatalogTarget,
-  receipt: z.strictObject({ ...refs, action: z.enum(['draft','approve','publish','retire']) }) })
+  receipt: z.strictObject({ ...refs, action: z.enum(['draft', ...decision.options]) }) })
   .refine(r => (r.owner.role === 'ADM') === (r.receipt.action === 'draft'));
 
 export const FinanceTarget = z.strictObject({ actorId: id, ...scope, role: z.literal('FIN') });
