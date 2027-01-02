@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T09:07:22.018Z",
+  "updatedAt": "2027-01-02T09:07:25.371Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,6 +115,32 @@
       "reason": "P1 independent QA P06-16A #370 exact a97598a82235aa5c259d3d7b779dc018d7b9bcea on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for scoped Owner decisions, receipt validation and replay. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-92add574-8c12-5f60-a24f-2eeacf17573d"
+    },
+    {
+      "id": "zain-p06-19b5-claude-9c0055c0",
+      "ownerToken": "dispatch-b455b4fa-8899-4b9f-8bc2-375b90bb68a6",
+      "ticketId": "P06-19B5",
+      "branch": "cx1/P06-19B5-isolated-flow",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P1 CX-1 P06-19B last part. Add one explicit isolated sandbox hook, a stepped clock and a browser run of the complete plan flow with the real API, screens, worker and in-app notices. Prove off, mixed-worker and restored modes. Never called by a server or worker start. Stacked on P06-19B4. No activation.",
+      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
+      "role": "implementer",
+      "exclusiveWritePaths": [
+        "apps/api/src/sandbox/subscriptions.ts",
+        "apps/api/test/plan06/isolated-flow.test.ts",
+        "apps/web/e2e/",
+        "docs/delivery/handoffs/P06-19B5.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "xhigh",
+      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T09:07:25.371Z"
     }
   ],
   "releases": [
@@ -42945,6 +42971,14 @@
       "branch": "cx4/P06-18D-pay-when-due",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P06-19B5": {
+      "epoch": 1,
+      "reservationId": "zain-p06-19b5-claude-9c0055c0",
+      "ownerToken": "dispatch-b455b4fa-8899-4b9f-8bc2-375b90bb68a6",
+      "branch": "cx1/P06-19B5-isolated-flow",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
