@@ -1,6 +1,7 @@
 import { ApiError, createApiClient, type ApiClient, type Health, type PaymentSetup } from '@sah/contracts';
 import { z } from 'zod';
 import { sandboxMarketId } from './sandbox-config';
+import { recoveryStore } from './subscription-commands';
 
 export type SandboxBackend =
   | { kind: 'fixture' }
@@ -50,6 +51,8 @@ export function createSandboxTransport(backend: SandboxBackend, { fetchImpl, pag
   const marketId = real?.marketId ?? (backend.kind === 'fixture' ? sandboxMarketId : '');
   const baseUrl = real?.origin ?? '/api/sandbox';
   let healthInFlight: Promise<Health> | null = null;
+  // One store for every client here, so signing in again keeps an unconfirmed subscription command blocked.
+  const subscriptionRecovery = recoveryStore(sandboxStorage(backend).scope);
 
   const browser = globalThis as typeof globalThis & { location?: { origin: string } };
   const trustedOrigin = () => loopbackOrigin(pageOrigin ?? browser.location?.origin);
@@ -74,14 +77,14 @@ export function createSandboxTransport(backend: SandboxBackend, { fetchImpl, pag
   }
 
   function client(getToken: () => string | null, { isCurrent = () => true, onDenied, beforeDispatch }: RequestScope = {}): ApiClient {
-    if (backend.kind === 'fixture') return createApiClient({ baseUrl, getToken, fetchImpl: doFetch });
+    if (backend.kind === 'fixture') return createApiClient({ baseUrl, getToken, fetchImpl: doFetch, subscriptionRecovery });
     const assertCurrent = () => {
       if (!isCurrent()) throw new ApiError(401, 'unauthenticated');
     };
     const retiresSession = (status: number, authenticated: boolean) =>
       Boolean(onDenied && authenticated && (status === 401 || status === 403));
     const api = createApiClient({
-      baseUrl, getToken,
+      baseUrl, getToken, subscriptionRecovery,
       checkResponse: ({ status, authenticated }) => {
         // A denial already retired this session at headers. Preserve its typed error when the body arrives.
         if (!retiresSession(status, authenticated)) assertCurrent();
