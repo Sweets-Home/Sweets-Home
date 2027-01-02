@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T00:57:05.152Z",
+  "updatedAt": "2027-01-02T00:57:08.126Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -133,12 +133,12 @@
       "requestedModel": "claude-opus-5-6",
       "requestedReasoning": "xhigh",
       "evidence": "Founder instruction in the Claude session on 2027-01-01. Sandbox only. Independent QA by a separate reviewer, required CI and founder integration. No live effects.",
-      "status": "launching",
-      "sessionId": null,
+      "status": "running",
+      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
       "parentReservationId": null,
       "confirmedModel": null,
       "confirmedReasoning": null,
-      "observedAt": "2027-01-02T00:57:05.152Z"
+      "observedAt": "2027-01-02T00:57:08.126Z"
     }
   ],
   "releases": [
