@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T00:57:08.126Z",
+  "updatedAt": "2027-01-02T01:01:15.460Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,30 +115,6 @@
       "reason": "P1 independent QA P06-16A #370 exact a97598a82235aa5c259d3d7b779dc018d7b9bcea on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for scoped Owner decisions, receipt validation and replay. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-92add574-8c12-5f60-a24f-2eeacf17573d"
-    },
-    {
-      "id": "noor-p06-17c-claude-9c0055c0",
-      "ownerToken": "dispatch-6c8dd871-4c9d-42c8-9d86-6067153b87ef",
-      "ticketId": "P06-17C",
-      "branch": "cl1/P06-17C-mobile-statement",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "noor",
-      "task": "P1 CL-1 P06-17 read-only mobile statement and invoice details from merged P06-16 fixtures. Isolated and unmounted, behind separate statement and price permissions. No price prompt, payment, consent, route, contract or permission change.",
-      "reason": "P1 Founder asked the Claude session on 2027-01-01 to continue Plan 06 tickets that do not wait for the open reviews. Independent of 16A, 17A and 17B paths.",
-      "role": "implementer",
-      "exclusiveWritePaths": [
-        "apps/mobile/src/plan06-statement/",
-        "docs/delivery/handoffs/P06-17C.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "xhigh",
-      "evidence": "Founder instruction in the Claude session on 2027-01-01. Sandbox only. Independent QA by a separate reviewer, required CI and founder integration. No live effects.",
-      "status": "running",
-      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
-      "parentReservationId": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-02T00:57:08.126Z"
     }
   ],
   "releases": [
@@ -40169,6 +40145,40 @@
         "observedAt": "2027-01-02T00:31:35.842Z",
         "branch": "codex/P06-16A"
       }
+    },
+    {
+      "id": "noor-p06-17c-claude-9c0055c0",
+      "ownerToken": "dispatch-6c8dd871-4c9d-42c8-9d86-6067153b87ef",
+      "ticketId": "P06-17C",
+      "branch": "cl1/P06-17C-mobile-statement",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "noor",
+      "task": "P1 CL-1 P06-17 read-only mobile statement and invoice details from merged P06-16 fixtures. Isolated and unmounted, behind separate statement and price permissions. No price prompt, payment, consent, route, contract or permission change.",
+      "reason": "P1 Founder asked the Claude session on 2027-01-01 to continue Plan 06 tickets that do not wait for the open reviews. Independent of 16A, 17A and 17B paths.",
+      "role": "implementer",
+      "exclusiveWritePaths": [
+        "apps/mobile/src/plan06-statement/",
+        "docs/delivery/handoffs/P06-17C.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "xhigh",
+      "evidence": "Founder instruction in the Claude session on 2027-01-01. Sandbox only. Independent QA by a separate reviewer, required CI and founder integration. No live effects.",
+      "status": "released",
+      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+      "parentReservationId": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T00:57:08.126Z",
+      "releaseKind": "submitted",
+      "releasedAt": "2027-01-02T01:01:15.460Z",
+      "releaseReason": "P06-17C submitted as a draft pull request",
+      "releaseEvidence": "PR #371 head 419a324505a8a3fcc77614003ac698802285e1f4 on 9f8e9ed9. 36 focused and 403 full mobile tests, types and diff passed. Display only and unmounted. Independent QA required.",
+      "submission": {
+        "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+        "sourceCommit": "419a324505a8a3fcc77614003ac698802285e1f4",
+        "observedAt": "2027-01-02T01:01:15.460Z",
+        "branch": "cl1/P06-17C-mobile-statement"
+      }
     }
   ],
   "ticketOwners": {
@@ -42498,7 +42508,7 @@
       "ownerToken": "dispatch-6c8dd871-4c9d-42c8-9d86-6067153b87ef",
       "branch": "cl1/P06-17C-mobile-statement",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
