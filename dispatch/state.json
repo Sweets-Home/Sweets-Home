@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T11:10:44.906Z",
+  "updatedAt": "2027-01-02T11:14:27.513Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,33 +115,6 @@
       "reason": "P1 independent QA P06-16A #370 exact a97598a82235aa5c259d3d7b779dc018d7b9bcea on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for scoped Owner decisions, receipt validation and replay. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-92add574-8c12-5f60-a24f-2eeacf17573d"
-    },
-    {
-      "id": "rami-p06-16b-claude-9c0055c0",
-      "ownerToken": "dispatch-ba3716c0-0f60-4a32-86ee-d07e79ec5580",
-      "ticketId": "P06-16B",
-      "branch": "cx4/P06-16B-start-at-payment",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "rami",
-      "task": "P1 CX-4 P06-16 follow-up. Let an enrollment reply carry the accepted offer restarted at payment time, and a first payment confirmed up to one minute after the month starts. Closes the P06-05 payment-time gap with the founder choice recorded on 2027-01-02. Contract package only. No activation.",
-      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
-      "role": "implementer",
-      "exclusiveWritePaths": [
-        "packages/contracts/src/subscriptions/terms.ts",
-        "packages/contracts/src/subscriptions/invoice.ts",
-        "packages/contracts/src/subscriptions/client.ts",
-        "packages/contracts/test/plan06/payment-start.test.ts",
-        "docs/delivery/handoffs/P06-16B.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "xhigh",
-      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
-      "status": "running",
-      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
-      "parentReservationId": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-02T11:10:44.906Z"
     }
   ],
   "releases": [
@@ -40598,6 +40571,43 @@
         "observedAt": "2027-01-02T09:10:42.151Z",
         "branch": "cx1/P06-19B5-isolated-flow"
       }
+    },
+    {
+      "id": "rami-p06-16b-claude-9c0055c0",
+      "ownerToken": "dispatch-ba3716c0-0f60-4a32-86ee-d07e79ec5580",
+      "ticketId": "P06-16B",
+      "branch": "cx4/P06-16B-start-at-payment",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "rami",
+      "task": "P1 CX-4 P06-16 follow-up. Let an enrollment reply carry the accepted offer restarted at payment time, and a first payment confirmed up to one minute after the month starts. Closes the P06-05 payment-time gap with the founder choice recorded on 2027-01-02. Contract package only. No activation.",
+      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
+      "role": "implementer",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/subscriptions/terms.ts",
+        "packages/contracts/src/subscriptions/invoice.ts",
+        "packages/contracts/src/subscriptions/client.ts",
+        "packages/contracts/test/plan06/payment-start.test.ts",
+        "docs/delivery/handoffs/P06-16B.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "xhigh",
+      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
+      "status": "released",
+      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+      "parentReservationId": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T11:10:44.906Z",
+      "releaseKind": "submitted",
+      "releasedAt": "2027-01-02T11:14:27.513Z",
+      "releaseReason": "P06-16B submitted as a draft pull request",
+      "releaseEvidence": "PR #383 head 7f9b40ef89c85f2da347af32bea66028478bb027. Focused 6, contracts 534, web 656, mobile 472 tests pass. Independent QA required.",
+      "submission": {
+        "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+        "sourceCommit": "7f9b40ef89c85f2da347af32bea66028478bb027",
+        "observedAt": "2027-01-02T11:14:27.513Z",
+        "branch": "cx4/P06-16B-start-at-payment"
+      }
     }
   ],
   "ticketOwners": {
@@ -43023,7 +43033,7 @@
       "ownerToken": "dispatch-ba3716c0-0f60-4a32-86ee-d07e79ec5580",
       "branch": "cx4/P06-16B-start-at-payment",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
