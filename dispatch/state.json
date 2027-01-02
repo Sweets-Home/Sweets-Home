@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T00:13:13.707Z",
+  "updatedAt": "2027-01-02T00:15:27.589Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -73,6 +73,37 @@
       "reason": "P0 Plan 06 authorized reviewer requests #366-368, #365 review verification and eligible sandbox continuation. Xhigh requested for finance and approval boundaries, runtime confirmation unavailable. No activation or approval by proxy.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-750e3499-4956-59db-9b93-19ec0ada0cbf"
+    },
+    {
+      "id": "rami-p06-16a-01n-01a2ca4c",
+      "ticketId": "P06-16A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-16A",
+      "employeeId": "rami",
+      "role": "implementer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-01n-01a2ca4c",
+      "exclusiveWritePaths": [
+        "packages/contracts/src/subscriptions/staff.ts",
+        "packages/contracts/src/subscriptions/client.ts",
+        "packages/contracts/src/subscriptions/fixtures.ts",
+        "packages/contracts/test/plan06/offer-decisions.test.ts",
+        "packages/contracts/CHANGELOG.md",
+        "packages/i18n/src/en.ts",
+        "packages/i18n/src/ar.ts",
+        "packages/i18n/test/offer-decisions.test.ts",
+        "docs/delivery/handoffs/P06-16A.md"
+      ],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T00:15:27.589Z",
+      "task": "P1 CX-4 D6 offer rejection contract and localized messages on 9f8e9ed9 after P06-02A and merged P06-16. Xhigh for scoped permissions, receipt identity and replay. Strict rejected state, Owner rejection of pending revision only, reasons private. Prove both transports and scopes, lost reply and replay, i18n, suites, typechecks and diff. No wiring, routes, permissions or activation. Independent Lina QA. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
+      "reason": "P1 CX-4 D6 offer rejection contract and localized messages on 9f8e9ed9 after P06-02A and merged P06-16. Xhigh for scoped permissions, receipt identity and replay. Strict rejected state, Owner rejection of pending revision only, reasons private. Prove both transports and scopes, lost reply and replay, i18n, suites, typechecks and diff. No wiring, routes, permissions or activation. Independent Lina QA. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-da1e0f77-39fd-59c7-8ee8-898f9accfff5"
     }
   ],
   "releases": [
@@ -42333,6 +42364,14 @@
       "branch": "codex/P06-19A1",
       "repository": "Sweets-Home/Sweets-Home",
       "status": "released"
+    },
+    "P06-16A": {
+      "epoch": 1,
+      "reservationId": "rami-p06-16a-01n-01a2ca4c",
+      "ownerToken": "dispatch-da1e0f77-39fd-59c7-8ee8-898f9accfff5",
+      "branch": "codex/P06-16A",
+      "repository": "Sweets-Home/Sweets-Home",
+      "status": "active"
     }
   },
   "quarantinedBranches": [
