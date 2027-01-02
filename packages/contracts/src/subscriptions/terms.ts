@@ -18,6 +18,8 @@ export type Maker = z.infer<typeof Maker>;
 export const unique = (ids: string[]) => new Set(ids).size === ids.length;
 export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b); // parsed strict records
 export const graceMs = 72 * 3600_000;
+/** A first payment is confirmed moments after the month starts. Anything slower needs a person to look at it. */
+export const firstPaymentMs = 60_000;
 export const span = { startsAt: instant, endsAt: instant };
 export const ordered = (r: { startsAt: string; endsAt: string }) => Date.parse(r.startsAt) < Date.parse(r.endsAt);
 export const period = z.strictObject(span).refine(ordered);
@@ -108,6 +110,23 @@ export const Quote = z.strictObject({
 export type Quote = z.infer<typeof Quote>;
 const belongs = (m: Maker, q: Quote) => q.makerId === m.makerId && q.marketId === m.marketId && q.currency === m.currency;
 const current = (q: Quote, at: string) => Date.parse(q.issuedAt) <= Date.parse(at) && Date.parse(at) < Date.parse(q.expiresAt);
+/**
+ * The first month starts when the maker pays, a little after the offer was shown. The accepted copy is
+ * therefore a new quote with later times. Everything the maker agreed to must be the same: offer, prices,
+ * tax and every local calendar date. The Terms rules already derive the remaining times from the start.
+ */
+export function startedFrom(shown: Quote, started: Quote) {
+  if (same(shown, started)) return true;
+  const at = Date.parse(started.issuedAt);
+  if (shown.premium?.kind !== 'paid' || started.premium?.kind !== 'paid' || shown.quoteId === started.quoteId
+    || at < Date.parse(shown.issuedAt) || at >= Date.parse(shown.expiresAt)) return false;
+  const agreed = ({ quoteId: _q, issuedAt: _i, expiresAt: _e, premium, ...quote }: Quote) => {
+    const { anchor, coverage: _c, introEndsAt, nextRenewal: _n, firstFullPriceRenewal: _f, schedule, ...terms } = premium!;
+    return { ...quote, ...terms, timezone: anchor.timezone, intro: !!introEndsAt, bills: schedule.map(b =>
+      [b.dueLocal.slice(0, 10), b.deadlineLocal?.slice(0, 10) ?? null, b.amountMinor, b.taxMinor, b.totalMinor]) };
+  };
+  return same(agreed(shown), agreed(started));
+}
 export const QuoteView = z.strictObject({ owner: Maker, asOf: instant, quote: Quote, agreementVersion: revision })
   .refine(v => belongs(v.owner, v.quote) && current(v.quote, v.asOf));
 export type QuoteView = z.infer<typeof QuoteView>;

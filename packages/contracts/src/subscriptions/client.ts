@@ -5,7 +5,7 @@ import type { CommandOptions } from '../client';
 import { ApiError } from '../api-error';
 import * as S from './index';
 import { matchesChoice, matchesConfirmation, matchesPreview } from './funding';
-import { id, same } from './terms';
+import { id, same, startedFrom } from './terms';
 
 const root = '/v1/maker/subscription';
 const invoices = root + '/invoices/';
@@ -229,7 +229,7 @@ export function subscriptionClient(get: Get, post: Post, validateKey: (key: stri
       const accept = parse(S.Accept, decision);
       input(same(o, owner) && quote.premium && accept.route === (quote.premium.kind === 'paid' ? 'website' : 'grant'));
       const body = { quoteId: quote.quoteId, expectedVersion: quote.version, agreementVersion, ...accept };
-      return send(o, root + '/enrollments', root, body, S.Enrollment, call, v => same(v.agreement.quote, quote)
+      return send(o, root + '/enrollments', root, body, S.Enrollment, call, v => startedFrom(quote, v.agreement.quote)
         && v.agreement.agreementVersion === agreementVersion && v.agreement.route === accept.route
         && acceptInvoice(v), quote);
     },

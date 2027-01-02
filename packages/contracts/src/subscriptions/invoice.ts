@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  Agreement, billingMatches, graceMs, id, instant, Maker, matchesLocal, method, minor, ordered,
+  Agreement, billingMatches, firstPaymentMs, graceMs, id, instant, Maker, matchesLocal, method, minor, ordered,
   ownsAgreement, span, unique, version, zone,
 } from './terms';
 
@@ -34,7 +34,7 @@ export function validRecord(i: RecordView) {
   } else if (i.deadlineAt || i.deadlineLocal || earnings ||
     !(grant ? ['scheduled','grant','expired'] : ['paid','pending','failed']).includes(i.status)) return false;
   if (paid && (!i.paidAt || Date.parse(i.paidAt) < Date.parse(i.startsAt) ||
-    (i.deadlineAt ? Date.parse(i.paidAt) >= Date.parse(i.deadlineAt) : i.paidAt !== i.startsAt))) return false;
+    (i.deadlineAt ? Date.parse(i.paidAt) >= Date.parse(i.deadlineAt) : Date.parse(i.paidAt) > Date.parse(i.startsAt) + firstPaymentMs))) return false;
   return (grant ? i.dueMinor === 0 && !i.taxMinor : i.dueMinor > i.taxMinor)
     && paid === !!i.route && paid === !!i.paidAt && i.collectedMinor === (paid ? i.dueMinor : 0)
     && i.websiteMinor === (i.route === 'website' ? i.dueMinor : 0)
