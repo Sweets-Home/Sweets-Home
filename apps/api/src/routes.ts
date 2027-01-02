@@ -22,6 +22,7 @@ import { invoiceRoutes } from './modules/orders/invoices';
 import { windowRoutes } from './modules/orders/reschedule';
 import { supportCancelRoutes } from './modules/orders/support-cancel';
 import { staffSubscriptionRoutes } from './modules/operations/subscriptions/routes';
+import { makerSubscriptionRoutes } from './modules/payments/subscriptions/routes';
 
 export type RouteModule = (app: FastifyInstance, deps: AppDeps) => Promise<void> | void;
 
@@ -49,4 +50,5 @@ export const routeModules: RouteModule[] = [
   windowRoutes,
   supportCancelRoutes,
   staffSubscriptionRoutes,
+  makerSubscriptionRoutes,
 ];
