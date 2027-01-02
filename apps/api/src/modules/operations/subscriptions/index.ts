@@ -53,25 +53,41 @@ async function scoped<T>(tx: Tx, personId: string, clock: Clock, key: Key, role:
   }
 }
 
-export function supportSubscriptionHistory(tx: Tx, personId: string, clock: Clock, key: Key) {
-  return scoped(tx, personId, clock, key, 'SUP', async ({ scope }) => {
-    const entries = await timeline(tx, scope, clock.now());
-    return { timeline: entries.map(({ at, status }) => ({ at, status })) };
+// The views add who asked, the exact scope and the instant the evidence was
+// read at. Only this module knows that instant, so a caller never guesses it.
+const owned = ({ actorId, scope: { makerId, marketId, currency } }: Access, role: 'FIN' | 'SUP') =>
+  ({ actorId, makerId, marketId, currency, role });
+
+export function historyView(tx: Tx, personId: string, clock: Clock, key: Key) {
+  return scoped(tx, personId, clock, key, 'SUP', async access => {
+    const entries = await timeline(tx, access.scope, clock.now());
+    return { owner: owned(access, 'SUP'), timeline: entries.map(({ at, status }) => ({ at, status })) };
   });
+}
+export async function supportSubscriptionHistory(tx: Tx, personId: string, clock: Clock, key: Key) {
+  return { timeline: (await historyView(tx, personId, clock, key)).timeline };
 }
 
-export function subscriptionReconciliation(tx: Tx, personId: string, clock: Clock, key: Key, invoiceId: string) {
-  return scoped(tx, personId, clock, key, 'FIN', async ({ scope }) => {
+function reconciled<T>(tx: Tx, personId: string, clock: Clock, key: Key, invoiceId: string,
+  shape: (access: Access, now: Date, result: Awaited<ReturnType<typeof report>>) => T) {
+  return scoped(tx, personId, clock, key, 'FIN', async access => {
     const id = uuid.safeParse(invoiceId);
     if (!id.success) throw err.notFound();
-    return report(tx, scope, clock.now(), id.data);
+    const now = clock.now();
+    return shape(access, now, await report(tx, access.scope, now, id.data));
   });
 }
+export const subscriptionReconciliation = (tx: Tx, personId: string, clock: Clock, key: Key, invoiceId: string) =>
+  reconciled(tx, personId, clock, key, invoiceId, (_access, _now, result) => result);
+export const reconciliationView = (tx: Tx, personId: string, clock: Clock, key: Key, invoiceId: string) =>
+  reconciled(tx, personId, clock, key, invoiceId, (access, now, { makerId: _maker, marketId: _market, currency: _currency, ...result }) =>
+    ({ owner: owned(access, 'FIN'), asOf: now.toISOString(), ...result }));
 
 const page = z.strictObject({ cursor: z.string().max(128).optional(), limit: z.int().min(1).max(50).default(20) });
 
-export function subscriptionExceptions(tx: Tx, personId: string, clock: Clock, key: Key, query: unknown = {}) {
-  return scoped(tx, personId, clock, key, 'FIN', async ({ scope, actorId, grantId }) => {
+export function exceptionView(tx: Tx, personId: string, clock: Clock, key: Key, query: unknown = {}) {
+  return scoped(tx, personId, clock, key, 'FIN', async access => {
+    const { scope, actorId, grantId } = access;
     const parsed = page.safeParse(query);
     if (!parsed.success) throw err.invalid('invalid_exception_page');
     const now = clock.now();
@@ -82,8 +98,13 @@ export function subscriptionExceptions(tx: Tx, personId: string, clock: Clock, k
     const from = cursor === undefined ? 0 : findings.findIndex(f => anchor(f) === cursor) + 1;
     if (cursor !== undefined && !from) throw err.notFound();
     const items = findings.slice(from, from + limit).map(f => publicFinding(f, now));
-    return { items, nextCursor: from + limit < findings.length ? anchor(findings[from + limit - 1]) : null };
+    return { owner: owned(access, 'FIN'), asOf: now.toISOString(), items,
+      nextCursor: from + limit < findings.length ? anchor(findings[from + limit - 1]) : null };
   });
+}
+export async function subscriptionExceptions(tx: Tx, personId: string, clock: Clock, key: Key, query: unknown = {}) {
+  const { items, nextCursor } = await exceptionView(tx, personId, clock, key, query);
+  return { items, nextCursor };
 }
 
 const command = z.strictObject({
@@ -93,9 +114,9 @@ const conflict = () => err.conflict('refresh_subscription_investigation');
 
 /** Append an explanation only. A refund review must retain its original
  * reason on every revision. No resolution, consent or compensating posting. */
-export function explainSubscriptionException(tx: Tx, personId: string, clock: Clock, key: Key,
-  commandKey: string, body: unknown) {
-  return scoped(tx, personId, clock, key, 'FIN', async ({ actorId, grantId, scope, verify }) => {
+export function explanationView(tx: Tx, personId: string, clock: Clock, key: Key, commandKey: string, body: unknown) {
+  return scoped(tx, personId, clock, key, 'FIN', async access => {
+    const { actorId, grantId, scope, verify } = access;
     validKey(commandKey);
     const parsed = command.safeParse(body);
     if (!parsed.success) throw err.invalid('invalid_subscription_investigation');
@@ -127,7 +148,12 @@ export function explainSubscriptionException(tx: Tx, personId: string, clock: Cl
         aggregateId: id, aggregateVersion: 1, marketId: scope.marketId, payload: { id }, occurredAt: at });
       return { statusCode: 201, body: receipt };
     });
-    return result.body as { id: string; invoiceId: string; evidenceId: string; reason: string;
+    const receipt = result.body as { id: string; invoiceId: string; evidenceId: string; reason: string;
       status: 'investigating'; version: number };
+    return { owner: owned(access, 'FIN'), receipt };
   });
+}
+export async function explainSubscriptionException(tx: Tx, personId: string, clock: Clock, key: Key,
+  commandKey: string, body: unknown) {
+  return (await explanationView(tx, personId, clock, key, commandKey, body)).receipt;
 }
