@@ -1,10 +1,11 @@
 import { DomainError, err } from '../../../platform/errors';
-import { subscriptionRoute, type SubscriptionCall } from '../../../platform/subscriptions/access';
+import { subscriptionRoute, subscriptionVisit, type SubscriptionCall } from '../../../platform/subscriptions/access';
 import { makerSubscriptionNotices } from '../../../platform/subscriptions/notice-history';
 import type { RouteModule } from '../../../routes';
 import type { AppDeps } from '../../../worker-deps';
 import { makerInvoiceDetail, makerSubscriptionOverview } from '../../ledger/subscription-statement';
 import { uuid } from './acceptance';
+import { confirm, enroll, payWebsite, preview, quote } from './commands';
 
 const reconciling = new Set(['refresh_subscription_consent', 'payout_evidence_mismatch']);
 
@@ -38,4 +39,12 @@ export const makerSubscriptionRoutes: RouteModule = (app, deps) => {
     return makerInvoiceDetail(tx, personId, d.clock, d.subscriptionWorker.policy, d.payments.account, id.data);
   }));
   app.get(`${root}/notices`, read(deps, ({ tx, personId, deps: d }) => makerSubscriptionNotices(tx, personId, d.clock)));
+
+  app.post(`${root}/quotes`, subscriptionRoute(deps, quote));
+  app.post(`${root}/enrollments`, subscriptionVisit(deps, enroll));
+  app.post('/v1/plan/renewal-preference/preview', subscriptionRoute(deps, preview));
+  app.post('/v1/plan/renewal-preference', subscriptionRoute(deps, call => confirm(call, ['future', 'invoice', 'revoke'])));
+  // Cancelling has its own path, so it can never be reached by editing a route change.
+  app.post(`${root}/cancellations`, subscriptionRoute(deps, call => confirm(call, ['cancel'])));
+  app.post('/v1/renewal-invoices/:invoiceId/web-payment', subscriptionVisit(deps, payWebsite));
 };
