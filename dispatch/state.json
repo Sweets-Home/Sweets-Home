@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T06:28:24.925Z",
+  "updatedAt": "2027-01-02T06:34:55.001Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,33 +115,6 @@
       "reason": "P1 independent QA P06-16A #370 exact a97598a82235aa5c259d3d7b779dc018d7b9bcea on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for scoped Owner decisions, receipt validation and replay. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-92add574-8c12-5f60-a24f-2eeacf17573d"
-    },
-    {
-      "id": "rami-p06-19a2-claude-9c0055c0",
-      "ownerToken": "dispatch-133d8c57-8910-43cf-b350-99a825fe7da9",
-      "ticketId": "P06-19A2",
-      "branch": "cx4/P06-19A2-staff-offers",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "rami",
-      "task": "P1 CX-4 P06-19A staff offer draft, impact preview, independent decision and dated grant screens on the merged P06-16A client, plus one durable web command record for lost replies, reloads and two tabs. Unmounted until P06-19B registers routes. No server, contract, permission or activation change.",
-      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish all partly built Plan 06 tickets first, then the rest. Prerequisites #365 to #372 are merged.",
-      "role": "implementer",
-      "exclusiveWritePaths": [
-        "apps/web/src/components/plan06-staff-offers/",
-        "apps/web/src/lib/subscription-commands.ts",
-        "apps/web/src/lib/subscription-commands.test.tsx",
-        "apps/web/src/lib/sandbox-backend.ts",
-        "docs/delivery/handoffs/P06-19A2.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "xhigh",
-      "evidence": "Founder instruction in the Claude session on 2027-01-02. Sandbox only. Independent QA by a separate reviewer, required CI and founder integration. No live effects.",
-      "status": "running",
-      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
-      "parentReservationId": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-02T06:28:24.925Z"
     }
   ],
   "releases": [
@@ -40240,6 +40213,43 @@
         "observedAt": "2027-01-02T01:05:51.249Z",
         "branch": "cx4/P06-18B-offer-review"
       }
+    },
+    {
+      "id": "rami-p06-19a2-claude-9c0055c0",
+      "ownerToken": "dispatch-133d8c57-8910-43cf-b350-99a825fe7da9",
+      "ticketId": "P06-19A2",
+      "branch": "cx4/P06-19A2-staff-offers",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "rami",
+      "task": "P1 CX-4 P06-19A staff offer draft, impact preview, independent decision and dated grant screens on the merged P06-16A client, plus one durable web command record for lost replies, reloads and two tabs. Unmounted until P06-19B registers routes. No server, contract, permission or activation change.",
+      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish all partly built Plan 06 tickets first, then the rest. Prerequisites #365 to #372 are merged.",
+      "role": "implementer",
+      "exclusiveWritePaths": [
+        "apps/web/src/components/plan06-staff-offers/",
+        "apps/web/src/lib/subscription-commands.ts",
+        "apps/web/src/lib/subscription-commands.test.tsx",
+        "apps/web/src/lib/sandbox-backend.ts",
+        "docs/delivery/handoffs/P06-19A2.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "xhigh",
+      "evidence": "Founder instruction in the Claude session on 2027-01-02. Sandbox only. Independent QA by a separate reviewer, required CI and founder integration. No live effects.",
+      "status": "released",
+      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+      "parentReservationId": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T06:28:24.925Z",
+      "releaseKind": "submitted",
+      "releasedAt": "2027-01-02T06:34:55.001Z",
+      "releaseReason": "P06-19A2 submitted as a draft pull request",
+      "releaseEvidence": "PR #373 head f7f214d22b019a316cb4857775951282939efd2a. 600 web tests, types and build passed. Unmounted. Independent QA required.",
+      "submission": {
+        "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+        "sourceCommit": "f7f214d22b019a316cb4857775951282939efd2a",
+        "observedAt": "2027-01-02T06:34:55.001Z",
+        "branch": "cx4/P06-19A2-staff-offers"
+      }
     }
   ],
   "ticketOwners": {
@@ -42585,7 +42595,7 @@
       "ownerToken": "dispatch-133d8c57-8910-43cf-b350-99a825fe7da9",
       "branch": "cx4/P06-19A2-staff-offers",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
