@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T12:09:56.844Z",
+  "updatedAt": "2027-01-02T12:10:15.502Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,31 +115,6 @@
       "reason": "P1 independent QA P06-16A #370 exact a97598a82235aa5c259d3d7b779dc018d7b9bcea on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for scoped Owner decisions, receipt validation and replay. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-92add574-8c12-5f60-a24f-2eeacf17573d"
-    },
-    {
-      "id": "zain-p06-05b-claude-9c0055c0-e2",
-      "ownerToken": "dispatch-4191326a-b00e-4631-aac9-522428d1c2b9",
-      "ticketId": "P06-05B",
-      "branch": "cx3/P06-05B-start-at-payment",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "zain",
-      "task": "P1 CX-3 P06-05B correction. Two race tests assumed which of two concurrent commands arrives first. Accept either winner and still require exactly one. Hosted check 165036812397 on #385 failed. Tests and handoff only.",
-      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
-      "role": "implementer",
-      "exclusiveWritePaths": [
-        "apps/api/test/plan06/maker-commands.test.ts",
-        "apps/api/test/plan06/payment-start.test.ts",
-        "docs/delivery/handoffs/P06-05B.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "xhigh",
-      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
-      "status": "running",
-      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
-      "parentReservationId": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-02T12:09:56.844Z"
     }
   ],
   "releases": [
@@ -40709,6 +40684,41 @@
         "observedAt": "2027-01-02T11:33:32.004Z",
         "branch": "cx4/P06-18E-start-at-payment"
       }
+    },
+    {
+      "id": "zain-p06-05b-claude-9c0055c0-e2",
+      "ownerToken": "dispatch-4191326a-b00e-4631-aac9-522428d1c2b9",
+      "ticketId": "P06-05B",
+      "branch": "cx3/P06-05B-start-at-payment",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P1 CX-3 P06-05B correction. Two race tests assumed which of two concurrent commands arrives first. Accept either winner and still require exactly one. Hosted check 165036812397 on #385 failed. Tests and handoff only.",
+      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
+      "role": "implementer",
+      "exclusiveWritePaths": [
+        "apps/api/test/plan06/maker-commands.test.ts",
+        "apps/api/test/plan06/payment-start.test.ts",
+        "docs/delivery/handoffs/P06-05B.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "xhigh",
+      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
+      "status": "released",
+      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+      "parentReservationId": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T12:09:56.844Z",
+      "releaseKind": "submitted",
+      "releasedAt": "2027-01-02T12:10:15.502Z",
+      "releaseReason": "P06-05B epoch 2 submitted",
+      "releaseEvidence": "PR #384 head 5e1ba01b2c88d453367b88a23b55ce83e92adf64. Test-only correction. Both files pass 24 of 24. Independent QA required.",
+      "submission": {
+        "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+        "sourceCommit": "5e1ba01b2c88d453367b88a23b55ce83e92adf64",
+        "observedAt": "2027-01-02T12:10:15.502Z",
+        "branch": "cx3/P06-05B-start-at-payment"
+      }
     }
   ],
   "ticketOwners": {
@@ -43142,7 +43152,7 @@
       "ownerToken": "dispatch-4191326a-b00e-4631-aac9-522428d1c2b9",
       "branch": "cx3/P06-05B-start-at-payment",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     },
     "P06-18E": {
       "epoch": 1,
