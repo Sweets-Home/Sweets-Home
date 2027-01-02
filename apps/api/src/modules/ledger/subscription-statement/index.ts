@@ -10,6 +10,7 @@ import { lockPayoutScope } from '../payouts/inputs';
 import { subscriptionResiduals } from '../payouts/subscription-earnings';
 import { history, invoiceView, timeline } from './records';
 import { invoiceDetail } from './invoice-detail';
+import { activeBenefits, allowedActions } from './overview';
 
 /** Authenticated sandbox read only. Preserve the legacy order and payout contracts.
  * Eligibility is live and excludes reservations. The deduction line keeps the
@@ -20,13 +21,47 @@ export async function makerSubscriptionStatement(
   return (await snapshot(tx, personId, clock, account, invoiceId)).statement;
 }
 
+async function requireFreshReads(tx: Tx) {
+  const { rows: [row] } = await tx.query("SELECT current_setting('transaction_isolation') AS isolation");
+  if (row.isolation !== 'read committed') throw stale();
+}
+
+/** The maker's whole position at one instant. Every invoice is verified in
+ * full, so one unsound record withholds the statement instead of hiding in it. */
+export async function makerSubscriptionOverview(
+  tx: Tx, personId: string, clock: Clock, policy: ConsentPolicy, account: string, scope: 'summary' | 'statement',
+) {
+  await requireFreshReads(tx);
+  const { statement, who, now, state, current } = await snapshot(tx, personId, clock, account);
+  const { makerId: _maker, marketId: _market, currency: _currency, invoices: lines, deductions, timeline: events, ...standing } = statement;
+  const detail = (line: typeof lines[number]) => invoiceDetail(tx, who, clock, policy, now, line,
+    state?.activeInvoice?.invoiceId === line.invoiceId ? state.activeInvoice : null);
+  const details = new Map<string, Awaited<ReturnType<typeof detail>>>();
+  for (const line of lines) {
+    if (scope === 'statement' || line.invoiceId === current?.invoiceId) details.set(line.invoiceId, await detail(line));
+  }
+  const latest = current ? details.get(current.invoiceId)! : null;
+  const invoice = latest?.invoice ?? null;
+  const summary = {
+    owner: who, asOf: now.toISOString(),
+    // The funding revision a preview must match. A grant or an empty account has none yet.
+    version: state?.version || 1,
+    ...standing, benefits: await activeBenefits(tx, who, now, standing),
+    agreement: latest?.agreement ?? null, invoice,
+    actions: await allowedActions(tx, who, policy, now, standing, state, invoice),
+  };
+  if (scope === 'summary') return summary;
+  const views = [...details.values()];
+  return { ...summary, deductions, timeline: events, invoices: views.map(v => v.invoice),
+    agreements: [...new Map(views.map(v => [v.agreement.agreementId, v.agreement])).values()] };
+}
+
 /** Internal projection only. A reader that waited for the maker must see
  * the writer's commit, even if the caller previously read this invoice. */
 export async function makerInvoiceDetail(
   tx: Tx, personId: string, clock: Clock, policy: ConsentPolicy, account: string, invoiceId: string,
 ) {
-  const { rows: [row] } = await tx.query("SELECT current_setting('transaction_isolation') AS isolation");
-  if (row.isolation !== 'read committed') throw stale();
+  await requireFreshReads(tx);
   const id = uuid.safeParse(invoiceId);
   if (!id.success) throw err.notFound();
   const { statement, who, now, state } = await snapshot(tx, personId, clock, account, id.data);
@@ -97,5 +132,5 @@ async function snapshot(
   const statement = { makerId, marketId, currency, plan, period, awaitingInvoice, renewal, eligibleMinor,
     deductions, payoutCycle, nextPayout, nextCutoffAt: payouts.nextRun?.cutoffAt.toISOString() ?? null,
     nextRunAt: payouts.nextRun?.runAt.toISOString() ?? null, invoices, timeline: await timeline(tx, who, now) };
-  return { statement, who, now, state };
+  return { statement, who, now, state, current };
 }
