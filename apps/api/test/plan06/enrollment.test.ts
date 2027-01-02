@@ -136,7 +136,7 @@ describe('P06-05 sandbox enrollment', () => {
     const gateway = fake(async r => {
       if (issue === 'timeout') throw new Error('synthetic timeout');
       if (issue === 'amount') return {...success(r),amountMinor:100};
-      clock.advance(1000);
+      clock.advance(60_001);
       return {...success(r),decidedAt:clock.now().toISOString()};
     });
     const first = await enroll(a.id,gateway);
@@ -180,9 +180,9 @@ describe('P06-05 sandbox enrollment', () => {
     expect(await count('agreements')).toBe(0);
   });
 
-  it('requires refreshed terms if the first payment would move the anchor', async () => {
+  it('requires refreshed terms if the payment is not claimed within a minute of acceptance', async () => {
     const a = await accept();
-    clock.advance(1);
+    clock.advance(60_001);
     await expect(enroll(a.id)).rejects.toMatchObject({httpStatus:409});
     expect(await count('attempts')).toBe(0);
   });
