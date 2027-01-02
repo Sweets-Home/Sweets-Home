@@ -312,11 +312,11 @@ describe('P06-10 · one invoice across website and earnings',()=>{
     }
   });
 
-  it('does not accept a different anchor or let corrupted proof release the claim',async()=>{
+  it('does not accept a payment more than a minute after the month starts or let corrupted proof release the claim',async()=>{
     const {invoiceId}=await enroll(false,0,{mode:'fake',charge:async()=>undefined});
     const [{id}]=await query('SELECT id FROM subscription_attempts WHERE invoice_id=$1',[invoiceId]);
     const g=gateway();
-    clock.advance(1);
+    clock.advance(60_001);
     g.provider.lookup=async r=>({...r,evidenceRef:'fake:'+randomUUID(),decidedAt:clock.now().toISOString(),outcome:'settled'});
     expect((await lookup(id,g.provider)).status).toBe('review');
     expect(await chargeRecords(invoiceId)).toHaveLength(0);

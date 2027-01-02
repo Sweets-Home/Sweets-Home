@@ -7,6 +7,7 @@ import { digest } from '../../../platform/idempotency';
 import type { JobLease } from '../../../platform/jobs';
 import { lockPayoutScope } from '../../ledger/payouts/inputs';
 import { coverage } from '../../orders/subscription-entitlements/history';
+import { startsWith } from '../../markets/subscription-quotes';
 import type { WebsiteGateway, WebsiteRequest } from '../provider';
 import { uuid } from './acceptance';
 import { settleWebsite } from './first-charge';
@@ -124,7 +125,7 @@ export function observe(db:Pool,attemptId:string,clock:Clock,body:unknown,lease?
     if (outcome==='settled') {
       if (deadline && decision>=deadline) return quarantine('after_deadline');
       if (prior.stopped && decision>=prior.stopped) return quarantine('after_cancellation');
-      if (bill.kind==='first' && (prior.suppressed || decidedAt!==bill.due.toISOString())) return quarantine('first_anchor');
+      if (bill.kind==='first' && (prior.suppressed || !startsWith(bill.due,decision))) return quarantine('first_anchor');
       const overlap=await tx.query(`
         SELECT FROM subscription_periods p JOIN subscription_invoices i ON i.id=$1
         WHERE p.maker_id=i.maker_id AND p.starts_at<i.ends_at AND coalesce(p.closed_at,p.ends_at)>i.starts_at

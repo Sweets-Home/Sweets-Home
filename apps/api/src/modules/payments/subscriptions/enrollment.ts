@@ -6,6 +6,7 @@ import { err } from '../../../platform/errors';
 import { runIdempotent } from '../../../platform/idempotency';
 import { reviewOpen } from './website-records';
 import { lockActorAuthority, requireAnyRole } from '../../identity/actor';
+import { startsWith } from '../../markets/subscription-quotes';
 import {
   owner, requireEnrollmentConsent, stale, uuid, validKey, type Acceptance, type ConsentPolicy, type Owner,
 } from './acceptance';
@@ -47,8 +48,8 @@ async function grantAuthority(tx: Tx, who: Owner, offerId: string, clock: Clock)
 
 function timely(a: Acceptance, at: Date) {
   if (at < new Date(a.acceptedAt) || at >= new Date(a.quote.expiresAt)) throw stale();
-  // The sandbox freezes the payment instant. Never shorten coverage or silently re-anchor a quote.
-  if (a.route === 'website' && a.quote.premium!.coverage.startsAt !== at.toISOString()) throw stale();
+  // Acceptance started the month. Claim the payment at once, or ask again rather than shorten it.
+  if (a.route === 'website' && !startsWith(new Date(a.quote.premium!.coverage.startsAt), at)) throw stale();
 }
 
 async function prepare(tx: Tx, who: Owner, a: Acceptance, clock: Clock) {
@@ -105,7 +106,7 @@ async function prepare(tx: Tx, who: Owner, a: Acceptance, clock: Clock) {
   return { receipt, request };
 }
 
-/** Internal frozen-clock sandbox only. One actor-bound command receipt and one claim per acceptance.
+/** Internal sandbox only. One actor-bound command receipt and one claim per acceptance.
  * Only the committing creator owns the single outbound call. A crash after commit requires reconciliation. */
 export async function enrollSubscription(db: Pool, personId: string, clock: Clock, policy: ConsentPolicy,
   key: string, body: unknown, provider: FakeEnrollmentGateway): Promise<Enrollment> {
@@ -134,11 +135,11 @@ export async function enrollSubscription(db: Pool, personId: string, clock: Cloc
       if (acceptance.route === 'grant') await grantAuthority(tx, who, acceptance.quote.premium!.offerId, clock);
       timely(acceptance, clock.now());
     }
-    return { receipt, request, who };
+    return { receipt, request, who, starts:acceptance?.quote.premium!.coverage.startsAt };
   });
   if (!claim.request) return claim.receipt;
   let proof: unknown;
-  const dispatched = clock.now().toISOString() === claim.request.startedAt;
+  const dispatched = startsWith(new Date(claim.starts!), clock.now());
   if (dispatched) {
     try { proof = await provider.charge({ ...claim.request }); }
     catch { /* No raw provider errors, retries or assumed failures. */ }

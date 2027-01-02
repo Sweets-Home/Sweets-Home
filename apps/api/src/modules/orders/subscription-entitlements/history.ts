@@ -1,5 +1,5 @@
 import type { Tx } from '../../../db/pool';
-import { billingDue } from '../../markets/subscription-quotes/calendar';
+import { billingDue, startsWith } from '../../markets/subscription-quotes/calendar';
 import type { Acceptance } from '../../payments/subscriptions/acceptance';
 
 export interface Segment {
@@ -129,7 +129,7 @@ export async function coverage(tx: Tx, makerId: string, now: Date) {
     }
     const grant = bill.kind === 'grant';
     const proof = grant ? bill.grant : bill.settled;
-    if (!proof || (!grant && !bill.decision) || (bill.kind==='first' && bill.decision!.getTime()!==from)) return null;
+    if (!proof || (!grant && !bill.decision) || (bill.kind==='first' && !startsWith(bill.starts,bill.decision!))) return null;
     const start = bill.decision?.getTime() ?? from;
     if (start >= to) return null;
     spans.push({ from:start, to, kind:grant ? 'grant' : 'paid',

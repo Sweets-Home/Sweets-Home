@@ -194,9 +194,8 @@ describe('P06-19B3 · maker subscription commands', () => {
     expect(await send({ amountMinor: 1 })).toMatchObject({ status: 422 });
     expect(await send({}, makerB)).toMatchObject({ status: 404 });
     expect(await send({}, buyer1)).toMatchObject({ status: 404 });
-    // The sandbox settles at the quoted instant. A moving clock must ask for a new quote, not move the month.
-    sb.clock.advance(1);
-    expect(await send({})).toMatchObject({ status: 409, body: { error: { code: 'refresh_subscription_consent' } } });
+    sb.clock.advance(policy.quote.ttlMs);
+    expect(await send({})).toMatchObject({ status: 409, body: { error: { code: 'refresh_subscription_quote' } } });
     expect(await claims()).toBe(0);
   });
 

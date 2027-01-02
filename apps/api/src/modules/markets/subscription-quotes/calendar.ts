@@ -26,6 +26,14 @@ function minuteAt(local: number, zone: string) {
   return result.kind === 'ok' ? result.instant : null;
 }
 
+/** A first payment is confirmed moments after its month starts. Anything slower would take paid
+ * time from the maker, so it goes to Finance instead. The shared contract uses the same minute. */
+export const firstPaymentMs = 60_000;
+export function startsWith(start: Date, confirmed: Date) {
+  const wait = confirmed.getTime() - start.getTime();
+  return wait >= 0 && wait <= firstPaymentMs;
+}
+
 /** D3. Month zero is enrollment. Clamp only the target month, without mutating the anchor. */
 export function billingDue(anchor: BillingAnchor, months: number): Date {
   if (!Number.isSafeInteger(months) || months < 0) throw err.invalid('invalid_billing_month');
