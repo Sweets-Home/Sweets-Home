@@ -1,0 +1,25 @@
+.review { min-inline-size: 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+.plan { min-inline-size: 0; padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--paper); }
+.plan h4 { margin: 1rem 0 0; }
+.price { font-size: 1.35rem; font-weight: 720; color: var(--brand-deep); }
+.fields { margin: .5rem 0 0; }
+.fields div { padding-block: .35rem; }
+.fields dt { color: var(--muted); }
+.fields dd { margin: 0; overflow-wrap: anywhere; }
+.schedule { margin: .25rem 0 0; padding-inline-start: 1.35rem; }
+.fields bdi, .schedule bdi { white-space: nowrap; }
+.schedule li { padding-block-start: .35rem; }
+.decision { margin-block-start: 1.25rem; padding-block-start: 1.25rem; border-block-start: 1px solid var(--line); }
+.decision label { display: flex; gap: .75rem; align-items: flex-start; min-block-size: 44px; cursor: pointer; }
+/* Outranks the shared full-width input rule regardless of stylesheet order. */
+.decision label input[type="checkbox"] {
+  flex: none; width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; margin: 0; accent-color: var(--brand);
+}
+.decision label span { flex: 1; min-inline-size: 0; }
+.decision button { margin-block-start: 1rem; white-space: normal; }
