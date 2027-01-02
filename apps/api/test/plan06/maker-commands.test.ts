@@ -247,8 +247,10 @@ describe('P06-19B3 · maker subscription commands', () => {
     expect(await post(funding, body, undefined, makerB)).toMatchObject({ status: 404 });
     const sent = randomUUID();
     const replies = await Promise.all([post(funding, body, sent), post(funding, body, sent), post(funding, body)]);
-    expect(replies.map(r => r.status)).toEqual([201, 201, 409]);
-    expect(replies[0].body).toEqual(replies[1].body);
+    // Either key may arrive first. Two sends of one key always share one answer, and only one key wins.
+    expect(replies[1].status).toBe(replies[0].status);
+    expect([replies[0].status, replies[2].status].sort()).toEqual([201, 409]);
+    if (replies[0].status === 201) expect(replies[1].body).toEqual(replies[0].body);
     expect(await rows('SELECT FROM subscription_consents')).toHaveLength(2);
   });
 
