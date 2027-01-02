@@ -16,7 +16,8 @@ type Props = {
   read: ReturnType<typeof captureSubscriptionRead>;
 };
 
-function useDeadline(deadline: number) {
+/** Renders again when access ends, even if nobody touches the page. */
+export function useDeadline(deadline: number) {
   const [revision, refresh] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
     const delay = deadline - Date.now();
@@ -34,7 +35,7 @@ function useDeadline(deadline: number) {
   }, [deadline, revision]);
 }
 
-function calendar(locale: string, timeZone: string) {
+export function calendar(locale: string, timeZone: string) {
   try {
     const format = new Intl.DateTimeFormat(locale, {
       calendar: 'gregory', timeZone, year: 'numeric', month: 'short', day: 'numeric',
