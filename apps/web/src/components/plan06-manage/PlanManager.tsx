@@ -165,7 +165,9 @@ function availableChoices({ agreement, invoice, renewal, actions }: S.Summary): 
   const { agreementId } = agreement;
   const routes = ['website', 'earnings'] as const;
   return [
-    ...(actions.includes('invoice') && invoice ? routes.filter(route => route !== invoice.currentRoute)
+    ...(actions.includes('invoice') && invoice ? routes
+      // A monthly website choice only asks for payment. Each invoice still needs its own confirmation, and a new one after a decline.
+      .filter(route => route === 'website' ? !invoice.websiteConsent : route !== invoice.currentRoute)
       .map(route => ({ agreementId, action: 'invoice' as const, invoiceId: invoice.invoiceId, route })) : []),
     ...(actions.includes('future') ? routes.filter(route => route !== renewal?.route).map(route => ({ agreementId, action: 'future' as const, route })) : []),
     ...(actions.includes('revoke') && renewal ? [{ agreementId, action: 'revoke' as const }] : []),
