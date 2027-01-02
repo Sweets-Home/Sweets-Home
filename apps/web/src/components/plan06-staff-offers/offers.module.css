@@ -1,0 +1,20 @@
+.desk { min-inline-size: 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.header, .title, .actions { display: flex; flex-wrap: wrap; gap: .6rem .9rem; align-items: center; }
+.header { justify-content: space-between; }
+.actions { margin-block-start: .9rem; }
+.actions button { white-space: normal; }
+.panel, .offer { min-inline-size: 0; margin-block-start: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; overflow-wrap: anywhere; }
+.panel { background: var(--paper); border-color: var(--focus); }
+.stage { padding: .15rem .6rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--paper); }
+.fields, .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .4rem 1rem; }
+.terms { margin: .6rem 0 0; }
+.terms dt { color: var(--muted); }
+.terms dd { margin: 0; }
+.scroll { overflow-x: auto; }
+.scroll table { inline-size: 100%; border-collapse: collapse; }
+.scroll th, .scroll td { padding: .5rem; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
+.desk textarea { inline-size: 100%; padding: .65rem .75rem; border: 1px solid #cdb9ac; border-radius: .62rem; background: var(--white); color: var(--ink); font: inherit; }
+.desk summary { min-block-size: 44px; padding-block: .6rem; cursor: pointer; font-weight: 650; }
+/* A date input is wider than its grid cell unless it may shrink. */
+.desk label { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
+.desk input[type="datetime-local"] { min-inline-size: 0; max-inline-size: 100%; }
