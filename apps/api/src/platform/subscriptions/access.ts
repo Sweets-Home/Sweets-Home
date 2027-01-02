@@ -22,18 +22,26 @@ export async function subscriptionAccess(deps: Deps, db: Queryable): Promise<Wor
   }
 }
 
-export interface SubscriptionCall { tx: Tx; personId: string; deps: Worker; req: FastifyRequest }
+interface Visit { personId: string; deps: Worker; req: FastifyRequest }
+interface Answer { statusCode?: number; body: unknown }
+export type SubscriptionCall = Visit & { tx: Tx };
 
-/** Sign-in first, then the sandbox switch, and only then any input or data. */
-export function subscriptionRoute(deps: Deps, handler: (call: SubscriptionCall) => Promise<{ statusCode?: number; body: unknown }>) {
+/** Sign-in first, then the sandbox switch, and only then any input or data.
+ * For a payment, which must commit its claim before the provider is called. */
+export function subscriptionVisit(deps: Deps, handler: (visit: Visit) => Promise<Answer>) {
   return async (req: FastifyRequest, reply: FastifyReply) => {
     reply.header('cache-control', 'no-store');
     const personId = requirePerson(req);
     const worker = await subscriptionAccess(deps, deps.pool);
     if (!worker) return reply.send({ outcome: 'disabled' });
-    const { statusCode = 200, body } = await withTx(deps.pool, tx => handler({ tx, personId, deps: worker, req }));
+    const { statusCode = 200, body } = await handler({ personId, deps: worker, req });
     return reply.code(statusCode).send(body);
   };
+}
+
+/** The same order, with one transaction around the handler. */
+export function subscriptionRoute(deps: Deps, handler: (call: SubscriptionCall) => Promise<Answer>) {
+  return subscriptionVisit(deps, visit => withTx(deps.pool, tx => handler({ ...visit, tx })));
 }
 
 export function commandKey(req: FastifyRequest): string {
