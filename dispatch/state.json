@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T08:45:49.477Z",
+  "updatedAt": "2027-01-02T08:52:41.627Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -115,33 +115,6 @@
       "reason": "P1 independent QA P06-16A #370 exact a97598a82235aa5c259d3d7b779dc018d7b9bcea on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for scoped Owner decisions, receipt validation and replay. Check scope, current submission, client correctness, EN and AR, account and permission transitions. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-92add574-8c12-5f60-a24f-2eeacf17573d"
-    },
-    {
-      "id": "zain-p06-19b3-claude-9c0055c0",
-      "ownerToken": "dispatch-6658323c-3309-436b-b7df-b17f81d043f1",
-      "ticketId": "P06-19B3",
-      "branch": "cx1/P06-19B3-maker-commands",
-      "repository": "Sweets-Home/Sweets-Home",
-      "employeeId": "zain",
-      "task": "P1 CX-1 P06-19B third part. Register the quote, enrollment, funding preview and confirmation, cancellation and one-off website payment commands published in P06-16, against the fake gateway behind the isolated subscription capability. Default off. Stacked on P06-19B2. No client mount, real charge, migration or activation.",
-      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
-      "role": "implementer",
-      "exclusiveWritePaths": [
-        "apps/api/src/modules/payments/subscriptions/routes.ts",
-        "apps/api/src/modules/payments/subscriptions/commands.ts",
-        "apps/api/src/platform/subscriptions/access.ts",
-        "apps/api/test/plan06/maker-commands.test.ts",
-        "docs/delivery/handoffs/P06-19B3.md"
-      ],
-      "requestedModel": "claude-opus-5-6",
-      "requestedReasoning": "xhigh",
-      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
-      "status": "running",
-      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
-      "parentReservationId": null,
-      "confirmedModel": null,
-      "confirmedReasoning": null,
-      "observedAt": "2027-01-02T08:45:49.477Z"
     }
   ],
   "releases": [
@@ -40455,6 +40428,43 @@
         "observedAt": "2027-01-02T08:44:41.819Z",
         "branch": "cx1/P06-19B2-maker-reads"
       }
+    },
+    {
+      "id": "zain-p06-19b3-claude-9c0055c0",
+      "ownerToken": "dispatch-6658323c-3309-436b-b7df-b17f81d043f1",
+      "ticketId": "P06-19B3",
+      "branch": "cx1/P06-19B3-maker-commands",
+      "repository": "Sweets-Home/Sweets-Home",
+      "employeeId": "zain",
+      "task": "P1 CX-1 P06-19B third part. Register the quote, enrollment, funding preview and confirmation, cancellation and one-off website payment commands published in P06-16, against the fake gateway behind the isolated subscription capability. Default off. Stacked on P06-19B2. No client mount, real charge, migration or activation.",
+      "reason": "P1 Founder instructed the Claude session on 2027-01-02 to finish the partly built Plan 06 tickets, then the rest. #365 to #376 are merged.",
+      "role": "implementer",
+      "exclusiveWritePaths": [
+        "apps/api/src/modules/payments/subscriptions/routes.ts",
+        "apps/api/src/modules/payments/subscriptions/commands.ts",
+        "apps/api/src/platform/subscriptions/access.ts",
+        "apps/api/test/plan06/maker-commands.test.ts",
+        "docs/delivery/handoffs/P06-19B3.md"
+      ],
+      "requestedModel": "claude-opus-5-6",
+      "requestedReasoning": "xhigh",
+      "evidence": "Founder instruction in the Claude session on 2027-01-02. Isolated fake sandbox only. Independent QA by a separate reviewer, required CI, Rule 6 sign-off and founder integration. No live effects.",
+      "status": "released",
+      "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+      "parentReservationId": null,
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T08:45:49.477Z",
+      "releaseKind": "submitted",
+      "releasedAt": "2027-01-02T08:52:41.627Z",
+      "releaseReason": "P06-19B3 submitted as a draft pull request",
+      "releaseEvidence": "PR #379 head 1c60e7289cebd4ec813eefd9d914bfa29738e734. Focused 15 and related 120 tests pass, typecheck passes. Independent QA required.",
+      "submission": {
+        "sessionId": "claude:9c0055c0-56e2-40b2-8384-625fb9bf5930",
+        "sourceCommit": "1c60e7289cebd4ec813eefd9d914bfa29738e734",
+        "observedAt": "2027-01-02T08:52:41.627Z",
+        "branch": "cx1/P06-19B3-maker-commands"
+      }
     }
   ],
   "ticketOwners": {
@@ -42848,7 +42858,7 @@
       "ownerToken": "dispatch-6658323c-3309-436b-b7df-b17f81d043f1",
       "branch": "cx1/P06-19B3-maker-commands",
       "repository": "Sweets-Home/Sweets-Home",
-      "status": "active"
+      "status": "released"
     }
   },
   "quarantinedBranches": [
