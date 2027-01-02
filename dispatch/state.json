@@ -4,7 +4,7 @@
   "policyAuthority": "main:AGENTS.md",
   "maxActiveEngineering": 8,
   "bootstrappedAt": "2026-11-30T03:01:20.964Z",
-  "updatedAt": "2027-01-02T00:28:38.650Z",
+  "updatedAt": "2027-01-02T00:29:15.229Z",
   "bootstrapEvidence": "One-time CTO3 migration from HQ nonterminal reports plus current actual policy coordinator/reviewer. Legacy scope/liveness remains unknown; no historical compliance claimed.",
   "activeReservations": [
     {
@@ -104,6 +104,27 @@
       "reason": "P1 CX-4 D6 offer rejection contract and localized messages on 9f8e9ed9 after P06-02A and merged P06-16. Xhigh for scoped permissions, receipt identity and replay. Strict rejected state, Owner rejection of pending revision only, reasons private. Prove both transports and scopes, lost reply and replay, i18n, suites, typechecks and diff. No wiring, routes, permissions or activation. Independent Lina QA. Founder reports Ahmed reviewed #346 without comment and authorizes continuing sandbox work. No GitHub approval assumed. Separate QA, CI, Rule 6 and protected integration.",
       "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
       "ownerToken": "dispatch-da1e0f77-39fd-59c7-8ee8-898f9accfff5"
+    },
+    {
+      "id": "lina-p06-17b-01n-01a2ca4c",
+      "ticketId": "P06-QA17B01N",
+      "repository": "Sweets-Home/Sweets-Home",
+      "branch": "codex/P06-QA17B01N",
+      "employeeId": "lina",
+      "role": "reviewer",
+      "status": "reserved",
+      "sessionId": null,
+      "parentReservationId": "atlas-p06-01n-01a2ca4c",
+      "exclusiveWritePaths": [],
+      "requestedModel": "gpt-6.3-astra",
+      "requestedReasoning": "xhigh",
+      "confirmedModel": null,
+      "confirmedReasoning": null,
+      "observedAt": "2027-01-02T00:29:15.229Z",
+      "task": "P1 independent QA P06-17B #369 exact 65e700508b1ffdacc5ca540ebbdfe1149d85fadf on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for D7 distribution permission boundaries. Check scope, current submission, platform and market completeness, official links and no authorization. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
+      "reason": "P1 independent QA P06-17B #369 exact 65e700508b1ffdacc5ca540ebbdfe1149d85fadf on 9f8e9ed9b69c27985549ca86e86949ead64e258e. Xhigh for D7 distribution permission boundaries. Check scope, current submission, platform and market completeness, official links and no authorization. Rerun tests, typecheck and diff. No real data or remote writes. Verdict to Atlas only.",
+      "evidence": "Included allowance only. Independent QA and required CI, Rule 6 and protected founder integration. No live effects.",
+      "ownerToken": "dispatch-9c604709-d093-5b93-aaba-ae60cc94187b"
     }
   ],
   "releases": [
