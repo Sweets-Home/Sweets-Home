@@ -131,11 +131,15 @@ describe('P06-05B · the first month starts when the maker pays', () => {
   it('takes one payment for one presentation, whatever the keys, and repeats the same receipt', async () => {
     const offer = await shown();
     const charge = vi.spyOn(gateway.enrollment, 'charge');
-    const call = randomUUID();
-    const replies = await Promise.all([post(command(offer), call), post(command(offer), call), post(command(offer))]);
-    expect(replies.map(r => r.status).sort()).toEqual([201, 201, 409]);
-    const [first, second] = replies.filter(r => r.status === 201);
-    expect(second.body.agreement).toEqual(first.body.agreement);
+    const keys = [randomUUID(), randomUUID()];
+    const replies = await Promise.all([post(command(offer), keys[0]), post(command(offer), keys[0]), post(command(offer), keys[1])]);
+    // Either key may arrive first. Two sends of one key always share one answer, and only one key wins.
+    expect(replies[1].status).toBe(replies[0].status);
+    expect([replies[0].status, replies[2].status].sort()).toEqual([201, 409]);
+    const won = replies[0].status === 201 ? 0 : 2;
+    const first = replies[won];
+    const call = keys[won ? 1 : 0];
+    if (!won) expect(replies[1].body.agreement).toEqual(first.body.agreement);
     sb.clock.advance(policy.quote.ttlMs * 2);
     expect((await post(command(offer), call)).body.agreement).toEqual(first.body.agreement);
     expect(await post(command(offer))).toMatchObject({ status: 409 });
